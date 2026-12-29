@@ -68,6 +68,17 @@ BATTLESHIP …), DIFFICULTY (NORMAL or EASY), PLAYERS (lives: 3, 5, 7 …) and
 SOUND (a sound test). The choices are the bits of `game_options`; EASY sets
 `difficulty`, which halves the enemies' health.
 
+The menu's tables give the areas their own names (`ptrs_area_names`): BEACH,
+OCEAN, BATTLESHIP, BRIDGE, N.Y., PLATFORM, SEWER, SEWER2, TECHNOD.,
+TECHNOD.2, BUILDING, ROOF, SPACESHIP, SPACESHIP2, SPACESHIP3 (areas 0-14),
+and the sound test plays thirteen songs, with their titles
+(`ptrs_sound_test`): LET'S GO TURTLES (sound `$95`), MOVE OUT (`$96`),
+BRIDGE OF DANGER (`$97`), CITY OF HALF SHELL (`$98`), DOUBLE TROUBLE
+(`$9B`), MECHANICAL WALKIN' (`$9C`), TURTLE POWER (`$9D`), BREAK DOWN
+(`$9E`), THEME OF HALF SHELL (`$9F`), CRAZY ATTACK (`$99`), BAD SOLDIER
+(`$9A`), TATSUJIN (`$A2`) and THEME OF KRANG (`$A3`). The area songs of
+`area_music` are among them ($95 for area 0, $96 for areas 1-2 …).
+
 ![The OPTION menu](img/flow/option.png)
 
 ## The debug pause menu

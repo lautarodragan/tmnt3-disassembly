@@ -2106,68 +2106,154 @@ sub_13DCF7:
 ; the songs of the OPTION menu's SOUND row (option_row_sound): the sound number,
 ; the length of the title, the title in quotes ($B5; $8D a space)
 ptrs_sound_test:
-    .byte $2A,$DD,$3E,$DD,$4A,$DD,$5E,$DD,$74,$DD,$86,$DD,$9C,$DD,$AC,$DD
-    .byte $BA,$DD,$D1,$DD,$E1,$DD,$F0,$DD,$FC,$DD,$95,$12,$B5,$9B,$94,$A3
-    .byte $AD,$A2,$8D,$96,$9E,$8D,$A3,$A4,$A1,$A3,$9B,$94,$A2,$B5,$96,$0A
-    .byte $B5,$9C,$9E,$A5,$94,$8D,$9E,$A4,$A3,$B5,$97,$12,$B5,$91,$A1,$98
-    .byte $93,$96,$94,$8D,$9E,$95,$8D,$93,$90,$9D,$96,$94,$A1,$B5,$98,$14
+    .addr sound_test_let_s_go_turtles
+    .addr sound_test_move_out
+    .addr sound_test_bridge_of_danger
+    .addr sound_test_city_of_half_shell
+    .addr sound_test_double_trouble
+    .addr sound_test_mechanical_walkin
+    .addr sound_test_turtle_power
+    .addr sound_test_break_down
+    .addr sound_test_theme_of_half_shell
+    .addr sound_test_crazy_attack
+    .addr sound_test_bad_soldier
+    .addr sound_test_tatsujin
+    .addr sound_test_theme_of_krang
+; sound $95: LET'S GO TURTLES
+sound_test_let_s_go_turtles:
+    .byte $95,$12,$B5,$9B,$94,$A3
+    .byte $AD,$A2,$8D,$96,$9E,$8D,$A3,$A4,$A1,$A3,$9B,$94,$A2,$B5
+; sound $96: MOVE OUT
+sound_test_move_out:
+    .byte $96,$0A
+    .byte $B5,$9C,$9E,$A5,$94,$8D,$9E,$A4,$A3,$B5
+; sound $97: BRIDGE OF DANGER
+sound_test_bridge_of_danger:
+    .byte $97,$12,$B5,$91,$A1,$98
+    .byte $93,$96,$94,$8D,$9E,$95,$8D,$93,$90,$9D,$96,$94,$A1,$B5
+; sound $98: CITY OF HALF SHELL
+sound_test_city_of_half_shell:
+    .byte $98,$14
     .byte $B5,$92,$98,$A3,$A8,$8D,$9E,$95,$8D,$97,$90,$9B,$95,$8D,$A2,$97
-    .byte $94,$9B,$9B,$B5,$9B,$10,$B5,$93,$9E,$A4,$91,$9B,$94,$8D,$A3,$A1
-    .byte $9E,$A4,$91,$9B,$94,$B5,$9C,$14,$B5,$9C,$94,$92,$97,$90,$9D,$98
+    .byte $94,$9B,$9B,$B5
+; sound $9B: DOUBLE TROUBLE
+sound_test_double_trouble:
+    .byte $9B,$10,$B5,$93,$9E,$A4,$91,$9B,$94,$8D,$A3,$A1
+    .byte $9E,$A4,$91,$9B,$94,$B5
+; sound $9C: MECHANICAL WALKIN'
+sound_test_mechanical_walkin:
+    .byte $9C,$14,$B5,$9C,$94,$92,$97,$90,$9D,$98
     .byte $92,$90,$9B,$8D,$A6,$90,$9B,$9A,$98
-loc_13DD99:
-; (not executed in the CDL traces)
-    sta $B5AD,x                          ; MMC3 register mirror
-; (not executed in the CDL traces)
-    sta $B50E,x                          ; MMC3 register mirror
-    .byte $A3,$A4,$A1,$A3,$9B,$94,$8D,$9F,$9E,$A6,$94,$A1,$B5,$9E,$0C,$B5
+    .byte $9D,$AD,$B5
+; sound $9D: TURTLE POWER
+sound_test_turtle_power:
+    .byte $9D,$0E,$B5
+    .byte $A3,$A4,$A1,$A3,$9B,$94,$8D,$9F,$9E,$A6,$94,$A1,$B5
+; sound $9E: BREAK DOWN
+sound_test_break_down:
+    .byte $9E,$0C,$B5
     .byte $91,$A1,$94,$90,$9A
-loc_13DDB4:
-; (not executed in the CDL traces)
-    sta $9E93                            ; MMC3 register mirror
-; (not executed in the CDL traces)
-    ldx zp_9D
-; (not executed in the CDL traces)
-    lda zp_9F,x
-; (not executed in the CDL traces)
-    ora draw_order+5,x
+    .byte $8D,$93,$9E
+    .byte $A6,$9D
+    .byte $B5
+; sound $9F: THEME OF HALF SHELL
+sound_test_theme_of_half_shell:
+    .byte $9F
+    .byte $15,$B5
     .byte $A3,$97,$94,$9C,$94,$8D,$9E,$95,$8D,$97,$90,$9B,$95,$8D,$A2,$97
-    .byte $94,$9B,$9B,$B5,$99,$0E,$B5,$92,$A1,$90,$A9,$A8,$8D,$90,$A3,$A3
-    .byte $90,$92,$9A,$B5,$9A,$0D,$B5,$91,$90,$93,$8D,$A2,$9E,$9B,$93
-sub_13DDEC:
-; (not executed in the CDL traces)
-    tya
-; (not executed in the CDL traces)
-    sty zp_A1,x
-; (not executed in the CDL traces)
-    lda zp_A2,x
-; (not executed in the CDL traces)
-    asl a
-; (not executed in the CDL traces)
-    lda zp_A3,x
-; (not executed in the CDL traces)
-    bcc loc_13DD99
-; (not executed in the CDL traces)
-    ldx #$A4
-; (not executed in the CDL traces)
-    sta $9D98,y                          ; MMC3 register mirror
-; (not executed in the CDL traces)
-    lda zp_A3,x
-; (not executed in the CDL traces)
-    bpl loc_13DDB4
+    .byte $94,$9B,$9B,$B5
+; sound $99: CRAZY ATTACK
+sound_test_crazy_attack:
+    .byte $99,$0E,$B5,$92,$A1,$90,$A9,$A8,$8D,$90,$A3,$A3
+    .byte $90,$92,$9A,$B5
+; sound $9A: BAD SOLDIER
+sound_test_bad_soldier:
+    .byte $9A,$0D,$B5,$91,$90,$93,$8D,$A2,$9E,$9B,$93
+    .byte $98
+    .byte $94,$A1
+    .byte $B5
+; sound $A2: TATSUJIN
+sound_test_tatsujin:
+    .byte $A2
+    .byte $0A
+    .byte $B5,$A3
+    .byte $90,$A3
+    .byte $A2,$A4
+    .byte $99,$98,$9D
+    .byte $B5
+; sound $A3: THEME OF KRANG
+sound_test_theme_of_krang:
+    .byte $A3
+    .byte $10,$B5
     .byte $A3,$97,$94,$9C,$94,$8D,$9E,$95,$8D,$9A,$A1,$90,$9D,$96,$B5
 ; CDL: not read in the traces
 ; the name of each area on the SCENE row of the OPTION menu: length, letters
 ptrs_area_names:
-    .byte $2C,$DE,$32,$DE,$38,$DE,$43,$DE,$4A,$DE,$4F,$DE,$58,$DE,$5E,$DE
-    .byte $65,$DE,$6E,$DE,$78,$DE,$81,$DE,$86,$DE,$90,$DE,$9B,$DE,$05,$91
-    .byte $94,$90,$92,$97,$05,$9E,$92,$94,$90,$9D,$0A,$91,$90,$A3,$A3,$9B
-    .byte $94,$A2,$97,$98,$9F,$06,$91,$A1,$98,$93,$96,$94,$04,$9D,$AB,$A8
-    .byte $AB,$08,$9F,$9B,$90,$A3,$95,$9E,$A1,$9C,$05,$A2,$94,$A6,$94,$A1
-    .byte $06,$A2,$94,$A6,$94,$A1,$82,$08,$A3,$94,$92,$97,$9D,$9E,$93,$AB
-    .byte $09,$A3,$94,$92,$97,$9D,$9E,$93,$AB,$82,$08,$91,$A4,$98,$9B,$93
-    .byte $98,$9D,$96,$04,$A1,$9E,$9E,$95,$09,$A2,$9F,$90,$92,$94,$A2,$97
-    .byte $98,$9F,$0A,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F,$82,$0A,$A2,$9F
+    .addr area_name_beach
+    .addr area_name_ocean
+    .addr area_name_battleship
+    .addr area_name_bridge
+    .addr area_name_n_y
+    .addr area_name_platform
+    .addr area_name_sewer
+    .addr area_name_sewer2
+    .addr area_name_technod
+    .addr area_name_technod2
+    .addr area_name_building
+    .addr area_name_roof
+    .addr area_name_spaceship
+    .addr area_name_spaceship2
+    .addr area_name_spaceship3
+; area 0: BEACH
+area_name_beach:
+    .byte $05,$91
+    .byte $94,$90,$92,$97
+; area 1: OCEAN
+area_name_ocean:
+    .byte $05,$9E,$92,$94,$90,$9D
+; area 2: BATTLESHIP
+area_name_battleship:
+    .byte $0A,$91,$90,$A3,$A3,$9B
+    .byte $94,$A2,$97,$98,$9F
+; area 3: BRIDGE
+area_name_bridge:
+    .byte $06,$91,$A1,$98,$93,$96,$94
+; area 4: N.Y.
+area_name_n_y:
+    .byte $04,$9D,$AB,$A8
+    .byte $AB
+; area 5: PLATFORM
+area_name_platform:
+    .byte $08,$9F,$9B,$90,$A3,$95,$9E,$A1,$9C
+; area 6: SEWER
+area_name_sewer:
+    .byte $05,$A2,$94,$A6,$94,$A1
+; area 7: SEWER2
+area_name_sewer2:
+    .byte $06,$A2,$94,$A6,$94,$A1,$82
+; area 8: TECHNOD.
+area_name_technod:
+    .byte $08,$A3,$94,$92,$97,$9D,$9E,$93,$AB
+; area 9: TECHNOD.2
+area_name_technod2:
+    .byte $09,$A3,$94,$92,$97,$9D,$9E,$93,$AB,$82
+; area 10: BUILDING
+area_name_building:
+    .byte $08,$91,$A4,$98,$9B,$93
+    .byte $98,$9D,$96
+; area 11: ROOF
+area_name_roof:
+    .byte $04,$A1,$9E,$9E,$95
+; area 12: SPACESHIP
+area_name_spaceship:
+    .byte $09,$A2,$9F,$90,$92,$94,$A2,$97
+    .byte $98,$9F
+; area 13: SPACESHIP2
+area_name_spaceship2:
+    .byte $0A,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F,$82
+; area 14: SPACESHIP3
+area_name_spaceship3:
+    .byte $0A,$A2,$9F
     .byte $90,$92,$94,$A2,$97,$98,$9F,$83
 ; CDL: not read in the traces
 data_13DEA6:
