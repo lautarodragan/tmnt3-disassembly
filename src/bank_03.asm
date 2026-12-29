@@ -406,7 +406,10 @@ walker_41_start:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03C234:
+; types $50-$57 (not seen in the plays): a family with palette $1C and CHR
+; $42-$45 (sub_03DA41), resume entries $12-$17, speed class 2. Type $50,
+; state 1: CHR $42, animation $32; state 2
+enemy_50_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -435,7 +438,8 @@ sub_03C234:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_03C257:
+; state 2: walks; against a coming jump kick, or on the target's row within $50, an attack (animation $33, five times); state 3
+enemy_50_main:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -447,7 +451,7 @@ sub_03C257:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -514,7 +518,7 @@ sub_03C257:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03C2AF:
+enemy_50_attack:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -568,18 +572,18 @@ loc_03C2B9:
 loc_03C2E9:
 ; (not executed in the CDL traces)
     rts
-sub_03C2EA:
+enemy_50_attack_end:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_03CB8E
+    jsr run_wide_attack
 ; (not executed in the CDL traces)
     bcc loc_03C2E9
 ; (not executed in the CDL traces)
     lda #$32
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C2F6:
+enemy_51_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -608,7 +612,7 @@ sub_03C2F6:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_03C319:
+enemy_51_main:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -620,7 +624,7 @@ sub_03C319:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -680,7 +684,7 @@ sub_03C319:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03C36B:
+enemy_51_attack:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -729,18 +733,18 @@ sub_03C36B:
 loc_03C3A0:
 ; (not executed in the CDL traces)
     rts
-sub_03C3A1:
+enemy_51_attack_end:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_03CB8E
+    jsr run_wide_attack
 ; (not executed in the CDL traces)
     bcc loc_03C3A0
 ; (not executed in the CDL traces)
     lda #$37
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C3AD:
+enemy_52_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -767,7 +771,7 @@ sub_03C3AD:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_03C3CE:
+enemy_52_main:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -779,7 +783,7 @@ sub_03C3CE:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs loc_03C428
 ; (not executed in the CDL traces)
@@ -848,7 +852,7 @@ loc_03C41B:
 loc_03C428:
 ; (not executed in the CDL traces)
     rts
-sub_03C429:
+enemy_52_attack:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -894,7 +898,7 @@ sub_03C429:
     lda #$3A
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C45E:
+enemy_52_attack_end:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
@@ -905,9 +909,9 @@ sub_03C45E:
     lda #$3A
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C46A:
+enemy_56_start:
 ; (not executed in the CDL traces)
-    jsr sub_03C3AD
+    jsr enemy_52_start
 ; (not executed in the CDL traces)
     jsr sub_1E9BC7
 ; (not executed in the CDL traces)
@@ -918,7 +922,7 @@ sub_03C46A:
     lda #$24
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_03C47A:
+enemy_56_main:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -937,7 +941,7 @@ loc_03C489:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
     .byte $01,$08,$10
-sub_03C491:
+enemy_56_leave:
 ; (not executed in the CDL traces)
     jsr face_target_player
 ; (not executed in the CDL traces)
@@ -978,14 +982,14 @@ loc_03C4A2:
     lda #$27
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_03C4C2:
+enemy_53_start:
 ; (not executed in the CDL traces)
-    jsr sub_03C3AD
+    jsr enemy_52_start
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_03C4CA:
+enemy_53_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -993,7 +997,7 @@ sub_03C4CA:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs loc_03C51A
 ; (not executed in the CDL traces)
@@ -1056,7 +1060,7 @@ loc_03C50D:
 loc_03C51A:
 ; (not executed in the CDL traces)
     rts
-sub_03C51B:
+enemy_53_attack:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1099,7 +1103,7 @@ sub_03C51B:
 loc_03C548:
 ; (not executed in the CDL traces)
     rts
-sub_03C549:
+enemy_53_attack_end:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
@@ -1110,7 +1114,7 @@ sub_03C549:
     lda #$3A
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C555:
+enemy_54_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1139,7 +1143,7 @@ sub_03C555:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_03C578:
+enemy_54_main:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1151,7 +1155,7 @@ sub_03C578:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs loc_03C5B6
 ; (not executed in the CDL traces)
@@ -1194,18 +1198,18 @@ sub_03C578:
 loc_03C5B6:
 ; (not executed in the CDL traces)
     rts
-sub_03C5B7:
+enemy_54_attack:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_03CB8E
+    jsr run_wide_attack
 ; (not executed in the CDL traces)
     bcc loc_03C5B6
 ; (not executed in the CDL traces)
     lda #$3D
 ; (not executed in the CDL traces)
     jmp loc_03C656
-sub_03C5C3:
+enemy_55_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1234,7 +1238,7 @@ sub_03C5C3:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_03C5E6:
+enemy_55_main:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1246,7 +1250,7 @@ sub_03C5E6:
 ; (not executed in the CDL traces)
     jsr sub_1E9789
 ; (not executed in the CDL traces)
-    jsr sub_03CAF7
+    jsr walk_check_frame_4
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -1275,7 +1279,7 @@ sub_03C5E6:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03C614:
+enemy_55_attack:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -1379,7 +1383,8 @@ loc_03C67E:
 loc_03C684:
 ; (not executed in the CDL traces)
     rts
-sub_03C685:
+; the last state of types $50-$55: resume_enemy once enemy_var_3 runs out
+count_down_then_resume:
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -1632,7 +1637,8 @@ gold_soldier_shot:
     lda #$24
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_03C79D:
+; type $80 (census: play 5; manhole_jumper waits for it), state 1: contact hit kind 6, no body box, animation $1A, thrown (sub_03DC20 1), shadow kept; state 2
+bat_ball_start:
     inc enemy_state,x
     lda #$06
     jsr set_enemy_hit_kind
@@ -1644,7 +1650,8 @@ sub_03C79D:
     lda #$01
     jsr sub_03DC20
     jmp enemy_leave_ground_keep_shadow_z
-sub_03C7B9:
+; state 2: attack box 4; a player's hit bats it back: its X velocity negated, bit 7 of enemy_flags (flying, it hits enemies: check_thrown_enemy_vs_enemies), sound $47; state 3
+bat_ball_fly:
     lda #$04
     jsr set_enemy_attack_box
     lda enemy_hit,x
@@ -1667,7 +1674,7 @@ sub_03C7B9:
     sta enemy_x_vel,x
     lda #$47
     jmp play_sound
-sub_03C7F1:
+bat_ball_batted:
     inc enemy_invuln_timer,x
 loc_03C7F4:
     lda enemy_x_hi,x
@@ -1833,7 +1840,7 @@ ball_rider_42_roll:
 loc_03C8F4:
 ; (not executed in the CDL traces)
     jmp loc_03C88D
-; type $44 (the rider on the ball), state 1: animation 4, thrown off ($11 / $3F, shadow kept), no body box or shadow sprite; state 2
+; type $44 (the rider on the ball), state 1: animation 4, a leap ($11 / $3F, shadow kept), no body box, no shadow sprite; state 2
 ball_rider_44_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2236,7 +2243,8 @@ loc_03CADC:
 ; CDL: read by is_jump_kick_coming
 data_03CAF3:
     .byte $03,$04,$08,$00
-sub_03CAF7:
+; sub_03CB02 (the walk); Z set when the animation is at frame 4
+walk_check_frame_4:
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -2326,7 +2334,8 @@ sub_03CB87:
     lda #$01
 ; (not executed in the CDL traces)
     bne loc_03CB93
-sub_03CB8E:
+; A: an attack box, set at animation frame 2 (timer 7) with attack depth $20 (none off screen); carry set when the animation has ended (end_enemy_attack)
+run_wide_attack:
 ; (not executed in the CDL traces)
     sta ram_0776
 ; (not executed in the CDL traces)

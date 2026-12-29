@@ -6,8 +6,8 @@
     .byte $22
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_01_02_states:
-    .addr sub_02A265
-    .addr sub_02A2D9
+    .addr leaper_start
+    .addr leaper_land
 ; CDL: read by jump_through_zp08_y
 ; handlers of type 3, which any enemy becomes while hurt (take_enemy_damage)
 tbl_enemy_hurt:
@@ -356,54 +356,54 @@ tbl_enemy_46_states:
     .addr sub_03C204
 ; CDL: not read in the traces
 tbl_enemy_50_states:
-    .addr sub_03C234
-    .addr sub_03C257
-    .addr sub_03C2AF
-    .addr sub_03C2EA
-    .addr sub_03C685
+    .addr enemy_50_start
+    .addr enemy_50_main
+    .addr enemy_50_attack
+    .addr enemy_50_attack_end
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_51_states:
-    .addr sub_03C2F6
-    .addr sub_03C319
-    .addr sub_03C36B
-    .addr sub_03C3A1
-    .addr sub_03C685
+    .addr enemy_51_start
+    .addr enemy_51_main
+    .addr enemy_51_attack
+    .addr enemy_51_attack_end
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_52_states:
-    .addr sub_03C3AD
-    .addr sub_03C3CE
-    .addr sub_03C429
-    .addr sub_03C45E
-    .addr sub_03C685
+    .addr enemy_52_start
+    .addr enemy_52_main
+    .addr enemy_52_attack
+    .addr enemy_52_attack_end
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_53_states:
-    .addr sub_03C4C2
-    .addr sub_03C4CA
-    .addr sub_03C51B
-    .addr sub_03C549
-    .addr sub_03C685
+    .addr enemy_53_start
+    .addr enemy_53_main
+    .addr enemy_53_attack
+    .addr enemy_53_attack_end
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_54_states:
-    .addr sub_03C555
-    .addr sub_03C578
-    .addr sub_03C5B7
-    .addr sub_03C685
+    .addr enemy_54_start
+    .addr enemy_54_main
+    .addr enemy_54_attack
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_55_states:
-    .addr sub_03C5C3
-    .addr sub_03C5E6
-    .addr sub_03C614
-    .addr sub_03C685
+    .addr enemy_55_start
+    .addr enemy_55_main
+    .addr enemy_55_attack
+    .addr count_down_then_resume
 ; CDL: not read in the traces
 tbl_enemy_56_57_states:
-    .addr sub_03C46A
-    .addr sub_03C47A
-    .addr sub_03C491
+    .addr enemy_56_start
+    .addr enemy_56_main
+    .addr enemy_56_leave
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_80_states:
-    .addr sub_03C79D
-    .addr sub_03C7B9
-    .addr sub_03C7F1
+    .addr bat_ball_start
+    .addr bat_ball_fly
+    .addr bat_ball_batted
 ; CDL: not read in the traces
 tbl_enemy_81_states:
     .addr sub_03C842
@@ -501,7 +501,8 @@ tbl_enemy_94_states:
 tbl_enemy_95_states:
     .addr sub_03CFEF
     .addr sub_03D003
-sub_02A265:
+; state 1 of types 1 / 2 (type 2: the purple Foot soldier leaping): stopped, a leap by enemy_var_1 (data_02A2C2 ...); state 2
+leaper_start:
     inc enemy_state,x
     jsr clear_enemy_velocity
     lda enemy_var_1,x
@@ -553,7 +554,7 @@ loc_02A2B7:
     jsr far_set_enemy_anim_timed
     jsr lock_enemy_facing
     jmp enemy_leave_ground
-; CDL: read by sub_02A265
+; CDL: read by leaper_start
 data_02A2C2:
     .byte $00,$01,$00,$FF
 loc_02A2C6:
@@ -573,7 +574,8 @@ loc_02A2C6:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp loc_02A2B7
-sub_02A2D9:
+; state 2: when it lands, resume_enemy
+leaper_land:
     jsr check_enemy_landed
     bcc @return
     jsr resume_enemy
