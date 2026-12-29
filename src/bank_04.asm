@@ -216,7 +216,7 @@ loc_04A153:
     sbc enemy_z_hi,x
     sta zp_03
     ora ram_0778
-    beq @call_far_get_bg_collision
+    beq @collision_8
 ; (not executed in the CDL traces)
     lda ram_0778
 ; (not executed in the CDL traces)
@@ -225,7 +225,7 @@ loc_04A153:
     jsr far_get_bg_collision_16
 ; (not executed in the CDL traces)
     jmp loc_04A17C
-@call_far_get_bg_collision:
+@collision_8:
     jsr far_get_bg_collision
 loc_04A17C:
     ror obj_flags+2,x
@@ -278,12 +278,12 @@ loc_04A1A1:
 ; (not executed in the CDL traces)
     ora ram_0778
 ; (not executed in the CDL traces)
-    beq @call_far_get_bg_collision
+    beq @collision_8
 ; (not executed in the CDL traces)
     jsr far_get_bg_collision_16
 ; (not executed in the CDL traces)
     jmp @check_bg_collision
-@call_far_get_bg_collision:
+@collision_8:
 ; (not executed in the CDL traces)
     jsr far_get_bg_collision
 @check_bg_collision:
@@ -350,7 +350,7 @@ loc_04A214:
 ; (not executed in the CDL traces)
     ora ram_0778
 ; (not executed in the CDL traces)
-    beq @call_far_get_bg_collision
+    beq @collision_8
 ; (not executed in the CDL traces)
     lda ram_0778
 ; (not executed in the CDL traces)
@@ -359,7 +359,7 @@ loc_04A214:
     jsr far_get_bg_collision_16
 ; (not executed in the CDL traces)
     jmp loc_04A23F
-@call_far_get_bg_collision:
+@collision_8:
 ; (not executed in the CDL traces)
     jsr far_get_bg_collision
 loc_04A23F:
@@ -893,12 +893,12 @@ award_boss_points:
 ; (not executed in the CDL traces)
     cmp #$0C
 ; (not executed in the CDL traces)
-    beq @call_add_score_high
+    beq @high_score_points
 ; (not executed in the CDL traces)
     jsr add_score
 ; (not executed in the CDL traces)
     jmp loc_04A613
-@call_add_score_high:
+@high_score_points:
 ; (not executed in the CDL traces)
     jsr add_score_high
 loc_04A613:
@@ -1262,10 +1262,10 @@ rocksteady_main:
 ; (not executed in the CDL traces)
     cpy #$20
 ; (not executed in the CDL traces)
-    bcs @call_set_enemy_speed_class
+    bcs @set_speed
 ; (not executed in the CDL traces)
     lda #$04
-@call_set_enemy_speed_class:
+@set_speed:
 ; (not executed in the CDL traces)
     jsr set_enemy_speed_class
 ; (not executed in the CDL traces)
@@ -1445,7 +1445,7 @@ rocksteady_shoot:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -1495,7 +1495,7 @@ rocksteady_shoot:
     lda #$12
 ; (not executed in the CDL traces)
     jmp far_spawn_aux_from_enemy_on_screen
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -2309,13 +2309,13 @@ groundchuck_smash:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$17
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$5A
 ; (not executed in the CDL traces)
@@ -2352,7 +2352,7 @@ groundchuck_smash:
     lda #$52
 ; (not executed in the CDL traces)
     jmp play_sound
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -2584,7 +2584,7 @@ loc_04AD68:
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
-    bmi @call_boss_attack_off
+    bmi @attack_off
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -2598,7 +2598,7 @@ loc_04AD68:
 @return:
 ; (not executed in the CDL traces)
     rts
-@call_boss_attack_off:
+@attack_off:
 ; (not executed in the CDL traces)
     jsr boss_attack_off
 ; (not executed in the CDL traces)
@@ -3773,7 +3773,7 @@ bebop_attack:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$62
 ; (not executed in the CDL traces)
@@ -3788,7 +3788,7 @@ bebop_attack:
     ora #$08
 ; (not executed in the CDL traces)
     jsr set_boss_attack_box
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -5670,13 +5670,13 @@ rahzer_shoot:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$0F
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$E8
 ; (not executed in the CDL traces)
@@ -5693,7 +5693,7 @@ rahzer_shoot:
     jsr far_spawn_aux_from_enemy_on_screen
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)

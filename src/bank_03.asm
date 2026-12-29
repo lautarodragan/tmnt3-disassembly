@@ -137,12 +137,12 @@ high_jumper_39_rise:
 high_jumper_39_fall:
     lda obj_y+2,x
     cmp #$7F
-    bcs @call_check_enemy_landed
+    bcs @wait_landing
     asl enemy_flags_4,x
     lsr enemy_flags_4,x
     lda #$00
     sta obj_flags+18,x
-@call_check_enemy_landed:
+@wait_landing:
     jsr check_enemy_landed
     bcc loc_03C0A2
     jmp loc_02BBC7
@@ -531,7 +531,7 @@ loc_03C2B9:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -556,7 +556,7 @@ loc_03C2B9:
     lda #$0A
 ; (not executed in the CDL traces)
     jmp far_spawn_aux_from_enemy_on_screen
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -688,7 +688,7 @@ enemy_51_attack:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -717,7 +717,7 @@ enemy_51_attack:
     lda #$29
 ; (not executed in the CDL traces)
     jmp play_sound
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -856,7 +856,7 @@ enemy_52_attack:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -885,7 +885,7 @@ enemy_52_attack:
     lda #$27
 ; (not executed in the CDL traces)
     jmp play_sound
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1068,7 +1068,7 @@ enemy_53_attack:
 ; (not executed in the CDL traces)
     jsr is_enemy_anim_at
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$E0
 ; (not executed in the CDL traces)
@@ -1087,7 +1087,7 @@ enemy_53_attack:
     lda #$27
 ; (not executed in the CDL traces)
     jmp play_sound
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1326,10 +1326,10 @@ loc_03C62E:
 ; (not executed in the CDL traces)
     ora enemy_y_hi,x
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1740,10 +1740,10 @@ black_ball_bounce:
     sec
     sbc obj_z+18,x
     cmp #$10
-    bcs @call_check_enemy_landed
+    bcs @wait_landing
     lda #$0A
     jsr set_enemy_attack_box
-@call_check_enemy_landed:
+@wait_landing:
     jsr check_enemy_landed
     bcc loc_03C88D
     lda #$16
@@ -2324,15 +2324,15 @@ run_enemy_attack:
     sta ram_0776
     lda #$02
     cmp enemy_anim_frame,x
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
     lda ram_0776
     jsr set_enemy_attack_box
     lda enemy_x_hi,x
     ora enemy_y_hi,x
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
-@call_check_enemy_anim_ended:
+@wait_anim:
     jsr check_enemy_anim_ended
     beq loc_03CB57
     jsr end_enemy_attack
@@ -2356,7 +2356,7 @@ loc_03CB93:
 ; (not executed in the CDL traces)
     jsr is_enemy_anim_at
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda ram_0776
 ; (not executed in the CDL traces)
@@ -2370,10 +2370,10 @@ loc_03CB93:
 ; (not executed in the CDL traces)
     ora enemy_y_hi,x
 ; (not executed in the CDL traces)
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -2729,10 +2729,10 @@ sub_03CD3C:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bcc @call_check_enemy_anim_ended
+    bcc @wait_anim
 ; (not executed in the CDL traces)
     dec obj_y+2,x
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -2862,10 +2862,10 @@ sub_03CDC8:
 ; (not executed in the CDL traces)
     cmp #$20
 ; (not executed in the CDL traces)
-    bcc @call_check_enemy_landed
+    bcc @wait_landing
 ; (not executed in the CDL traces)
     and #$18
-    bne @call_check_enemy_landed
+    bne @wait_landing
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2878,7 +2878,7 @@ sub_03CDC8:
     lda #$91
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
-@call_check_enemy_landed:
+@wait_landing:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -3601,12 +3601,12 @@ loc_03D22C:
     sbc enemy_z_hi,x
     sta zp_03
     ora ram_0778
-    beq @call_far_get_bg_collision
+    beq @collision_8
     lda ram_0778
     sta zp_01
     jsr far_get_bg_collision_16
     jmp loc_03D255
-@call_far_get_bg_collision:
+@collision_8:
     jsr far_get_bg_collision
 loc_03D255:
     ror obj_flags+2,x
@@ -3690,12 +3690,12 @@ loc_03D2CE:
     sbc enemy_z_hi,x
     sta zp_03
     ora ram_0778
-    beq @call_far_get_bg_collision
+    beq @collision_8
 ; (not executed in the CDL traces)
     jsr far_get_bg_collision_16
 ; (not executed in the CDL traces)
     jmp @check_bg_collision
-@call_far_get_bg_collision:
+@collision_8:
     jsr far_get_bg_collision
 @check_bg_collision:
     lda bg_collision
@@ -3752,12 +3752,12 @@ loc_03D357:
     sbc #$00
     sta zp_03
     ora ram_0778
-    beq @call_far_get_bg_collision
+    beq @collision_8
     lda ram_0778
     sta zp_01
     jsr far_get_bg_collision_16
     jmp loc_03D382
-@call_far_get_bg_collision:
+@collision_8:
     jsr far_get_bg_collision
 loc_03D382:
     ror obj_flags+2,x

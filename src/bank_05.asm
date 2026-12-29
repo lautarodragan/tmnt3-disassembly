@@ -610,7 +610,7 @@ super_shredder_change:
 ; (not executed in the CDL traces)
     jsr super_shredder_flash
 ; (not executed in the CDL traces)
-    bcc @call_check_enemy_anim_ended
+    bcc @wait_anim
 ; (not executed in the CDL traces)
     dec enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -619,7 +619,7 @@ super_shredder_change:
     beq @next_state
 ; (not executed in the CDL traces)
     jsr set_super_shredder_change_delay
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -3296,7 +3296,7 @@ krang_dive_attack:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$50
 ; (not executed in the CDL traces)
@@ -3310,12 +3310,12 @@ krang_dive_attack:
 ; (not executed in the CDL traces)
     cmp #$17
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$64
 ; (not executed in the CDL traces)
     jsr play_sound
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -6454,7 +6454,7 @@ leatherhead_grab:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
-    beq @call_clear_enemy_attack_box
+    beq @attack_off
 ; (not executed in the CDL traces)
     and #$07
 ; (not executed in the CDL traces)
@@ -6463,7 +6463,7 @@ leatherhead_grab:
     jsr face_target_player
 ; (not executed in the CDL traces)
     jmp boss_approach_target
-@call_clear_enemy_attack_box:
+@attack_off:
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)

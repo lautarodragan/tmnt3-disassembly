@@ -693,18 +693,18 @@ loc_02A371:
 sub_02A391:
     lda enemy_flags_2,x
     and #$40
-    beq @call_check_enemy_landed
+    beq @wait_landing
 ; (not executed in the CDL traces)
     lda enemy_z_hi,x
 ; (not executed in the CDL traces)
-    bpl @call_check_enemy_landed
+    bpl @wait_landing
 ; (not executed in the CDL traces)
     lda obj_z+2,x
 ; (not executed in the CDL traces)
     bpl @next_state
 ; (not executed in the CDL traces)
     rts
-@call_check_enemy_landed:
+@wait_landing:
     jsr check_enemy_landed
     bcs loc_02A371
     rts
@@ -1079,12 +1079,12 @@ sub_02A639:
     inc enemy_invuln_timer,x
     lda enemy_flags_2,x
     and #$40
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
     lda enemy_z_hi,x
-    bpl @call_check_enemy_anim_ended
+    bpl @wait_anim
     lda obj_z+2,x
     bpl @to_far_remove_defeated_en
-@call_check_enemy_anim_ended:
+@wait_anim:
     jsr check_enemy_anim_ended
     beq loc_02A655
 @to_far_remove_defeated_en:
@@ -1381,11 +1381,11 @@ brawler_think:
     and #$03
     bne loc_02A877
     lda enemy_attack_box,x
-    bmi @call_clear_enemy_attack_box
+    bmi @attack_off
     lda enemy_flags_3,x
     bpl @call_get_target_dy
     jmp brawler_grab
-@call_clear_enemy_attack_box:
+@attack_off:
     jsr clear_enemy_attack_box
     jsr enemy_walk_step
     bcs loc_02A893
@@ -1911,12 +1911,12 @@ star_thrower_main:
     lda #$03
     jsr set_enemy_target_distance
     lda enemy_attack_box,x
-    bmi @call_clear_enemy_attack_box
+    bmi @attack_off
 ; (not executed in the CDL traces)
     lda enemy_flags_3,x
 ; (not executed in the CDL traces)
     bmi loc_02AC08
-@call_clear_enemy_attack_box:
+@attack_off:
     jsr clear_enemy_attack_box
     jsr enemy_walk_step
     bcs loc_02AC05
@@ -1992,7 +1992,7 @@ star_thrower_align:
 ; state 4: a star (aux type 2) at animation frame 3 of each loop, enemy_var_3 of them; then resume_enemy
 star_thrower_throw:
     lda enemy_var_3,x
-    beq @call_check_enemy_anim_ended
+    beq @wait_anim
     lda #$03
     ldy #$04
     jsr is_enemy_anim_at
@@ -2005,7 +2005,7 @@ star_thrower_throw:
     ldy #$24
     lda #$02
     jmp far_spawn_aux_from_enemy_on_screen
-@call_check_enemy_anim_ended:
+@wait_anim:
     jsr check_enemy_anim_ended
     beq loc_02AC54
     jsr unlock_enemy_facing
@@ -2148,7 +2148,7 @@ boomerang_thrower_throw:
 ; (not executed in the CDL traces)
     jsr is_enemy_anim_at
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$F4
 ; (not executed in the CDL traces)
@@ -2163,7 +2163,7 @@ boomerang_thrower_throw:
     lda #$03
 ; (not executed in the CDL traces)
     jsr far_spawn_aux_from_enemy_on_screen
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -2706,12 +2706,12 @@ manhole_jumper_leap:
     lda #$03
     jsr set_enemy_attack_box
     lda enemy_hit,x
-    beq @call_check_enemy_landed
+    beq @wait_landing
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp loc_02AFEA
-@call_check_enemy_landed:
+@wait_landing:
     jsr check_enemy_landed
     bcc loc_02AFD4
     inc enemy_state,x
@@ -2820,12 +2820,12 @@ soldier_0E_main:
 ; (not executed in the CDL traces)
     lda enemy_attack_box,x
 ; (not executed in the CDL traces)
-    bmi @call_clear_enemy_attack_box
+    bmi @attack_off
 ; (not executed in the CDL traces)
     lda enemy_flags_3,x
 ; (not executed in the CDL traces)
     bmi loc_02B0C6
-@call_clear_enemy_attack_box:
+@attack_off:
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)
@@ -3391,7 +3391,7 @@ loc_02B2E3:
 ; (not executed in the CDL traces)
     jsr is_enemy_anim_at
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_anim_ended
+    bne @wait_anim
 ; (not executed in the CDL traces)
     lda #$F4
 ; (not executed in the CDL traces)
@@ -3406,7 +3406,7 @@ loc_02B2E3:
     lda #$22
 ; (not executed in the CDL traces)
     jsr far_spawn_aux_from_enemy_on_screen
-@call_check_enemy_anim_ended:
+@wait_anim:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4708,12 +4708,12 @@ jumper_22_fall:
 ; (not executed in the CDL traces)
     lda enemy_z_vel,x
 ; (not executed in the CDL traces)
-    bpl @call_check_enemy_landed
+    bpl @wait_landing
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
     jsr set_enemy_attack_box
-@call_check_enemy_landed:
+@wait_landing:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -5145,14 +5145,14 @@ leap_attack_2C_leap:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
-    bne @call_check_enemy_landed
+    bne @wait_landing
 ; (not executed in the CDL traces)
     asl enemy_flags_4,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     ror enemy_flags_4,x
-@call_check_enemy_landed:
+@wait_landing:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
