@@ -65,6 +65,7 @@ dpcm_sample_b9:
     .byte $00,$00,$04,$20,$92,$52,$A5,$AA,$6A,$B5,$B5,$00,$00,$00,$00,$00
 ; CDL: DMC sample data
     .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
+; LAYOUT: sample $B9 is 65 bytes long ($4013 = 4): its last byte is this one's first
 dpcm_sample_ba:
     .byte $AA,$A6,$AA,$6A,$A9,$AA,$AA,$AA,$2A,$2B,$D3,$AA,$AA,$AC,$2A,$AB
     .byte $AA,$AA,$6A,$55,$B2,$95,$D2,$6A,$95,$B4,$AA,$AA,$52,$9B,$E8,$89
@@ -3052,7 +3053,7 @@ update_stage:
     jsr update_hit_sparks
     jsr far_check_object_hits
     jsr far_update_hud
-    lda #$2C
+    lda #PAIR_NUMBER(animate_bg_palettes)
     jsr map_bank_pair
     jsr animate_bg_palettes
     jsr animate_bg_chr
@@ -3111,7 +3112,7 @@ sub_1FFB06:
 ; (not executed in the CDL traces)
     bcs @exit_area
 ; (not executed in the CDL traces)
-    lda #$28
+    lda #BANK_NUMBER(update_area_exit)
 ; (not executed in the CDL traces)
     jsr map_bank_a000_and_0f
 ; (not executed in the CDL traces)
@@ -3655,7 +3656,7 @@ update_stage_objects:
     sta stage_pos_y+1
 @objects:
     jsr far_spawn_stage_objects
-    lda #$20
+    lda #PAIR_NUMBER(update_enemies)
     jsr map_bank_pair
     jsr update_enemies
     jmp far_update_aux_objects

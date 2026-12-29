@@ -13,6 +13,8 @@ Findings, each (kind, path, line, text):
     abs-number    an operand written as a number that is a ROM address
                   ($8000-$FFFF), but the mapper registers
     data-number   .addr / .word with a number >= $8000
+    bank-literal  a bank number written as a number before map_bank_pair,
+                  push_bank_pair, map_bank_a000 ... (BANK_NUMBER / PAIR_NUMBER)
     table-number  a table read as pointers (lda T,r / sta P, lda U,r /
                   sta P+1 ... then (P),y or jmp (P); or pushed for an rts)
                   that holds bytes written as numbers
@@ -35,7 +37,9 @@ import srcmap  # noqa: E402
 
 NUM_MARK = "[num]"
 UNREACHED = "[unreached]"     # code no label or pointer reaches, left as bytes (checked)
-ERRORS = {"imm-pointer", "abs-number", "data-number", "table-number"}
+ERRORS = {"imm-pointer", "abs-number", "data-number", "table-number", "bank-literal"}
+BANK_CALLS = re.compile(r"^(jsr|jmp|bne|beq)\s+(map_bank_pair|push_bank_pair|map_bank_a000|push_bank_a000"
+                        r"|map_bank_a000_and_0f)\b")
 LABEL_RE = re.compile(r"^(@?[A-Za-z_][A-Za-z0-9_]*):")
 MMC3_REGS = {0x8000, 0x8001, 0xA000, 0xA001, 0xC000, 0xC001, 0xE000, 0xE001}
 WINDOW = 8
@@ -140,7 +144,26 @@ def scan(src):
     findings += scan_word_runs(src)
     findings += scan_read_past(src)
     findings += scan_code_bytes(src)
+    findings += scan_bank_literals(src)
     return findings
+
+
+def scan_bank_literals(src):
+    """A bank number ($20 + bank) written as a number right before a call
+    that maps it: BANK_NUMBER(label) / PAIR_NUMBER(label) instead."""
+    out = []
+    for path, lines in src.files.items():
+        stmts = [ln for ln in lines if ln.code and not ln.code.startswith(".") or ln.label]
+        for k, ln in enumerate(stmts):
+            if ln.label or not re.match(r"^lda\s+#\$(2[0-9A-F]|3[0-9A-D])$", ln.code) or ln.marked:
+                continue
+            for nxt in stmts[k + 1:k + 3]:
+                if nxt.label:
+                    break
+                if BANK_CALLS.match(nxt.code):
+                    out.append(("bank-literal", path, ln.no, "%s / %s" % (ln.code, nxt.code)))
+                    break
+    return out
 
 
 def scan_code_bytes(src):
@@ -205,7 +228,7 @@ def has_layout(src, path, label):
 def read_past(src, cdl_path=None):
     """From the CDL traces: for every instruction that reads ROM data with an
     absolute (indexed) operand, the data labels whose blocks it read.
-    Returns {reader line (path, no): (base address, bank, [labels read], text)}."""
+    Returns {(reader path, line, bank read): [base address, bank, {labels read}, label at base]}."""
     import bisect
     import cdl as cdlmod
     path = cdl_path or os.path.join(srcmap.ROOT, "cdl", "tmnt3.cdl")
@@ -246,7 +269,7 @@ def read_past(src, cdl_path=None):
         rl = src.m.line_at(rb << 16 | (srcmap.HOME[rb] + (ro & 0x1FFF)))
         if not rl:
             continue
-        key = (rl[0], rl[1])
+        key = (rl[0], rl[1], b)
         lb = label_before(b, addr)
         ent = out.setdefault(key, [base, b, set(), label_before(b, base)])
         if lb:
@@ -265,7 +288,7 @@ def scan_read_past(src, cdl_path=None):
         for ln in lines:
             if ln.label and not ln.label.startswith("@"):
                 label_path[ln.label] = (p, ln.no)
-    for (rp, rno), (base, b, blocks, lbase) in sorted(read_past(src, cdl_path).items()):
+    for (rp, rno, _b), (base, b, blocks, lbase) in sorted(read_past(src, cdl_path).items()):
         blocks = sorted(blocks)
         others = [x for x in blocks if x != lbase]
         if not others:

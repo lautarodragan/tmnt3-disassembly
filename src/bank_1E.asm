@@ -75,7 +75,7 @@ update_title_menu:
     sta option_menu
     jmp next_game_mode
 @menu:
-    lda #$2C
+    lda #BANK_NUMBER(check_title_codes)
     jsr map_bank_a000
     jsr check_title_codes
     lda p1_buttons_new
@@ -141,7 +141,7 @@ loc_1E80B4:
     sty option_code_entered
 loc_1E80C6:
     jsr stop_all_sounds
-    lda #$2C
+    lda #BANK_NUMBER(bank_number_0C)
     jsr map_bank_a000_and_0f
     lda #$BB
     jmp play_sound
@@ -192,7 +192,7 @@ data_1E80FB:
 data_1E80FE:
     .byte $01,$01,$00,$00,$01,$02
 sub_1E8104:
-    lda #$2C
+    lda #BANK_NUMBER(loc_0CA101)
     jsr map_bank_a000
     jmp loc_0CA101
 ; title step 5: the VRAM tamper check (check_tamper_vram), game_mode 4, and
@@ -1064,7 +1064,7 @@ sub_1E858D:
 ; draw_text with bank $0C at $A000 mapped
 far_draw_text:
     pha
-    lda #$2C
+    lda #BANK_NUMBER(draw_text)
     jsr push_bank_a000
     pla
     jsr draw_text
@@ -1243,84 +1243,84 @@ far_update_map_drawing:
     jmp pop_bank_pair
 ; push_bank_pair with A = $20 (banks 0/1; MMC3 uses the low 5 bits)
 push_bank_pair_00:
-    lda #$20
+    lda #PAIR_NUMBER(bank_number_00)
     bne push_bank_pair
 ; push_bank_pair with banks 2/3
 push_bank_pair_02:
-    lda #$22
+    lda #PAIR_NUMBER(bank_number_02)
     bne push_bank_pair
 ; push_bank_pair with banks 4/5
 push_bank_pair_04:
-    lda #$24
+    lda #PAIR_NUMBER(bank_number_04)
     bne push_bank_pair
 ; push_bank_pair with banks 6/7
 push_bank_pair_06:
-    lda #$26
+    lda #PAIR_NUMBER(bank_number_06)
     bne push_bank_pair
 ; push_bank_pair with banks 8/9
 push_bank_pair_08:
 ; (not executed in the CDL traces)
-    lda #$28
+    lda #PAIR_NUMBER(bank_number_08)
 ; (not executed in the CDL traces)
     bne push_bank_pair
 ; push_bank_pair with banks $0A/$0B
 push_bank_pair_0A:
-    lda #$2A
+    lda #PAIR_NUMBER(bank_number_0A)
     bne push_bank_pair
 ; push_bank_pair with banks $0C/$0D
 push_bank_pair_0C:
-    lda #$2C
+    lda #PAIR_NUMBER(bank_number_0C)
     bne push_bank_pair
 ; push_bank_pair with banks $0E/$0F
 push_bank_pair_0E:
-    lda #$2E
+    lda #PAIR_NUMBER(bank_number_0E)
     bne push_bank_pair
 ; push_bank_pair with banks $10/$11, $12/$13 (nothing calls them)
-    lda #$30
+    lda #PAIR_NUMBER(bank_number_10)
     bne push_bank_pair
-    lda #$32
+    lda #PAIR_NUMBER(bank_number_12)
     bne push_bank_pair
 ; push_bank_pair with banks $14/$15
 push_bank_pair_14:
 ; (not executed in the CDL traces)
-    lda #$34
+    lda #PAIR_NUMBER(bank_number_14)
 ; (not executed in the CDL traces)
     bne push_bank_pair
 ; push_bank_pair with banks $16/$17 (nothing calls it)
-    lda #$36
+    lda #PAIR_NUMBER(bank_number_16)
     bne push_bank_pair
 ; push_bank_pair with banks $18/$19
 push_bank_pair_18:
-    lda #$38
+    lda #PAIR_NUMBER(bank_number_18)
     bne push_bank_pair
 ; push_bank_pair with banks $1A/$1B, $1C/$1D (nothing calls them)
-    lda #$3A
+    lda #PAIR_NUMBER(bank_number_1A)
     bne push_bank_pair
-    lda #$3C
+    lda #PAIR_NUMBER(bank_number_1C)
     bne push_bank_pair
 ; map_bank_pair with banks 6/7
 map_bank_pair_06:
-    lda #$26
+    lda #PAIR_NUMBER(bank_number_06)
     bne map_bank_pair
 ; map_bank_pair with banks 8/9
 map_bank_pair_08:
-    lda #$28
+    lda #PAIR_NUMBER(bank_number_08)
     bne map_bank_pair
 ; map_bank_pair with banks $0A/$0B
 map_bank_pair_0A:
-    lda #$2A
+    lda #PAIR_NUMBER(bank_number_0A)
     bne map_bank_pair
 ; map_bank_pair with banks $0C/$0D
 map_bank_pair_0C:
-    lda #$2C
+    lda #PAIR_NUMBER(bank_number_0C)
     bne map_bank_pair
 ; map_bank_pair with banks $12/$13
 map_bank_pair_12:
-    lda #$32
+    lda #PAIR_NUMBER(bank_number_12)
     bne map_bank_pair
 ; map_bank_pair with banks $14/$15
 map_bank_pair_14:
-    lda #$34
+    lda #PAIR_NUMBER(bank_number_14)
     bne map_bank_pair
 ; push the bank mapped at $A000 on bank_stack, then map_bank_pair.
 push_bank_pair:
@@ -1391,7 +1391,7 @@ map_bank_a000_and_0f:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     ldy #$46
-    lda #$2F
+    lda #BANK_NUMBER(dpcm_sample_bb)
     sty bank_select_copy
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
@@ -2979,52 +2979,52 @@ ptrs_area_maps:
 ; areas 0, 15
 map_header_area0:
     .addr map_screens_area0, map_blocks_area0, map_block_attrs_area0, map_tile_collision_area0
-    .byte $0B,$02,$38,$00
+    .byte $0B,$02,PAIR_NUMBER(map_screens_area0),$00
 map_header_area1:
     .addr map_screens_area1, map_blocks_area1, map_block_attrs_area1, map_tile_collision_area1
-    .byte $01,$01,$38,$81
+    .byte $01,$01,PAIR_NUMBER(map_screens_area1),$81
 map_header_area2:
     .addr map_screens_area2, map_blocks_area2, map_block_attrs_area2, map_tile_collision_area2
-    .byte $05,$00,$38,$01
+    .byte $05,$00,PAIR_NUMBER(map_screens_area2),$01
 map_header_area3:
     .addr map_screens_area3, map_blocks_area3, map_block_attrs_area3, map_tile_collision_area3
-    .byte $0E,$00,$36,$01
+    .byte $0E,$00,PAIR_NUMBER(map_screens_area3),$01
 map_header_area4:
     .addr map_screens_area4, map_blocks_area4, map_block_attrs_area4, map_tile_collision_area4
-    .byte $0C,$03,$34,$01
+    .byte $0C,$03,PAIR_NUMBER(map_screens_area4),$01
 map_header_area5:
     .addr map_screens_area5, map_blocks_area5, map_block_attrs_area5, map_tile_collision_area5
-    .byte $02,$00,$34,$01
+    .byte $02,$00,PAIR_NUMBER(map_screens_area5),$01
 map_header_area6:
     .addr map_screens_area6, map_blocks_area6, map_block_attrs_area6, map_tile_collision_area6
-    .byte $09,$02,$36,$00
+    .byte $09,$02,PAIR_NUMBER(map_screens_area6),$00
 map_header_area7:
     .addr map_screens_area7, map_blocks_area6, map_block_attrs_area6, map_tile_collision_area6
-    .byte $01,$00,$36,$01
+    .byte $01,$00,PAIR_NUMBER(map_screens_area7),$01
 map_header_area8:
     .addr map_screens_area8, map_blocks_area8, map_block_attrs_area8, map_tile_collision_area8
-    .byte $0E,$00,$38,$00
+    .byte $0E,$00,PAIR_NUMBER(map_screens_area8),$00
 map_header_area9:
     .addr map_screens_area9, map_blocks_area9, map_block_attrs_area9, map_tile_collision_area9
-    .byte $00,$00,$36,$00
+    .byte $00,$00,PAIR_NUMBER(map_screens_area9),$00
 map_header_area10:
     .addr map_screens_area10, map_blocks_area10, map_block_attrs_area10, map_tile_collision_area10
-    .byte $00,$00,$38,$01
+    .byte $00,$00,PAIR_NUMBER(map_screens_area10),$01
 map_header_area11:
     .addr map_screens_area11, map_blocks_area11, map_block_attrs_area11, map_tile_collision_area11
-    .byte $09,$02,$36,$01
+    .byte $09,$02,PAIR_NUMBER(map_screens_area11),$01
 map_header_area12:
     .addr map_screens_area12, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area12
-    .byte $06,$01,$34,$00
+    .byte $06,$01,PAIR_NUMBER(map_screens_area12),$00
 map_header_area13:
     .addr map_screens_area12, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area13
-    .byte $06,$01,$34,$00
+    .byte $06,$01,PAIR_NUMBER(map_screens_area12),$00
 map_header_area14:
     .addr map_screens_area14, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area14
-    .byte $00,$00,$34,$00
+    .byte $00,$00,PAIR_NUMBER(map_screens_area14),$00
 map_header_area16:
     .addr map_screens_area16, map_blocks_area16, map_block_attrs_area16, map_tile_collision_area16
-    .byte $00,$0F,$2C,$00
+    .byte $00,$0F,PAIR_NUMBER(map_screens_area16),$00
 ; the 8 bytes from chr_bank_0000 (R0-R5 and the bytes between) from
 ; chr_bank_sets[A] (only set 0 exists)
 load_chr_bank_set:
@@ -3328,10 +3328,38 @@ ptrs_vram_screens:
 ; CDL: read by draw_vram_screen
 ; bank pair of each compressed screen (draw_vram_screen)
 vram_screen_banks:
-    .byte $36,$36,$36,$2E,$36,$36,$2E,$2E,$36,$36,$36,$36,$36,$36,$36,$36
-    .byte $38,$38,$38,$38,$38,$38,$38,$36,$36,$2E,$36,$2E,$36,$2E
+    .byte PAIR_NUMBER(vram_screen_00)
+    .byte PAIR_NUMBER(vram_screen_01)
+    .byte PAIR_NUMBER(vram_screen_02)
+    .byte PAIR_NUMBER(vram_screen_03)
+    .byte PAIR_NUMBER(vram_screen_04)
+    .byte PAIR_NUMBER(vram_screen_05)
+    .byte PAIR_NUMBER(vram_screen_06)
+    .byte PAIR_NUMBER(vram_screen_07)
+    .byte PAIR_NUMBER(vram_screen_08)
+    .byte PAIR_NUMBER(vram_screen_09)
+    .byte PAIR_NUMBER(vram_screen_10)
+    .byte PAIR_NUMBER(vram_screen_09)
+    .byte PAIR_NUMBER(vram_screen_12)
+    .byte PAIR_NUMBER(vram_screen_13)
+    .byte PAIR_NUMBER(vram_screen_14)
+    .byte PAIR_NUMBER(vram_screen_15)
+    .byte PAIR_NUMBER(vram_screen_16)
+    .byte PAIR_NUMBER(vram_screen_17)
+    .byte PAIR_NUMBER(vram_screen_18)
+    .byte PAIR_NUMBER(vram_screen_19)
+    .byte PAIR_NUMBER(vram_screen_20)
+    .byte PAIR_NUMBER(vram_screen_21)
+    .byte PAIR_NUMBER(vram_screen_22)
+    .byte PAIR_NUMBER(vram_screen_23)
+    .byte PAIR_NUMBER(vram_screen_24)
+    .byte PAIR_NUMBER(vram_screen_25)
+    .byte PAIR_NUMBER(vram_screen_26)
+    .byte PAIR_NUMBER(vram_screen_27)
+    .byte PAIR_NUMBER(vram_screen_28)
+    .byte PAIR_NUMBER(vram_screen_29)
 loc_1E92F8:
-    lda #$2C
+    lda #BANK_NUMBER(loc_0CAF4C)
     jsr map_bank_a000
     jmp loc_0CAF4C
 ; build oam_buffer from the object slots: slots 26-29, then slots 0-15 in
@@ -3567,7 +3595,7 @@ draw_player2_metasprite:
     asl a
     tax
     php
-    lda #$30
+    lda #PAIR_NUMBER(bank_number_10)
     jsr map_bank_pair
     plp
     bcs @high_ids
@@ -3824,7 +3852,7 @@ draw_metasprite:
 @set_0:
     lda zp_5D
     bne @set_0_a000
-    lda #$30
+    lda #PAIR_NUMBER(bank_number_10)
     jsr map_bank_pair
 @set_0_tables:
     plp
@@ -3842,13 +3870,13 @@ draw_metasprite:
     jmp @draw
 @set_0_a000:
 ; (not executed in the CDL traces)
-    lda #$30
+    lda #BANK_NUMBER(bank_number_10)
 ; (not executed in the CDL traces)
     jsr map_bank_a000
 ; (not executed in the CDL traces)
     bne @set_0_tables
 @set_1:
-    lda #$30
+    lda #PAIR_NUMBER(bank_number_10)
     jsr map_bank_pair
     plp
     bcs @set_1_high
@@ -3864,7 +3892,7 @@ draw_metasprite:
     sta zp_11
     jmp @draw
 @set_2:
-    lda #$32
+    lda #PAIR_NUMBER(bank_number_12)
     jsr map_bank_pair
     plp
     bcs @set_2_high
@@ -3880,7 +3908,7 @@ draw_metasprite:
     sta zp_11
     jmp @draw
 @set_3:
-    lda #$32
+    lda #PAIR_NUMBER(bank_number_12)
     jsr map_bank_pair
     plp
     bcs @set_3_high

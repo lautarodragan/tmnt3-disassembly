@@ -39,6 +39,10 @@ unit without free space can be shifted by ROTATE: a routine at its end
 (reached only through its label, after an rts/jmp) is moved to the
 insertion point, which shifts everything between by its size.
 
+SPEC: "default", "alt" (another assignment), "max" (each unit by as much as
+its free space allows, up to 256 bytes), a number for every bank, or
+"BB=N,BB=N" (others 0); --banks limits the shift to some banks.
+
   * --labels P: also one byte before a fraction P of the data labels (a label
     whose next statement is data, after a .byte line), chosen with --seed,
     within each unit's free space.  This moves data blocks relative to each
@@ -55,7 +59,12 @@ comment lines or are appended to .byte lines).
     python3 tools/shift.py scan [--list]
 
 lists references that are still hardcoded numbers in the source, in the
-forms SCAN_DOC (below) names; exit status 1 if there are any.
+forms tools/refscan.py describes; exit status 1 if there are any. --list
+also prints the candidates to check (lines marked [num] or [unreached],
+labels with a LAYOUT: comment are the checked ones).
+
+Both builds get -D VERIFY (see tools/shift_check.py): OUT/base/tmnt3.nes is
+the unshifted twin the emulator check compares with.
 """
 import argparse
 import os
@@ -80,8 +89,12 @@ DEFAULT_AMOUNTS = {
     0x10: 7, 0x11: 1, 0x12: 10, 0x13: 6, 0x14: 2, 0x15: 11, 0x16: 12, 0x17: 4,
     0x18: 3, 0x19: 1, 0x1A: 6, 0x1B: 9, 0x1C: 13, 0x1D: 5, 0x1E: 14, 0x1F: 8,
 }
-ALT_AMOUNTS = {b: (n * 7 + 3) % 14 + 1 for b, n in DEFAULT_AMOUNTS.items()}
-ALT_AMOUNTS.update({0x04: 0, 0x05: 0, 0x18: 2, 0x19: 2, 0x12: 13, 0x13: 9})
+ALT_AMOUNTS = {
+    0x00: 12, 0x01: 2, 0x02: 6, 0x03: 13, 0x04: 0, 0x05: 0, 0x06: 9, 0x07: 3,
+    0x08: 5, 0x09: 11, 0x0A: 14, 0x0B: 1, 0x0C: 10, 0x0D: 7, 0x0E: 13, 0x0F: 4,
+    0x10: 2, 0x11: 9, 0x12: 13, 0x13: 9, 0x14: 8, 0x15: 3, 0x16: 1, 0x17: 11,
+    0x18: 2, 0x19: 2, 0x1A: 12, 0x1B: 7, 0x1C: 3, 0x1D: 10, 0x1E: 6, 0x1F: 1,
+}
 
 # Free space: (bank, start, end) in the normal build's layout (end
 # exclusive), bytes nothing reads.  Evidence: never read in the CDL traces
@@ -349,7 +362,18 @@ def cmd_build(args):
     base = srcmap.SrcMap.build("src", os.path.join(args.out, "base"), defines)
     free, regions, lf = free_space(base)
     merged = merged_pairs("src")
-    amounts = parse_amounts(args.amounts, args.banks)
+    if args.amounts == "max":
+        # as much as each unit's free space allows (keeping 2 bytes), up to
+        # $100, all at its first bank (bank 31: one 64-byte step)
+        amounts = {b: 0 for b in range(NBANKS)}
+        for unit in units(merged):
+            n = max(0, min(0x100, sum(free[b] for b in unit) - 2))
+            amounts[unit[0]] = min(n, 64) if unit[0] == 0x1F else n
+        if args.banks:
+            keep = {int(b, 16) for b in args.banks.split(",")}
+            amounts = {b: (n if b in keep else 0) for b, n in amounts.items()}
+    else:
+        amounts = parse_amounts(args.amounts, args.banks)
     cost = dict(amounts)
     for b, al in ALIGNED_START.items():
         if cost[b]:

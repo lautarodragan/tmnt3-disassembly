@@ -69,7 +69,7 @@ loc_1AA050:
     iny
     jmp loc_1AA0DB
 @take_channel:
-    lda #$1B
+    lda #<.bank(sfx_01_noise)       ; the effects' streams: bank 27
     sta sound_channel_bank,x
 loc_1AA075:
     iny
@@ -164,26 +164,26 @@ start_song:
     lda sound_new_id
     cmp #$9B
     bcs @not_bank_1c
-    lda #$1C
+    lda #<.bank(song_95_sq2)
     bne @set_banks
 @not_bank_1c:
     cmp #$A2
     bcs @not_bank_1d
-    lda #$1D
+    lda #<.bank(song_9B_sq2)
     bne @set_banks
 @not_bank_1d:
     cmp #$A9
     bcs @not_bank_0f
-    lda #$0F
+    lda #<.bank(song_A2_sq2)
     bne @set_banks
 @not_bank_0f:
     cmp #$AF
     bcs @bank_1a
-    lda #$1B
+    lda #<.bank(song_A9_sq2)
     bne @set_banks
 @bank_1a:
 ; (not executed in the CDL traces)
-    lda #$1A
+    lda #<.bank(song_AF_sq2)
 @set_banks:
     sta sound_channel_bank
     sta sound_channel_bank+1
