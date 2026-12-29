@@ -143,7 +143,7 @@ snes_rom   := build/tmnt3-snes.sfc
 snes_src   := $(wildcard snes/*.asm snes/*.inc)
 SNES_CA65FLAGS := --cpu 65816 -I snes --bin-include-dir build/snes
 
-.PHONY: snes snes-check snes-cores
+.PHONY: snes snes-check snes-cores snes-sound snes-sound-test
 
 snes: $(snes_rom)
 
@@ -172,3 +172,16 @@ snes-check:
 snes-cores:
 	cores/build.sh snes9x
 	cores/build.sh bsnes
+
+# The sound program (snes/sound/, docs/snes-port.md 3.7): build/snes/apu.bin,
+# the SPC700 image the runtime will upload. snes-sound-test records stage 2's
+# APU writes from the NES (Mesen), plays them through the program in snes9x
+# and compares the audio (out/sound/stage2_{nes,snes}.wav, report on stdout).
+snes-sound: build/snes/apu.bin
+
+build/snes/apu.bin: $(rom) snes/sound/apu.s cdl/tmnt3.cdl tools/snes/apu_build.py tools/snes/brr.py tools/snes/spcasm.py | build/snes
+	$(PYTHON) -m tools.snes.apu_build --nes $(rom) --out $@
+
+snes-sound-test: $(rom) cores
+	$(PYTHON) -m tools.snes.apu_log stage2 --frames 6000
+	$(PYTHON) -m tools.snes.apu_test --solo
