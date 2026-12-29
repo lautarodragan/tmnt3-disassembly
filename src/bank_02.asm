@@ -4755,7 +4755,7 @@ emerger_27_join:
     jmp resume_enemy
 ; types $27-$2F are entrances: each brings an enemy in a certain way, then
 ; hands it to the resume tables (set_enemy_resume) as an ordinary enemy.
-; Type $28 (census: play 8; the type_28_spawner $DC makes it), state 1: the
+; Type $28 (census: play 7; the type_28_spawner $DC makes it), state 1: the
 ; resume entry and palette by variant, hidden (obj_flags $A0), moving left,
 ; $50 frames, its shadow shown; state 2
 leap_out_28_start:
@@ -5212,7 +5212,7 @@ slide_in_2D_slide:
 loc_02BCB6:
 ; (not executed in the CDL traces)
     jmp soldier_16_slide
-; type $2E: brawler_start_1A, hidden
+; type $2E: brawler_start_1A (then sub_1E9BC7)
 brawler_2E_start:
 ; (not executed in the CDL traces)
     jsr brawler_start_1A
