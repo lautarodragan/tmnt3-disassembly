@@ -131,7 +131,6 @@ metasprite_3_89:
 metasprite_3_8A:
     .byte $0C,$F1,$E7,$03
 ; CDL: not read in the traces
-data_13C4F6:
     .byte $0B,$F1,$E5,$03,$03,$F1,$E3,$03,$FB,$F1,$E1,$03,$F3,$E1,$D3,$03
     .byte $05,$E1,$D1,$03,$FD,$D1,$CD,$03,$05,$E1,$BB,$03,$F5,$D1,$B5,$03
     .byte $FD,$D1,$B3,$03,$F5,$C1,$B1,$03,$00,$C1,$AF,$03,$F8
@@ -352,7 +351,6 @@ metasprite_3_B2:
     .byte $0B,$D0,$9F,$03,$03,$D0,$9D,$03,$FB,$D0,$9B,$03,$F3,$C0,$99,$03
     .byte $0C,$C0,$97
 ; CDL: read by draw_metasprite
-data_13CDD9:
     .byte $03,$04,$C0,$95,$03,$F4,$E0,$CF,$03,$F6,$E0,$D1,$03,$FE,$E0,$D3
     .byte $03,$06,$F0,$D5,$03,$FE,$F0,$D7,$03,$06
 metasprite_3_B3:

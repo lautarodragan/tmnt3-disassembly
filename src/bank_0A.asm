@@ -679,7 +679,6 @@ data_0AA470:
 data_0AA47C:
     .byte $2F,$13,$2F,$56,$50,$54,$51,$55,$52,$55,$53
 ; CDL: not read in the traces
-data_0AA487:
     .byte $57
 ; CDL: not read in the traces
 tbl_enemy_C8_states:
