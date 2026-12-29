@@ -433,7 +433,7 @@ sub_0DCAE6:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     lda data_0DCB00,y
 ; (not executed in the CDL traces)
@@ -524,7 +524,7 @@ loc_0DCB66:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    sta ram_05F1,x
+    sta enemy_var_1,x
 ; (not executed in the CDL traces)
     lda ram_05E1,x
 ; (not executed in the CDL traces)
@@ -777,7 +777,7 @@ sub_0DD0AE:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1013,9 +1013,9 @@ sub_0DDA59:
 ; (not executed in the CDL traces)
     sta enemy_z_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_05F1,x
+    sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    sta ram_05F9,x
+    sta enemy_var_2,x
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -1102,9 +1102,9 @@ sub_0DDABA:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_05F1,x
+    sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    sta ram_05F9,x
+    sta enemy_var_2,x
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -1470,11 +1470,11 @@ loc_0DDD70:
 ; (not executed in the CDL traces)
     lda data_0DDDA6,y
 ; (not executed in the CDL traces)
-    sta ram_05F1,x
+    sta enemy_var_1,x
 ; (not executed in the CDL traces)
     lda data_0DDDA6+1,y
 ; (not executed in the CDL traces)
-    sta ram_05F9,x
+    sta enemy_var_2,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces

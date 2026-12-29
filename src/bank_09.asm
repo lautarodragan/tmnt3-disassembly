@@ -808,7 +808,7 @@ loc_09C36D:
 ; (not executed in the CDL traces)
     lda data_09C41D,x
 ; (not executed in the CDL traces)
-    sta ram_05F9,x
+    sta enemy_var_2,x
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -918,7 +918,7 @@ loc_09C3AC:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    cmp ram_05F9,x
+    cmp enemy_var_2,x
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -1683,7 +1683,7 @@ sub_09C709:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_05F1
+    sta enemy_var_1
 ; (not executed in the CDL traces)
     jmp loc_09D0C0
 sub_09C734:
@@ -1716,14 +1716,14 @@ sub_09C74A:
 ; (not executed in the CDL traces)
     bcc @load_scene_vars
 ; (not executed in the CDL traces)
-    dec ram_05F1
+    dec enemy_var_1
 @load_scene_vars:
 ; (not executed in the CDL traces)
     lda scene_vars+$0F
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_05F1
+    adc enemy_var_1
 ; (not executed in the CDL traces)
     sta scene_vars+$0F
 ; (not executed in the CDL traces)
@@ -1760,14 +1760,14 @@ sub_09C776:
 ; (not executed in the CDL traces)
     bcc @load_scene_vars
 ; (not executed in the CDL traces)
-    dec ram_05F1
+    dec enemy_var_1
 @load_scene_vars:
 ; (not executed in the CDL traces)
     lda scene_vars+$0F
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_05F1
+    adc enemy_var_1
 ; (not executed in the CDL traces)
     sta scene_vars+$0F
 ; (not executed in the CDL traces)
@@ -1786,7 +1786,7 @@ sub_09C776:
 ; (not executed in the CDL traces)
     ldy enemy_anim
 ; (not executed in the CDL traces)
-    sty ram_05F9
+    sty enemy_var_2
 ; (not executed in the CDL traces)
     lda data_09C7B7,y
 ; (not executed in the CDL traces)

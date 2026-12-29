@@ -501,7 +501,7 @@ tbl_02A261:
 sub_02A265:
     inc enemy_state,x
     jsr clear_enemy_velocity
-    lda ram_05F1,x
+    lda enemy_var_1,x
     asl a
     bmi loc_02A2C6
     and #$02
@@ -532,7 +532,7 @@ loc_02A28C:
     sta enemy_y_vel,x
 loc_02A2A0:
     ldy #$07
-    lda ram_05F9,x
+    lda enemy_var_2,x
     bmi loc_02A2B2
     iny
     cmp #$10
@@ -742,11 +742,11 @@ enemy_defeated_start:
     lda #$02
     sta ram_0786
     lda obj_attr,y
-    sta ram_05F1,x
+    sta enemy_var_1,x
     lda #$07
-    sta ram_05F9,x
+    sta enemy_var_2,x
     lda #$01
-    sta ram_0601,x
+    sta enemy_var_3,x
     lda chr_banks_1000+3
     cmp #$40
     bcc loc_02A41A
@@ -934,10 +934,10 @@ loc_02A52F:
     lsr a
     and #$40
     eor #$40
-    sta ram_0601,x
+    sta enemy_var_3,x
     lda obj_attr+2,x
     and #$BF
-    ora ram_0601,x
+    ora enemy_var_3,x
     sta obj_attr+2,x
     lda chr_banks_1000+3
     cmp #$40
@@ -1094,16 +1094,16 @@ loc_02A655:
     rts
 sub_02A656:
     inc enemy_invuln_timer,x
-    dec ram_05F9,x
+    dec enemy_var_2,x
     bne loc_02A6D5
     lda #$07
-    sta ram_05F9,x
+    sta enemy_var_2,x
     lda enemy_hit,x
     rol a
     rol a
     and #$01
     tay
-    lda ram_05F1,x
+    lda enemy_var_1,x
     and #$40
     php
     sta ram_0777
@@ -1111,7 +1111,7 @@ sub_02A656:
     and #$BF
     ora ram_0777
     sta obj_attr+2,x
-    lda ram_0601,x
+    lda enemy_var_3,x
     asl a
     asl a
     plp
@@ -1130,7 +1130,7 @@ loc_02A68A:
     lda data_02A75A,x
     sta ram_077A
     ldx ram_0760
-    lda ram_0601,x
+    lda enemy_var_3,x
     bne loc_02A6D6
 ; (not executed in the CDL traces)
     lda ram_077A
@@ -1180,8 +1180,8 @@ loc_02A6D6:
     adc enemy_z_hi,x
     sta enemy_z_hi,x
 loc_02A6FC:
-    inc ram_0601,x
-    lda ram_0601,x
+    inc enemy_var_3,x
+    lda enemy_var_3,x
     cmp #$03
     bne loc_02A6D5
     lda chr_banks_1000+3
@@ -1446,7 +1446,7 @@ loc_02A893:
     sta enemy_hit_kind,x
     lda #$16
     jmp set_enemy_attack_box
-; grabs the player its attack hit (bit 7 of ram_05D9): ram_0601 = the player,
+; grabs the player its attack hit (bit 7 of ram_05D9): enemy_var_3 = the player,
 ; moved in front of the enemy and turned, bit 3 of ram_05C9 (holding),
 ; animation $5D, state 7 (5), 6 ($19) or 5 ($1A) (emulator: hit kind 1, the
 ; turtle held from behind)
@@ -1479,7 +1479,7 @@ loc_02A8DC:
     rol a
     rol a
     and #$01
-    sta ram_0601,x
+    sta enemy_var_3,x
     tay
     lda zp_10
     sta enemy_state,x
@@ -1600,7 +1600,7 @@ data_02A9C8:
 brawler_attack:
     lda #$01
     jmp run_enemy_attack
-; holding the player (ram_0601) until sub_02A9DE lets go: then resume entry 1
+; holding the player (enemy_var_3) until sub_02A9DE lets go: then resume entry 1
 brawler_holding:
     jsr sub_02A9DE
     bcc loc_02AA07
@@ -1608,7 +1608,7 @@ brawler_holding:
     jsr set_enemy_resume
     jmp resume_enemy
 sub_02A9DE:
-    ldy ram_0601,x
+    ldy enemy_var_3,x
     lda enemy_hit,x
     and #$7F
     beq @check_player_substate
@@ -1654,7 +1654,7 @@ loc_02AA1E:
 ; (not executed in the CDL traces)
     lda #$70
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
@@ -1704,7 +1704,7 @@ sub_02AA5C:
 ; (not executed in the CDL traces)
     jsr sub_1E9C0A
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bne loc_02AAB3
 ; (not executed in the CDL traces)
@@ -1823,7 +1823,7 @@ sub_02AAD7:
     bcs @return
     inc enemy_state,x
     lda #$04
-    sta ram_0601,x
+    sta enemy_var_3,x
     lda #$22
     ldy #$10
     jmp sub_03CB58
@@ -1845,9 +1845,9 @@ sub_02AB1D:
     ldy #$16
     lda #$01
     jsr far_spawn_aux_from_enemy_on_screen
-    dec ram_0601,x
+    dec enemy_var_3,x
 loc_02AB3D:
-    lda ram_0601,x
+    lda enemy_var_3,x
     bne @return
     jsr check_enemy_anim_ended
     beq @return
@@ -1967,18 +1967,18 @@ sub_02AC0E:
 @next_state:
     inc enemy_state,x
     lda #$03
-    sta ram_0601,x
+    sta enemy_var_3,x
     lda #$0C
     ldy #$10
     jmp sub_03CB58
 sub_02AC29:
-    lda ram_0601,x
+    lda enemy_var_3,x
     beq @call_check_enemy_anim_ended
     lda #$03
     ldy #$04
     jsr is_enemy_anim_at
     bne loc_02AC54
-    dec ram_0601,x
+    dec enemy_var_3,x
     lda #$F4
     sta zp_10
     lda #$00
@@ -2229,7 +2229,7 @@ sub_02AD55:
     jsr far_set_enemy_anim_timed
     lda random_lo
     and #$3F
-    sta ram_05F1,x
+    sta enemy_var_1,x
     rts
 loc_02AD82:
     lda #$02
@@ -2248,7 +2248,7 @@ loc_02AD97:
 loc_02ADA0:
     rts
 sub_02ADA1:
-    dec ram_05F1,x
+    dec enemy_var_1,x
     bne loc_02ADA0
     inc enemy_state,x
     lda #$10
@@ -4304,7 +4304,7 @@ loc_02B86E:
     inc enemy_state,x
     inc enemy_state,x
     lda #$02
-    sta ram_05F1,x
+    sta enemy_var_1,x
     jsr clear_enemy_velocity
     lda #$04
     jsr sub_1E9789
@@ -4320,7 +4320,7 @@ sub_02B88D:
     eor #$FF
     adc #$00
 loc_02B89E:
-    sta ram_0601,x
+    sta enemy_var_3,x
     lda obj_attr+2,x
     eor #$40
     sta obj_attr+18,x
@@ -4351,7 +4351,7 @@ sub_02B8B1:
     lda #$01
     jsr set_enemy_attack_box
     jsr sub_02B88D
-    dec ram_05F1,x
+    dec enemy_var_1,x
     bpl loc_02B8A9
     lda #$00
     sta obj_attr+18,x
@@ -5020,7 +5020,7 @@ sub_02BC7B:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     asl ram_05E1,x
 ; (not executed in the CDL traces)
@@ -5049,11 +5049,11 @@ sub_02BC9D:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     beq loc_02BCB6
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bne loc_02BCB6
 ; (not executed in the CDL traces)
@@ -5096,14 +5096,14 @@ sub_02BCCB:
     asl a
     ora zp_00
     and #$0F
-    sta ram_0601,x
+    sta enemy_var_3,x
     tay
     lda data_02BD28,y
     jsr set_sprite_palette_3
-    ldy ram_0601,x
+    ldy enemy_var_3,x
     lda data_02BD38,y
     jsr set_enemy_resume
-    ldy ram_0601,x
+    ldy enemy_var_3,x
     cpy #$0A
     bcc loc_02BD1E
 ; (not executed in the CDL traces)
@@ -5125,7 +5125,7 @@ loc_02BD11:
     jsr sub_03DA3D
 loc_02BD15:
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     lda data_02BD4E,y
 ; (not executed in the CDL traces)
@@ -5168,7 +5168,7 @@ sub_02BD5E:
 ; (not executed in the CDL traces)
     beq loc_02BDAF
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     lda data_02BD48,y
 ; (not executed in the CDL traces)
@@ -5176,7 +5176,7 @@ sub_02BD5E:
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     cpy #$0A
 ; (not executed in the CDL traces)
@@ -5307,7 +5307,7 @@ sub_02BE06:
 ; (not executed in the CDL traces)
     jsr sub_1E9C8C
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     jsr sub_02BCCB
 ; (not executed in the CDL traces)
@@ -5518,7 +5518,7 @@ sub_02BEF3:
 ; (not executed in the CDL traces)
     beq loc_02BEB4
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     lda data_02BD48,y
 ; (not executed in the CDL traces)
@@ -5548,7 +5548,7 @@ sub_02BF1E:
 ; (not executed in the CDL traces)
     jsr sub_1E9C8C
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda obj_x+9
 ; (not executed in the CDL traces)
@@ -5611,7 +5611,7 @@ data_02BF62:
     .byte $FF,$00,$00
 sub_02BF65:
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)

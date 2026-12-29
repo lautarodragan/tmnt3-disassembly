@@ -734,9 +734,9 @@ loc_00A492:
     sta enemy_target,x
     sta ram_05D1,x
     sta enemy_invuln_timer,x
-    sta ram_05F1,x
-    sta ram_05F9,x
-    sta ram_0601,x
+    sta enemy_var_1,x
+    sta enemy_var_2,x
+    sta enemy_var_3,x
     sta enemy_resume_type,x
 loc_00A4BC:
     sta enemy_resume_state,x

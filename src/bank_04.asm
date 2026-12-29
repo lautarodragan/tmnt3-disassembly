@@ -1317,7 +1317,7 @@ loc_04A7F5:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1418,7 +1418,7 @@ sub_04A872:
 ; (not executed in the CDL traces)
     bcs loc_04A8C8
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1440,7 +1440,7 @@ sub_04A872:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi @set_zp_10
 ; (not executed in the CDL traces)
@@ -1992,7 +1992,7 @@ sub_04AB02:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     bne loc_04AB3A
 loc_04AB11:
@@ -2148,7 +2148,7 @@ loc_04ABAF:
 ; (not executed in the CDL traces)
     sta ram_0671,x
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bne loc_04AB4D
 ; (not executed in the CDL traces)
@@ -2404,7 +2404,7 @@ sub_04AC8F:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -2544,7 +2544,7 @@ loc_04AD68:
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi @call_boss_attack_off
 ; (not executed in the CDL traces)
@@ -3240,13 +3240,13 @@ sub_04B062:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 @return:
 ; (not executed in the CDL traces)
     rts
 sub_04B0A5:
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bpl loc_04B0B4
 ; (not executed in the CDL traces)
@@ -3256,7 +3256,7 @@ sub_04B0A5:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 loc_04B0B4:
 ; (not executed in the CDL traces)
     jsr sub_04B177
@@ -3792,7 +3792,7 @@ sub_04B2E3:
 ; (not executed in the CDL traces)
     lda zp_10
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)
@@ -3801,7 +3801,7 @@ sub_04B2E3:
     jmp play_sound
 loc_04B319:
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -4426,7 +4426,7 @@ loc_04B5E8:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 loc_04B5F0:
 ; (not executed in the CDL traces)
     lda #$80
@@ -4530,7 +4530,7 @@ loc_04B656:
 ; (not executed in the CDL traces)
     jsr boss_attack_off
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi loc_04B677
 ; (not executed in the CDL traces)
@@ -4549,7 +4549,7 @@ loc_04B677:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$72
 ; (not executed in the CDL traces)
@@ -4605,7 +4605,7 @@ sub_04B6B1:
 ; (not executed in the CDL traces)
     beq loc_04B6B0
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi @next_state
 ; (not executed in the CDL traces)
@@ -4713,7 +4713,7 @@ sub_04B726:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -4898,7 +4898,7 @@ loc_04B801:
     sta obj_attr+2,x
 loc_04B804:
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     jmp loc_04B75C
 sub_04B80A:
@@ -4917,7 +4917,7 @@ sub_04B80A:
 ; (not executed in the CDL traces)
     lda loc_04B831+1,y
 ; (not executed in the CDL traces)
-    ldy ram_0601,x
+    ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     bcs @set_player_substate
 ; (not executed in the CDL traces)
@@ -5532,7 +5532,7 @@ sub_04BAE7:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$77
 ; (not executed in the CDL traces)
@@ -5547,7 +5547,7 @@ sub_04BAFD:
 ; (not executed in the CDL traces)
     jsr sub_04BC04
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi loc_04BB4D
 ; (not executed in the CDL traces)
@@ -5577,7 +5577,7 @@ sub_04BAFD:
 ; (not executed in the CDL traces)
     jsr far_spawn_aux_from_enemy_on_screen
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 @call_check_enemy_anim_ended:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
@@ -5661,7 +5661,7 @@ sub_04BB66:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0601,x
+    sta enemy_var_3,x
 ; (not executed in the CDL traces)
     lda #$4D
 ; (not executed in the CDL traces)
@@ -5674,7 +5674,7 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     jsr sub_04BC04
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     bmi loc_04BB4D
 ; (not executed in the CDL traces)
@@ -5717,7 +5717,7 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
-    lda ram_0601,x
+    lda enemy_var_3,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -5741,7 +5741,7 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     sta aux_y_vel,y
 ; (not executed in the CDL traces)
-    dec ram_0601,x
+    dec enemy_var_3,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces

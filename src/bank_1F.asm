@@ -2545,7 +2545,7 @@ reset_handler:
     sta ppu_queue,x
     sta obj_flags,x
     sta ram_0500,x
-    sta ram_0600,x
+    sta enemy_var_2+7,x
     sta aux_move_flags+3,x
     inx
     bne @loop3

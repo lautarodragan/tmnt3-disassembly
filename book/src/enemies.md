@@ -135,7 +135,7 @@ bytes each):
 
 Partly understood, kept as placeholders:
 `ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a
-hit; bit 3 holding a player, whose index is in `ram_0601`; bits 2-4 stop
+hit; bit 3 holding a player, whose index is in `enemy_var_3`; bits 2-4 stop
 the facing), `ram_05D9` (bits 0-1 from the spawn entry; bit 5 a boss;
 bits 6-7 which player its attack hit), `ram_05E1` (bit 0 cleared by a
 player's hit, set by a thrown enemy's; bit 5 counts for the lock of the

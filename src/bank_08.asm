@@ -87,35 +87,35 @@ sub_08A094:
     beq @return
     dec enemy_anim_timer
     bne @animate_2
-    ldy ram_05F1
+    ldy enemy_var_1
     lda data_08A0E3,y
     sta obj_sprite+2
     lda data_08A0E7,y
     sta enemy_anim_timer
-    lda ram_05F1
+    lda enemy_var_1
     clc
     adc #$01
     cmp #$04
     bne @set_frame_1
     lda #$00
 @set_frame_1:
-    sta ram_05F1
+    sta enemy_var_1
 @animate_2:
     dec enemy_anim_timer+1
     bne @return
-    ldy ram_05F2
+    ldy enemy_var_1+1
     lda data_08A0EB,y
     sta obj_sprite+3
     lda data_08A0EF,y
     sta enemy_anim_timer+1
-    lda ram_05F2
+    lda enemy_var_1+1
     clc
     adc #$01
     cmp #$04
     bne @set_frame_2
     lda #$00
 @set_frame_2:
-    sta ram_05F2
+    sta enemy_var_1+1
 @return:
     rts
 ; CDL: read by sub_08A094
@@ -172,19 +172,19 @@ sub_08A132:
     beq @return
     dec enemy_anim_timer
     bne @return
-    ldy ram_05F1
+    ldy enemy_var_1
     lda data_08A0F3,y
     sta obj_sprite+2
     lda data_08A0F7,y
     sta enemy_anim_timer
-    lda ram_05F1
+    lda enemy_var_1
     clc
     adc #$01
     cmp #$04
     bne @set_frame
     lda #$00
 @set_frame:
-    sta ram_05F1
+    sta enemy_var_1
 @return:
     rts
 sub_08A15E:

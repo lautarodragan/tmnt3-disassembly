@@ -263,6 +263,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
 | `enemy_target` | `$05C1` | where the enemy goes around its target player: bits 0-1 its side (1 left, 2 right; 0 or 3 none: counted in player_side_counts), bit 2 the target player (get_target_player, target_counts), bits 3-5 the distance class (set_enemy_target_distance, approach_target_player: data_01D91A), bit 6 placed by sub_1E97DC (re-targeting after ram_0671 frames), bit 7 set by enemy_leave_ground (tested by the hurt handlers, update_enemy_shadow) |
 | `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
+| `enemy_var_1` | `$05F1` | per-enemy variable whose use depends on the handler: for most, the fraction of the gravity apply_enemy_z_velocity subtracts (set_enemy_jump, set_enemy_leap); counters in others (bank 10); the story uses it for its pictures' frames |
+| `enemy_var_2` | `$05F9` | per-enemy variable as enemy_var_1: mostly the integer part of the gravity |
+| `enemy_var_3` | `$0601` | per-enemy variable whose use depends on the handler: the player a brawler holds (brawler_grab), the charges left of Groundchuck (boss 2), a countdown ... |
 | `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
 | `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
 | `enemy_hit` | `$0619` | damage taken this frame (low bits) and the player who dealt it (bit 7), set by hit_enemy_by_player and check_thrown_enemy_vs_enemies |

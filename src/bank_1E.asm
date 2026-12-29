@@ -435,7 +435,7 @@ loc_1E8260:
 @loop2:
     sta obj_flags,x
     sta ram_0500,x
-    sta ram_0600,x
+    sta enemy_var_2+7,x
     sta aux_move_flags+3,x
     inx
     bne @loop2
@@ -4474,8 +4474,8 @@ loc_1E9A47:
     sta obj_z+2,x
     lda #$00
     sta enemy_z_hi,x
-    sta ram_05F1,x
-    sta ram_05F9,x
+    sta enemy_var_1,x
+    sta enemy_var_2,x
     lda enemy_target,x
     and #$7F
     sta enemy_target,x
@@ -4928,7 +4928,7 @@ set_enemy_jump_facing:
     pla
 ; (not executed in the CDL traces)
     ror a
-; X velocity entry A of data_1E9CEF, Z velocity and gravity (ram_05F1 / ram_05F9) entry Y of data_1E9D17
+; X velocity entry A of data_1E9CEF, Z velocity and gravity (enemy_var_1 / enemy_var_2) entry Y of data_1E9D17
 set_enemy_jump:
     sty zp_10
     asl a
@@ -4962,9 +4962,9 @@ loc_1E9CD1:
     lda data_1E9D17+1,y
     sta enemy_z_vel,x
     lda data_1E9D19,y
-    sta ram_05F1,x
+    sta enemy_var_1,x
     lda data_1E9D19+1,y
-    sta ram_05F9,x
+    sta enemy_var_2,x
     rts
 ; CDL: read by set_enemy_jump
 data_1E9CEF:
