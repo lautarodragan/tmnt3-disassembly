@@ -780,21 +780,24 @@ data_0DCCF0:
     .byte $F0,$10
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_72_states:
-    .addr sub_0DCD0E
-    .addr sub_0DCD50
-    .addr sub_0DCD85
-    .addr sub_0DCDEC
-    .addr sub_0DCDFD
-    .addr sub_0DCE0D
-    .addr sub_0DCE34
-    .addr sub_0DCE49
-    .addr sub_0DCE5A
-    .addr sub_0DCE9F
+    .addr pod_start
+    .addr pod_bounce
+    .addr pod_wait
+    .addr pod_land
+    .addr pod_open_wait
+    .addr pod_open
+    .addr pod_ready
+    .addr pod_idle
+    .addr pod_walk
+    .addr pod_shoot
     .addr type_70_blink
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DCD0E:
+; type $72 (a green pod, area 8), state 0: animation $48, no body box;
+; bounces in (two bounces in enemy_var_3); state 1. With bit 0 of enemy_flags
+; (spawned by another pod): animation $49, jumping out, state 4
+pod_start:
     jsr lock_enemy_facing
     lda #$48
     ldy #$00
@@ -825,7 +828,8 @@ loc_0DCD3B:
     sta enemy_state,x
     lda #$84
     bne loc_0DCD6B
-sub_0DCD50:
+; state 1: attack box 0; at each landing sound $18 and another bounce; then (or when hit) state 2
+pod_bounce:
     lda #$00
     jsr set_type_70_attack_box
     lda enemy_hit,x
@@ -835,7 +839,7 @@ sub_0DCD50:
     lda #$18
     jsr play_sound
     dec enemy_var_3,x
-    beq sub_0DCD79
+    beq pod_settle
     lda #$00
 loc_0DCD6B:
     ldy #$06
@@ -843,27 +847,32 @@ loc_0DCD6B:
     jmp enemy_leave_ground
 loc_0DCD73:
 ; (not executed in the CDL traces)
-    jsr sub_0DCD79
+    jsr pod_settle
 ; (not executed in the CDL traces)
     jmp loc_0DCD9A
-sub_0DCD79:
+; enemy_var_3 = $C0; next state
+pod_settle:
     inc enemy_state,x
     jsr clear_enemy_attack_box
 loc_0DCD7F:
     lda #$C0
     sta enemy_var_3,x
     rts
-sub_0DCD85:
+; state 2: lies for enemy_var_3 frames; a hit only knocks it away (sound
+; $47, no damage). Then it splits: spawns another type $72 (with bit 0 of
+; enemy_flags) and jumps (animation $49, sound $3E); state 3
+pod_wait:
     lda enemy_target,x
     bpl loc_0DCD90
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
-    jmp sub_0DCD95
+    jmp pod_check_knock
 loc_0DCD90:
     dec enemy_var_3,x
     beq loc_0DCDC0
-sub_0DCD95:
+; a hit knocks the pod away (velocity 8 against the hit side), no damage
+pod_check_knock:
     lda enemy_hit,x
     beq loc_0DCDFC
 loc_0DCD9A:
@@ -919,7 +928,8 @@ loc_0DCDC0:
     inc enemy_state,x
     lda #$3E
     jmp play_sound
-sub_0DCDEC:
+; state 3: unhittable until it lands; $38 frames; state 4
+pod_land:
     inc enemy_invuln_timer,x
     jsr check_enemy_landed
     bcc loc_0DCDFC
@@ -928,14 +938,16 @@ sub_0DCDEC:
     inc enemy_state,x
 loc_0DCDFC:
     rts
-sub_0DCDFD:
+; state 4: unhittable until enemy_timer; animation $4A; state 5
+pod_open_wait:
     inc enemy_invuln_timer,x
     lda enemy_timer,x
     bne loc_0DCDFC
     inc enemy_state,x
     lda #$4A
     jmp far_set_enemy_anim
-sub_0DCE0D:
+; state 5: unhittable until the animation ends; animation $4B, target distance 3; state 6
+pod_open:
     inc enemy_invuln_timer,x
     jsr check_enemy_anim_ended
     beq loc_0DCDFC
@@ -951,7 +963,8 @@ sub_0DCE0D:
     sta enemy_flags_3,x
     inc enemy_state,x
     jmp unlock_enemy_facing
-sub_0DCE34:
+; state 6: no body box, animation $4B, $40 frames; state 7
+pod_ready:
     lda #$00
     sta enemy_body_box,x
     lda #$4B
@@ -960,7 +973,8 @@ sub_0DCE34:
     sta enemy_timer,x
     inc enemy_state,x
     jmp sub_0DCC74
-sub_0DCE49:
+; state 7: until enemy_timer; state 8
+pod_idle:
     jsr check_type_70_hit
     lda enemy_timer,x
     bne loc_0DCE9E
@@ -968,7 +982,8 @@ sub_0DCE49:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-sub_0DCE5A:
+; state 8: until enemy_timer: on the target's row it moves at 2 pixels a frame toward its facing (state 9); else back to state 6
+pod_walk:
     jsr check_type_70_hit
     lda enemy_timer,x
     beq loc_0DCE98
@@ -1005,7 +1020,8 @@ loc_0DCE98:
     dec enemy_state,x
 loc_0DCE9E:
     rts
-sub_0DCE9F:
+; state 9: below enemy_timer $10, every 8 frames a shot (aux type $0B, sound $29); at $10 stops and faces the target (animation $4C); then state 7
+pod_shoot:
     jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DCED5
