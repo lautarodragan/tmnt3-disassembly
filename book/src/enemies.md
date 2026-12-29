@@ -82,6 +82,7 @@ are named after what they do. Read so far:
 | `burrower_*` | 6 | starts hidden in the sand of the beach, pops out of a hole (aux type `$18`) with a jump attack, then throws (aux type 1) |
 | `star_thrower_*` | 7 | lines up with the player and throws three stars (aux type 2); also attacks and grabs like a brawler |
 | `boomerang_thrower_*` | 8 | throws aux type 3 and catches it when it comes back (`catch_returning_aux`) |
+| `knife_thrower_*` | `$11`, `$12` | throws twice per throw (aux types 6 and `$22`) |
 | `gunner_*` | `$13`, `$14` | a pair: the soldier with a gun (`$13`) fires a beam (aux type 8) while its partner (`$14`, put four slots below) stays |
 | `gold_soldier_*` | `$40` | the gold soldier: fires shots (aux type `$21`), jumps back from a jump kick, dashes |
 | `enemy_hurt_start`, `enemy_hurt_wait` | 3 | the hit: sound, knockback (stronger from a jump kick), blinking |
