@@ -13,37 +13,37 @@ sound_start:
     sty sound_save_y
     sta sound_new_id
     cmp #$B3
-    bcc loc_1AA01C
+    bcc @effect_or_song
     cmp #$BC
-    bcs loc_1AA016
+    bcs @fade_out
     jsr play_sample
     jmp loc_1AA0EF
-loc_1AA016:
+@fade_out:
     jsr fade_out_music
     jmp loc_1AA0EF
-loc_1AA01C:
+@effect_or_song:
     ldy #$00
     lda sound_new_id
     cmp #$95
-    bcc loc_1AA028
+    bcc @effect
     jmp start_song
-loc_1AA028:
+@effect:
     lda sound_new_id
     asl a
-    bcc loc_1AA03C
+    bcc @effect_below_80
     tax
     lda ptrs_sounds_80,x
     sta sound_header_ptr
     lda ptrs_sounds_80+1,x
     sta sound_header_ptr+1
-    jmp loc_1AA047
-loc_1AA03C:
+    jmp @read_header
+@effect_below_80:
     tax
     lda ptrs_sounds,x
     sta sound_header_ptr
     lda ptrs_sounds+1,x
     sta sound_header_ptr+1
-loc_1AA047:
+@read_header:
     lda (sound_header_ptr),y
     lsr a
     lsr a
@@ -56,18 +56,18 @@ loc_1AA050:
     tax
     lda sound_new_id
     cmp #$04
-    bcs loc_1AA063
+    bcs @check_priority
     lda sound_channel_id+5
     cmp #$04
-    bcc loc_1AA070
-loc_1AA063:
+    bcc @take_channel
+@check_priority:
     lda sound_new_id
     cmp sound_channel_id,x
-    bcs loc_1AA070
+    bcs @take_channel
     iny
     iny
     jmp loc_1AA0DB
-loc_1AA070:
+@take_channel:
     lda #$1B
     sta sound_channel_bank,x
 loc_1AA075:
@@ -81,45 +81,45 @@ loc_1AA076:
     lda #$01
     sta sound_timer,x
     cpx #$04
-    bcs loc_1AA093
+    bcs @init_channel_state
     lda #$00
     sta sound_vib_flags,x
     cpx #$03
-    beq loc_1AA0C9
-loc_1AA093:
+    beq @set_channel_id
+@init_channel_state:
     cpx #$05
-    beq loc_1AA0C9
+    beq @set_channel_id
     lda #$F8
     sta sound_period_hi_out,x
     lda #$00
     sta sound_detune,x
     cpx #$02
-    beq loc_1AA0B3
+    beq @clear_transpose
     sta sound_attenuation,x
     lda #$7F
     sta sound_sweep_reg,x
     cpx #$04
-    beq loc_1AA0C9
+    beq @set_channel_id
     lda #$00
-loc_1AA0B3:
+@clear_transpose:
     sta sound_transpose,x
     sta sound_slide_flags,x
     cpx #$02
-    beq loc_1AA0C9
+    beq @set_channel_id
     sta sound_fade_in,x
     sta sound_duty_flags,x
     sta sound_echo_flags,x
     sta sound_min_volume,x
-loc_1AA0C9:
+@set_channel_id:
     lda sound_new_id
     sta sound_channel_id,x
     cmp #$95
-    bcc loc_1AA0D7
+    bcc @effect_format
     lda #$00
-    beq loc_1AA0D9
-loc_1AA0D7:
+    beq @set_flags
+@effect_format:
     lda #$01
-loc_1AA0D9:
+@set_flags:
     sta sound_channel_flags,x
 loc_1AA0DB:
     dec sound_streams_left
@@ -162,28 +162,28 @@ start_song:
     jsr init_sweep_and_fade
     lda sound_new_id
     cmp #$9B
-    bcs loc_1AA122
+    bcs @not_bank_1c
     lda #$1C
-    bne loc_1AA13C
-loc_1AA122:
+    bne @set_banks
+@not_bank_1c:
     cmp #$A2
-    bcs loc_1AA12A
+    bcs @not_bank_1d
     lda #$1D
-    bne loc_1AA13C
-loc_1AA12A:
+    bne @set_banks
+@not_bank_1d:
     cmp #$A9
-    bcs loc_1AA132
+    bcs @not_bank_0f
     lda #$0F
-    bne loc_1AA13C
-loc_1AA132:
+    bne @set_banks
+@not_bank_0f:
     cmp #$AF
-    bcs loc_1AA13A
+    bcs @bank_1a
     lda #$1B
-    bne loc_1AA13C
-loc_1AA13A:
+    bne @set_banks
+@bank_1a:
 ; (not executed in the CDL traces)
     lda #$1A
-loc_1AA13C:
+@set_banks:
     sta sound_channel_bank
     sta sound_channel_bank+1
     sta sound_channel_bank+2
@@ -229,9 +229,9 @@ silence_apu:
 init_sweep_and_fade:
     ldy #$7F
     lda sound_channel_id+4
-    bne loc_1AA18C
+    bne @effect_on_square1
     sty SQ1_SWEEP
-loc_1AA18C:
+@effect_on_square1:
     sty SQ2_SWEEP
     txa
     tay
@@ -249,54 +249,54 @@ reset_fade_and_tempo:
 sound_frame:
     lda game_paused
     cmp sound_paused_last
-    beq loc_1AA1B5
+    beq @fade
     sta sound_paused_last
     cmp #$00
-    beq loc_1AA1B2
+    beq @unpaused
     jmp silence_apu
-loc_1AA1B2:
+@unpaused:
     jsr restore_music_regs
-loc_1AA1B5:
+@fade:
     lda fade_out_steps
-    beq loc_1AA1BD
+    beq @tempo
     jsr update_fade_out
-loc_1AA1BD:
+@tempo:
     lda music_skip_period
-    beq loc_1AA1DB
+    beq @channels
     inc music_skip_count
     lda music_skip_period
     cmp music_skip_count
-    bne loc_1AA1D6
+    bne @not_skip_frame
     lda #$00
     sta music_skip_count
     lda #$01
-    bne loc_1AA1D8
-loc_1AA1D6:
+    bne @set_skip
+@not_skip_frame:
     lda #$00
-loc_1AA1D8:
+@set_skip:
     sta music_skip_now
-loc_1AA1DB:
+@channels:
     ldx #$00
     txa
-loc_1AA1DE:
+@channel_loop:
     stx sound_channel
     sta sound_reg_offset
     lda sound_channel_id,x
-    beq loc_1AA1F9
+    beq @next_channel
     lda #$46
     sta bank_select_copy
     sta MMC3_BANK_SELECT
     lda sound_channel_bank,x
     sta MMC3_BANK_DATA
     jsr update_channel
-loc_1AA1F9:
+@next_channel:
     inx
     cpx #$06
     bne @next
     rts
 @next:
     lda sound_channel_regs,x
-    jmp loc_1AA1DE
+    jmp @channel_loop
 ; CDL: read by sound_frame
 ; APU register offset of each channel ($00 SQ1, $04 SQ2, $08 TRI, $0C NOISE;
 ; SQ1 and NOISE again for the two effect channels). Tournament Fighters:
@@ -306,16 +306,16 @@ sound_channel_regs:
 ; Tournament Fighters: UpdateFadeOut (same code)
 update_fade_out:
     cmp #$01
-    bne loc_1AA212
+    bne @not_last_step
     jmp sound_stop_all
-loc_1AA212:
+@not_last_step:
     cmp #$02
-    bne loc_1AA221
+    bne @count
     jsr silence_triangle
     lda #$00
     sta sound_channel_id+2
     sta sound_channel_id+3
-loc_1AA221:
+@count:
     inc fade_out_timer
     lda fade_out_speed
     cmp fade_out_timer
@@ -335,132 +335,132 @@ loc_1AA221:
 ; the tempo divider (music_skip_now)
 update_channel:
     lda game_paused
-    beq loc_1AA243
+    beq @running
     lda sound_channel_id,x
     cmp #$94
-    bne loc_1AA283
-loc_1AA243:
+    bne @return
+@running:
     lda sound_channel_flags,x
     lsr a
-    bcs loc_1AA24D
+    bcs @count_down
     lda music_skip_now
-    bne loc_1AA283
-loc_1AA24D:
+    bne @return
+@count_down:
     dec sound_timer,x
-    bne loc_1AA259
+    bne @note_sounding
     jsr load_stream_ptr
     jmp read_stream
     .byte $60
-loc_1AA259:
+@note_sounding:
     lda sound_channel_flags,x
     lsr a
-    bcs loc_1AA283
+    bcs @return
     cpx #$03
-    beq loc_1AA283
+    beq @return
     lda sound_channel_flags,x
     and #$02
-    bne loc_1AA283
+    bne @return
     cpx #$02
-    bne loc_1AA284
+    bne @square
     lda sound_release,x
     cmp #$10
-    bcs loc_1AA294
+    bcs @vibrato
     lda sound_timer,x
     cmp sound_release_timer,x
-    bne loc_1AA294
+    bne @vibrato
     lda #$00
     sta sound_release_timer,x
     sta TRI_LINEAR
-loc_1AA283:
+@return:
     rts
-loc_1AA284:
+@square:
     jsr sub_1AA4D0
     lda sound_echo_flags,x
-    bpl loc_1AA294
+    bpl @vibrato
     lda sound_release_timer,x
     cmp sound_timer,x
-    bcs loc_1AA304
-loc_1AA294:
+    bcs @volume
+@vibrato:
     lda sound_vib_flags,x
-    bpl loc_1AA2B2
+    bpl @vibrato_off
     dec sound_vib_delay,x
-    bne loc_1AA2B2
+    bne @vibrato_off
     jsr vibrato_next
     lda sound_vib_delay,x
     cmp #$FF
-    beq loc_1AA2B2
+    beq @vibrato_off
     lda sound_vib_flags,x
     ora #$40
     sta sound_vib_flags,x
-    bne loc_1AA2BA
-loc_1AA2B2:
+    bne @slide
+@vibrato_off:
     lda sound_vib_flags,x
     and #$BF
     sta sound_vib_flags,x
-loc_1AA2BA:
+@slide:
     lda sound_slide_flags,x
-    bpl loc_1AA2F4
+    bpl @check_pitch_change
     and #$10
-    bne loc_1AA2DC
+    bne @slide_late
     lda sound_slide_count,x
-    beq loc_1AA2F4
+    beq @check_pitch_change
     dec sound_slide_timer,x
-    bne loc_1AA2F4
+    bne @check_pitch_change
     lda sound_slide_speed,x
     sta sound_slide_timer,x
     dec sound_slide_count,x
-loc_1AA2D6:
+@step_slide:
     jsr step_slide
-    jmp loc_1AA2FB
-loc_1AA2DC:
+    jmp @write_pitch
+@slide_late:
     lda sound_timer,x
     cmp sound_slide_count,x
-    beq loc_1AA2E6
-    bcs loc_1AA2F4
-loc_1AA2E6:
+    beq @slide_timer
+    bcs @check_pitch_change
+@slide_timer:
     dec sound_slide_timer,x
-    bne loc_1AA2F4
+    bne @check_pitch_change
     lda sound_slide_speed,x
     sta sound_slide_timer,x
-    jmp loc_1AA2D6
-loc_1AA2F4:
+    jmp @step_slide
+@check_pitch_change:
     lda sound_vib_flags,x
     and #$40
-    beq loc_1AA304
-loc_1AA2FB:
+    beq @volume
+@write_pitch:
     jsr apply_pitch_offsets
     jsr apply_detune
     jsr write_period_if_changed
-loc_1AA304:
+@volume:
     cpx #$02
-    bcs loc_1AA360
+    bcs @done
     lda sound_timer,x
     cmp sound_release_timer,x
-    bne loc_1AA313
-    jmp loc_1AA361
-loc_1AA313:
-    bcs loc_1AA318
-    jmp loc_1AA37D
-loc_1AA318:
+    bne @not_at_release
+    jmp @release
+@not_at_release:
+    bcs @envelope
+    jmp @released
+@envelope:
     lda sound_env_id,x
-    bmi loc_1AA332
+    bmi @no_envelope_table
     dec sound_env_timer,x
-    bne loc_1AA360
+    bne @done
     jsr envelope_next
     lda sound_env_timer,x
     cmp #$FF
-    beq loc_1AA360
+    beq @done
     jsr channel_volume
     jmp write_volume_duty
-loc_1AA332:
+@no_envelope_table:
     lda sound_channel_flags,x
-    bpl loc_1AA339
-    jmp loc_1AA3B4
-loc_1AA339:
+    bpl @linear_decay
+    jmp @fade_in
+@linear_decay:
     lda sound_volume,x
-    beq loc_1AA360
+    beq @done
     dec sound_env_timer,x
-    bpl loc_1AA360
+    bpl @done
     lda sound_env_id,x
     and #$70
     lsr a
@@ -469,39 +469,39 @@ loc_1AA339:
     lsr a
     sta sound_env_timer,x
     lda sound_decay_steps,x
-    beq loc_1AA360
+    beq @done
     dec sound_volume,x
     dec sound_decay_steps,x
     jsr channel_volume
     jmp write_volume_duty
-loc_1AA360:
+@done:
     rts
-loc_1AA361:
+@release:
     lda sound_channel_flags,x
-    bpl loc_1AA369
+    bpl @release_volume
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
     sta sound_channel_flags,x
-loc_1AA369:
+@release_volume:
     lda sound_volume,x
-    beq loc_1AA360
+    beq @done
     lda sound_duty_flags,x
     and #$0C
-    beq loc_1AA38E
+    beq @decay_step
     lsr a
     lsr a
     sta sound_volume,x
-    jmp loc_1AA39B
-loc_1AA37D:
+    jmp @write_volume
+@released:
     lda sound_volume,x
-    beq loc_1AA360
+    beq @done
     lda sound_duty_flags,x
     and #$0C
-    bne loc_1AA360
+    bne @done
     dec sound_env_timer,x
-    bne loc_1AA360
-loc_1AA38E:
+    bne @done
+@decay_step:
     dec sound_volume,x
     lda sound_release,x
     lsr a
@@ -509,37 +509,37 @@ loc_1AA38E:
     lsr a
     lsr a
     sta sound_env_timer,x
-loc_1AA39B:
+@write_volume:
     jsr channel_volume
     lda sound_duty_flags,x
     and #$02
-    bne loc_1AA3AA
+    bne @volume_own_duty
     lda sound_temp
     jmp write_volume_duty
-loc_1AA3AA:
+@volume_own_duty:
     lda sound_duty_flags,x
     and #$F0
     ora sound_temp
     jmp write_volume
-loc_1AA3B4:
+@fade_in:
     dec sound_env_timer,x
-    bne loc_1AA360
+    bne @done
     lda sound_fade_in,x
     and #$0F
     sta sound_env_timer,x
     inc sound_volume,x
     lda sound_base_volume,x
     cmp sound_volume,x
-    beq loc_1AA3D2
-loc_1AA3CC:
+    beq @fade_in_done
+@write_fade_volume:
     jsr channel_volume
     jmp write_volume_duty
-loc_1AA3D2:
+@fade_in_done:
     jsr start_linear_decay
     lda sound_channel_flags,x
     and #$7F
     sta sound_channel_flags,x
-    bpl loc_1AA3CC
+    bpl @write_fade_volume
 ; Tournament Fighters: EnvelopeNext (same code)
 envelope_next:
     tya
@@ -557,7 +557,7 @@ envelope_next:
     cmp #$FB
     bcc @done
     jsr envelope_control
-    bcc loc_1AA40F
+    bcc @return
 ; (not executed in the CDL traces)
     bcs @loop
 @done:
@@ -571,20 +571,20 @@ envelope_next:
     pla
     and #$0F
     sta sound_volume,x
-loc_1AA40F:
+@return:
     pla
     tay
     rts
 ; Tournament Fighters: EnvelopeControl (same code)
 envelope_control:
     cmp #$FE
-    beq loc_1AA42F
-    bcc loc_1AA41F
+    beq @repeat
+    bcc @loop_start
     lda #$FF
     sta sound_env_timer,x
     clc
     rts
-loc_1AA41F:
+@loop_start:
     inc sound_env_pos,x
     lda sound_env_pos,x
     sta sound_env_loop,x
@@ -592,21 +592,21 @@ loc_1AA41F:
     sta sound_env_repeat,x
     sec
     rts
-loc_1AA42F:
+@repeat:
     inc sound_env_repeat,x
     inc sound_env_pos,x
     lda sound_env_pos,x
     tay
     lda (sound_temp),y
     cmp sound_env_repeat,x
-    bne loc_1AA445
+    bne @loop_back
 ; (not executed in the CDL traces)
     inc sound_env_pos,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     rts
-loc_1AA445:
+@loop_back:
     lda sound_env_loop,x
     sta sound_env_pos,x
     sec
@@ -682,7 +682,7 @@ loc_1AA4B3:
 vibrato_scale_depth:
     lda sound_vib_depth,x
     and #$0F
-    beq loc_1AA4CC
+    beq @store
     sta sound_temp
     lda #$00
 @loop:
@@ -690,7 +690,7 @@ vibrato_scale_depth:
     adc sound_save_x
     dec sound_temp
     bne @loop
-loc_1AA4CC:
+@store:
     sta sound_vib_offset_lo,x
     rts
 sub_1AA4D0:
@@ -736,9 +736,9 @@ echo_period_load:
     sbc sound_save_x
     and #$03
     cpx #$01
-    bne loc_1AA518
+    bne @index
     ora #$04
-loc_1AA518:
+@index:
     tay
     lda sound_echo_lo,y
     sta sound_period
@@ -751,24 +751,24 @@ loc_1AA518:
 step_slide:
     lda sound_slide_flags,x
     and #$10
-    bne loc_1AA561
+    bne @mode_10
     lda sound_slide_flags,x
     pha
     and #$0C
-    beq loc_1AA53C
+    beq @direction_bit0
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
     and #$08
 ; (not executed in the CDL traces)
-    bne loc_1AA551
+    bne @up
 ; (not executed in the CDL traces)
-    beq loc_1AA541
-loc_1AA53C:
+    beq @down
+@direction_bit0:
     pla
     and #$01
-    bne loc_1AA551
-loc_1AA541:
+    bne @up
+@down:
     lda sound_slide_offset_lo,x
     sec
     sbc sound_slide_step,x
@@ -777,23 +777,23 @@ loc_1AA541:
     dec sound_slide_offset_hi,x
 @return:
     rts
-loc_1AA551:
+@up:
     lda sound_slide_offset_lo,x
     clc
     adc sound_slide_step,x
     sta sound_slide_offset_lo,x
-    bcc @return
+    bcc @return_up
     inc sound_slide_offset_hi,x
-@return:
+@return_up:
     rts
-loc_1AA561:
+@mode_10:
     lda sound_slide_flags,x
     lsr a
-    bcs loc_1AA56A
+    bcs @go_up
 ; (not executed in the CDL traces)
-    jmp loc_1AA541
-loc_1AA56A:
-    jmp loc_1AA551
+    jmp @down
+@go_up:
+    jmp @up
 ; the volume to write: sound_volume - sound_attenuation (at least 1 while the
 ; note sounds), not below sound_min_volume, minus fade_out_volume
 channel_volume:
@@ -801,40 +801,40 @@ channel_volume:
     sec
     sbc sound_attenuation,x
     sta sound_temp
-    bne loc_1AA57F
+    bne @nonzero
     lda sound_attenuation,x
-    bne loc_1AA586
-    beq loc_1AA58F
-loc_1AA57F:
-    bcs loc_1AA588
+    bne @at_least_1
+    beq @min_volume
+@nonzero:
+    bcs @store
     lda sound_volume,x
-    beq loc_1AA588
-loc_1AA586:
+    beq @store
+@at_least_1:
     lda #$01
-loc_1AA588:
+@store:
     sta sound_temp
     lda sound_channel_flags,x
     lsr a
-    bcs loc_1AA5AE
-loc_1AA58F:
+    bcs @done
+@min_volume:
     lda sound_temp
     cmp sound_min_volume,x
-    bcs loc_1AA59B
+    bcs @fade_out
     lda sound_min_volume,x
     sta sound_temp
-loc_1AA59B:
+@fade_out:
     lda sound_temp
     sec
     sbc fade_out_volume
-    beq loc_1AA5A5
-    bcs loc_1AA5AC
-loc_1AA5A5:
+    beq @keep_audible
+    bcs @store_faded
+@keep_audible:
     lda sound_volume,x
-    beq loc_1AA5AC
+    beq @store_faded
     lda #$01
-loc_1AA5AC:
+@store_faded:
     sta sound_temp
-loc_1AA5AE:
+@done:
     lda sound_temp
     rts
 ; read the channel's music stream from its start (Y = 0): $00-$CF a note or
@@ -856,92 +856,92 @@ read_stream_next:
 loc_1AA5BC:
     lda (sound_stream),y
     cmp #$FB
-    bcc loc_1AA5C5
+    bcc @below_controls
     jmp run_stream_control
-loc_1AA5C5:
+@below_controls:
     cmp #$F0
-    bcc loc_1AA5D1
+    bcc @below_octave
     and #$0F
     sta sound_octave,x
     jmp read_stream_next
-loc_1AA5D1:
+@below_octave:
     cmp #$D0
-    bcc loc_1AA60B
+    bcc @note
     cmp #$E0
-    bcc loc_1AA5DC
+    bcc @attenuation_or_df
     jmp run_stream_command
-loc_1AA5DC:
+@attenuation_or_df:
     cmp #$DF
-    beq loc_1AA5EC
+    beq @to_effect_format
     cpx #$02
-    beq loc_1AA5F9
+    beq @triangle_octave_up
     and #$0F
     sta sound_attenuation,x
     jmp read_stream_next
-loc_1AA5EC:
+@to_effect_format:
     cpx #$03
-    beq loc_1AA60B
+    beq @note
     lda sound_channel_flags,x
     ora #$01
     sta sound_channel_flags,x
     jmp read_sfx_stream_next
-loc_1AA5F9:
+@triangle_octave_up:
     jsr set_note_length
     jsr set_triangle_linear
     lda sound_tri_note
     clc
     adc #$18
     jsr note_to_period
-    jmp loc_1AA626
-loc_1AA60B:
+    jmp @note_start
+@note:
     cpx #$02
-    bcs loc_1AA612
+    bcs @length
     jsr start_note_volume
-loc_1AA612:
+@length:
     jsr set_note_length
     cpx #$03
-    bne loc_1AA61C
+    bne @pitch
     jmp play_drum
-loc_1AA61C:
+@pitch:
     jsr set_note_pitch
     lda sound_channel_flags,x
     and #$02
-    beq loc_1AA626
+    beq @note_start
     rts
-loc_1AA626:
+@note_start:
     lda sound_vib_flags,x
-    bpl loc_1AA636
+    bpl @slide
     jsr start_vibrato
     lda sound_vib_delay,x
-    bne loc_1AA636
+    bne @slide
     jsr vibrato_next
-loc_1AA636:
+@slide:
     lda sound_slide_flags,x
-    bpl loc_1AA63E
+    bpl @volume
     jsr start_slide
-loc_1AA63E:
+@volume:
     cpx #$02
-    bne loc_1AA648
+    bne @not_triangle
     jsr set_triangle_linear
-    jmp loc_1AA66B
-loc_1AA648:
+    jmp @write_period
+@not_triangle:
     lda sound_echo_flags,x
-    bpl loc_1AA650
+    bpl @write_volume
     jsr echo_store
-loc_1AA650:
+@write_volume:
     jsr channel_volume
     lda sound_duty_flags,x
     lsr a
-    bcc loc_1AA666
+    bcc @duty_volume
     lda sound_duty_flags,x
     and #$F0
     ora sound_temp
     jsr write_volume
-    jmp loc_1AA66B
-loc_1AA666:
+    jmp @write_period
+@duty_volume:
     lda sound_temp
     jsr write_volume_duty
-loc_1AA66B:
+@write_period:
     jsr apply_pitch_offsets
     jsr write_period
     jmp save_stream_ptr
@@ -951,10 +951,10 @@ set_note_length:
     lda (sound_stream),y
     and #$0F
     sta sound_temp
-    bne loc_1AA680
+    bne @multiply
     lda #$10
     sta sound_temp
-loc_1AA680:
+@multiply:
     lda #$00
 @loop:
     clc
@@ -963,14 +963,14 @@ loc_1AA680:
     bne @loop
     sta sound_timer,x
     cpx #$03
-    bcs loc_1AA69E
+    bcs @done
     lda sound_release,x
     and #$0F
-    beq loc_1AA69B
+    beq @set_release
     jsr scale_by_timer
-loc_1AA69B:
+@set_release:
     sta sound_release_timer,x
-loc_1AA69E:
+@done:
     lda (sound_stream),y
     rts
 ; Tournament Fighters: ScaleByTimer (0.95)
@@ -1001,7 +1001,7 @@ start_note_volume:
     lda sound_base_volume,x
     sta sound_volume,x
     lda sound_env_id,x
-    bpl loc_1AA6F8
+    bpl @envelope
     lda sound_fade_in,x
     beq start_linear_decay
     lsr a
@@ -1009,11 +1009,11 @@ start_note_volume:
     lsr a
     lsr a
     cmp sound_base_volume,x
-    bcc loc_1AA6E0
+    bcc @fade_in
     lda #$00
     sta sound_fade_in,x
     beq start_linear_decay
-loc_1AA6E0:
+@fade_in:
     lda sound_fade_in,x
     pha
     lsr a
@@ -1028,7 +1028,7 @@ loc_1AA6E0:
     ora #$80
     sta sound_channel_flags,x
     rts
-loc_1AA6F8:
+@envelope:
     lda #$00
     sta sound_env_pos,x
     jmp envelope_next
@@ -1056,11 +1056,11 @@ start_rest:
     sta sound_channel_flags,x
     lda #$00
     cpx #$02
-    beq loc_1AA72D
+    beq @triangle
     lda #$7F
     jsr write_sweep
     lda #$30
-loc_1AA72D:
+@triangle:
     jsr write_volume
     jmp save_stream_ptr
 ; A = the stream byte: high nibble the pitch (1-12 C to B; 0 a rest,
@@ -1082,7 +1082,7 @@ set_note_pitch:
     jsr transpose_down
 loc_1AA74D:
     lda sound_octave,x
-    beq loc_1AA75D
+    beq @period
     tax
     lda sound_temp
 @loop:
@@ -1091,7 +1091,7 @@ loc_1AA74D:
     sta sound_temp
     dex
     bne @loop
-loc_1AA75D:
+@period:
     lda sound_temp
     ldx sound_channel
     cpx #$02
@@ -1101,7 +1101,7 @@ loc_1AA75D:
 ; $E0, note_periods_low: the octave below the table)
 note_to_period:
     cmp #$E0
-    bcs loc_1AA784
+    bcs @below_table
     tax
     lda note_periods,x
     sta sound_period
@@ -1113,7 +1113,7 @@ note_to_period:
     pla
     sta sound_note_period_lo,x
     rts
-loc_1AA784:
+@below_table:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1163,9 +1163,9 @@ apply_pitch_offsets:
     lda sound_note_period_hi,x
     sta sound_period+1
     lda sound_vib_flags,x
-    bpl loc_1AA7C7
+    bpl @slide
     jsr add_pitch_offset
-loc_1AA7C7:
+@slide:
     lda sound_slide_flags,x
     bpl @return
     inx
@@ -1195,7 +1195,7 @@ start_vibrato:
     beq loc_1AA805
     sta sound_temp
     dec sound_temp
-    beq loc_1AA802
+    beq @one_length
     lda sound_base_len,x
 @loop:
     clc
@@ -1203,7 +1203,7 @@ start_vibrato:
     dec sound_temp
     bne @loop
     beq loc_1AA805
-loc_1AA802:
+@one_length:
     lda sound_base_len,x
 loc_1AA805:
     sta sound_vib_delay,x
@@ -1218,7 +1218,7 @@ start_slide:
     sta sound_slide_timer,x
     lda sound_slide_flags,x
     and #$10
-    beq loc_1AA835
+    beq @by_step
     lda sound_slide_length,x
     and #$0F
     jsr scale_by_timer
@@ -1227,7 +1227,7 @@ start_slide:
     sta sound_slide_offset_lo,x
     sta sound_slide_offset_hi,x
     rts
-loc_1AA835:
+@by_step:
     lda sound_slide_length,x
     sta sound_slide_count,x
     sta sound_temp
@@ -1248,17 +1248,17 @@ loc_1AA835:
     and #$F3
     sta sound_slide_flags,x
     and #$03
-    beq loc_1AA8C0
+    beq @return
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
-    beq loc_1AA8A9
+    beq @negate
 ; (not executed in the CDL traces)
     lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    beq loc_1AA878
+    beq @compare_period
 ; (not executed in the CDL traces)
     lda sound_slide_flags,x
 ; (not executed in the CDL traces)
@@ -1266,17 +1266,17 @@ loc_1AA835:
 ; (not executed in the CDL traces)
     sta sound_slide_flags,x
 ; (not executed in the CDL traces)
-    jmp loc_1AA8A2
-loc_1AA878:
+    jmp @check_negate
+@compare_period:
 ; (not executed in the CDL traces)
     lda sound_period_hi_out,x
 ; (not executed in the CDL traces)
     cmp sound_note_period_hi,x
 ; (not executed in the CDL traces)
-    beq loc_1AA896
+    beq @compare_low
 ; (not executed in the CDL traces)
-    bcc loc_1AA88B
-loc_1AA882:
+    bcc @up
+@down:
 ; (not executed in the CDL traces)
     lda sound_slide_flags,x
 ; (not executed in the CDL traces)
@@ -1285,7 +1285,7 @@ loc_1AA882:
     sta sound_slide_flags,x
 ; (not executed in the CDL traces)
     rts
-loc_1AA88B:
+@up:
 ; (not executed in the CDL traces)
     lda sound_slide_flags,x
 ; (not executed in the CDL traces)
@@ -1293,26 +1293,26 @@ loc_1AA88B:
 ; (not executed in the CDL traces)
     sta sound_slide_flags,x
 ; (not executed in the CDL traces)
-    jmp loc_1AA8A9
-loc_1AA896:
+    jmp @negate
+@compare_low:
 ; (not executed in the CDL traces)
     lda sound_period_lo_out,x
 ; (not executed in the CDL traces)
     cmp sound_note_period_lo,x
 ; (not executed in the CDL traces)
-    beq loc_1AA8A2
+    beq @check_negate
 ; (not executed in the CDL traces)
-    bcs loc_1AA882
+    bcs @down
 ; (not executed in the CDL traces)
-    bcc loc_1AA88B
-loc_1AA8A2:
+    bcc @up
+@check_negate:
 ; (not executed in the CDL traces)
     lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    beq loc_1AA8C0
-loc_1AA8A9:
+    beq @return
+@negate:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1322,10 +1322,10 @@ loc_1AA8A9:
 ; (not executed in the CDL traces)
     sta sound_slide_offset_lo,x
 ; (not executed in the CDL traces)
-    bne loc_1AA8B7
+    bne @negate_hi
 ; (not executed in the CDL traces)
     dec sound_slide_offset_hi,x
-loc_1AA8B7:
+@negate_hi:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -1334,7 +1334,7 @@ loc_1AA8B7:
     sbc sound_slide_offset_hi,x
 ; (not executed in the CDL traces)
     sta sound_slide_offset_hi,x
-loc_1AA8C0:
+@return:
     rts
 ; Tournament Fighters: EchoStore (0.84)
 echo_store:
@@ -1342,7 +1342,7 @@ echo_store:
     pha
     lda sound_echo_flags,x
     and #$10
-    beq loc_1AA8F1
+    beq @advance
     lda #$04
     sta sound_temp
     ldy #$00
@@ -1360,22 +1360,22 @@ echo_store:
     lda sound_echo_flags,x
     and #$EF
     sta sound_echo_flags,x
-    bne loc_1AA90F
-loc_1AA8F1:
+    bne @return
+@advance:
     inc sound_echo_index,x
     lda sound_echo_index,x
     and #$03
     sta sound_echo_index,x
     cpx #$01
-    bne loc_1AA902
+    bne @store
     ora #$04
-loc_1AA902:
+@store:
     tay
     lda sound_note_period_lo,x
     sta sound_echo_lo,y
     lda sound_note_period_hi,x
     sta sound_echo_hi,y
-loc_1AA90F:
+@return:
     pla
     tay
     rts
@@ -1407,18 +1407,18 @@ loc_1AA934:
 ; TRI_LINEAR = sound_release - $10, or $90 when sound_release < $10
 set_triangle_linear:
     lda sound_release,x
-    beq loc_1AA93E
+    beq @default
     cmp #$10
-    bcs loc_1AA942
-loc_1AA93E:
+    bcs @linear
+@default:
     lda #$90
-    bne loc_1AA945
-loc_1AA942:
+    bne @write
+@linear:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc #$10
-loc_1AA945:
+@write:
     sta TRI_LINEAR
     rts
 ; drums: the high nibble n of the byte plays drum_sounds[n - 1] (sound_start
@@ -1428,19 +1428,19 @@ play_drum:
     lsr a
     lsr a
     lsr a
-    bne loc_1AA952
+    bne @drum
     jmp save_stream_ptr
-loc_1AA952:
+@drum:
     sec
     sbc #$01
     tax
     lda drum_sounds,x
     cmp #$B3
-    bcs loc_1AA966
+    bcs @sample
     jsr sound_start
     ldx sound_channel
     jmp save_stream_ptr
-loc_1AA966:
+@sample:
     jsr play_sample
     ldx sound_channel
     jmp save_stream_ptr
@@ -1503,9 +1503,9 @@ cmd_set_voice:
     lda (sound_stream),y
     sta sound_base_len,x
     cpx #$02
-    beq loc_1AA9FA
+    beq @release
     cpx #$03
-    beq loc_1AAA00
+    beq @next
     iny
     lda (sound_stream),y
     pha
@@ -1517,16 +1517,16 @@ cmd_set_voice:
     iny
     lda (sound_stream),y
     sta sound_env_id,x
-    bmi loc_1AA9FA
+    bmi @release
     asl a
     sta sound_env_id,x
     lda sound_base_volume,x
     sta sound_attenuation,x
-loc_1AA9FA:
+@release:
     iny
     lda (sound_stream),y
     sta sound_release,x
-loc_1AAA00:
+@next:
     jmp read_stream_next
 ; $E1 n: base length
 cmd_set_length:
@@ -1565,7 +1565,7 @@ cmd_set_volume:
     iny
     lda (sound_stream),y
     cpx #$02
-    beq loc_1AAA44
+    beq @triangle
     pha
     lsr a
     lsr a
@@ -1576,7 +1576,7 @@ cmd_set_volume:
     and #$0F
     sta sound_base_volume,x
     jmp read_stream_next
-loc_1AAA44:
+@triangle:
     sta sound_release,x
     jmp read_stream_next
 ; stream command $E4 (tbl_sound_commands). Tournament Fighters: CmdSetEnv (0.82)
@@ -1584,12 +1584,12 @@ cmd_set_env:
     iny
     lda (sound_stream),y
     sta sound_env_id,x
-    bmi loc_1AAA56
+    bmi @clear_fade_in
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
     sta sound_env_id,x
-loc_1AAA56:
+@clear_fade_in:
     lda #$00
     sta sound_fade_in,x
     jmp read_stream_next
@@ -1614,7 +1614,7 @@ cmd_set_fade_in:
 cmd_set_vibrato:
     iny
     lda (sound_stream),y
-    beq loc_1AAA93
+    beq @off
     sec
     sbc #$50
     asl a
@@ -1624,26 +1624,26 @@ cmd_set_vibrato:
     sta sound_vib_depth,x
     lda sound_vib_flags,x
     ora #$80
-loc_1AAA8D:
+@store:
     sta sound_vib_flags,x
     jmp read_stream_next
-loc_1AAA93:
+@off:
     lda sound_vib_flags,x
     and #$7F
-    bpl loc_1AAA8D
+    bpl @store
 ; $E8 n: sound_transpose = 2 x n (bit 7: down)
 cmd_set_transpose:
     iny
     lda (sound_stream),y
-    bmi loc_1AAAA6
+    bmi @down
     asl a
-loc_1AAAA0:
+@store:
     sta sound_transpose,x
     jmp read_stream_next
-loc_1AAAA6:
+@down:
     asl a
     ora #$80
-    bne loc_1AAAA0
+    bne @store
 ; $E9 n: sound_detune (subtracted from the period; bit 7: added)
 cmd_set_detune:
     iny
@@ -1655,9 +1655,9 @@ cmd_set_detune:
 cmd_set_echo:
     iny
     lda (sound_stream),y
-    beq loc_1AAABC
+    beq @store
     ora #$90
-loc_1AAABC:
+@store:
     sta sound_echo_flags,x
     lda #$00
     sta sound_echo_index,x
@@ -1669,7 +1669,7 @@ cmd_set_slide:
     sta sound_temp
     iny
     lda (sound_stream),y
-    beq loc_1AAAF5
+    beq @store
     sta sound_slide_step,x
     iny
     lda (sound_stream),y
@@ -1687,16 +1687,16 @@ cmd_set_slide:
     sta sound_slide_length,x
     lda sound_temp
     cmp #$EB
-    bne loc_1AAAFB
+    bne @mode_90
     lda sound_slide_flags,x
     ora #$C0
-loc_1AAAF5:
+@store:
     sta sound_slide_flags,x
     jmp read_stream_next
-loc_1AAAFB:
+@mode_90:
     lda sound_slide_flags,x
     ora #$90
-    bne loc_1AAAF5
+    bne @store
 ; $ED-$EF n: music_skip_period = n (every n-th frame the music waits)
 cmd_set_tempo_divider:
     iny
@@ -1719,22 +1719,22 @@ read_sfx_stream_next:
 read_sfx_stream_at_y:
     lda (sound_stream),y
     cmp #$FB
-    bcc loc_1AAB1D
+    bcc @below_controls
     jmp run_stream_control
-loc_1AAB1D:
+@below_controls:
     cmp #$E8
-    bcc loc_1AAB2C
+    bcc @below_e8
     cmp #$F0
-    bcs loc_1AAB71
+    bcs sfx_note
     cpx #$05
-    beq loc_1AAB71
+    beq sfx_note
     jmp run_sfx_command
-loc_1AAB2C:
+@below_e8:
     and #$F0
-    bne loc_1AAB71
+    bne sfx_note
     lda (sound_stream),y
     and #$0F
-    beq loc_1AAB71
+    beq sfx_note
     sta sound_base_len,x
     iny
     cpx #$05
@@ -1748,22 +1748,22 @@ sfx_cmd_set_sweep:
     iny
     lda (sound_stream),y
     cmp #$88
-    beq loc_1AAB60
-loc_1AAB4E:
+    beq @sweep_88
+@store:
     sta sound_sweep_reg,x
     lda sound_channel_flags,x
     ora #$20
     sta sound_channel_flags,x
-loc_1AAB57:
+@release_period:
     lda sound_channel_flags,x
     and #$BF
     sta sound_channel_flags,x
     jmp read_sfx_stream_next
-loc_1AAB60:
+@sweep_88:
     lda #$7F
     cmp sound_sweep_reg,x
-    beq loc_1AAB57
-    bne loc_1AAB4E
+    beq @release_period
+    bne @store
 loc_1AAB69:
 ; (not executed in the CDL traces)
     lda (sound_stream),y
@@ -1771,92 +1771,94 @@ loc_1AAB69:
     sta sound_release,x
 ; (not executed in the CDL traces)
     jmp read_sfx_stream_next
-loc_1AAB71:
+; effect format: a note (or a rest, $00) of one base length: the volume and
+; period bytes (read_sfx_stream_at_y)
+sfx_note:
     lda (sound_stream),y
     cpx #$05
-    bne loc_1AAB83
+    bne @note
     cmp #$10
-    beq loc_1AAB82
+    beq @noise_prefix
     cmp #$20
-    bne loc_1AAB83
+    bne @note
 ; (not executed in the CDL traces)
-    jmp loc_1AAC75
-loc_1AAB82:
+    jmp toggle_noise_mode
+@noise_prefix:
 ; (not executed in the CDL traces)
     iny
-loc_1AAB83:
+@note:
     lda sound_base_len,x
     sta sound_timer,x
     lda (sound_stream),y
-    bne loc_1AAB90
+    bne @volume
     jmp start_rest
-loc_1AAB90:
+@volume:
     lsr a
     lsr a
     lsr a
     lsr a
     cpx #$02
-    beq loc_1AAB9D
+    beq @triangle
     sta sound_volume,x
-    bne loc_1AABA3
-loc_1AAB9D:
+    bne @sounding
+@triangle:
 ; (not executed in the CDL traces)
     lda sound_release,x
 ; (not executed in the CDL traces)
     sta TRI_LINEAR
-loc_1AABA3:
+@sounding:
     lda sound_channel_flags,x
     and #$FD
     sta sound_channel_flags,x
     cpx #$05
-    bne loc_1AABB8
+    bne @not_noise
     lda #$30
     ora sound_volume,x
     jsr write_volume
-    jmp loc_1AABF1
-loc_1AABB8:
+    jmp @period_from_stream
+@not_noise:
     cpx #$02
-    beq loc_1AABD8
+    beq @period
     lda sound_sweep_reg,x
     jsr write_sweep
     lda sound_duty,x
     and #$10
-    bne loc_1AABD2
+    bne @envelope_volume
     lda sound_duty,x
     jsr write_volume
-    jmp loc_1AABD8
-loc_1AABD2:
+    jmp @period
+@envelope_volume:
     jsr channel_volume
     jsr write_volume_duty
-loc_1AABD8:
+@period:
     lda sound_channel_flags,x
     and #$40
-    beq loc_1AABF1
+    beq @period_from_stream
     lda (sound_stream),y
     and #$0F
-    beq loc_1AAC0B
+    beq @done
     lda sound_period_lo_out,x
     sta sound_period
     lda sound_period_hi_out,x
     sta sound_period+1
-    jmp loc_1AAC08
-loc_1AABF1:
+    jmp @write
+@period_from_stream:
     lda (sound_stream),y
     and #$0F
     cpx #$05
-    bne loc_1AAC01
+    bne @two_bytes
     sta sound_period
     lda #$00
     sta sound_period+1
-    beq loc_1AAC08
-loc_1AAC01:
+    beq @write
+@two_bytes:
     sta sound_period+1
     iny
     lda (sound_stream),y
     sta sound_period
-loc_1AAC08:
+@write:
     jsr write_period
-loc_1AAC0B:
+@done:
     jmp save_stream_ptr
 ; effect format, $E8-$EF: tbl_sfx_commands
 run_sfx_command:
@@ -1887,15 +1889,15 @@ sfx_cmd_shift_period:
     lda sound_period_hi_out,x
     sta sound_period+1
     lda sound_detune,x
-    bmi loc_1AAC49
+    bmi @down
     jsr add_detune
-loc_1AAC3C:
+@store:
     lda sound_period
     sta sound_period_lo_out,x
     lda sound_period+1
     sta sound_period_hi_out,x
     jmp read_sfx_stream_next
-loc_1AAC49:
+@down:
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
@@ -1909,11 +1911,11 @@ loc_1AAC49:
 ; (not executed in the CDL traces)
     sta sound_period
 ; (not executed in the CDL traces)
-    bcs loc_1AAC3C
+    bcs @store
 ; (not executed in the CDL traces)
     dec sound_period+1
 ; (not executed in the CDL traces)
-    jmp loc_1AAC3C
+    jmp @store
 ; $ED n: sound_attenuation = n
 sfx_cmd_set_attenuation:
 ; (not executed in the CDL traces)
@@ -1940,25 +1942,27 @@ sfx_cmd_music_format:
     sta sound_sweep_reg,x
 ; (not executed in the CDL traces)
     jmp read_stream_next
-loc_1AAC75:
+; effect format, noise channel, $20: toggle bit 7 of sound_channel_flags (the
+; noise mode bit written by write_noise_period)
+toggle_noise_mode:
 ; (not executed in the CDL traces)
     lda sound_channel_flags,x
 ; (not executed in the CDL traces)
-    bmi loc_1AAC80
+    bmi @clear
 ; (not executed in the CDL traces)
     ora #$80
-loc_1AAC7B:
+@store:
 ; (not executed in the CDL traces)
     sta sound_channel_flags,x
 ; (not executed in the CDL traces)
     jmp read_sfx_stream_next
-loc_1AAC80:
+@clear:
 ; (not executed in the CDL traces)
     lda sound_channel_flags,x
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    bpl loc_1AAC7B
+    bpl @store
 ; volume register = A | sound_duty (unless square1_busy)
 write_volume_duty:
     ora sound_duty,x
@@ -1996,7 +2000,7 @@ write_period_hi:
 ; low nibble and the noise mode
 write_period:
     cpx #$05
-    beq loc_1AAD16
+    beq write_noise_period
     jsr apply_detune
     cpx #$02
     beq loc_1AACE9
@@ -2033,40 +2037,42 @@ loc_1AACF3:
 loc_1AACFC:
     lda sound_period
     jsr period_held
-    bcs loc_1AAD06
+    bcs @low
     sta sound_period_lo_out,x
-loc_1AAD06:
+@low:
     jmp write_period_lo
 ; carry = bit 6 of sound_channel_flags (the period is held: not rewritten)
 period_held:
     pha
     lda sound_channel_flags,x
     and #$40
-    beq loc_1AAD13
+    beq @clear
     sec
-    bcs loc_1AAD14
-loc_1AAD13:
+    bcs @return
+@clear:
     clc
-loc_1AAD14:
+@return:
     pla
     rts
-loc_1AAD16:
+; noise channel: NOISE_HI = length counter, NOISE_LO = sound_period with the
+; mode bit from bit 7 of sound_channel_flags
+write_noise_period:
     lda sound_period+1
     ora #$08
     sta NOISE_HI
     lda sound_period
     pha
     lda sound_channel_flags,x
-    bpl loc_1AAD29
+    bpl @mode_off
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    bne loc_1AAD2A
-loc_1AAD29:
+    bne @write
+@mode_off:
     pla
-loc_1AAD2A:
+@write:
     sta NOISE_LO
     rts
 ; carry set when X is the music's square 1 and an effect plays on square 1
@@ -2074,14 +2080,14 @@ loc_1AAD2A:
 square1_busy:
     pha
     cpx #$00
-    bne loc_1AAD3B
+    bne @free
     lda sound_channel_id+4
-    beq loc_1AAD3B
+    beq @free
     sec
-    bcs loc_1AAD3C
-loc_1AAD3B:
+    bcs @return
+@free:
     clc
-loc_1AAD3C:
+@return:
     pla
     ldx sound_reg_offset
     rts
@@ -2150,40 +2156,40 @@ cmd_repeat:
     iny
     lda (sound_stream),y
     cmp #$FF
-    bne loc_1AADB2
+    bne @count
     jsr read_jump_target
     jsr load_stream_ptr
     jmp read_stream
-loc_1AADB2:
+@count:
     lda sound_channel_flags,x
     and #$04
-    beq loc_1AADD9
+    beq @level2
     inc sound_loop_count,x
     lda (sound_stream),y
     cmp sound_loop_count,x
-    bne loc_1AADCC
+    bne @back
     lda sound_channel_flags,x
     and #$FB
     sta sound_channel_flags,x
     iny
     jmp read_stream_at_y
-loc_1AADCC:
+@back:
     lda sound_loop_lo,x
     sta sound_stream
     lda sound_loop_hi,x
     sta sound_stream+1
     jmp read_stream
-loc_1AADD9:
+@level2:
     inc sound_loop_count+6,x
     lda (sound_stream),y
     cmp sound_loop_count+6,x
-    bne loc_1AADED
+    bne @back2
     lda sound_channel_flags,x
     and #$F7
     sta sound_channel_flags,x
     iny
     jmp read_stream_at_y
-loc_1AADED:
+@back2:
     lda sound_loop_lo+6,x
     sta sound_stream
     lda sound_loop_hi+6,x
@@ -2194,7 +2200,7 @@ loc_1AADED:
 cmd_end:
     lda sound_channel_flags,x
     and #$10
-    beq loc_1AAE13
+    beq @stop
     lda sound_return_lo,x
     sta sound_stream
     lda sound_return_hi,x
@@ -2203,7 +2209,7 @@ cmd_end:
     and #$EF
     sta sound_channel_flags,x
     jmp read_stream
-loc_1AAE13:
+@stop:
     lda #$00
     sta sound_channel_id,x
     txa
@@ -2280,45 +2286,45 @@ loc_1AAE82:
 restore_music_regs:
     ldx #$00
     txa
-loc_1AAE86:
+@loop:
     stx sound_channel
     sta sound_reg_offset
     lda sound_channel_id,x
-    beq loc_1AAE94
+    beq @next
     jsr restore_channel_regs
-loc_1AAE94:
+@next:
     inx
     cpx #$03
     beq loc_1AAE82
     lda sound_channel_regs,x
-    jmp loc_1AAE86
+    jmp @loop
 ; rewrite channel X's volume, sweep and period from what was last written
 restore_channel_regs:
     lda sound_channel_flags,x
     and #$02
-    bne loc_1AAEBE
+    bne @resting
     cpx #$02
-    beq loc_1AAECC
+    beq @triangle
     jsr write_volume_duty
     lda sound_sweep_reg,x
     jsr write_sweep
-loc_1AAEB2:
+@period:
     lda sound_period_hi_out,x
     jsr write_period_hi
     lda sound_period_lo_out,x
     jmp write_period_lo
-loc_1AAEBE:
+@resting:
     lda #$00
     cpx #$02
-    beq loc_1AAEC6
+    beq @write_volume
     lda #$30
-loc_1AAEC6:
+@write_volume:
     jsr write_volume
-    jmp loc_1AAEB2
-loc_1AAECC:
+    jmp @period
+@triangle:
     lda #$90
     sta TRI_LINEAR
-    jmp loc_1AAEB2
+    jmp @period
 ; the sound driver's inline jump table: jsr, then .addr entries, A = index.
 ; Tournament Fighters: SndJumpTable (same code)
 sound_dispatch_jump_table:
