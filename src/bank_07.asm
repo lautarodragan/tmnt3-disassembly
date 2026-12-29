@@ -1962,7 +1962,7 @@ update_player_control_or_hit:
     beq update_player_control
     jmp update_player_hurt
 ; player_state 0 on the ground: the pad's directions walk (velocities by
-; data_07D05E, kept inside X $18-$E3 and below the floor line zp_AF) and turn
+; ptrs_walk_velocities, kept inside X $18-$E3 and below the floor line zp_AF) and turn
 ; the turtle; B attacks (animation $88: Leonardo's $20, with Down $90: $24,
 ; the throw: an enemy it finishes is lifted over the head and thrown, emulator), A jumps (animation $98, crouching; z velocity 6,
 ; player_hurt_timer 8 frames for the special); in a jump, update_player_jump
@@ -2202,9 +2202,9 @@ loc_07CED7:
     pha
     asl a
     tay
-    lda data_07D05E,y
+    lda ptrs_walk_velocities,y
     sta zp_18
-    lda data_07D05E+1,y
+    lda ptrs_walk_velocities+1,y
     sta zp_19
     pla
     and #$03
@@ -2284,13 +2284,42 @@ loc_07CED7:
 @return:
     rts
 ; CDL: read by update_player_control
-data_07D05E:
-    .byte $7E,$D0,$86,$D0,$8E,$D0,$7E,$D0,$96,$D0,$A6,$D0,$B6,$D0,$7E,$D0
-    .byte $9E,$D0,$AE,$D0,$BE,$D0,$7E,$D0,$7E,$D0,$7E,$D0,$7E,$D0,$7E,$D0
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$AB,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$55,$FF,$CD,$00,$00,$00,$CD,$00,$00,$00
-    .byte $CD,$00,$00,$00,$00,$00,$33,$FF,$00,$00,$33,$FF,$CD,$00,$00,$00
+; the walking velocities by the pad's directions (player_input & $0F; update_player_control)
+ptrs_walk_velocities:
+    .addr walk_still
+    .addr walk_right
+    .addr walk_left
+    .addr walk_still
+    .addr walk_down
+    .addr walk_down_right
+    .addr walk_down_left
+    .addr walk_still
+    .addr walk_up
+    .addr walk_up_right
+    .addr walk_up_left
+    .addr walk_still
+    .addr walk_still
+    .addr walk_still
+    .addr walk_still
+    .addr walk_still
+; 8 bytes per direction: X velocity fraction and integer (right), X fraction (left, integer $FF), -, Y fraction (down), -, Y fraction (up, integer $FF), -
+walk_still:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+walk_right:
+    .byte $00,$01,$00,$00,$00,$00,$00,$00
+walk_left:
+    .byte $00,$00,$00,$FF,$00,$00,$00,$00
+walk_down:
+    .byte $00,$00,$00,$00,$AB,$00,$00,$00
+walk_up:
+    .byte $00,$00,$00,$00,$00,$00,$55,$FF
+walk_down_right:
+    .byte $CD,$00,$00,$00,$CD,$00,$00,$00
+walk_up_right:
+    .byte $CD,$00,$00,$00,$00,$00,$33,$FF
+walk_down_left:
+    .byte $00,$00,$33,$FF,$CD,$00,$00,$00
+walk_up_left:
     .byte $00,$00,$33,$FF,$00,$00,$33,$FF
 ; in a jump (bit 0 of player_action): B within the 8 frames after A
 ; (player_hurt_timer) is the special (start_special: A and B together), later
