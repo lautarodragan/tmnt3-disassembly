@@ -3589,15 +3589,16 @@ loc_04B1DE:
 ; CDL: not read in the traces
 ; boss 4: probably Bebop (the ending's cast roll; book: Enemies)
 tbl_boss_04_states:
-    .addr sub_04B1EF
-    .addr sub_04B21D
-    .addr sub_04B234
-    .addr sub_04B2B0
-    .addr sub_04B2E3
-    .addr sub_04B32D
+    .addr bebop_start
+    .addr bebop_walk_in
+    .addr bebop_main
+    .addr bebop_attack
+    .addr bebop_spawn_89
+    .addr bebop_hurt
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-sub_04B1EF:
+; boss 4, state 0: walks in from the right (X velocity -1), CHR and palette set, sound $99; state 1
+bebop_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3634,7 +3635,8 @@ sub_04B1EF:
     lda #$99
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04B21D:
+; state 1: once on screen (X below $C0), body box on; state 2
+bebop_walk_in:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -3653,7 +3655,10 @@ sub_04B21D:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp release_face_lock
-sub_04B234:
+; state 2: walks at the target (speed class 4) with a contact attack (box
+; 9, hit kind 5); close up it attacks (state 3, animation $1B); every 128
+; frames state 4
+bebop_main:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -3671,7 +3676,7 @@ sub_04B234:
 ; (not executed in the CDL traces)
     sta enemy_hit_kind,x
 ; (not executed in the CDL traces)
-    jsr sub_04B344
+    jsr check_bebop_hit
 ; (not executed in the CDL traces)
     bcs loc_04B2AF
 ; (not executed in the CDL traces)
@@ -3757,9 +3762,10 @@ sub_04B234:
 loc_04B2AF:
 ; (not executed in the CDL traces)
     rts
-sub_04B2B0:
+; state 3: the attack (box 8 or 9 every other frame at animation frame 2) until the animation ends
+bebop_attack:
 ; (not executed in the CDL traces)
-    jsr sub_04B344
+    jsr check_bebop_hit
 ; (not executed in the CDL traces)
     bcs loc_04B2AF
 ; (not executed in the CDL traces)
@@ -3803,9 +3809,10 @@ sub_04B2B0:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B2E3:
+; state 4: at animation frame 3 spawns an enemy of type $89 in front of it (sound $2D), then waits until that enemy is gone (enemy_var_3: its slot)
+bebop_spawn_89:
 ; (not executed in the CDL traces)
-    jsr sub_04B344
+    jsr check_bebop_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -3867,7 +3874,8 @@ loc_04B319:
     jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B32D:
+; state 5: 16 frames unhittable until the hurt animation ends, then resume_enemy
+bebop_hurt:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3886,7 +3894,8 @@ sub_04B32D:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B344:
+; as check_boss_hit for boss 4: a hit stops it; a strong one puts it in state 5 (animation $1D)
+check_bebop_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
