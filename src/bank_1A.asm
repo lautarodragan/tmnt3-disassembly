@@ -126,10 +126,10 @@ loc_1AA0DB:
     bmi loc_1AA0EF
     lda sound_new_id
     cmp #$95
-    bcs loc_1AA0EB
+    bcs @done
     iny
     jmp loc_1AA050
-loc_1AA0EB:
+@done:
     inx
     jmp loc_1AA075
 loc_1AA0EF:
@@ -146,16 +146,16 @@ loc_1AA0F4:
     sec
     sbc #$95
     tay
-loc_1AA107:
+@loop:
     tya
     clc
     adc sound_header_ptr
     sta sound_header_ptr
-    bcc loc_1AA111
+    bcc @next
     inc sound_header_ptr+1
-loc_1AA111:
+@next:
     dex
-    bne loc_1AA107
+    bne @loop
     jsr init_sweep_and_fade
     lda sound_new_id
     cmp #$9B
@@ -204,11 +204,11 @@ fade_out_music:
 sound_stop_all:
     ldx #$00
     txa
-loc_1AA160:
+@loop:
     sta sound_channel_id,x
     inx
     cpx #$06
-    bne loc_1AA160
+    bne @loop
     jsr sub_1AA191
 loc_1AA16B:
     jsr sub_1AAE2D
@@ -286,9 +286,9 @@ loc_1AA1DE:
 loc_1AA1F9:
     inx
     cpx #$06
-    bne loc_1AA1FF
+    bne @next
     rts
-loc_1AA1FF:
+@next:
     lda sound_channel_regs,x
     jmp loc_1AA1DE
 ; CDL: read by sound_frame
@@ -313,12 +313,12 @@ loc_1AA221:
     inc fade_out_timer
     lda fade_out_speed
     cmp fade_out_timer
-    bne loc_1AA237
+    bne @return
     lda #$00
     sta fade_out_timer
     inc fade_out_volume
     dec fade_out_steps
-loc_1AA237:
+@return:
     rts
 sub_1AA238:
     lda game_paused
@@ -537,17 +537,17 @@ envelope_next:
     sta sound_temp
     lda data_1AB4BB+1,y
     sta sound_temp+1
-loc_1AA3ED:
+@loop:
     lda sound_env_pos,x
     tay
     lda (sound_temp),y
     cmp #$FB
-    bcc loc_1AA3FE
+    bcc @done
     jsr envelope_control
     bcc loc_1AA40F
 ; (not executed in the CDL traces)
-    bcs loc_1AA3ED
-loc_1AA3FE:
+    bcs @loop
+@done:
     inc sound_env_pos,x
     pha
     lsr a
@@ -608,20 +608,20 @@ vibrato_next:
     sta sound_temp
     lda data_1AB4C1+1,y
     sta sound_temp+1
-loc_1AA45D:
+@loop:
     lda sound_vib_index,x
     tay
     lda (sound_temp),y
     cmp #$FB
-    bcc loc_1AA474
+    bcc @done
     inx
     inx
     inx
     jsr envelope_control
     ldx sound_channel
     bcc loc_1AA4A9
-    bcs loc_1AA45D
-loc_1AA474:
+    bcs @loop
+@done:
     inc sound_vib_index,x
     lda sound_vib_delay,x
     bne loc_1AA485
@@ -672,11 +672,11 @@ vibrato_scale_depth:
     beq loc_1AA4CC
     sta sound_temp
     lda #$00
-loc_1AA4C5:
+@loop:
     clc
     adc sound_save_x
     dec sound_temp
-    bne loc_1AA4C5
+    bne @loop
 loc_1AA4CC:
     sta sound_vib_offset_lo,x
     rts
@@ -703,11 +703,11 @@ loc_1AA4EB:
     jmp sub_1AACBB
 sub_1AA4F1:
     lda sound_timer,x
-loc_1AA4F4:
+@loop:
     sec
     sbc sound_base_len,x
     bcc loc_1AA4E7
-    bne loc_1AA4F4
+    bne @loop
     jsr echo_store
     sec
     rts
@@ -759,18 +759,18 @@ loc_1AA541:
     sec
     sbc ram_017A,x
     sta ram_016E,x
-    bcs loc_1AA550
+    bcs @return
     dec ram_0174,x
-loc_1AA550:
+@return:
     rts
 loc_1AA551:
     lda ram_016E,x
     clc
     adc ram_017A,x
     sta ram_016E,x
-    bcc loc_1AA560
+    bcc @return
     inc ram_0174,x
-loc_1AA560:
+@return:
     rts
 loc_1AA561:
     lda ram_0177,x
@@ -931,11 +931,11 @@ sub_1AA674:
     sta sound_temp
 loc_1AA680:
     lda #$00
-loc_1AA682:
+@loop:
     clc
     adc sound_base_len,x
     dec sound_temp
-    bne loc_1AA682
+    bne @loop
     sta sound_timer,x
     cpx #$03
     bcs loc_1AA69E
@@ -953,14 +953,14 @@ scale_by_timer:
     sta sound_temp
     lda #$00
     sta sound_save_x
-loc_1AA6A7:
+@loop:
     clc
     adc sound_timer,x
-    bcc loc_1AA6AF
+    bcc @next
     inc sound_save_x
-loc_1AA6AF:
+@next:
     dec sound_temp
-    bne loc_1AA6A7
+    bne @loop
     lsr sound_save_x
     ror a
     lsr sound_save_x
@@ -1053,12 +1053,12 @@ loc_1AA74D:
     beq loc_1AA75D
     tax
     lda sound_temp
-loc_1AA755:
+@loop:
     clc
     adc #$18
     sta sound_temp
     dex
-    bne loc_1AA755
+    bne @loop
 loc_1AA75D:
     lda sound_temp
     ldx sound_channel
@@ -1130,13 +1130,13 @@ sub_1AA7B5:
     jsr sub_1AA7D6
 loc_1AA7C7:
     lda ram_0177,x
-    bpl loc_1AA7D5
+    bpl @return
     inx
     inx
     inx
     jsr sub_1AA7D6
     ldx sound_channel
-loc_1AA7D5:
+@return:
     rts
 sub_1AA7D6:
     lda sound_period
@@ -1159,11 +1159,11 @@ start_vibrato:
     dec sound_temp
     beq loc_1AA802
     lda sound_base_len,x
-loc_1AA7F8:
+@loop:
     clc
     adc sound_base_len,x
     dec sound_temp
-    bne loc_1AA7F8
+    bne @loop
     beq loc_1AA805
 loc_1AA802:
     lda sound_base_len,x
@@ -1196,15 +1196,15 @@ loc_1AA835:
     sta sound_temp+1
     lda #$00
     sta ram_0174,x
-loc_1AA847:
+@loop:
     clc
     adc sound_temp+1
     sta ram_016E,x
-    bcc loc_1AA852
+    bcc @next
     inc ram_0174,x
-loc_1AA852:
+@next:
     dec sound_temp
-    bne loc_1AA847
+    bne @loop
     lda ram_0177,x
     and #$F3
     sta ram_0177,x
@@ -1308,16 +1308,16 @@ echo_store:
     sta sound_temp
     ldy #$00
     cpx #$01
-    bne loc_1AA8D6
+    bne @loop
     ldy #$04
-loc_1AA8D6:
+@loop:
     lda sound_note_period_lo,x
     sta sound_echo_lo,y
     lda sound_note_period_hi,x
     sta sound_echo_hi,y
     iny
     dec sound_temp
-    bne loc_1AA8D6
+    bne @loop
     lda sound_echo_flags,x
     and #$EF
     sta sound_echo_flags,x

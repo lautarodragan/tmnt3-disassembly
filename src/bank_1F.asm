@@ -615,14 +615,14 @@ loc_1FEB62:
     bcs loc_1FEB4B
 loc_1FEB6C:
     ldy #$0B
-loc_1FEB6E:
+@loop:
     lda #$00
     sta ram_0392,y
     sta ram_03A0,y
     lda ppu_ctrl_copy
     sta ram_03AE,y
     dey
-    bpl loc_1FEB6E
+    bpl @loop
     lda #$0A
     sta ram_03BA
     ldy #$01
@@ -2299,7 +2299,7 @@ start_irq_splits:
 loc_1FF55D:
     ldy irq_split_on
     sta MMC3_IRQ_DISABLE,y
-    beq loc_1FF5A5
+    beq @return
     lda PPUSTATUS
     ldx #$00
     stx PPUSCROLL
@@ -2324,7 +2324,7 @@ loc_1FF55D:
     sta MMC3_IRQ_RELOAD
     stx irq_count
     cli
-loc_1FF5A5:
+@return:
     rts
 ; write the CHR banks R0-R5 (chr_bank_0000, chr_bank_0800, chr_banks_1000) and
 ; latch R2-R5 into chr_banks_1000_lag.
@@ -2499,19 +2499,19 @@ reset_handler:
     sta PPUCTRL
     sta PPUMASK
     ldx #$02
-loc_1FF7B7:
+@loop:
     lda PPUSTATUS
-    bpl loc_1FF7B7
-loc_1FF7BC:
+    bpl @loop
+@loop2:
     lda PPUSTATUS
-    bmi loc_1FF7BC
+    bmi @loop2
     dex
-    bne loc_1FF7B7
+    bne @loop
     jsr disable_irq
     jsr init_apu
     lda #$00
     tax
-loc_1FF7CD:
+@loop3:
     sta zp_00,x
     sta sound_base_len,x
     sta oam_buffer,x
@@ -2521,7 +2521,7 @@ loc_1FF7CD:
     sta ram_0600,x
     sta ram_0700,x
     inx
-    bne loc_1FF7CD
+    bne @loop3
     jsr sub_1FF622
     jsr set_mirroring_vertical
     jsr init_ppu
@@ -2540,9 +2540,9 @@ loc_1FF7FB:
     and #$02
     eor ram_037F
     clc
-    beq loc_1FF80D
+    beq @next
     sec
-loc_1FF80D:
+@next:
     ror random_hi
     ror random_lo
     jmp loc_1FF7F1
@@ -3188,7 +3188,7 @@ loc_1FFBE1:
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
-    bne loc_1FFC01
+    bne @return
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -3217,7 +3217,7 @@ loc_1FFBE1:
     and #$7F
 ; (not executed in the CDL traces)
     sta zp_AB
-loc_1FFC01:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: read by sub_1FFB5E

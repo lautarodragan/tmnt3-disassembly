@@ -89,13 +89,13 @@ loc_07C06F:
 ; (not executed in the CDL traces)
     cmp obj_z+16,x
 ; (not executed in the CDL traces)
-    bne loc_07C0B1
+    bne @return
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    beq loc_07C0B1
+    beq @return
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -119,12 +119,12 @@ loc_07C06F:
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)
-    bne loc_07C0B1
+    bne @return
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
     sta player_gravity,x
-loc_07C0B1:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_07C0B2:
@@ -286,7 +286,7 @@ loc_07C190:
 loc_07C198:
 ; (not executed in the CDL traces)
     ldy #$01
-loc_07C19A:
+@loop:
 ; (not executed in the CDL traces)
     lda obj_x,y
 ; (not executed in the CDL traces)
@@ -306,7 +306,7 @@ loc_07C19A:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    beq loc_07C19A
+    beq @loop
 loc_07C1AF:
 ; (not executed in the CDL traces)
     rts
@@ -536,7 +536,7 @@ loc_07C27F:
 loc_07C28E:
 ; (not executed in the CDL traces)
     lda p1_turtle,x
-loc_07C290:
+@loop:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -546,24 +546,24 @@ loc_07C290:
 ; (not executed in the CDL traces)
     cpx #$00
 ; (not executed in the CDL traces)
-    bne loc_07C29F
+    bne @next
 ; (not executed in the CDL traces)
     cmp p2_turtle
 ; (not executed in the CDL traces)
-    beq loc_07C290
+    beq @loop
 ; (not executed in the CDL traces)
     bne loc_07C2BA
-loc_07C29F:
+@next:
 ; (not executed in the CDL traces)
     cmp p1_turtle
 ; (not executed in the CDL traces)
-    beq loc_07C290
+    beq @loop
 ; (not executed in the CDL traces)
     bne loc_07C2BA
 loc_07C2A5:
 ; (not executed in the CDL traces)
     lda p1_turtle,x
-loc_07C2A7:
+@loop:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -573,18 +573,18 @@ loc_07C2A7:
 ; (not executed in the CDL traces)
     cpx #$00
 ; (not executed in the CDL traces)
-    bne loc_07C2B6
+    bne @next
 ; (not executed in the CDL traces)
     cmp p2_turtle
 ; (not executed in the CDL traces)
-    beq loc_07C2A7
+    beq @loop
 ; (not executed in the CDL traces)
     bne loc_07C2BA
-loc_07C2B6:
+@next:
 ; (not executed in the CDL traces)
     cmp p1_turtle
 ; (not executed in the CDL traces)
-    beq loc_07C2A7
+    beq @loop
 loc_07C2BA:
 ; (not executed in the CDL traces)
     sta p1_turtle,x
@@ -1026,7 +1026,7 @@ loc_07C485:
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
-    bne loc_07C497
+    bne @return
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -1039,7 +1039,7 @@ loc_07C485:
     dey
 ; (not executed in the CDL traces)
     sty zp_5E
-loc_07C497:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; A < $80: animation data_07C5D5[A]; A >= $80: the turtle's own,
@@ -3348,12 +3348,12 @@ loc_07D940:
 loc_07D956:
     dec ram_0527,x
     lda ram_0527,x
-    bne loc_07D968
+    bne @return
     lda #$09
     sta ram_0527,x
     lda #$45
     jmp play_sound
-loc_07D968:
+@return:
     rts
 loc_07D969:
     lda player_anim,x
@@ -3522,14 +3522,14 @@ loc_07DA87:
     sta player_attack_box,x
     inc player_substate,x
     lda ram_0519,x
-    beq loc_07DAAF
+    beq @return
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta player_substate,x
 ; (not executed in the CDL traces)
     jmp loc_07DB0F
-loc_07DAAF:
+@return:
     rts
 loc_07DAB0:
     lda player_z_vel_frac,x
@@ -3848,7 +3848,7 @@ loc_07DD06:
     jmp loc_07D543
 loc_07DD09:
     dec player_invuln_timer,x
-    bne loc_07DD2B
+    bne @return
     asl player_anim,x
     sec
     ror player_anim,x
@@ -3860,7 +3860,7 @@ loc_07DD09:
     sta player_state,x
     sta player_substate,x
     sta player_body_box,x
-loc_07DD2B:
+@return:
     rts
     .byte $05,$28
 loc_07DD2E:

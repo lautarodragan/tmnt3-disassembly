@@ -123,15 +123,15 @@ sub_01C0AA:
     rts
 sub_01C0C5:
     ldx #$05
-loc_01C0C7:
+@loop:
     lda obj_sprite+10,x
-    beq loc_01C0D4
+    beq @next
     lda ram_06EB,x
-    beq loc_01C0D4
+    beq @next
     jsr sub_01C0D8
-loc_01C0D4:
+@next:
     dex
-    bpl loc_01C0C7
+    bpl @loop
 loc_01C0D7:
     rts
 sub_01C0D8:
@@ -155,17 +155,17 @@ sub_01C0E2:
     lda data_01C1F7+1,y
     sta zp_13
     lda ram_06F1,x
-loc_01C106:
+@loop:
     tay
     lda (zp_10),y
-    bne loc_01C11A
+    bne @done
     lda ram_06FD,x
     ora #$20
     sta ram_06FD,x
     lda #$00
     sta ram_06F1,x
-    beq loc_01C106
-loc_01C11A:
+    beq @loop
+@done:
     sta obj_sprite+10,x
     lda (zp_12),y
     sta ram_06F7,x
@@ -223,10 +223,10 @@ loc_01C2B5:
     jmp sub_1E843D
 loc_01C2BC:
     lda ram_0703,x
-    bmi loc_01C2F8
+    bmi @return
     lda aux_x_hi,x
     ora aux_y_hi,x
-    bne loc_01C2F8
+    bne @return
     lda obj_x+10,x
     sta zp_00
     lda ram_072D,x
@@ -240,18 +240,18 @@ loc_01C2BC:
     sta zp_09
     jsr far_get_bg_collision
     lda bg_collision
-    bpl loc_01C2F8
+    bpl @return
     lda bg_height
-    bmi loc_01C2F8
+    bmi @return
 ; (not executed in the CDL traces)
     cmp obj_z+10,x
 ; (not executed in the CDL traces)
-    bcc loc_01C2F8
+    bcc @return
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     sta aux_hits,x
-loc_01C2F8:
+@return:
     rts
 sub_01C2F9:
     lda ram_06FD,x
@@ -439,9 +439,9 @@ sub_01C3EE:
     jsr sub_01C473
 loc_01C3F9:
     lda aux_x_hi,x
-    beq loc_01C401
+    beq @return
     jsr sub_1E843D
-loc_01C401:
+@return:
     rts
 sub_01C402:
     rts
@@ -609,14 +609,14 @@ sub_01C56D:
     sta ram_06C7,x
     lda data_01C593+1,y
     sta ram_06CD,x
-    bcc loc_01C592
+    bcc @return
     lda #$00
     sbc ram_06C7,x
     sta ram_06C7,x
     lda #$00
     sbc ram_06CD,x
     sta ram_06CD,x
-loc_01C592:
+@return:
     rts
 ; CDL: read by sub_01C56D
 data_01C593:
@@ -640,7 +640,7 @@ sub_01C5DB:
     clc
     lda ram_06FD,x
     and #$40
-    beq loc_01C5FA
+    beq @return
     jsr sub_01C291
     lda #$00
     sta aux_z_hi,x
@@ -650,7 +650,7 @@ sub_01C5DB:
     and #$7F
     sta ram_06FD,x
     sec
-loc_01C5FA:
+@return:
     rts
 sub_01C5FB:
     ldx #$05
@@ -797,17 +797,17 @@ sub_01C6E3:
     rts
 sub_01C6FE:
     ldx #$07
-loc_01C700:
+@loop:
     lda enemy_type,x
-    beq loc_01C712
+    beq @next
     lda obj_sprite+2,x
-    beq loc_01C712
+    beq @next
     lda ram_0599,x
-    beq loc_01C712
+    beq @next
     jsr sub_01C716
-loc_01C712:
+@next:
     dex
-    bpl loc_01C700
+    bpl @loop
 loc_01C715:
     rts
 sub_01C716:
@@ -877,17 +877,17 @@ loc_01C78A:
     sta zp_15
 loc_01C7A8:
     lda ram_05A1,x
-loc_01C7AB:
+@loop:
     tay
     lda (zp_10),y
-    bne loc_01C7BF
+    bne @done
     lda ram_05C9,x
     ora #$20
     sta ram_05C9,x
     lda #$00
     sta ram_05A1,x
-    beq loc_01C7AB
-loc_01C7BF:
+    beq @loop
+@done:
     sta obj_sprite+2,x
     lda (zp_12),y
     sta ram_05A9,x
@@ -1101,11 +1101,11 @@ sub_01D357:
     stx ram_0760
     sty zp_13
     ldx #$07
-loc_01D360:
+@loop:
     lda enemy_type,x
     beq loc_01D36D
     dex
-    bpl loc_01D360
+    bpl @loop
 ; (not executed in the CDL traces)
     ldx ram_0760
 ; (not executed in the CDL traces)
@@ -1247,7 +1247,7 @@ sub_01D468:
     sty zp_13
 ; (not executed in the CDL traces)
     ldy #$05
-loc_01D46E:
+@loop:
 ; (not executed in the CDL traces)
     lda aux_type,y
 ; (not executed in the CDL traces)
@@ -1255,7 +1255,7 @@ loc_01D46E:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_01D46E
+    bpl @loop
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -1264,11 +1264,11 @@ sub_01D478:
     sta zp_12
     sty zp_13
     ldy #$05
-loc_01D47E:
+@loop:
     lda aux_type,y
     beq loc_01D488
     dey
-    bpl loc_01D47E
+    bpl @loop
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -1396,15 +1396,15 @@ loc_01D571:
     lda ptrs_enemy_points+1,y
     sta zp_03
     ldy #$00
-loc_01D57E:
+@loop:
     lda data_01D5AD,y
     cmp ram_0651,x
-    bcs loc_01D589
+    bcs @done
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    bne loc_01D57E
-loc_01D589:
+    bne @loop
+@done:
     tya
     asl a
     tay
@@ -1600,9 +1600,9 @@ loc_01D6D0:
     lsr a
     and #$07
     tay
-loc_01D6DD:
+@loop:
     dey
-    bmi loc_01D6E9
+    bmi @done
 ; (not executed in the CDL traces)
     lda zp_0C
 ; (not executed in the CDL traces)
@@ -1612,8 +1612,8 @@ loc_01D6DD:
 ; (not executed in the CDL traces)
     sta zp_0C
 ; (not executed in the CDL traces)
-    bne loc_01D6DD
-loc_01D6E9:
+    bne @loop
+@done:
     ldy zp_0C
     lda data_01D7B7,y
     sta enemy_x_vel_frac,x
@@ -1715,9 +1715,9 @@ loc_01D775:
     lsr a
     and #$07
     tay
-loc_01D785:
+@loop:
     dey
-    bmi loc_01D791
+    bmi @done
 ; (not executed in the CDL traces)
     lda zp_0C
 ; (not executed in the CDL traces)
@@ -1727,8 +1727,8 @@ loc_01D785:
 ; (not executed in the CDL traces)
     sta zp_0C
 ; (not executed in the CDL traces)
-    bne loc_01D785
-loc_01D791:
+    bne @loop
+@done:
     ldy zp_0C
     lda data_01D7B7,y
     sta enemy_y_vel_frac,x
@@ -1736,7 +1736,7 @@ loc_01D791:
     sta enemy_y_vel,x
     lda zp_08
     and #$01
-    beq loc_01D7B6
+    beq @return
     lda #$00
     sec
     sbc enemy_y_vel_frac,x
@@ -1744,7 +1744,7 @@ loc_01D791:
     lda #$00
     sbc enemy_y_vel,x
     sta enemy_y_vel,x
-loc_01D7B6:
+@return:
     rts
 ; CDL: read by sub_01D651
 data_01D7B7:
@@ -1909,18 +1909,18 @@ loc_01D960:
     lda spawn_wave_active
     bne loc_01D988
     ldx #$07
-loc_01D967:
+@loop:
     lda ram_05E1,x
     and #$20
     bne loc_01D988
     lda enemy_type,x
-    beq loc_01D97A
+    beq @next
     lda ram_05E1,x
     and #$40
     beq loc_01D988
-loc_01D97A:
+@next:
     dex
-    bpl loc_01D967
+    bpl @loop
     lda spawn_wave_active
     bne loc_01D988
     lda zp_78
@@ -2095,9 +2095,9 @@ loc_01DABA:
     sta ram_05C9,x
 loc_01DADF:
     dex
-    bmi loc_01DAE5
+    bmi @return
     jmp loc_01D9B9
-loc_01DAE5:
+@return:
     rts
 sub_01DAE6:
     ldx #$07
@@ -2496,7 +2496,7 @@ loc_01DD49:
 ; (not executed in the CDL traces)
     lda ram_074D,x
 ; (not executed in the CDL traces)
-    bne loc_01DD80
+    bne @done
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -2508,7 +2508,7 @@ loc_01DD49:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_01DD80
+    bne @done
 ; (not executed in the CDL traces)
     lda obj_flags+18,x
 ; (not executed in the CDL traces)
@@ -2523,7 +2523,7 @@ loc_01DD49:
     sta obj_sprite+18,x
 ; (not executed in the CDL traces)
     jmp loc_01DCE8
-loc_01DD80:
+@done:
 ; (not executed in the CDL traces)
     dec ram_074D,x
 ; (not executed in the CDL traces)
@@ -2604,12 +2604,12 @@ sub_01DE03:
     lda ram_0628
     cmp #$FF
     beq loc_01DE63
-loc_01DE26:
+@loop:
     cmp data_01DE78,y
-    bcc loc_01DE2E
+    bcc @done
     iny
-    bne loc_01DE26
-loc_01DE2E:
+    bne @loop
+@done:
     tya
     sec
     sbc ram_0776
@@ -2638,9 +2638,9 @@ loc_01DE48:
     ora ram_0776
     sta obj_attr+2,x
     plp
-    beq loc_01DE62
+    beq @return
     dec ram_0689,x
-loc_01DE62:
+@return:
     rts
 loc_01DE63:
 ; (not executed in the CDL traces)

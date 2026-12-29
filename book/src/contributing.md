@@ -52,6 +52,29 @@ so that every use changes with it. After a rename: `make` (the ROM must
 still match) and `make book-check`. When you rebase over someone else's
 renames, rerun both: a line you added may still use an old name.
 
+## Jump targets: `tools/localize.py`
+
+A `loc_XXXXXX` that is only a branch target inside its routine can become a
+cheap local label (`@loop`, `@next_enemy` …), visible only between two
+normal labels. `tools/localize.py` (ported from the Contra III disassembly)
+finds which ones can, names the obvious patterns itself and takes a map for
+the rest:
+
+```sh
+python3 tools/localize.py analyze src/bank_0E.asm --list    # what can be converted, and why not
+python3 tools/localize.py suggest src/bank_0E.asm > map.txt # the automatic names, to edit
+python3 tools/localize.py apply src/bank_0E.asm --map map.txt --auto   # convert (-n: dry run)
+```
+
+The automatic names only state what the code shows: `@return` (an `rts`),
+`@return_clc` / `@return_sec`, `@loop` (a backward branch target), `@done`
+(the exit after a loop), `@next` (the "continue" point). Give the others a
+name in the map when the code says what they are (`@abs_dx`: A holds |ΔX|
+there; `@enemy_loop`), or leave them. A `loc_` that another routine jumps
+to stays a normal label: name it like a routine (`bg_collision_lookup`) or
+keep the number. The map may hold normal renames too (`loc_1E87E6
+bg_collision_lookup`). Then `make` and `make book-check`.
+
 ## Conventions
 
 ca65 symbols are case-sensitive; use these forms consistently.

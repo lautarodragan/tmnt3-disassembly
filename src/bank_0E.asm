@@ -83,7 +83,7 @@ tbl_0EA093:
     .addr sub_0EA089
 sub_0EA09F:
     asl zp_18
-    bcc loc_0EA0AB
+    bcc @loop
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -95,20 +95,20 @@ sub_0EA09F:
 ; (not executed in the CDL traces)
     inc zp_11
 ; (not executed in the CDL traces)
-    bcs loc_0EA0BE
-loc_0EA0AB:
+    bcs @next2
+@loop:
     lda ram_03E0,x
     sec
     sbc #$10
-    bpl loc_0EA0B5
+    bpl @next
     lda #$0F
-loc_0EA0B5:
+@next:
     sta ram_03E0,x
     inx
     txa
     and #$03
-    bne loc_0EA0AB
-loc_0EA0BE:
+    bne @loop
+@next2:
     cpx #$20
     bne sub_0EA09F
     rts
@@ -510,7 +510,7 @@ data_0EA292:
 loc_0EA294:
     lda irq_split_mode
     cmp #$04
-    bne loc_0EA2F6
+    bne @return
     ldx #$07
     lda ram_03A0
     and #$0F
@@ -520,7 +520,7 @@ loc_0EA294:
     lsr a
     and #$07
     sta zp_05
-loc_0EA2AC:
+@loop:
     lda data_0EA2FF,x
     sta zp_00
     lda data_0EA2F7,x
@@ -529,7 +529,7 @@ loc_0EA2AC:
     sta zp_02
     sta zp_03
     ldy zp_05
-loc_0EA2BE:
+@loop2:
     lda zp_00
     clc
     adc zp_02
@@ -538,7 +538,7 @@ loc_0EA2BE:
     adc zp_03
     sta zp_03
     dey
-    bpl loc_0EA2BE
+    bpl @loop2
     ldy zp_04
     sta ram_0390,y
     tya
@@ -554,12 +554,12 @@ loc_0EA2BE:
     and #$0F
     sta zp_04
     dex
-    bpl loc_0EA2AC
+    bpl @loop
     lda ram_03A0
     clc
     adc ram_03A1
     sta ram_03A0
-loc_0EA2F6:
+@return:
     rts
 ; CDL: read by sub_0EA265
 data_0EA2F7:
@@ -598,13 +598,13 @@ loc_0EA32C:
     inx
     lda #$10
     sta zp_00
-loc_0EA344:
+@loop:
     lda ram_03E0,y
     sta ppu_queue,x
     inx
     iny
     dec zp_00
-    bne loc_0EA344
+    bne @loop
     lda #$FF
     sta ppu_queue,x
     sta ppu_queue+4,x
@@ -654,13 +654,13 @@ loc_0EA39F:
     sta ram_03E0,x
     inx
     ldy #$00
-loc_0EA3B3:
+@loop:
     lda (zp_06),y
     sta ram_03E0,x
     inx
     iny
     cpy #$03
-    bcc loc_0EA3B3
+    bcc @loop
     dec zp_00
     bne loc_0EA37E
     rts
@@ -668,10 +668,10 @@ sub_0EA3C3:
     lda #$0F
     sta ram_03D5
     ldx #$1F
-loc_0EA3CA:
+@loop:
     sta ram_03E0,x
     dex
-    bpl loc_0EA3CA
+    bpl @loop
     rts
 sub_0EA3D1:
     txa
@@ -681,12 +681,12 @@ sub_0EA3D1:
     adc #$07
     tax
     ldy #$07
-loc_0EA3DA:
+@loop:
     lda data_0EA3E5,x
     sta ram_03D8,y
     dex
     dey
-    bpl loc_0EA3DA
+    bpl @loop
     rts
 ; CDL: read by sub_0EA3D1
 data_0EA3E5:
@@ -760,7 +760,7 @@ check_object_hits:
     tay
     lda player_body_box,x
     sta zp_10
-    bmi loc_0EA771
+    bmi @attacker
     asl a
     asl a
     asl a
@@ -775,10 +775,10 @@ check_object_hits:
     clc
     adc player_body_z,x
     sta zp_13
-loc_0EA771:
+@attacker:
     lda player_attack_box,y
     sta zp_14
-    bmi loc_0EA798
+    bmi @enemies
     asl a
     asl a
     asl a
@@ -796,56 +796,56 @@ loc_0EA771:
     sta zp_16
     lda player_attack_z,y
     sta zp_17
-loc_0EA798:
+@enemies:
     ldx #$07
-loc_0EA79A:
+@enemy_loop:
     lda enemy_type,x
-    beq loc_0EA7BE
+    beq @next_enemy
     lda enemy_body_box,x
-    bmi loc_0EA7BE
+    bmi @next_enemy
     asl a
     sta zp_00
     ldy zp_14
-    bmi loc_0EA7AE
+    bmi @check_enemy_attack
     jsr check_player_attack_vs_enemy
-loc_0EA7AE:
+@check_enemy_attack:
     lda enemy_attack_box,x
-    bmi loc_0EA7B6
+    bmi @check_thrown
     jsr check_enemy_attack_vs_player
-loc_0EA7B6:
+@check_thrown:
     lda ram_05C9,x
-    bpl loc_0EA7BE
+    bpl @next_enemy
     jsr check_thrown_enemy_vs_enemies
-loc_0EA7BE:
+@next_enemy:
     dex
-    bpl loc_0EA79A
+    bpl @enemy_loop
     ldx #$05
-loc_0EA7C3:
+@aux_loop:
     lda aux_type,x
-    beq loc_0EA7E2
+    beq @next_aux
     lda aux_hit_box,x
-    bmi loc_0EA7E2
+    bmi @next_aux
     asl a
     sta zp_00
     lda zp_10
-    bmi loc_0EA7D7
+    bmi @check_deflect
     jsr check_aux_vs_player
-loc_0EA7D7:
+@check_deflect:
     lda zp_00
-    bpl loc_0EA7E2
+    bpl @next_aux
     lda zp_14
-    bmi loc_0EA7E2
+    bmi @next_aux
     jsr check_player_attack_vs_aux
-loc_0EA7E2:
+@next_aux:
     dex
-    bpl loc_0EA7C3
+    bpl @aux_loop
     lda friendly_fire
-    beq loc_0EA7F2
+    beq @return
     lda zp_10
     ora zp_14
-    bmi loc_0EA7F2
+    bmi @return
     jsr check_player_attack_vs_player
-loc_0EA7F2:
+@return:
     rts
 ; X distance and Z distance within hitbox_ranges_player_attack (attack box x
 ; body box), Y within player_attack_depth: hit_enemy_by_player
@@ -855,10 +855,10 @@ check_player_attack_vs_enemy:
     lda zp_15
     sec
     sbc obj_x+2,x
-    bpl loc_0EA802
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EA802:
+@abs_dx:
     cmp hitbox_ranges_player_attack,y
     bcs loc_0EA825
     lda obj_y+2,x
@@ -870,10 +870,10 @@ loc_0EA802:
     adc enemy_body_z,x
     sec
     sbc zp_17
-    bpl loc_0EA820
+    bpl @abs_dz
     eor #$FF
     adc #$01
-loc_0EA820:
+@abs_dz:
     cmp hitbox_ranges_player_attack+1,y
     bcc loc_0EA826
 loc_0EA825:
@@ -892,10 +892,10 @@ check_enemy_attack_vs_player:
     lda enemy_attack_x,x
     sec
     sbc zp_11
-    bpl loc_0EA83F
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EA83F:
+@abs_dx:
     cmp hitbox_ranges_enemy_attack,y
     bcs loc_0EA825
     lda enemy_attack_depth,x
@@ -908,14 +908,14 @@ loc_0EA83F:
     lda enemy_attack_z,x
     sec
     sbc zp_13
-    bpl loc_0EA85F
+    bpl @abs_dz
     eor #$FF
     adc #$01
-loc_0EA85F:
+@abs_dz:
     cmp hitbox_ranges_enemy_attack+1,y
-    bcc loc_0EA865
+    bcc @hit
     rts
-loc_0EA865:
+@hit:
     ldy zp_08
     jmp hit_player_by_enemy
 ; an enemy with bit 7 of ram_05C9 against the other enemies: they get 2 damage
@@ -923,14 +923,14 @@ loc_0EA865:
 check_thrown_enemy_vs_enemies:
     ldy #$07
     lda zp_08
-    bne loc_0EA871
+    bne @loop
     dey
-loc_0EA871:
+@loop:
     sty zp_07
     lda enemy_body_box,y
-    bmi loc_0EA8C2
+    bmi @next
     cpx zp_07
-    beq loc_0EA8C2
+    beq @next
     asl a
     ora #$E0
     tay
@@ -942,47 +942,47 @@ loc_0EA871:
     lda obj_x+2,x
     sec
     sbc obj_x+2,y
-    bpl loc_0EA899
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EA899:
+@abs_dx:
     cmp zp_02
-    bcs loc_0EA8C2
+    bcs @next
     lda obj_y+2,x
     adc #$0D
     sec
     sbc obj_y+2,y
     cmp #$1B
-    bcs loc_0EA8C2
+    bcs @next
     lda obj_z+2,x
     adc enemy_body_z,x
     sec
     sbc obj_z+2,y
     sec
     sbc enemy_body_z,y
-    bpl loc_0EA8BE
+    bpl @abs_dz
     eor #$FF
     adc #$01
-loc_0EA8BE:
+@abs_dz:
     cmp zp_03
-    bcc loc_0EA8C7
-loc_0EA8C2:
+    bcc @hit
+@next:
     dey
     dey
-    bpl loc_0EA871
+    bpl @loop
     rts
-loc_0EA8C7:
+@hit:
     lda enemy_x_hi,x
     ora enemy_x_hi,y
     ora enemy_invuln_timer,y
-    bne loc_0EA8C2
+    bne @next
     lda obj_x+2,x
     sec
     sbc obj_x+2,y
     sta zp_0F
     ror a
     eor zp_0F
-    bpl loc_0EA8C2
+    bpl @next
     lda enemy_hit,x
     and #$80
     ora #$02
@@ -1000,11 +1000,11 @@ loc_0EA8C7:
     sta obj_flags+2,y
     lda enemy_type,x
     cmp #$80
-    beq loc_0EA911
+    beq @type_80_or_df
     cmp #$DF
-    beq loc_0EA911
+    beq @type_80_or_df
     rts
-loc_0EA911:
+@type_80_or_df:
     lda obj_flags+2,y
     eor #$01
     sta obj_flags+2,y
@@ -1021,30 +1021,30 @@ check_aux_vs_player:
     lda obj_x+10,x
     sec
     sbc zp_11
-    bpl loc_0EA933
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EA933:
+@abs_dx:
     cmp hitbox_ranges_aux,y
-    bcs loc_0EA955
+    bcs @return
     lda obj_y+10,x
     adc #$08
     sec
     sbc zp_12
     cmp #$11
-    bcs loc_0EA955
+    bcs @return
     lda obj_z+10,x
     sec
     sbc zp_13
-    bpl loc_0EA950
+    bpl @abs_dz
     eor #$FF
     adc #$01
-loc_0EA950:
+@abs_dz:
     cmp hitbox_ranges_aux+1,y
-    bcc loc_0EA956
-loc_0EA955:
+    bcc @hit
+@return:
     rts
-loc_0EA956:
+@hit:
     ldy zp_08
     jmp hit_player_by_aux
 ; the player's attack against an aux object whose ram_0721 has bit 6: deflects
@@ -1057,10 +1057,10 @@ check_player_attack_vs_aux:
     lda obj_x+10,x
     sec
     sbc zp_15
-    bpl loc_0EA96E
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EA96E:
+@abs_dx:
     cmp hitbox_ranges_player_attack_aux,y
     bcs loc_0EA9B5
     lda obj_y+10,x
@@ -1071,17 +1071,17 @@ loc_0EA96E:
     lda obj_z+10,x
     sec
     sbc zp_17
-    bpl loc_0EA989
+    bpl @abs_dz
 ; (not executed in the CDL traces)
     eor #$FF
 ; (not executed in the CDL traces)
     adc #$01
-loc_0EA989:
+@abs_dz:
     cmp hitbox_ranges_player_attack_aux+1,y
-    bcc loc_0EA98F
+    bcc @hit
 ; (not executed in the CDL traces)
     rts
-loc_0EA98F:
+@hit:
     lda aux_x_hi,x
     bne loc_0EA9B5
     ldy zp_09
@@ -1144,9 +1144,9 @@ hit_player_by_enemy:
     sta player_hit_kind,y
     lda #$C0
     ldy zp_08
-    bne loc_0EAA0D
+    bne @mark_player
     asl a
-loc_0EAA0D:
+@mark_player:
     sta zp_10
     lda ram_05D9,x
     and #$3F
@@ -1174,10 +1174,10 @@ loc_0EAA0D:
     ldy enemy_type,x
     lda enemy_type_damage,y
 loc_0EAA48:
-    bcc loc_0EAA4B
+    bcc @store_damage
 ; (not executed in the CDL traces)
     asl a
-loc_0EAA4B:
+@store_damage:
     ldy zp_08
     sta player_damage,y
     lda #$00
@@ -1248,10 +1248,10 @@ hit_enemy_by_player:
     ora tamper_prg
     lsr a
     lda player_attack_damage,y
-    bcc loc_0EAAD0
+    bcc @store_hit
 ; (not executed in the CDL traces)
     lsr a
-loc_0EAAD0:
+@store_hit:
     ora zp_06
     sta enemy_hit,x
     lda ram_05E1,x
@@ -1269,9 +1269,9 @@ loc_0EAAE0:
     lda #$06
     sta hit_spark_timer,y
     tya
-    beq loc_0EAAFA
+    beq @spark_flags
     lda #$40
-loc_0EAAFA:
+@spark_flags:
     sta obj_flags+28,y
     pla
     pla
@@ -1287,29 +1287,29 @@ check_player_attack_vs_player:
     lda zp_15
     sec
     sbc zp_11
-    bpl loc_0EAB0F
+    bpl @abs_dx
     eor #$FF
     adc #$01
-loc_0EAB0F:
+@abs_dx:
     cmp hitbox_ranges_player_attack,y
-    bcs loc_0EAB2D
+    bcs @return
     lda zp_12
     sec
     sbc zp_16
     cmp zp_0C
-    bcs loc_0EAB2D
+    bcs @return
     lda zp_13
     sec
     sbc zp_17
-    bpl loc_0EAB28
+    bpl @abs_dz
     eor #$FF
     adc #$01
-loc_0EAB28:
+@abs_dz:
     cmp hitbox_ranges_player_attack+1,y
-    bcc loc_0EAB2E
-loc_0EAB2D:
+    bcc @hit
+@return:
     rts
-loc_0EAB2E:
+@hit:
     ldx zp_08
     ldy zp_09
     lsr obj_flags,x

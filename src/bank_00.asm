@@ -15,53 +15,53 @@ spawn_stage_objects:
     sta zp_10
     lda ptrs_spawn_lists+1,y
     sta zp_11
-loc_00A00F:
+@next_entry:
     lda spawn_index
     asl a
     asl a
     tay
-    bcc loc_00A019
+    bcc @read_entry
 ; (not executed in the CDL traces)
     inc zp_11
-loc_00A019:
+@read_entry:
     lda (zp_10),y
     sta zp_12
     cmp #$FF
-    bne loc_00A024
+    bne @not_end
     jmp loc_00A24F
-loc_00A024:
+@not_end:
     bit zp_12
-    bmi loc_00A059
+    bmi @vertical
     iny
     lda (zp_10),y
     cmp stage_pos_x+1
-    bcc loc_00A042
-    beq loc_00A035
+    bcc @skip_entry
+    beq @x_hi_equal
     jmp loc_00A24F
-loc_00A035:
+@x_hi_equal:
     iny
     lda (zp_10),y
     cmp stage_pos_x
-    bcc loc_00A042
-    beq loc_00A073
+    bcc @skip_entry
+    beq @reached
     jmp loc_00A24F
-loc_00A042:
+@skip_entry:
     lda zp_12
     and #$40
-    bne loc_00A04E
+    bne @skip_12_bytes
 ; (not executed in the CDL traces)
     lda zp_12
 ; (not executed in the CDL traces)
     and #$04
 ; (not executed in the CDL traces)
-    beq loc_00A054
-loc_00A04E:
+    beq @skip_4_bytes
+@skip_12_bytes:
     inc spawn_index
     inc spawn_index
-loc_00A054:
+@skip_4_bytes:
     inc spawn_index
-    bne loc_00A00F
-loc_00A059:
+    bne @next_entry
+@vertical:
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -69,12 +69,12 @@ loc_00A059:
 ; (not executed in the CDL traces)
     cmp stage_pos_y+1
 ; (not executed in the CDL traces)
-    bcc loc_00A042
+    bcc @skip_entry
 ; (not executed in the CDL traces)
-    beq loc_00A066
+    beq @y_hi_equal
 ; (not executed in the CDL traces)
     jmp loc_00A24F
-loc_00A066:
+@y_hi_equal:
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -82,50 +82,50 @@ loc_00A066:
 ; (not executed in the CDL traces)
     cmp stage_pos_y
 ; (not executed in the CDL traces)
-    bcc loc_00A042
+    bcc @skip_entry
 ; (not executed in the CDL traces)
-    beq loc_00A073
+    beq @reached
 ; (not executed in the CDL traces)
     jmp loc_00A24F
-loc_00A073:
+@reached:
     lda zp_12
     lsr a
-    bcc loc_00A080
+    bcc @check_2_players
 ; (not executed in the CDL traces)
     lda p1_lives
 ; (not executed in the CDL traces)
     eor p2_lives
 ; (not executed in the CDL traces)
-    bmi loc_00A089
+    bmi @apply
 ; (not executed in the CDL traces)
-    bpl loc_00A042
-loc_00A080:
+    bpl @skip_entry
+@check_2_players:
     lsr a
-    bcc loc_00A089
+    bcc @apply
     lda p1_lives
     ora p2_lives
-    bmi loc_00A042
-loc_00A089:
+    bmi @skip_entry
+@apply:
     lda #$00
     sta ram_0780
     inc spawn_index
     lda zp_12
     and #$60
-    bne loc_00A09A
+    bne @spawn_kind
     jmp loc_00A22C
-loc_00A09A:
+@spawn_kind:
     bit zp_12
-    bvs loc_00A0A1
-    jmp loc_00A15C
-loc_00A0A1:
+    bvs @one_enemy
+    jmp @wave_or_boss
+@one_enemy:
     iny
     lda (zp_10),y
     sta zp_13
     jsr find_free_enemy_slot
-    bcc loc_00A0AE
+    bcc @have_slot
 ; (not executed in the CDL traces)
     jmp loc_00A22C
-loc_00A0AE:
+@have_slot:
     tya
     pha
     lda zp_13
@@ -138,10 +138,10 @@ loc_00A0AE:
     lda #$00
     sta zp_15
     lda scroll_dx
-    bpl loc_00A0C6
+    bpl @add_x
 ; (not executed in the CDL traces)
     dec zp_15
-loc_00A0C6:
+@add_x:
     clc
     iny
     adc (zp_10),y
@@ -149,22 +149,22 @@ loc_00A0C6:
     lda zp_14
     adc zp_15
     sta enemy_x_hi,x
-    bpl loc_00A0DB
+    bpl @read_y
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
-loc_00A0DB:
+@read_y:
     iny
     lda (zp_10),y
     sta zp_14
     lda #$00
     sta zp_15
     lda scroll_dy
-    bpl loc_00A0EA
+    bpl @add_y
 ; (not executed in the CDL traces)
     dec zp_15
-loc_00A0EA:
+@add_y:
     iny
     adc (zp_10),y
     sta obj_y+2,x
@@ -188,7 +188,7 @@ loc_00A0EA:
     sta ram_05E1,x
     lda (zp_10),y
     and #$08
-    beq loc_00A126
+    beq @set_delay
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
@@ -205,16 +205,16 @@ loc_00A0EA:
     asl a
 ; (not executed in the CDL traces)
     asl a
-loc_00A126:
+@set_delay:
     sta ram_0689,x
     lda #$00
     sta zp_1B
     lda enemy_type,x
     cmp #$C0
-    bcc loc_00A138
+    bcc @set_flags_c9
     lda #$04
     sta zp_1B
-loc_00A138:
+@set_flags_c9:
     iny
     lda (zp_10),y
     ora zp_1B
@@ -225,13 +225,13 @@ loc_00A138:
     inc spawn_index
     lda zp_12
     and #$08
-    beq loc_00A154
+    beq @set_flags_e1
     lda #$20
-loc_00A154:
+@set_flags_e1:
     ora #$40
     sta ram_05E1,x
     jmp loc_00A22C
-loc_00A15C:
+@wave_or_boss:
     lda #$01
     sta spawn_wave_active
     lda zp_12
@@ -240,9 +240,9 @@ loc_00A15C:
     lsr a
     iny
     lda (zp_10),y
-    bcs loc_00A16E
+    bcs @boss
     jmp loc_00A21F
-loc_00A16E:
+@boss:
     sta boss_number
     tya
     pha
@@ -262,13 +262,13 @@ loc_00A16E:
     sta zp_15
     lda scroll_dx
     clc
-    beq loc_00A19C
-    bmi loc_00A199
+    beq @boss_x
+    bmi @boss_x_negate
     dec zp_15
-loc_00A199:
+@boss_x_negate:
     eor #$FF
     sec
-loc_00A19C:
+@boss_x:
     iny
     adc (zp_10),y
     sta obj_x+2,x
@@ -282,17 +282,17 @@ loc_00A19C:
     sta zp_15
     lda scroll_dy
     clc
-    beq loc_00A1BE
+    beq @boss_y
 ; (not executed in the CDL traces)
-    bmi loc_00A1BB
+    bmi @boss_y_negate
 ; (not executed in the CDL traces)
     inc zp_15
-loc_00A1BB:
+@boss_y_negate:
 ; (not executed in the CDL traces)
     eor #$FF
 ; (not executed in the CDL traces)
     sec
-loc_00A1BE:
+@boss_y:
     iny
     adc (zp_10),y
     sta obj_y+2,x
@@ -316,10 +316,10 @@ loc_00A1BE:
     lda enemy_x_hi,x
     ora enemy_y_hi,x
     ora enemy_z_hi,x
-    beq loc_00A1F4
+    beq @boss_flags
 ; (not executed in the CDL traces)
     lda #$80
-loc_00A1F4:
+@boss_flags:
     sta obj_flags+2,x
     lda #$00
     sta ram_0789
@@ -349,14 +349,14 @@ loc_00A22C:
     lda spawn_wave_active
     bne loc_00A24F
     ldy #$07
-loc_00A23F:
+@loop:
     lda ram_05E1,x
     and #$20
     bne loc_00A24F
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_00A23F
+    bpl @loop
 ; (not executed in the CDL traces)
     lda zp_78
 ; (not executed in the CDL traces)
@@ -365,11 +365,11 @@ loc_00A23F:
     sta zp_78
 loc_00A24F:
     lda ram_0780
-    bne loc_00A25D
+    bne @done
     jsr update_spawn_wave
     inc ram_0780
     jmp spawn_stage_objects
-loc_00A25D:
+@done:
     dec ram_0780
     rts
 ; runs the wave started by a spawn-list entry (spawn_wave): reads its groups
@@ -393,17 +393,17 @@ loc_00A27B:
     lda spawn_wave_active
     beq loc_00A2CA
     ldy #$05
-loc_00A282:
+@loop:
     lda aux_type,y
-    beq loc_00A292
+    beq @next
     lda ram_069D,y
     tax
     lda enemy_type,x
     cmp #$C0
     bcc loc_00A2CA
-loc_00A292:
+@next:
     dey
-    bpl loc_00A282
+    bpl @loop
     lda spawn_group_count
     ora wave_enemy_count
     bne loc_00A2CA
@@ -785,24 +785,24 @@ data_00A5D8:
 find_free_enemy_slot:
     clc
     ldx #$07
-loc_00A5F5:
+@loop:
     lda enemy_type,x
-    beq loc_00A5FE
+    beq @return
     dex
-    bpl loc_00A5F5
+    bpl @loop
 ; (not executed in the CDL traces)
     sec
-loc_00A5FE:
+@return:
     rts
 ; zp_1A = how many enemies of spawn_group_type may be alive at once
 ; (wave_max_enemies by type range: 3, or 8 for types $70-$7F and $C0 and up)
 get_wave_max_enemies:
     ldy #$FF
-loc_00A601:
+@loop:
     iny
     lda wave_max_types,y
     cmp spawn_group_type
-    bcc loc_00A601
+    bcc @loop
     lda wave_max_enemies,y
     sta zp_1A
     rts
@@ -1904,20 +1904,20 @@ update_aux_objects:
     jsr sub_01C0C5
     jsr sub_01C5FB
     ldx #$05
-loc_00B79B:
+@loop:
     lda aux_type,x
-    beq loc_00B7B6
+    beq @next
     jsr dispatch_aux
     jsr sub_01C2A8
     lda aux_x_hi,x
     ora aux_y_hi,x
     ora aux_z_hi,x
-    beq loc_00B7B6
+    beq @next
     lda #$80
     sta obj_flags+10,x
-loc_00B7B6:
+@next:
     dex
-    bpl loc_00B79B
+    bpl @loop
     rts
 ; jump to handler aux_state,x of type A's table (the table of tables at $B7D7,
 ; 2 x type minus 2).
@@ -2868,10 +2868,10 @@ sub_00BCE9:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
 ; (not executed in the CDL traces)
-    beq loc_00BCF1
+    beq @return
 ; (not executed in the CDL traces)
     jmp sub_1E843D
-loc_00BCF1:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_00BCF2:
@@ -3032,10 +3032,10 @@ sub_00BDA4:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
 ; (not executed in the CDL traces)
-    beq loc_00BDAC
+    beq @return
 ; (not executed in the CDL traces)
     jmp sub_1E843D
-loc_00BDAC:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_00BDAD:
