@@ -132,7 +132,9 @@ More rules:
 
 The fixed banks hold many three-line routines that map a bank pair, call
 one routine there and map the previous pair back (book: The cartridge). Such
-a veneer is named `far_` + its target. `tools/veneers.py` lists the veneers
+a veneer is named `far_` + its target; a routine that maps a pair and jumps
+(`jsr map_bank_pair_08` / `jmp target`: the play states, the title steps) is
+`far_jmp_` + its target. `tools/veneers.py` lists the veneers
 that still have a placeholder name and whose target is named, as a rename
 map:
 
@@ -153,6 +155,10 @@ python3 tools/label_data.py words 1E 8F99 17 --per-line 1      # targets must ha
 python3 tools/label_data.py words 18 0xA001 48 --base map_screens_area0 --per-line 12
 python3 tools/label_data.py --map edits.txt                    # a batch
 ```
+
+`tobytes BANK START END` turns instructions back into `.byte` rows (data that
+the generator decoded as code) and drops the false `sub_`/`loc_` labels
+there that nothing refers to.
 
 ## Checking a change
 
