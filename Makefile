@@ -6,6 +6,7 @@
 #                   rerun the generator into build/disasm/ (src/ untouched)
 #   make clean
 #   make book       the mdBook in book/ (needs mdbook), after book-check
+#   make snes       the SNES port, build/tmnt3-snes.sfc (docs/snes-port.md)
 #
 # The build doesn't need the original ROM: everything is in src/ and assets/.
 
@@ -55,7 +56,8 @@ compare: $(rom)
 
 clean:
 	rm -f build/main.o $(rom) build/tmnt3.map build/tmnt3.lbl
-	rm -rf build/disasm
+	rm -rf build/disasm build/snes
+	rm -f $(snes_rom) build/tmnt3-snes.views build/tmnt3-snes.map build/tmnt3-snes.lbl
 
 # Rerun the generator (tools/disasm.py) into build/disasm/{src,assets} and
 # its report into build/disasm/disasm_report.md.  Compare with
@@ -127,3 +129,46 @@ lag: cores
 profile: cores
 	$(PYTHON) -m tools.profile $(PROFILE)
 
+
+# --- SNES port (docs/snes-port.md; snes/, tools/snes/) ----------------------
+# build/tmnt3-snes.sfc: HiROM FastROM. The runtime (snes/*.asm, linked by
+# snes/snes.cfg) plus the views of snes/views.txt, laid out by
+# tools/snes/mkrom.py from the NES-shaped program. Milestone 0: the program
+# is the NES build itself and the runtime a start-up stub with a test
+# screen; nothing of src/ is assembled differently yet, `make` is unchanged.
+#   make snes        build it
+#   make snes-check  snes/views.txt up to date with cdl/tmnt3.cdl
+#   make snes-cores  the SNES libretro cores (snes9x with CDL and memory API, bsnes)
+snes_rom   := build/tmnt3-snes.sfc
+snes_src   := $(wildcard snes/*.asm snes/*.inc)
+SNES_CA65FLAGS := --cpu 65816 -I snes --bin-include-dir build/snes
+
+.PHONY: snes snes-check snes-cores
+
+snes: $(snes_rom)
+
+build/snes:
+	mkdir -p build/snes
+
+build/snes/chr_00.2bpp: assets/chr/chr_00.bin tools/snes/chr.py | build/snes
+	$(PYTHON) -m tools.snes.chr $< $@
+
+build/snes/view_table.bin: snes/views.txt tools/snes/views.py | build/snes
+	$(PYTHON) -m tools.snes.views --views snes/views.txt --table $@
+
+build/snes/runtime.o: $(snes_src) build/snes/chr_00.2bpp build/snes/view_table.bin | build/snes
+	$(CA65) $(SNES_CA65FLAGS) -o $@ snes/boot.asm
+
+build/snes/runtime.bin: build/snes/runtime.o snes/snes.cfg
+	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o
+
+$(snes_rom): $(rom) build/snes/runtime.bin snes/views.txt tools/snes/mkrom.py tools/snes/views.py
+	$(PYTHON) -m tools.snes.mkrom --prg $(rom) --views snes/views.txt \
+	    --runtime build/snes/runtime.bin --out $@ --map build/tmnt3-snes.views
+
+snes-check:
+	$(PYTHON) -m tools.snes.views --check
+
+snes-cores:
+	cores/build.sh snes9x
+	cores/build.sh bsnes
