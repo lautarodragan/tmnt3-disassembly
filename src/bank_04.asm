@@ -5162,7 +5162,7 @@ tbl_boss_08_states:
     .addr rahzer_appear
     .addr rahzer_whirl_in
     .addr rahzer_whirl_out
-    .byte $00,$00
+    .addr $0000
     .addr rahzer_main
     .addr rahzer_attack
     .addr rahzer_dash

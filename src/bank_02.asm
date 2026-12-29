@@ -352,7 +352,8 @@ tbl_enemy_45_states:
     .addr sub_03C971
 ; CDL: not read in the traces
 tbl_enemy_46_states:
-    .byte $FE,$C1,$04,$C2
+    .addr sub_03C1FE
+    .addr sub_03C204
 ; CDL: not read in the traces
 tbl_enemy_50_states:
     .addr sub_03C234
@@ -395,7 +396,9 @@ tbl_enemy_55_states:
     .addr sub_03C685
 ; CDL: not read in the traces
 tbl_enemy_56_57_states:
-    .byte $6A,$C4,$7A,$C4,$91,$C4
+    .addr sub_03C46A
+    .addr sub_03C47A
+    .addr sub_03C491
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_80_states:
     .addr sub_03C79D
