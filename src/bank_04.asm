@@ -1641,7 +1641,7 @@ sub_04A962:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2589,7 +2589,7 @@ sub_04AD8E:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3449,7 +3449,7 @@ sub_04B177:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3853,7 +3853,7 @@ sub_04B344:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4970,7 +4970,7 @@ sub_04B840:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -5765,7 +5765,7 @@ sub_04BC04:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)

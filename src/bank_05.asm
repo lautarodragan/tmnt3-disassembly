@@ -292,7 +292,7 @@ sub_05C147:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -1502,7 +1502,7 @@ sub_05C6D3:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3608,7 +3608,7 @@ loc_05D108:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4643,7 +4643,7 @@ sub_05D5D7:
 ; (not executed in the CDL traces)
     lda enemy_var_1,x
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4706,7 +4706,7 @@ sub_05D618:
 ; (not executed in the CDL traces)
     jsr release_face_lock
 ; (not executed in the CDL traces)
-    lda ram_0689,x
+    lda enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -4721,7 +4721,7 @@ sub_05D62F:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -5753,7 +5753,7 @@ loc_05DADA:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    sta ram_0689,x
+    sta enemy_delay,x
 ; (not executed in the CDL traces)
     sta enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -6527,7 +6527,7 @@ loc_05DF95:
     jsr sub_05D26A
     beq loc_05DF65
     lda #$10
-    sta ram_0689,x
+    sta enemy_delay,x
     sta enemy_invuln_timer,x
     php
     lda enemy_state,x

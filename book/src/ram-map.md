@@ -282,6 +282,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_resume_type` | `$0651` | the type resume_enemy gives the enemy back (with enemy_resume_state and enemy_resume_anim), e.g. after its hurt reaction (tbl_enemy_hurt); set from a table by set_enemy_resume. award_enemy_points finds the points by its range |
 | `enemy_resume_state` | `$0659` | the state resume_enemy gives back with enemy_resume_type. When the enemy is defeated, take_enemy_damage puts the killing attack here (player_attack, 5 for a thrown enemy) for award_enemy_points |
 | `enemy_resume_anim` | `$0661` | the animation resume_enemy starts with enemy_resume_type (set_enemy_anim_timed, 8 frames) |
+| `enemy_delay` | `$0689` | frames before a spawned enemy starts acting while scroll_mode bit 7 is set (update_enemies; set from the slot number at spawning, update_spawn_wave); for a boss, the blink after a hit (update_boss_flash: bit 0 of obj_attr follows it) |
 | `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from ptrs_aux_types (dispatch_aux). Seen: enemies' shots and thrown or rolling hazards |
 | `aux_state` | `$0697` | state, index into the type's handler table |
 | `aux_owner` | `$069D` | the enemy that made the aux object (spawn_aux_from_enemy); set_aux_ground_from_owner takes its obj_z |
@@ -321,7 +322,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `spawn_group_entrance` | `$076E` | entrance of the group's enemies (bits 3-7 of its second byte), read by start_enemy_entrance |
 | `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (free_enemy_slot) or comes from a single spawn-list entry |
 | `spawn_wave` | `$0770` | wave number of the running wave (index into ptrs_spawn_waves, ptrs_spawn_waves_80 for $80 and up), from the spawn-list entry |
-| `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to enemy_flags_3, bit 2 to bit 3 of enemy_flags_4, bit 3: no entry delay (ram_0689) |
+| `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to enemy_flags_3, bit 2 to bit 3 of enemy_flags_4, bit 3: no entry delay (enemy_delay) |
 | `target_counts` | `$0773` | enemies that have each player as their target (bit 2 of enemy_target): low nibble player 1, high nibble player 2; sub_1E9796 clears a player's, remove_enemy takes one off |
 | `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of enemy_target (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |

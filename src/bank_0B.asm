@@ -2765,7 +2765,7 @@ sub_0BCF29:
     dec wave_enemy_count
 loc_0BCF38:
     lda #$00
-    sta ram_0689,x
+    sta enemy_delay,x
     sta obj_sprite+2,x
     sta enemy_target,x
     sta enemy_flags,x

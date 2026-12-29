@@ -2254,7 +2254,7 @@ sub_01D39E:
     and #$03
     sta enemy_flags,x
     lda #$00
-    sta ram_0689,x
+    sta enemy_delay,x
     sta enemy_flags_4,x
     sta zp_14
     sta zp_15
@@ -2584,7 +2584,7 @@ free_enemy_slot:
     dec wave_enemy_count
 @clear_fields:
     lda #$00
-    sta ram_0689,x
+    sta enemy_delay,x
     sta obj_sprite+2,x
     sta enemy_target,x
     sta enemy_flags,x
@@ -3131,11 +3131,11 @@ loc_01D9B9:
     lda scroll_mode
     bmi @entry_delay
     lda #$00
-    sta ram_0689,x
+    sta enemy_delay,x
 @entry_delay:
-    lda ram_0689,x
+    lda enemy_delay,x
     beq @run_handler
-    dec ram_0689,x
+    dec enemy_delay,x
     pla
     jmp loc_01DA4E
 @run_handler:
@@ -3739,7 +3739,7 @@ data_01DDF3:
     .byte $00,$00,$00,$01,$01,$01,$01,$01,$02,$01,$01,$01,$01,$01,$00,$00
 ; after update_boss: the boss blinks (bit 0 of obj_attr toggled every 1 or 2
 ; frames, data_01DE9C) once its health (enemy_hp+7, slot 7) is below its
-; thresholds in data_01DE78; otherwise bit 0 of obj_attr follows ram_0689
+; thresholds in data_01DE78; otherwise bit 0 of obj_attr follows enemy_delay
 update_boss_flash:
     lda palette_buffer+15
     cmp #$7F
@@ -3781,7 +3781,7 @@ update_boss_flash:
 ; (not executed in the CDL traces)
     rts
 @follow_0689:
-    lda ram_0689,x
+    lda enemy_delay,x
     php
     and #$01
     sta ram_0776
@@ -3791,7 +3791,7 @@ update_boss_flash:
     sta obj_attr+2,x
     plp
     beq @return
-    dec ram_0689,x
+    dec enemy_delay,x
 @return:
     rts
 @no_flash:

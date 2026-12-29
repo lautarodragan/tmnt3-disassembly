@@ -2750,7 +2750,7 @@ sub_08B250:
     bne @loop
     ldy #$A2
 @loop2:
-    sta ram_0690,y
+    sta enemy_delay+7,y
     dey
     bne @loop2
     rts

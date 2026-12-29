@@ -140,7 +140,7 @@ landed, animation ended, hit, holding a player, facing locked),
 class, boss, which player its attack hit), `enemy_flags_4` (counted for the
 spawn list's lock, came from the spawn list). `enemy_var_1` - `enemy_var_3`
 are per-enemy variables whose meaning depends on the handler (most use the
-first two as gravity). `ram_0689` is the delay before a spawned enemy acts
+first two as gravity). `enemy_delay` is the delay before a spawned enemy acts
 (and, for a boss, its blink after a hit).
 
 ## Census

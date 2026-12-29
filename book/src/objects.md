@@ -132,7 +132,7 @@ byte is set; `$FF` ends the list.
 | 0 | flags (below) |
 | 1-2 | position, high byte first, compared with `stage_pos_x` (or `stage_pos_y` with bit 7) |
 | 3 | enemy type, wave number or boss number |
-| 4-11 | (12-byte entries) X and Y (high, low: relative to the screen, plus `scroll_dx`/`scroll_dy`), Z (high, low), then for an enemy a byte for `enemy_flags_3` (bits 0-1), `enemy_flags_4` (bit 2 → bit 3) and the entry delay `ram_0689` (bit 3), and the initial `enemy_flags`; for a boss a byte for `enemy_flags_3` |
+| 4-11 | (12-byte entries) X and Y (high, low: relative to the screen, plus `scroll_dx`/`scroll_dy`), Z (high, low), then for an enemy a byte for `enemy_flags_3` (bits 0-1), `enemy_flags_4` (bit 2 → bit 3) and the entry delay `enemy_delay` (bit 3), and the initial `enemy_flags`; for a boss a byte for `enemy_flags_3` |
 
 | flag | meaning |
 |---|---|

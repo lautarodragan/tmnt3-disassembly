@@ -206,7 +206,7 @@ spawn_stage_objects:
 ; (not executed in the CDL traces)
     asl a
 @set_delay:
-    sta ram_0689,x
+    sta enemy_delay,x
     lda #$00
     sta zp_1B
     lda enemy_type,x
@@ -323,7 +323,7 @@ spawn_stage_objects:
     sta obj_flags+2,x
     lda #$00
     sta ram_0789
-    sta ram_0689,x
+    sta enemy_delay,x
     sta target_counts
     sta player_side_counts
     sta player_side_counts+1
@@ -516,7 +516,7 @@ update_spawn_wave:
     asl a
     asl a
 @set_delay:
-    sta ram_0689,x
+    sta enemy_delay,x
     lda spawn_group_entrance
     lsr a
     lsr a
