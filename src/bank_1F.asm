@@ -7,6 +7,7 @@
 ; (the SNES build leaves the DMC samples out: its sound program plays BRR copies of
 ; them, tools/snes/apu_build.py; dmc_samples keeps their addresses, below)
 ; CDL: DMC sample data
+    .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_b3:
     .byte $38,$F9,$0E,$82,$E1,$6C,$63,$94,$1D,$3F,$1F,$CF,$CB,$ED,$C9,$0C
     .byte $06,$98,$C0,$41,$F5,$D9,$49,$F7,$F0,$E1,$FB,$90,$98,$E4,$90,$08
@@ -29,6 +30,7 @@ dpcm_sample_b3:
     .byte $C3,$32,$C7,$2C,$AE,$36,$BB,$56,$AB,$6B,$96,$95,$29,$4B,$CA,$18
     .byte $95,$A5,$52,$AA,$AA,$CC,$B8,$AB,$CD,$E5,$59,$4D,$AB,$9A,$AA,$54
 ; CDL: DMC sample data
+    .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_b7:
     .byte $9C,$73,$61,$00,$0E,$C6,$EB,$FF,$FF,$57,$12,$E1,$93,$00,$00,$00
     .byte $BB,$7B,$E3,$C5,$FF,$FF,$7F,$01,$80,$61,$00,$00,$E4,$FF,$FF,$79
@@ -55,12 +57,14 @@ dpcm_sample_b7:
     .byte $34,$96,$59,$CE,$D8,$6A,$A6,$D3,$AA,$4C,$63,$99,$A9,$54,$55,$71
     .byte $3C,$D5,$98,$33,$AE,$E5,$B4,$34,$AB,$92,$C9,$98,$96,$69,$AA,$E6
 ; CDL: DMC sample data
+    .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_b9:
     .byte $59,$00,$03,$E0,$C3,$FF,$FF,$FF,$FF,$9F,$40,$00,$00,$00,$40,$4A
     .byte $55,$D5,$DA,$EE,$EE,$FB,$BD,$B5,$AA,$AA,$D5,$4A,$29,$49,$22,$91
     .byte $00,$00,$04,$20,$92,$52,$A5,$AA,$6A,$B5,$B5,$00,$00,$00,$00,$00
     .byte $00,$00,$04,$20,$92,$52,$A5,$AA,$6A,$B5,$B5,$00,$00,$00,$00,$00
 ; CDL: DMC sample data
+    .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_ba:
     .byte $AA,$A6,$AA,$6A,$A9,$AA,$AA,$AA,$2A,$2B,$D3,$AA,$AA,$AC,$2A,$AB
     .byte $AA,$AA,$6A,$55,$B2,$95,$D2,$6A,$95,$B4,$AA,$AA,$52,$9B,$E8,$89
@@ -2571,6 +2575,21 @@ reset_handler:
     jsr init_ppu
     cli
 @stir_random:
+.ifdef VERIFY
+    ; VERIFY builds (tools/shift.py, docs/snes-port.md 5.2): no stirring, whose
+    ; count depends on how long the frame took; the random number is copied
+    ; from a mailbox in PRG RAM ($6000-$6001, enabled here) that the harness
+    ; writes every frame. Same size as the loop below: the layout is the
+    ; normal build's.
+    lda #$80
+    mmc3_mirroring_sta MMC3_PRG_RAM_PROTECT
+    lda VERIFY_RNG_MAILBOX
+    sta random_hi
+    lda VERIFY_RNG_MAILBOX+1
+    sta random_lo
+    jmp @stir_random
+    .res 17, $EA
+.else
     lda random_hi
     ora random_lo
     bne @shift
@@ -2590,6 +2609,7 @@ reset_handler:
     ror random_hi
     ror random_lo
     jmp @stir_random
+.endif
 ; NMI vector
 ; NMI vector: the whole game runs here. Sets nmi_busy; if it was already set
 ; (the previous frame's work is still running) takes nmi_lagged. Otherwise:
@@ -3667,6 +3687,7 @@ data_1FFFF4:
 .segment "NES_VECTORS"
     .addr reset_handler
 .endif
+    .assert * = $FFFA, error, "the CPU vectors must end bank 31"
     .addr nmi_handler
     .addr reset_handler
     .addr $00E3    ; IRQ: JMP in RAM, written by the game

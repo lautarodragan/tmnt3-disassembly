@@ -42,6 +42,8 @@ MMC3_BANK_SELECT     = $8000  ; bits 0-2: register R0-R7; bit 6: PRG mode; bit 7
 MMC3_BANK_DATA       = $8001  ; value for the selected register
 MMC3_MIRRORING       = $A000  ; 0 vertical, 1 horizontal
 MMC3_PRG_RAM_PROTECT = $A001
+
+VERIFY_RNG_MAILBOX   = $6000  ; VERIFY builds: random_hi, random_lo from here (reset_handler)
 MMC3_IRQ_LATCH       = $C000
 MMC3_IRQ_RELOAD      = $C001
 MMC3_IRQ_DISABLE     = $E000  ; also acknowledges a pending IRQ

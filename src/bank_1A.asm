@@ -3274,6 +3274,12 @@ dmc_samples:
     .byte $0C, $00, <((dpcm_sample_b9 - $C000) >> 6), $04
     .byte $0F, $00, <((dpcm_sample_ba - $C000) >> 6), $40
     .byte $0E, $00, <((dpcm_sample_bb - $C000) >> 6), $FC
+; $4012 can only name a 64-byte boundary at $C000 or above (bank_0F, bank_1F: .align 64)
+.assert (dpcm_sample_b3 & $3F) = 0 && dpcm_sample_b3 >= $C000, error, "dpcm_sample_b3: not a DMC address"
+.assert (dpcm_sample_b7 & $3F) = 0 && dpcm_sample_b7 >= $C000, error, "dpcm_sample_b7: not a DMC address"
+.assert (dpcm_sample_b9 & $3F) = 0 && dpcm_sample_b9 >= $C000, error, "dpcm_sample_b9: not a DMC address"
+.assert (dpcm_sample_ba & $3F) = 0 && dpcm_sample_ba >= $C000, error, "dpcm_sample_ba: not a DMC address"
+.assert (dpcm_sample_bb & $3F) = 0 && dpcm_sample_bb >= $C000, error, "dpcm_sample_bb: not a DMC address"
 song_AF_sq2:
     .byte $E0,$07,$37,$83,$15,$08,$E2,$77,$F1,$81,$81,$E5,$1E,$F0,$81,$81
     .byte $E7,$50,$28,$E5,$11,$EB,$20,$10,$05,$F2,$34,$EB,$00,$E2,$71,$E5

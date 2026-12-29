@@ -4,6 +4,7 @@
 .segment "BANK_0F"
 
 ; CDL: DMC sample data
+    .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_bb:
     .byte $07,$2B,$7D,$A8,$AA,$A3,$AA,$9A,$B8,$EA,$A2,$A6,$AA,$AA,$AA
     .byte $AA,$AA,$AA,$96,$9A,$BA,$B0,$AA,$26,$9B,$AA,$AA,$AA,$96,$AA,$6A
