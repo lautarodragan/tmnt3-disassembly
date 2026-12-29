@@ -258,7 +258,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_resume_type` | `$0651` | the type sub_1E9AB1 gives the enemy back (with enemy_resume_state and enemy_resume_anim), e.g. after its hurt reaction (tbl_enemy_hurt); set from a table by set_enemy_resume. award_enemy_points finds the points by its range |
 | `enemy_resume_state` | `$0659` | the state sub_1E9AB1 gives back with enemy_resume_type. When the enemy is defeated, take_enemy_damage puts the killing attack here (player_attack, 5 for a thrown enemy) for award_enemy_points |
 | `enemy_resume_anim` | `$0661` | the animation sub_1E9AB1 starts with enemy_resume_type (set_enemy_anim_timed, 8 frames) |
-| `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from the table at $B7D7 (update_aux_objects). Seen: enemies' shots and thrown or rolling hazards |
+| `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from ptrs_aux_types (dispatch_aux). Seen: enemies' shots and thrown or rolling hazards |
 | `aux_state` | `$0697` | state, index into the type's handler table |
 | `aux_owner` | `$069D` | the enemy that made the aux object (spawn_aux_from_enemy); set_aux_ground_from_owner takes its obj_z |
 | `aux_x_frac` | `$06A3` | fraction of obj_x (aux objects): + aux_x_vel_frac in move_aux_x |

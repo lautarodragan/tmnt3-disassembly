@@ -109,8 +109,7 @@ through stage 1, and stages 3 and 8 have such objects too (types `$C1`,
 `$C2`, `$F6`, `$FC` ...).
 
 **Aux objects.** `dispatch_aux`: `aux_type` picks a table of handlers from
-the table of tables at `$B7D7` (bank 0; the code reads it as
-`loc_00B7D4+1`, 2 × type − 2), `aux_state` the handler.
+`ptrs_aux_types` (bank 0, one table per type), `aux_state` the handler.
 
 **Players.** `player_state` indexes `tbl_player_states` (bank 7).
 

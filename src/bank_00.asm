@@ -1919,14 +1919,13 @@ update_aux_objects:
     dex
     bpl @loop
     rts
-; jump to handler aux_state,x of type A's table (the table of tables at $B7D7,
-; 2 x type minus 2).
+; jump to handler aux_state,x of type A's table (ptrs_aux_types).
 dispatch_aux:
     asl a
     tay
-    lda loc_00B7D4+1,y
+    lda ptrs_aux_types-2,y
     sta zp_08
-    lda loc_00B7D4+2,y
+    lda ptrs_aux_types-1,y
     sta zp_09
     lda aux_state,x
     asl a
@@ -1938,11 +1937,44 @@ dispatch_aux:
     sta zp_0B
 loc_00B7D4:
     jmp (zp_0A)
-    .byte $1D,$B8,$21,$B8,$27,$B8,$2D,$B8,$31,$B8,$31,$B8,$39,$B8,$3D,$B8
-    .byte $41,$B8,$45,$B8,$4B,$B8,$4F,$B8,$55,$B8,$5D,$B8,$5D,$B8,$61,$B8
-    .byte $69,$B8,$6D,$B8,$71,$B8,$75,$B8,$7B,$B8,$81,$B8,$85,$B8,$89,$B8
-    .byte $8D,$B8,$91,$B8,$95,$B8,$99,$B8,$9D,$B8,$A1,$B8,$A5,$B8,$AD,$B8
-    .byte $A9,$B8,$35,$B8,$B3,$B8
+; the handler table of each aux type 1-35 (dispatch_aux: read as
+; ptrs_aux_types-2,y with Y = 2 x aux_type); aux_state indexes the table
+ptrs_aux_types:
+    .addr tbl_00B81D
+    .addr tbl_00B821
+    .addr tbl_00B827
+    .addr tbl_00B82D
+    .addr tbl_00B831
+    .addr tbl_00B831
+    .addr tbl_00B839
+    .addr tbl_00B83D
+    .addr tbl_00B841
+    .addr tbl_00B845
+    .addr tbl_00B84B
+    .addr tbl_00B84F
+    .addr tbl_00B855
+    .addr tbl_00B85D
+    .addr tbl_00B85D
+    .addr tbl_00B861
+    .addr tbl_00B869
+    .addr tbl_00B86D
+    .addr tbl_00B871
+    .addr tbl_00B875
+    .addr tbl_00B87B
+    .addr tbl_00B881
+    .addr tbl_00B885
+    .addr tbl_00B889
+    .addr tbl_00B88D
+    .addr tbl_00B891
+    .addr tbl_00B895
+    .addr tbl_00B899
+    .addr tbl_00B89D
+    .addr tbl_00B8A1
+    .addr tbl_00B8A5
+    .addr tbl_00B8AD
+    .addr tbl_00B8A9
+    .addr tbl_00B835
+    .addr tbl_00B8B3
 ; CDL: read by dispatch_aux
 tbl_00B81D:
     .addr sub_00B8B9
