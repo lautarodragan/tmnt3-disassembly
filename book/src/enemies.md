@@ -69,6 +69,31 @@ area is clear; `award_boss_points`, `remove_boss`).
 
 ![The cast roll of the ending](img/flow/cast.png)
 
+## Behaviours
+
+The handler tables are named after the types that point at them
+(`tbl_enemy_05_states`, `tbl_enemy_C1_C4_states` …; `tbl_enemy_hurt`,
+`tbl_enemy_defeated`), but tables run on into each other, so the routines
+are named after what they do. Read so far:
+
+| machine | types | what it does |
+|---|---|---|
+| `brawler_*` | 5, `$19`, `$1A` | walks to its place beside the target player (`approach_target_player`), attacks close up, leaps, grabs the player its attack hits and holds him (hit kind 1) |
+| `burrower_*` | 6 | starts hidden in the sand of the beach, pops out of a hole (aux type `$18`) with a jump attack, then throws (aux type 1) |
+| `star_thrower_*` | 7 | lines up with the player and throws three stars (aux type 2); also attacks and grabs like a brawler |
+| `boomerang_thrower_*` | 8 | throws aux type 3 and catches it when it comes back (`catch_returning_aux`) |
+| `enemy_hurt_start`, `enemy_hurt_wait` | 3 | the hit: sound, knockback (stronger from a jump kick), blinking |
+| `enemy_defeated_start` | 4 | the death, chosen by the killing attack: the throw (Down and B) lifts the enemy over the turtle's head and throws it into the others |
+| `rocksteady_*` | boss 1 | intro with an enemy of type `$95`, jumps in, then punches, fires (aux `$11`/`$12`) and charges |
+| `groundchuck_*` | boss 2 | charges across the deck three times; at half health walks to the centre and smashes the deck (two map blocks redrawn), then fights differently |
+| `slash_*` | boss 3 | rides in on a truck (type `$D3`), attacks, leaps, and rolls in his spiked shell from the screen's edge |
+| `bebop_*` | boss 4 | walks in, contact attack, close attack, calls an enemy of type `$89` |
+
+The bosses share `check_boss_hit` (or their own), `boss_state_hurt`,
+`boss_state_thrown_back` and `boss_state_defeated`. Their `enemy_state`
+counts from 0 (`dispatch_boss`), the other enemies' from 1 (state 0 is the
+entrance).
+
 ## Aux objects
 
 Aux slots (object slots 10-15) hold what enemies throw, shoot or leave
