@@ -1192,13 +1192,13 @@ sub_08A94E:
     ora #$01
 @set_07b6:
 ; (not executed in the CDL traces)
-    sta ram_07B6
+    sta scene_players
 ; (not executed in the CDL traces)
-    sta zp_42
+    sta players_busy
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @check_07b6
 ; (not executed in the CDL traces)
@@ -1207,7 +1207,7 @@ sub_08A94E:
     jsr sub_08A987
 @check_07b6:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -1246,39 +1246,39 @@ data_08A9A2:
     .byte $80,$C0
 sub_08A9A4:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
-    bpl @check_42
+    bpl @player_2
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
     jsr sub_08A9D6
 ; (not executed in the CDL traces)
     jsr far_animate_player
-@check_42:
+@player_2:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bcc @check_42_b
+    bcc @players_done
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
     jsr sub_08A9D6
 ; (not executed in the CDL traces)
     jsr far_animate_player
-@check_42_b:
+@players_done:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
-    sta zp_42
+    sta players_busy
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -1376,9 +1376,9 @@ sub_08A9D6:
     lda #$FE
 @mask:
 ; (not executed in the CDL traces)
-    and zp_42
+    and players_busy
 ; (not executed in the CDL traces)
-    sta zp_42
+    sta players_busy
 loc_08AA3A:
 ; (not executed in the CDL traces)
     rts
@@ -1411,7 +1411,7 @@ sub_08AA3B:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @check_07b6_b
 ; (not executed in the CDL traces)
@@ -1420,7 +1420,7 @@ sub_08AA3B:
     jsr sub_08AA6B
 @check_07b6_b:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -2610,7 +2610,7 @@ sub_08B18E:
     ldy #$80
 @set_07b6:
 ; (not executed in the CDL traces)
-    sty ram_07B6
+    sty scene_players
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -2636,11 +2636,11 @@ sub_08B18E:
     bcs @clear
 @shift:
 ; (not executed in the CDL traces)
-    lsr ram_07B6
+    lsr scene_players
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    rol ram_07B6
+    rol scene_players
 @clear:
 ; (not executed in the CDL traces)
     lda #$00
@@ -4464,7 +4464,7 @@ data_08BC08:
     .byte $88,$B0,$88
 sub_08BC0B:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @check_07b6
 ; (not executed in the CDL traces)
@@ -4477,7 +4477,7 @@ sub_08BC0B:
     jsr sub_08BC4B
 @check_07b6:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4766,7 +4766,7 @@ sub_08BD56:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @check_07b6
 ; (not executed in the CDL traces)
@@ -4775,7 +4775,7 @@ sub_08BD56:
     jsr sub_08BD6A
 @check_07b6:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4808,7 +4808,7 @@ loc_08BD83:
     rts
 sub_08BD84:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @check_07b6_2
 ; (not executed in the CDL traces)
@@ -4817,7 +4817,7 @@ sub_08BD84:
     jsr sub_08BDFD
 @check_07b6_2:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4828,7 +4828,7 @@ sub_08BD84:
     jsr sub_08BDFD
 @check_07b6_3:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4987,13 +4987,13 @@ sub_08BE4B:
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
-    sta zp_42
+    sta players_busy
 ; (not executed in the CDL traces)
     ldy #$A0
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     bpl @second
 ; (not executed in the CDL traces)
@@ -5013,27 +5013,27 @@ sub_08BE4B:
     rts
 sub_08BE68:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
-    bpl @check_42
+    bpl @player_2
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
     jsr sub_08BE8E
-@check_42:
+@player_2:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bcc @check_42_2
+    bcc @players_done
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
     jsr sub_08BE8E
-@check_42_2:
+@players_done:
 ; (not executed in the CDL traces)
-    lda zp_42
+    lda players_busy
 ; (not executed in the CDL traces)
     bne loc_08BEBF
 ; (not executed in the CDL traces)
@@ -5095,9 +5095,9 @@ sub_08BE8E:
     lda #$FE
 @mask:
 ; (not executed in the CDL traces)
-    and zp_42
+    and players_busy
 ; (not executed in the CDL traces)
-    sta zp_42
+    sta players_busy
 loc_08BEBF:
 ; (not executed in the CDL traces)
     rts
@@ -5133,7 +5133,7 @@ sub_08BEDD:
 ; (not executed in the CDL traces)
     sta obj_attr+1
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     sta ram_07B7
 ; (not executed in the CDL traces)
@@ -5172,7 +5172,7 @@ sub_08BEEE:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     sta ram_07B7
 ; (not executed in the CDL traces)

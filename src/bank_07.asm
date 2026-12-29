@@ -974,7 +974,7 @@ check_player2_join:
 ; (not executed in the CDL traces)
     sty ram_07BF
 ; (not executed in the CDL traces)
-    sty zp_42
+    sty players_busy
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)

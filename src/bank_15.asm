@@ -1449,7 +1449,7 @@ sub_15D88F:
     lda #$01
 loc_15D8A9:
 ; (not executed in the CDL traces)
-    sta ram_07B6
+    sta scene_players
 ; (not executed in the CDL traces)
     lda ram_07B5
 ; (not executed in the CDL traces)
@@ -1461,12 +1461,12 @@ loc_15D8A9:
 ; (not executed in the CDL traces)
     bcs loc_15D8C8
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     ora #$02
 loc_15D8BC:
 ; (not executed in the CDL traces)
-    sta ram_07B6
+    sta scene_players
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -1474,7 +1474,7 @@ loc_15D8BC:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_07B6
+    sta scene_players
 loc_15D8C8:
 ; (not executed in the CDL traces)
     lda #$05
@@ -1511,7 +1511,7 @@ sub_15D8D5:
 ; (not executed in the CDL traces)
     beq @store_zp_02
 ; (not executed in the CDL traces)
-    ldy ram_07B6
+    ldy scene_players
 ; (not executed in the CDL traces)
     bne @store_zp_02
 ; (not executed in the CDL traces)
@@ -1542,7 +1542,7 @@ sub_15D8D5:
 ; (not executed in the CDL traces)
     sta zp_1F
 ; (not executed in the CDL traces)
-    ldy ram_07B6
+    ldy scene_players
 ; (not executed in the CDL traces)
     cpy #$02
 ; (not executed in the CDL traces)
@@ -1559,7 +1559,7 @@ sub_15D8D5:
     jsr sub_15D835
 loc_15D918:
 ; (not executed in the CDL traces)
-    lda ram_07B6
+    lda scene_players
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -1626,7 +1626,7 @@ loc_15D946:
 ; (not executed in the CDL traces)
     beq loc_15D97B
 ; (not executed in the CDL traces)
-    ldy ram_07B6
+    ldy scene_players
 ; (not executed in the CDL traces)
     beq @check_frame_counter
 ; (not executed in the CDL traces)
@@ -1925,7 +1925,7 @@ sub_15DA52:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_07B6
+    sta scene_players
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)

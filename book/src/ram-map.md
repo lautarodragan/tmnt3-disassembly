@@ -62,6 +62,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `tamper_vram` | `$3D` | 1 when the text checked by check_tamper_vram is not in the nametable ($226A) or CHR ($0B70) as expected: doubles the damage to the players and halves the players' (hit_player_by_enemy, hit_enemy_by_player) |
 | `play_state` | `$40` | step within game_mode 6, dispatched by tbl_play_states (update_game): 1-13 story and stage setup, $0E playing (update_stage) |
 | `play_substate` | `$41` | step within play_state: the play-state routines dispatch on it (update_intro_story, update_turtle_select ...); cleared when play_state advances |
+| `players_busy` | `$42` | scratch of the cutscenes: the players a scene step is still moving (bit 7 player 1, bit 0 player 2, from scene_players; each bit cleared as that player arrives); in the turtle select (bank 6) bits 0 / 1 the players still choosing |
 | `random_hi` | `$43` | random number, high byte: a 16-bit shift register stirred by the idle loop of reset_handler (ror random_hi / ror random_lo); also bumped with inc by some routines |
 | `random_lo` | `$44` | random number, low byte (see random_hi) |
 | `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
@@ -331,6 +332,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of enemy_flags_3, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
+| `scene_players` | `$07B6` | the players in a cutscene: bit 7 player 1, bit 0 player 2 (the scenes of banks 8 / 9) |
 | `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |
 | `sound_ptr_hi` | `$07C6` | Tournament Fighters: sndPtrHi |
 | `sound_loop_lo` | `$07CC` | loop starts, two levels of 6. Tournament Fighters: sndLoopLo (by the matched code: save_loop_start) |

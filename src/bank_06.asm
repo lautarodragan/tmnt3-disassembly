@@ -52,7 +52,7 @@ sub_06A014:
     sty p2_turtle
     sec
     rol a
-    sta zp_42
+    sta players_busy
     inc play_substate
     lda #$A8
     jsr play_sound
@@ -142,7 +142,7 @@ sub_06A0EA:
     lda player_z_vel+1
     bne @read_pads
     ldy #$00
-    lda zp_42
+    lda players_busy
     lsr a
     bcc @cursor_2
     sty obj_sprite+6
@@ -168,7 +168,7 @@ sub_06A0EA:
     bcs @player_2
 @player_1:
     ldx #$00
-    lda zp_42
+    lda players_busy
     lsr a
     bcc @palettes
     jsr sub_06A1A8
@@ -179,15 +179,15 @@ sub_06A0EA:
     sta player_anim_frame
     plp
     beq @palettes
-    lda zp_42
+    lda players_busy
     and #$02
-    sta zp_42
+    sta players_busy
     lda #$3C
     jsr play_sound
     jmp @palettes
 @player_2:
     ldx #$01
-    lda zp_42
+    lda players_busy
     lsr a
     lsr a
     bcc @palettes
@@ -199,9 +199,9 @@ sub_06A0EA:
     sta ram_04E8
     plp
     beq @palettes
-    lda zp_42
+    lda players_busy
     and #$01
-    sta zp_42
+    sta players_busy
     lda #$3C
     jsr play_sound
 @palettes:
@@ -212,7 +212,7 @@ sub_06A0EA:
     sta ram_04E6
     jsr far_load_sprite_palettes
 @check_done:
-    lda zp_42
+    lda players_busy
     bne @return
     lda #$80
     sta player_z_vel_frac
