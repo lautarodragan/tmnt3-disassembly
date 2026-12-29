@@ -4362,7 +4362,7 @@ loc_05D45B:
     inc enemy_state,x
     jsr sub_1E9BD0
     jmp release_face_lock
-; state 7: moves to the target's ground height and line (sub_05D48D); below $30 health straight to dirtbag_main; state 8 after enemy_timer
+; state 7: moves to the target's ground height and line (check_dirtbag_ground); below $30 health straight to dirtbag_main; state 8 after enemy_timer
 dirtbag_walk:
 ; (not executed in the CDL traces)
     jsr check_dirtbag_hit
@@ -4371,7 +4371,7 @@ dirtbag_walk:
 ; (not executed in the CDL traces)
     beq @next_state
 ; (not executed in the CDL traces)
-    jsr sub_05D48D
+    jsr check_dirtbag_ground
 ; (not executed in the CDL traces)
     lda enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -4392,7 +4392,10 @@ dirtbag_walk:
 loc_05D48A:
 ; (not executed in the CDL traces)
     jmp loc_05D511
-sub_05D48D:
+; when the target stands on other ground (obj_z of the shadows differ) and
+; Dirtbag is low on screen (Y $90 or more): the leap (state 14), and the caller
+; is left (pla pla)
+check_dirtbag_ground:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -4418,15 +4421,15 @@ sub_05D48D:
 @return:
 ; (not executed in the CDL traces)
     rts
-; state 8: on the target's line: against a player jumping $40 above it, the
-; leap (state 12 via loc_05D511); else throws (state 9, animation $26), every
-; eighth time the pickaxe swings (states 10-11)
+; state 8: on the target's line: against a player jumping $40 above it, a
+; single swing (state 13 via loc_05D511); else throws (state 9, animation
+; $26), every eighth time three pickaxe swings (state 11)
 dirtbag_main:
 ; (not executed in the CDL traces)
     jsr check_dirtbag_hit
 loc_05D4AA:
 ; (not executed in the CDL traces)
-    jsr sub_05D48D
+    jsr check_dirtbag_ground
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
