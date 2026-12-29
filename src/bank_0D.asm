@@ -223,7 +223,7 @@ surfer_jump_in:
     sta enemy_var_1,x
     sta enemy_var_2,x
     jmp clear_enemy_velocity
-; state 2: waits enemy_timer ($11); from 8 on, attack box 0; then moves with the water; state 3
+; state 2: waits enemy_timer ($11), with attack box 0 below 8; then moves with the water; state 3
 surfer_ready:
     jsr check_type_70_hit
     ldy enemy_timer,x
@@ -441,24 +441,27 @@ type_70_vanish:
     jmp far_remove_enemy
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_71_states:
-    .addr sub_0DCAC2
-    .addr sub_0DCB10
-    .addr sub_0DCB36
-    .addr sub_0DCBA8
-    .addr sub_0DCBCC
-    .addr sub_0DCC84
-    .addr sub_0DCC93
-    .addr sub_0DCCB1
+    .addr water_creature_start
+    .addr water_creature_hidden
+    .addr water_creature_leap
+    .addr water_creature_land
+    .addr water_creature_aim
+    .addr water_creature_wait
+    .addr water_creature_ride
+    .addr water_creature_let_go
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DCAC2:
+; type $71 (a white creature in the sewer water, area 7), state 0: contact hit
+; kind 2 (hit_kind_swarmed), hidden (bit 7 of enemy_flags_4), animation $41,
+; $30 frames; state 1. With bit 0 of enemy_flags: water_creature_start_hop
+water_creature_start:
     jsr lock_enemy_facing
     lda #$02
     sta enemy_hit_kind,x
     lda enemy_flags,x
     lsr a
-    bcs sub_0DCAE6
+    bcs water_creature_start_hop
     lda enemy_flags_4,x
     ora #$80
     sta enemy_flags_4,x
@@ -469,7 +472,8 @@ sub_0DCAC2:
     inc enemy_state,x
 loc_0DCAE5:
     rts
-sub_0DCAE6:
+; the other entrance: a hop given by enemy_var_3 (data_0DCB00 / data_0DCB08), then state 3
+water_creature_start_hop:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -496,10 +500,11 @@ data_0DCB00:
 ; CDL: not read in the traces
 data_0DCB08:
     .byte $08,$08,$08,$08,$00,$00,$08,$08
-sub_0DCB10:
+; state 1: turning every 16 frames until enemy_timer, then leaps out (animation $43, Y velocity 2); state 2
+water_creature_hidden:
     lda enemy_timer,x
     beq loc_0DCB18
-    jmp sub_0DCBD4
+    jmp water_creature_turn
 loc_0DCB18:
     lda #$00
     ldy #$05
@@ -513,7 +518,10 @@ loc_0DCB18:
     lda #$43
     ldy #$00
     jmp far_set_enemy_anim_timed
-sub_0DCB36:
+; state 2: attack box 1 until it lands (state 3); when it catches a player
+; who is being hit (player_state 1), it holds on: enemy_var_1 = the player,
+; no body box, state 7
+water_creature_leap:
     jsr check_type_70_hit
     lda enemy_flags_3,x
     bmi loc_0DCB66
@@ -569,7 +577,8 @@ loc_0DCB9D:
     sta enemy_flags_3,x
 ; (not executed in the CDL traces)
     jmp loc_0DCB43
-sub_0DCBA8:
+; state 3: animation $41 ($5C on the floor of area 6), $20 frames; state 4
+water_creature_land:
     jsr check_type_70_hit
     lda #$41
     ldy area
@@ -588,11 +597,15 @@ loc_0DCBC5:
     jmp sub_1E9BC7
 loc_0DCBCB:
     rts
-sub_0DCBCC:
+; state 4: turning until enemy_timer; then, with the target within $40, a
+; hop toward it (sub_1E9D8F gives the direction; state 3), else a random wait
+; (animation $42, $40-$4F frames; state 5)
+water_creature_aim:
     jsr check_type_70_hit
     lda enemy_timer,x
     beq loc_0DCBE1
-sub_0DCBD4:
+; turns around every 16 frames (by A = enemy_timer)
+water_creature_turn:
     and #$0F
     bne loc_0DCBCB
     lda obj_attr+2,x
@@ -704,7 +717,8 @@ data_0DCC7A:
 ; CDL: not read in the traces
 data_0DCC7F:
     .byte $6A,$96,$00,$00,$B5
-sub_0DCC84:
+; state 5: after enemy_timer back to state 3
+water_creature_wait:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -717,7 +731,8 @@ sub_0DCC84:
     dec enemy_state,x
 loc_0DCC92:
     rts
-sub_0DCC93:
+; state 6: follows the held player's X; when the player's substate is 2 (or the player is out), state 7 in 4 frames
+water_creature_ride:
     ldy enemy_var_1,x
     lda obj_x,y
     sta obj_x+2,x
@@ -732,7 +747,8 @@ loc_0DCCA8:
     inc enemy_state,x
 sub_0DCCB0:
     rts
-sub_0DCCB1:
+; state 7: after enemy_timer it lets go: put beside the player, taken as hit by that player and defeated
+water_creature_let_go:
     lda enemy_timer,x
     bne sub_0DCCB0
     ldy enemy_var_1,x
@@ -759,7 +775,7 @@ sub_0DCCB1:
     ora #$01
     sta enemy_flags_4,x
     jsr sub_0DDC5E
-; CDL: read by sub_0DCCB1
+; CDL: read by water_creature_let_go
 data_0DCCF0:
     .byte $F0,$10
 ; CDL: read by jump_through_zp08_y
