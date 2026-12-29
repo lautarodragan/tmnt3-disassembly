@@ -330,7 +330,6 @@ spawn_stage_objects:
     sta ram_0381
     inc spawn_index
     inc spawn_index
-loc_00A211:
     bne loc_00A22C
 ; per boss_number 1-12 (read as boss_intro_times-1,y): boss_intro_timer at the
 ; boss's appearance
@@ -2332,9 +2331,9 @@ sub_00B9F1:
     lda aux_anim_frame,x
     asl a
     tay
-    lda loc_00BA1F+2,y
+    lda aux_08_offsets-1,y
     sta ram_0776
-    lda loc_00BA1F+1,y
+    lda aux_08_offsets-2,y
     ldy ram_0776
     jsr place_aux_at_owner
     ldy aux_owner,x
@@ -2342,8 +2341,11 @@ sub_00B9F1:
     bne loc_00BA44
     lda aux_x_hi,x
     beq loc_00BA44
-loc_00BA1F:
     jmp far_free_aux_slot
+; aux type 8 (the beam of the soldier with a gun, $13): per animation frame
+; 1-3 (read as aux_08_offsets-2,y / -1,y with Y = 2 x frame), the Y and X
+; offsets from its owner (place_aux_at_owner)
+aux_08_offsets:
     .byte $11,$F8,$21,$E8,$31,$D8
 sub_00BA28:
     inc aux_state,x
@@ -2376,18 +2378,20 @@ sub_00BA52:
     lsr a
     lsr a
     tay
-    lda loc_00BA69+2,y
+    lda aux_09_x_vel-$0E,y
     sta aux_x_vel,x
-loc_00BA69:
-    lda loc_00BA74+1,y
+    lda aux_09_x_vel_frac-$0E,y
     sta aux_x_vel_frac,x
     inc aux_state,x
     lda #$12
-loc_00BA74:
     ldy #$08
     jmp set_aux_anim_timed
-    .byte $FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83,$3B,$EF,$A3,$5B
-    .byte $0F,$C6,$7B,$2F
+; aux type 9: its X velocity by screen row (obj_y / 8, rows $0E-$17: read as
+; aux_09_x_vel-$0E,y and aux_09_x_vel_frac-$0E,y)
+aux_09_x_vel:
+    .byte $FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA
+aux_09_x_vel_frac:
+    .byte $CF,$83,$3B,$EF,$A3,$5B,$0F,$C6,$7B,$2F
 sub_00BA8D:
     jsr check_aux_anim_ended
     beq loc_00BAD7

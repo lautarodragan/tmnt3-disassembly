@@ -152,13 +152,13 @@ step_aux_anim:
     lda aux_anim,x
     asl a
     tay
-    lda loc_01C122+2,y
+    lda ptrs_aux_anim_sprites-2,y
     sta zp_10
-    lda loc_01C125,y
+    lda ptrs_aux_anim_sprites-1,y
     sta zp_11
-    lda data_01C1F7,y
+    lda ptrs_aux_anim_times-2,y
     sta zp_12
-    lda data_01C1F7+1,y
+    lda ptrs_aux_anim_times-1,y
     sta zp_13
     lda aux_anim_frame,x
 @loop:
@@ -175,36 +175,176 @@ step_aux_anim:
     sta obj_sprite+10,x
     lda (zp_12),y
     sta aux_anim_timer,x
-loc_01C122:
     inc aux_anim_frame,x
-loc_01C125:
     rts
-    .byte $7C,$C1,$80,$C1,$84,$C1,$89,$C1,$8B,$C1,$8D,$C1,$8F,$C1,$93,$C1
-    .byte $97,$C1,$99,$C1,$9B,$C1,$9E,$C1,$A0,$C1,$A4,$C1,$A6,$C1,$A6,$C1
-    .byte $A0,$C1,$AB,$C1,$AE,$C1,$B0,$C1,$B2,$C1,$B4,$C1,$B6,$C1,$B8,$C1
-    .byte $BF,$C1,$C1,$C1,$C3,$C1,$C7,$C1,$C9,$C1,$CC,$C1,$CE,$C1,$D2,$C1
-    .byte $D6,$C1,$D9,$C1,$DD,$C1,$DF,$C1,$E3,$C1,$E6,$C1,$EA,$C1,$EE,$C1
-    .byte $F1,$C1,$F3,$C1,$F5,$C1,$0A,$0A,$0A,$00,$04,$03,$02,$00,$08,$07
-    .byte $06,$05,$00,$01,$00,$0B,$00,$09,$00,$2E,$2F,$30,$00,$0C,$0D,$0E
-    .byte $00,$17,$00,$18,$00,$15,$16,$00,$0F,$00,$1A,$1B,$1C,$00,$10,$00
-    .byte $11,$12,$13,$14,$00,$56,$57,$00,$27,$00,$21,$00,$1E,$00,$1F,$00
-    .byte $20,$00,$22,$23,$24,$25,$26,$22,$00,$29,$00,$28,$00,$2B,$2C,$2D
-    .byte $00,$2A,$00,$31,$32,$00,$33,$00,$34,$35,$36,$00,$3A,$3B,$3C,$00
-    .byte $37,$38,$00,$56,$57,$5C,$00,$39,$00,$3D,$3E,$3F,$00,$40,$41,$00
-    .byte $44,$45,$46,$00,$47,$45,$46,$00,$42,$43,$00,$48,$00,$49,$00,$4A
+; per aux_anim 1-43 (step_aux_anim: read as ptrs_aux_anim_sprites-2,y): its list
+; of metasprites, 0-terminated
+ptrs_aux_anim_sprites:
+    .addr aux_anim_sprites_01, aux_anim_sprites_02, aux_anim_sprites_03, aux_anim_sprites_04
+    .addr aux_anim_sprites_05, aux_anim_sprites_06, aux_anim_sprites_07, aux_anim_sprites_08
+    .addr aux_anim_sprites_09, aux_anim_sprites_0A, aux_anim_sprites_0B, aux_anim_sprites_0C
+    .addr aux_anim_sprites_0D, aux_anim_sprites_0E, aux_anim_sprites_0F, aux_anim_sprites_0F
+    .addr aux_anim_sprites_0D, aux_anim_sprites_12, aux_anim_sprites_13, aux_anim_sprites_14
+    .addr aux_anim_sprites_15, aux_anim_sprites_16, aux_anim_sprites_17, aux_anim_sprites_18
+    .addr aux_anim_sprites_19, aux_anim_sprites_1A, aux_anim_sprites_1B, aux_anim_sprites_1C
+    .addr aux_anim_sprites_1D, aux_anim_sprites_1E, aux_anim_sprites_1F, aux_anim_sprites_20
+    .addr aux_anim_sprites_21, aux_anim_sprites_22, aux_anim_sprites_23, aux_anim_sprites_24
+    .addr aux_anim_sprites_25, aux_anim_sprites_26, aux_anim_sprites_27, aux_anim_sprites_28
+    .addr aux_anim_sprites_29, aux_anim_sprites_2A, aux_anim_sprites_2B
+aux_anim_sprites_01:
+    .byte $0A,$0A,$0A,$00
+aux_anim_sprites_02:
+    .byte $04,$03,$02,$00
+aux_anim_sprites_03:
+    .byte $08,$07
+    .byte $06,$05,$00
+aux_anim_sprites_04:
+    .byte $01,$00
+aux_anim_sprites_05:
+    .byte $0B,$00
+aux_anim_sprites_06:
+    .byte $09,$00
+aux_anim_sprites_07:
+    .byte $2E,$2F,$30,$00
+aux_anim_sprites_08:
+    .byte $0C,$0D,$0E
+    .byte $00
+aux_anim_sprites_09:
+    .byte $17,$00
+aux_anim_sprites_0A:
+    .byte $18,$00
+aux_anim_sprites_0B:
+    .byte $15,$16,$00
+aux_anim_sprites_0C:
+    .byte $0F,$00
+aux_anim_sprites_0D:
+    .byte $1A,$1B,$1C,$00
+aux_anim_sprites_0E:
+    .byte $10,$00
+aux_anim_sprites_0F:
+    .byte $11,$12,$13,$14,$00
+aux_anim_sprites_12:
+    .byte $56,$57,$00
+aux_anim_sprites_13:
+    .byte $27,$00
+aux_anim_sprites_14:
+    .byte $21,$00
+aux_anim_sprites_15:
+    .byte $1E,$00
+aux_anim_sprites_16:
+    .byte $1F,$00
+aux_anim_sprites_17:
+    .byte $20,$00
+aux_anim_sprites_18:
+    .byte $22,$23,$24,$25,$26,$22,$00
+aux_anim_sprites_19:
+    .byte $29,$00
+aux_anim_sprites_1A:
+    .byte $28,$00
+aux_anim_sprites_1B:
+    .byte $2B,$2C,$2D
+    .byte $00
+aux_anim_sprites_1C:
+    .byte $2A,$00
+aux_anim_sprites_1D:
+    .byte $31,$32,$00
+aux_anim_sprites_1E:
+    .byte $33,$00
+aux_anim_sprites_1F:
+    .byte $34,$35,$36,$00
+aux_anim_sprites_20:
+    .byte $3A,$3B,$3C,$00
+aux_anim_sprites_21:
+    .byte $37,$38,$00
+aux_anim_sprites_22:
+    .byte $56,$57,$5C,$00
+aux_anim_sprites_23:
+    .byte $39,$00
+aux_anim_sprites_24:
+    .byte $3D,$3E,$3F,$00
+aux_anim_sprites_25:
+    .byte $40,$41,$00
+aux_anim_sprites_26:
+    .byte $44,$45,$46,$00
+aux_anim_sprites_27:
+    .byte $47,$45,$46,$00
+aux_anim_sprites_28:
+    .byte $42,$43,$00
+aux_anim_sprites_29:
+    .byte $48,$00
+aux_anim_sprites_2A:
+    .byte $49,$00
+aux_anim_sprites_2B:
+    .byte $4A
     .byte $4B
-; CDL: read by step_aux_anim
-data_01C1F7:
-    .byte $4C,$00,$4F,$C2,$52,$C2,$55,$C2,$59,$C2,$59,$C2,$59,$C2,$5A,$C2
-    .byte $5D,$C2,$59,$C2,$59,$C2,$60,$C2,$59,$C2,$62,$C2,$59,$C2,$55,$C2
-    .byte $62,$C2,$66,$C2,$6A,$C2,$59,$C2,$6C,$C2,$6D,$C2,$6D,$C2,$6D,$C2
-    .byte $6E,$C2,$59,$C2,$59,$C2,$74,$C2,$77,$C2,$78,$C2,$85,$C2,$7A,$C2
-    .byte $7D,$C2,$80,$C2,$82,$C2,$86,$C2,$87,$C2,$8A,$C2,$8C,$C2,$8C,$C2
-    .byte $8F,$C2,$59,$C2,$59,$C2,$52,$C2,$08,$08,$08,$04,$04,$04,$08,$08
-    .byte $08,$08,$08,$0A,$0A,$30,$02,$02,$02,$08,$28,$04,$04,$04,$04,$02
-    .byte $02,$02,$02,$08,$08,$06,$FF,$04,$04,$04,$04,$04,$04,$08,$08,$08
-    .byte $00,$04,$40,$08,$10,$20,$10,$06,$06,$06,$06,$06,$06,$06,$40,$40
-    .byte $10,$10,$00,$01,$0C,$04,$06,$06,$06,$06
+    .byte $4C,$00
+; per aux_anim 1-43: the frames each metasprite of the list lasts
+ptrs_aux_anim_times:
+    .addr aux_anim_times_01, aux_anim_times_02, aux_anim_times_03, aux_anim_times_04
+    .addr aux_anim_times_04, aux_anim_times_04, aux_anim_times_07, aux_anim_times_08
+    .addr aux_anim_times_04, aux_anim_times_04, aux_anim_times_0B, aux_anim_times_04
+    .addr aux_anim_times_0D, aux_anim_times_04, aux_anim_times_03, aux_anim_times_0D
+    .addr aux_anim_times_11, aux_anim_times_12, aux_anim_times_04, aux_anim_times_14
+    .addr aux_anim_times_15, aux_anim_times_15, aux_anim_times_15, aux_anim_times_18
+    .addr aux_anim_times_04, aux_anim_times_04, aux_anim_times_1B, aux_anim_times_1C
+    .addr aux_anim_times_1D, aux_anim_times_1E, aux_anim_times_1F, aux_anim_times_20
+    .addr aux_anim_times_21, aux_anim_times_22, aux_anim_times_23, aux_anim_times_24
+    .addr aux_anim_times_25, aux_anim_times_26, aux_anim_times_26, aux_anim_times_28
+    .addr aux_anim_times_04, aux_anim_times_04, aux_anim_times_02
+aux_anim_times_01:
+    .byte $08,$08,$08
+aux_anim_times_02:
+    .byte $04,$04,$04
+aux_anim_times_03:
+    .byte $08,$08
+    .byte $08,$08
+aux_anim_times_04:
+    .byte $08
+aux_anim_times_07:
+    .byte $0A,$0A,$30
+aux_anim_times_08:
+    .byte $02,$02,$02
+aux_anim_times_0B:
+    .byte $08,$28
+aux_anim_times_0D:
+    .byte $04,$04,$04,$04
+aux_anim_times_11:
+    .byte $02
+    .byte $02,$02,$02
+aux_anim_times_12:
+    .byte $08,$08
+aux_anim_times_14:
+    .byte $06
+aux_anim_times_15:
+    .byte $FF
+aux_anim_times_18:
+    .byte $04,$04,$04,$04,$04,$04
+aux_anim_times_1B:
+    .byte $08,$08,$08
+aux_anim_times_1C:
+    .byte $00
+aux_anim_times_1D:
+    .byte $04,$40
+aux_anim_times_1F:
+    .byte $08,$10,$20
+aux_anim_times_20:
+    .byte $10,$06,$06
+aux_anim_times_21:
+    .byte $06,$06
+aux_anim_times_22:
+    .byte $06,$06,$06
+aux_anim_times_1E:
+    .byte $40
+aux_anim_times_23:
+    .byte $40
+aux_anim_times_24:
+    .byte $10,$10,$00
+aux_anim_times_25:
+    .byte $01,$0C
+aux_anim_times_26:
+    .byte $04,$06,$06
+aux_anim_times_28:
+    .byte $06,$06
 ; aux_x_vel, aux_y_vel, aux_z_vel (and fractions) = 0
 clear_aux_velocity:
     lda #$00
@@ -898,31 +1038,31 @@ step_enemy_anim:
     lda ram_05D9,x
     and #$20
     beq @normal_tables
-    lda data_01CD7D,y
+    lda ptrs_boss_anim_sprites-2,y
     sta zp_10
-    lda data_01CD7D+1,y
+    lda ptrs_boss_anim_sprites-1,y
     sta zp_11
-    lda data_01D01A,y
+    lda ptrs_boss_anim_times-2,y
     sta zp_12
-    lda data_01D01A+1,y
+    lda ptrs_boss_anim_times-1,y
     sta zp_13
-    lda data_01D1DD,y
+    lda ptrs_boss_anim_body_z-2,y
     sta zp_14
-    lda data_01D1DD+1,y
+    lda ptrs_boss_anim_body_z-1,y
     sta zp_15
     jmp @read_frame
 @normal_tables:
-    lda loc_01C7CC+2,y
+    lda ptrs_enemy_anim_sprites-2,y
     sta zp_10
-    lda loc_01C7CF,y
+    lda ptrs_enemy_anim_sprites-1,y
     sta zp_11
-    lda data_01CA4D,y
+    lda ptrs_enemy_anim_times-2,y
     sta zp_12
-    lda data_01CA4D+1,y
+    lda ptrs_enemy_anim_times-1,y
     sta zp_13
-    lda data_01CBB4,y
+    lda ptrs_enemy_anim_body_z-2,y
     sta zp_14
-    lda data_01CBB4+1,y
+    lda ptrs_enemy_anim_body_z-1,y
     sta zp_15
 @read_frame:
     lda enemy_anim_frame,x
@@ -942,98 +1082,525 @@ step_enemy_anim:
     sta enemy_anim_timer,x
     lda (zp_14),y
     sta enemy_body_z,x
-loc_01C7CC:
     inc enemy_anim_frame,x
-loc_01C7CF:
     rts
-    .byte $C8,$C8,$CA,$C8,$CC,$C8,$CE,$C8,$D3,$C8,$D5,$C8,$D7,$C8,$D9,$C8
-    .byte $DD,$C8,$E0,$C8,$E3,$C8,$E5,$C8,$EA,$C8,$EF,$C8,$F2,$C8,$F7,$C8
-    .byte $F9,$C8,$FE,$C8,$00,$C9,$05,$C9,$07,$C9,$0C,$C9,$0E,$C9,$10,$C9
-    .byte $12,$C9,$14,$C9,$16,$C9,$19,$C9,$1E,$C9,$21,$C9,$26,$C9,$2A,$C9
-    .byte $2F,$C9,$32,$C9,$36,$C9,$39,$C9,$3B,$C9,$3F,$C9,$44,$C9,$46,$C9
-    .byte $4B,$C9,$4E,$C9,$50,$C9,$52,$C9,$54,$C9,$57,$C9,$59,$C9,$5B,$C9
-    .byte $5D,$C9,$5F,$C9,$64,$C9,$67,$C9,$6B,$C9,$6D,$C9,$6F,$C9,$74,$C9
-    .byte $77,$C9,$7B,$C9,$80,$C9,$84,$C9,$86,$C9,$8B,$C9,$91,$C9,$96,$C9
-    .byte $9E,$C9,$A1,$C9,$A6,$C9,$A8,$C9,$AA,$C9,$AD,$C9,$B2,$C9,$B5,$C9
-    .byte $B7,$C9,$BA,$C9,$BE,$C9,$C3,$C9,$C6,$C9,$C8,$C9,$CA,$C9,$CD,$C9
-    .byte $D0,$C9,$CD,$C9,$D2,$C9,$D6,$C9,$DA,$C9,$DE,$C9,$E1,$C9,$E3,$C9
-    .byte $E5,$C9,$E9,$C9,$EC,$C9,$F0,$C9,$F3,$C9,$F5,$C9,$F7,$C9,$F9,$C9
-    .byte $FB,$C9,$FE,$C9,$01,$CA,$04,$CA,$07,$CA,$0A,$CA,$0C,$CA,$0E,$CA
-    .byte $10,$CA,$14,$CA,$17,$CA,$1A,$CA,$1F,$CA,$22,$CA,$24,$CA,$28,$CA
-    .byte $2B,$CA,$30,$CA,$34,$CA,$36,$CA,$38,$CA,$3A,$CA,$3E,$CA,$43,$CA
-    .byte $34,$CA,$80,$C9,$48,$CA,$4D,$CA,$9D,$00,$07,$00,$BA,$00,$02,$03
-    .byte $02,$01,$00,$08,$00,$07,$00,$52,$00,$0B,$0C,$0D,$00,$08,$06,$00
-    .byte $04,$05,$00,$08,$00,$13,$12,$13,$14,$00,$10,$0F,$10,$11,$00,$0F
-    .byte $0F,$00,$16,$17,$16,$15,$00,$18,$00,$1A,$1B,$1A,$19,$00,$1C,$00
-    .byte $23,$24,$23,$22,$00,$25,$00,$28,$29,$28,$27,$00,$2A,$00,$1E,$00
-    .byte $1F,$00,$20,$00,$21,$00,$E6,$E7,$00,$2D,$2E,$2D,$2C,$00,$2F,$30
-    .byte $00,$32,$33,$32,$31,$00,$34,$35,$36,$00,$38,$39,$38,$37,$00,$3A
-    .byte $3B,$00,$53,$54,$55,$00,$3E,$3F,$00,$3E,$00,$3C,$3D,$3D,$00,$41
-    .byte $42,$41,$40,$00,$43,$00,$44,$45,$46,$47,$00,$56,$57,$00,$1D,$00
-    .byte $26,$00,$2B,$00,$4D,$4E,$00,$4B,$00,$4C,$00,$48,$00,$49,$00,$99
-    .byte $98,$99,$9A,$00,$98,$9E,$00,$9F,$99,$A0,$00,$9B,$00,$9C,$00,$A2
-    .byte $A1,$A2,$A3,$00,$A1,$A4,$00,$A5,$A2,$A6,$00,$A8,$A7,$A8,$A9,$00
-    .byte $AA,$AB,$AC,$00,$AD,$00,$AF,$AE,$AF,$B0,$00,$B1,$B2,$B3,$B2,$B1
-    .byte $00,$B5,$B4,$B5,$B6,$00,$B5,$B8,$B7,$B4,$B8,$B9,$B8,$00,$CA,$D1
-    .byte $00,$C9,$CA,$CB,$CA,$00,$D0,$00,$CC,$00,$D2,$D3,$00,$BB,$BC,$BD
-    .byte $BE,$00,$E9,$BB,$00,$BF,$00,$C0,$C1,$00,$C2,$C3,$C4,$00,$C5,$C6
-    .byte $C7,$C6,$00,$C6,$C8,$00,$C4,$00,$C3,$00,$E0,$E1,$00,$D4,$D5,$00
-    .byte $D6,$00,$D7,$D8,$D9,$00,$DA,$DB,$DC,$00,$DD,$DE,$DF,$00,$58,$59
-    .byte $00,$E8,$00,$5B,$00,$E3,$E4,$E5,$00,$08,$4A,$00,$CD,$CE,$CF,$00
-    .byte $CE,$CF,$00,$01,$00,$4F,$00,$A9,$00,$63,$00,$5F,$60,$00,$61,$62
-    .byte $00,$64,$65,$00,$66,$67,$00,$68,$69,$00,$6C,$00,$6B,$00,$6A,$00
-    .byte $6D,$6E,$6D,$00,$6F,$70,$00,$73,$74,$00,$75,$76,$77,$78,$00,$79
-    .byte $7A,$00,$7B,$00,$71,$72,$71,$00,$88,$87,$00,$7D,$7E,$7D,$7C,$00
-    .byte $7F,$80,$7F,$00,$81,$00,$82,$00,$83,$00,$84,$85,$86,$00,$8A,$8B
-    .byte $8C,$89,$00,$8A,$89,$8C,$8B,$00,$94,$95,$96,$97,$00
+; per enemy_anim 1-124 (step_enemy_anim: read as ptrs_enemy_anim_sprites-2,y):
+; its list of metasprites, 0-terminated (lists overlap)
+ptrs_enemy_anim_sprites:
+    .addr enemy_anim_sprites_01, enemy_anim_sprites_02, enemy_anim_sprites_03, enemy_anim_sprites_04
+    .addr enemy_anim_sprites_05, enemy_anim_sprites_06, enemy_anim_sprites_07, enemy_anim_sprites_08
+    .addr enemy_anim_sprites_09, enemy_anim_sprites_0A, enemy_anim_sprites_0B, enemy_anim_sprites_0C
+    .addr enemy_anim_sprites_0D, enemy_anim_sprites_0E, enemy_anim_sprites_0F, enemy_anim_sprites_10
+    .addr enemy_anim_sprites_11, enemy_anim_sprites_12, enemy_anim_sprites_13, enemy_anim_sprites_14
+    .addr enemy_anim_sprites_15, enemy_anim_sprites_16, enemy_anim_sprites_17, enemy_anim_sprites_18
+    .addr enemy_anim_sprites_19, enemy_anim_sprites_1A, enemy_anim_sprites_1B, enemy_anim_sprites_1C
+    .addr enemy_anim_sprites_1D, enemy_anim_sprites_1E, enemy_anim_sprites_1F, enemy_anim_sprites_20
+    .addr enemy_anim_sprites_21, enemy_anim_sprites_22, enemy_anim_sprites_23, enemy_anim_sprites_24
+    .addr enemy_anim_sprites_25, enemy_anim_sprites_26, enemy_anim_sprites_27, enemy_anim_sprites_28
+    .addr enemy_anim_sprites_29, enemy_anim_sprites_2A, enemy_anim_sprites_2B, enemy_anim_sprites_2C
+    .addr enemy_anim_sprites_2D, enemy_anim_sprites_2E, enemy_anim_sprites_2F, enemy_anim_sprites_30
+    .addr enemy_anim_sprites_31, enemy_anim_sprites_32, enemy_anim_sprites_33, enemy_anim_sprites_34
+    .addr enemy_anim_sprites_35, enemy_anim_sprites_36, enemy_anim_sprites_37, enemy_anim_sprites_38
+    .addr enemy_anim_sprites_39, enemy_anim_sprites_3A, enemy_anim_sprites_3B, enemy_anim_sprites_3C
+    .addr enemy_anim_sprites_3D, enemy_anim_sprites_3E, enemy_anim_sprites_3F, enemy_anim_sprites_40
+    .addr enemy_anim_sprites_41, enemy_anim_sprites_42, enemy_anim_sprites_43, enemy_anim_sprites_44
+    .addr enemy_anim_sprites_45, enemy_anim_sprites_46, enemy_anim_sprites_47, enemy_anim_sprites_48
+    .addr enemy_anim_sprites_49, enemy_anim_sprites_4A, enemy_anim_sprites_4B, enemy_anim_sprites_4C
+    .addr enemy_anim_sprites_4D, enemy_anim_sprites_4E, enemy_anim_sprites_4F, enemy_anim_sprites_50
+    .addr enemy_anim_sprites_51, enemy_anim_sprites_50, enemy_anim_sprites_53, enemy_anim_sprites_54
+    .addr enemy_anim_sprites_55, enemy_anim_sprites_56, enemy_anim_sprites_57, enemy_anim_sprites_58
+    .addr enemy_anim_sprites_59, enemy_anim_sprites_5A, enemy_anim_sprites_5B, enemy_anim_sprites_5C
+    .addr enemy_anim_sprites_5D, enemy_anim_sprites_5E, enemy_anim_sprites_5F, enemy_anim_sprites_60
+    .addr enemy_anim_sprites_61, enemy_anim_sprites_62, enemy_anim_sprites_63, enemy_anim_sprites_64
+    .addr enemy_anim_sprites_65, enemy_anim_sprites_66, enemy_anim_sprites_67, enemy_anim_sprites_68
+    .addr enemy_anim_sprites_69, enemy_anim_sprites_6A, enemy_anim_sprites_6B, enemy_anim_sprites_6C
+    .addr enemy_anim_sprites_6D, enemy_anim_sprites_6E, enemy_anim_sprites_6F, enemy_anim_sprites_70
+    .addr enemy_anim_sprites_71, enemy_anim_sprites_72, enemy_anim_sprites_73, enemy_anim_sprites_74
+    .addr enemy_anim_sprites_75, enemy_anim_sprites_76, enemy_anim_sprites_77, enemy_anim_sprites_78
+    .addr enemy_anim_sprites_73, enemy_anim_sprites_3B, enemy_anim_sprites_7B, enemy_anim_sprites_7C
+enemy_anim_sprites_01:
+    .byte $9D,$00
+enemy_anim_sprites_02:
+    .byte $07,$00
+enemy_anim_sprites_03:
+    .byte $BA,$00
+enemy_anim_sprites_04:
+    .byte $02,$03
+    .byte $02,$01,$00
+enemy_anim_sprites_05:
+    .byte $08,$00
+enemy_anim_sprites_06:
+    .byte $07,$00
+enemy_anim_sprites_07:
+    .byte $52,$00
+enemy_anim_sprites_08:
+    .byte $0B,$0C,$0D,$00
+enemy_anim_sprites_09:
+    .byte $08,$06,$00
+enemy_anim_sprites_0A:
+    .byte $04,$05,$00
+enemy_anim_sprites_0B:
+    .byte $08,$00
+enemy_anim_sprites_0C:
+    .byte $13,$12,$13,$14,$00
+enemy_anim_sprites_0D:
+    .byte $10,$0F,$10,$11,$00
+enemy_anim_sprites_0E:
+    .byte $0F
+    .byte $0F,$00
+enemy_anim_sprites_0F:
+    .byte $16,$17,$16,$15,$00
+enemy_anim_sprites_10:
+    .byte $18,$00
+enemy_anim_sprites_11:
+    .byte $1A,$1B,$1A,$19,$00
+enemy_anim_sprites_12:
+    .byte $1C,$00
+enemy_anim_sprites_13:
+    .byte $23,$24,$23,$22,$00
+enemy_anim_sprites_14:
+    .byte $25,$00
+enemy_anim_sprites_15:
+    .byte $28,$29,$28,$27,$00
+enemy_anim_sprites_16:
+    .byte $2A,$00
+enemy_anim_sprites_17:
+    .byte $1E,$00
+enemy_anim_sprites_18:
+    .byte $1F,$00
+enemy_anim_sprites_19:
+    .byte $20,$00
+enemy_anim_sprites_1A:
+    .byte $21,$00
+enemy_anim_sprites_1B:
+    .byte $E6,$E7,$00
+enemy_anim_sprites_1C:
+    .byte $2D,$2E,$2D,$2C,$00
+enemy_anim_sprites_1D:
+    .byte $2F,$30
+    .byte $00
+enemy_anim_sprites_1E:
+    .byte $32,$33,$32,$31,$00
+enemy_anim_sprites_1F:
+    .byte $34,$35,$36,$00
+enemy_anim_sprites_20:
+    .byte $38,$39,$38,$37,$00
+enemy_anim_sprites_21:
+    .byte $3A
+    .byte $3B,$00
+enemy_anim_sprites_22:
+    .byte $53,$54,$55,$00
+enemy_anim_sprites_23:
+    .byte $3E,$3F,$00
+enemy_anim_sprites_24:
+    .byte $3E,$00
+enemy_anim_sprites_25:
+    .byte $3C,$3D,$3D,$00
+enemy_anim_sprites_26:
+    .byte $41
+    .byte $42,$41,$40,$00
+enemy_anim_sprites_27:
+    .byte $43,$00
+enemy_anim_sprites_28:
+    .byte $44,$45,$46,$47,$00
+enemy_anim_sprites_29:
+    .byte $56,$57,$00
+enemy_anim_sprites_2A:
+    .byte $1D,$00
+enemy_anim_sprites_2B:
+    .byte $26,$00
+enemy_anim_sprites_2C:
+    .byte $2B,$00
+enemy_anim_sprites_2D:
+    .byte $4D,$4E,$00
+enemy_anim_sprites_2E:
+    .byte $4B,$00
+enemy_anim_sprites_2F:
+    .byte $4C,$00
+enemy_anim_sprites_30:
+    .byte $48,$00
+enemy_anim_sprites_31:
+    .byte $49,$00
+enemy_anim_sprites_32:
+    .byte $99
+    .byte $98,$99,$9A,$00
+enemy_anim_sprites_33:
+    .byte $98,$9E,$00
+enemy_anim_sprites_34:
+    .byte $9F,$99,$A0,$00
+enemy_anim_sprites_35:
+    .byte $9B,$00
+enemy_anim_sprites_36:
+    .byte $9C,$00
+enemy_anim_sprites_37:
+    .byte $A2
+    .byte $A1,$A2,$A3,$00
+enemy_anim_sprites_38:
+    .byte $A1,$A4,$00
+enemy_anim_sprites_39:
+    .byte $A5,$A2,$A6,$00
+enemy_anim_sprites_3A:
+    .byte $A8,$A7,$A8,$A9,$00
+enemy_anim_sprites_3B:
+    .byte $AA,$AB,$AC,$00
+enemy_anim_sprites_3C:
+    .byte $AD,$00
+enemy_anim_sprites_3D:
+    .byte $AF,$AE,$AF,$B0,$00
+enemy_anim_sprites_3E:
+    .byte $B1,$B2,$B3,$B2,$B1
+    .byte $00
+enemy_anim_sprites_3F:
+    .byte $B5,$B4,$B5,$B6,$00
+enemy_anim_sprites_40:
+    .byte $B5,$B8,$B7,$B4,$B8,$B9,$B8,$00
+enemy_anim_sprites_41:
+    .byte $CA,$D1
+    .byte $00
+enemy_anim_sprites_42:
+    .byte $C9,$CA,$CB,$CA,$00
+enemy_anim_sprites_43:
+    .byte $D0,$00
+enemy_anim_sprites_44:
+    .byte $CC,$00
+enemy_anim_sprites_45:
+    .byte $D2,$D3,$00
+enemy_anim_sprites_46:
+    .byte $BB,$BC,$BD
+    .byte $BE,$00
+enemy_anim_sprites_47:
+    .byte $E9,$BB,$00
+enemy_anim_sprites_48:
+    .byte $BF,$00
+enemy_anim_sprites_49:
+    .byte $C0,$C1,$00
+enemy_anim_sprites_4A:
+    .byte $C2,$C3,$C4,$00
+enemy_anim_sprites_4B:
+    .byte $C5,$C6
+    .byte $C7,$C6,$00
+enemy_anim_sprites_4C:
+    .byte $C6,$C8,$00
+enemy_anim_sprites_4D:
+    .byte $C4,$00
+enemy_anim_sprites_4E:
+    .byte $C3,$00
+enemy_anim_sprites_4F:
+    .byte $E0,$E1,$00
+enemy_anim_sprites_50:
+    .byte $D4,$D5,$00
+enemy_anim_sprites_51:
+    .byte $D6,$00
+enemy_anim_sprites_53:
+    .byte $D7,$D8,$D9,$00
+enemy_anim_sprites_54:
+    .byte $DA,$DB,$DC,$00
+enemy_anim_sprites_55:
+    .byte $DD,$DE,$DF,$00
+enemy_anim_sprites_56:
+    .byte $58,$59
+    .byte $00
+enemy_anim_sprites_57:
+    .byte $E8,$00
+enemy_anim_sprites_58:
+    .byte $5B,$00
+enemy_anim_sprites_59:
+    .byte $E3,$E4,$E5,$00
+enemy_anim_sprites_5A:
+    .byte $08,$4A,$00
+enemy_anim_sprites_5B:
+    .byte $CD,$CE,$CF,$00
+enemy_anim_sprites_5C:
+    .byte $CE,$CF,$00
+enemy_anim_sprites_5D:
+    .byte $01,$00
+enemy_anim_sprites_5E:
+    .byte $4F,$00
+enemy_anim_sprites_5F:
+    .byte $A9,$00
+enemy_anim_sprites_60:
+    .byte $63,$00
+enemy_anim_sprites_61:
+    .byte $5F,$60,$00
+enemy_anim_sprites_62:
+    .byte $61,$62
+    .byte $00
+enemy_anim_sprites_63:
+    .byte $64,$65,$00
+enemy_anim_sprites_64:
+    .byte $66,$67,$00
+enemy_anim_sprites_65:
+    .byte $68,$69,$00
+enemy_anim_sprites_66:
+    .byte $6C,$00
+enemy_anim_sprites_67:
+    .byte $6B,$00
+enemy_anim_sprites_68:
+    .byte $6A,$00
+enemy_anim_sprites_69:
+    .byte $6D,$6E,$6D,$00
+enemy_anim_sprites_6A:
+    .byte $6F,$70,$00
+enemy_anim_sprites_6B:
+    .byte $73,$74,$00
+enemy_anim_sprites_6C:
+    .byte $75,$76,$77,$78,$00
+enemy_anim_sprites_6D:
+    .byte $79
+    .byte $7A,$00
+enemy_anim_sprites_6E:
+    .byte $7B,$00
+enemy_anim_sprites_6F:
+    .byte $71,$72,$71,$00
+enemy_anim_sprites_70:
+    .byte $88,$87,$00
+enemy_anim_sprites_71:
+    .byte $7D,$7E,$7D,$7C,$00
+enemy_anim_sprites_72:
+    .byte $7F,$80,$7F,$00
+enemy_anim_sprites_73:
+    .byte $81,$00
+enemy_anim_sprites_74:
+    .byte $82,$00
+enemy_anim_sprites_75:
+    .byte $83,$00
+enemy_anim_sprites_76:
+    .byte $84,$85,$86,$00
+enemy_anim_sprites_77:
+    .byte $8A,$8B
+    .byte $8C,$89,$00
+enemy_anim_sprites_78:
+    .byte $8A,$89,$8C,$8B,$00
+enemy_anim_sprites_7B:
+    .byte $94,$95,$96,$97,$00
 ; CDL: read by step_enemy_anim
-data_01CA4D:
-    .byte $EA,$00,$47,$CB,$48,$CB,$48,$CB,$49,$CB,$48,$CB,$48,$CB,$48,$CB
-    .byte $4D,$CB,$51,$CB,$9E,$CB,$48,$CB,$49,$CB,$49,$CB,$53,$CB,$49,$CB
-    .byte $48,$CB,$49,$CB,$48,$CB,$49,$CB,$48,$CB,$49,$CB,$48,$CB,$48,$CB
-    .byte $48,$CB,$55,$CB,$8F,$CB,$56,$CB,$49,$CB,$58,$CB,$49,$CB,$5A,$CB
-    .byte $49,$CB,$58,$CB,$5D,$CB,$53,$CB,$48,$CB,$5D,$CB,$60,$CB,$48,$CB
-    .byte $4D,$CB,$53,$CB,$48,$CB,$48,$CB,$48,$CB,$53,$CB,$48,$CB,$48,$CB
-    .byte $48,$CB,$48,$CB,$95,$CB,$8A,$CB,$5D,$CB,$48,$CB,$48,$CB,$95,$CB
-    .byte $64,$CB,$95,$CB,$95,$CB,$66,$CB,$69,$CB,$95,$CB,$6A,$CB,$95,$CB
-    .byte $6F,$CB,$76,$CB,$78,$CB,$7F,$CB,$7F,$CB,$7F,$CB,$81,$CB,$64,$CB
-    .byte $53,$CB,$53,$CB,$85,$CB,$49,$CB,$64,$CB,$88,$CB,$88,$CB,$88,$CB
-    .byte $64,$CB,$64,$CB,$8A,$CB,$8C,$CB,$8C,$CB,$8C,$CB,$53,$CB,$8F,$CB
-    .byte $8F,$CB,$90,$CB,$93,$CB,$7C,$CB,$76,$CB,$8F,$CB,$8F,$CB,$99,$CB
-    .byte $48,$CB,$9A,$CB,$9A,$CB,$9C,$CB,$9C,$CB,$9C,$CB,$48,$CB,$48,$CB
-    .byte $48,$CB,$90,$CB,$A0,$CB,$A0,$CB,$A2,$CB,$A0,$CB,$A6,$CB,$A7,$CB
-    .byte $AA,$CB,$49,$CB,$AC,$CB,$48,$CB,$48,$CB,$AF,$CB,$B0,$CB,$49,$CB
-    .byte $49,$CB,$48,$CB,$B3,$CB,$4D,$CB,$8A,$CB,$0C,$08,$08,$08,$08,$08
-    .byte $04,$04,$04,$04,$08,$00,$08,$08,$40,$0C,$FF,$08,$0C,$08,$08,$0C
-    .byte $10,$08,$08,$06,$06,$06,$06,$04,$04,$04,$06,$04,$10,$08,$08,$10
-    .byte $08,$08,$04,$08,$10,$05,$06,$10,$10,$0A,$06,$0A,$0A,$0A,$0A,$0C
-    .byte $0C,$0C,$06,$06,$05,$05,$05,$05,$0E,$0E,$0E,$02,$FF,$02,$02,$04
-    .byte $04,$04,$00,$07,$07,$07,$08,$00,$08,$0C,$08,$0C,$06,$01,$01,$03
-    .byte $03,$08,$0D,$04,$04,$04,$04,$04,$06,$00,$04,$04,$00,$08,$00,$08
-    .byte $08,$00,$10,$04,$08,$08,$04
-; CDL: read by step_enemy_anim
-data_01CBB4:
-    .byte $06,$0A,$AE,$CC,$AF,$CC,$AF,$CC,$B0,$CC,$B4,$CC,$B4,$CC,$AE,$CC
-    .byte $B5,$CC,$B9,$CC,$BB,$CC,$B4,$CC,$B0,$CC,$B0,$CC,$BB,$CC,$B0,$CC
-    .byte $B4,$CC,$B0,$CC,$B4,$CC,$B0,$CC,$B4,$CC,$B0,$CC,$B4,$CC,$B4,$CC
-    .byte $B4,$CC,$B4,$CC,$AF,$CC,$BD,$CC,$B0,$CC,$BB,$CC,$B0,$CC,$BF,$CC
-    .byte $B0,$CC,$BB,$CC,$BF,$CC,$BB,$CC,$B4,$CC,$BB,$CC,$B0,$CC,$B4,$CC
-    .byte $C2,$CC,$BB,$CC,$C6,$CC,$AE,$CC,$C7,$CC,$C8,$CC,$CA,$CC,$B4,$CC
-    .byte $CB,$CC,$CB,$CC,$B0,$CC,$BB,$CC,$BF,$CC,$B4,$CC,$AE,$CC,$B0,$CC
-    .byte $BB,$CC,$BF,$CC,$B0,$CC,$BF,$CC,$B4,$CC,$B0,$CC,$CC,$CC,$B0,$CC
-    .byte $D1,$CC,$D8,$CC,$DA,$CC,$DE,$CC,$AF,$CC,$C8,$CC,$DF,$CC,$DF,$CC
-    .byte $E7,$CC,$E8,$CC,$EA,$CC,$E3,$CC,$E8,$CC,$E8,$CC,$E8,$CC,$D8,$CC
-    .byte $ED,$CC,$ED,$CC,$ED,$CC,$EF,$CC,$EF,$CC,$EF,$CC,$F2,$CC,$AF,$CC
-    .byte $AF,$CC,$F4,$CC,$BD,$CC,$DA,$CC,$D8,$CC,$B0,$CC,$B4,$CC,$AF,$CC
-    .byte $AE,$CC,$F2,$CC,$F2,$CC,$F2,$CC,$F2,$CC,$F2,$CC,$AF,$CC,$AF,$CC
-    .byte $AF,$CC,$AF,$CC,$F7,$CC,$F7,$CC,$F7,$CC,$F7,$CC,$F7,$CC,$FB,$CC
-    .byte $BB,$CC,$B0,$CC,$BF,$CC,$B4,$CC,$B4,$CC,$B4,$CC,$FE,$CC,$FE,$CC
-    .byte $FE,$CC,$AF,$CC,$BF,$CC,$B0,$CC,$C8,$CC,$07,$00,$17,$17,$17,$17
-    .byte $17,$10,$10,$10,$10,$17,$1C,$17,$17,$17,$0F,$17,$17,$17,$13,$13
-    .byte $13,$13,$0F,$0A,$0F,$0F,$1F,$0A,$17,$17,$17,$17,$17,$17,$17,$17
-    .byte $17,$17,$17,$17,$07,$07,$07,$07,$07,$07,$0C,$06,$06,$06,$06,$0C
-    .byte $0C,$0C,$0C,$11,$07,$07,$07,$07,$07,$08,$08,$09,$09,$09,$00,$00
-    .byte $00,$00,$00,$10,$10,$10,$10,$0E,$0E,$0E,$0F,$0F,$0F
+enemy_anim_sprites_7C:
+    .byte $EA,$00
+; per enemy_anim 1-124: the duration of each frame
+ptrs_enemy_anim_times:
+    .addr enemy_anim_times_01, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_04
+    .addr enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_08
+    .addr enemy_anim_times_09, enemy_anim_times_0A, enemy_anim_times_02, enemy_anim_times_04
+    .addr enemy_anim_times_04, enemy_anim_times_0E, enemy_anim_times_04, enemy_anim_times_02
+    .addr enemy_anim_times_04, enemy_anim_times_02, enemy_anim_times_04, enemy_anim_times_02
+    .addr enemy_anim_times_04, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_02
+    .addr enemy_anim_times_19, enemy_anim_times_1A, enemy_anim_times_1B, enemy_anim_times_04
+    .addr enemy_anim_times_1D, enemy_anim_times_04, enemy_anim_times_1F, enemy_anim_times_04
+    .addr enemy_anim_times_1D, enemy_anim_times_22, enemy_anim_times_0E, enemy_anim_times_02
+    .addr enemy_anim_times_22, enemy_anim_times_26, enemy_anim_times_02, enemy_anim_times_08
+    .addr enemy_anim_times_0E, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_02
+    .addr enemy_anim_times_0E, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_02
+    .addr enemy_anim_times_02, enemy_anim_times_32, enemy_anim_times_33, enemy_anim_times_22
+    .addr enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_32, enemy_anim_times_38
+    .addr enemy_anim_times_32, enemy_anim_times_32, enemy_anim_times_3B, enemy_anim_times_3C
+    .addr enemy_anim_times_32, enemy_anim_times_3E, enemy_anim_times_32, enemy_anim_times_40
+    .addr enemy_anim_times_41, enemy_anim_times_42, enemy_anim_times_43, enemy_anim_times_43
+    .addr enemy_anim_times_43, enemy_anim_times_46, enemy_anim_times_38, enemy_anim_times_0E
+    .addr enemy_anim_times_0E, enemy_anim_times_4A, enemy_anim_times_04, enemy_anim_times_38
+    .addr enemy_anim_times_4D, enemy_anim_times_4D, enemy_anim_times_4D, enemy_anim_times_38
+    .addr enemy_anim_times_38, enemy_anim_times_33, enemy_anim_times_53, enemy_anim_times_53
+    .addr enemy_anim_times_53, enemy_anim_times_0E, enemy_anim_times_1A, enemy_anim_times_1A
+    .addr enemy_anim_times_59, enemy_anim_times_5A, enemy_anim_times_5B, enemy_anim_times_41
+    .addr enemy_anim_times_1A, enemy_anim_times_1A, enemy_anim_times_5F, enemy_anim_times_02
+    .addr enemy_anim_times_61, enemy_anim_times_61, enemy_anim_times_63, enemy_anim_times_63
+    .addr enemy_anim_times_63, enemy_anim_times_02, enemy_anim_times_02, enemy_anim_times_02
+    .addr enemy_anim_times_59, enemy_anim_times_6A, enemy_anim_times_6A, enemy_anim_times_6C
+    .addr enemy_anim_times_6A, enemy_anim_times_6E, enemy_anim_times_6F, enemy_anim_times_70
+    .addr enemy_anim_times_04, enemy_anim_times_72, enemy_anim_times_02, enemy_anim_times_02
+    .addr enemy_anim_times_75, enemy_anim_times_76, enemy_anim_times_04, enemy_anim_times_04
+    .addr enemy_anim_times_02, enemy_anim_times_7A, enemy_anim_times_08, enemy_anim_times_33
+enemy_anim_times_01:
+    .byte $0C
+enemy_anim_times_02:
+    .byte $08
+enemy_anim_times_04:
+    .byte $08,$08,$08,$08
+enemy_anim_times_08:
+    .byte $04,$04,$04,$04
+enemy_anim_times_09:
+    .byte $08,$00
+enemy_anim_times_0E:
+    .byte $08,$08
+enemy_anim_times_19:
+    .byte $40
+enemy_anim_times_1B:
+    .byte $0C,$FF
+enemy_anim_times_1D:
+    .byte $08,$0C
+enemy_anim_times_1F:
+    .byte $08,$08,$0C
+enemy_anim_times_22:
+    .byte $10,$08,$08
+enemy_anim_times_26:
+    .byte $06,$06,$06,$06
+enemy_anim_times_38:
+    .byte $04,$04
+enemy_anim_times_3B:
+    .byte $04,$06,$04
+enemy_anim_times_3C:
+    .byte $10
+enemy_anim_times_3E:
+    .byte $08,$08,$10
+    .byte $08,$08
+enemy_anim_times_40:
+    .byte $04,$08,$10,$05,$06,$10,$10
+enemy_anim_times_41:
+    .byte $0A,$06
+enemy_anim_times_42:
+    .byte $0A,$0A,$0A,$0A
+enemy_anim_times_5B:
+    .byte $0C
+    .byte $0C,$0C
+enemy_anim_times_43:
+    .byte $06,$06
+enemy_anim_times_46:
+    .byte $05,$05,$05,$05
+enemy_anim_times_4A:
+    .byte $0E,$0E,$0E
+enemy_anim_times_4D:
+    .byte $02,$FF
+enemy_anim_times_33:
+    .byte $02,$02
+enemy_anim_times_53:
+    .byte $04
+    .byte $04,$04
+enemy_anim_times_1A:
+    .byte $00
+enemy_anim_times_59:
+    .byte $07,$07,$07
+enemy_anim_times_5A:
+    .byte $08,$00
+enemy_anim_times_32:
+    .byte $08,$0C,$08,$0C
+enemy_anim_times_5F:
+    .byte $06
+enemy_anim_times_61:
+    .byte $01,$01
+enemy_anim_times_63:
+    .byte $03
+    .byte $03
+enemy_anim_times_0A:
+    .byte $08,$0D
+enemy_anim_times_6A:
+    .byte $04,$04
+enemy_anim_times_6C:
+    .byte $04,$04,$04,$06
+enemy_anim_times_6E:
+    .byte $00
+enemy_anim_times_6F:
+    .byte $04,$04,$00
+enemy_anim_times_70:
+    .byte $08,$00
+enemy_anim_times_72:
+    .byte $08
+    .byte $08,$00
+enemy_anim_times_75:
+    .byte $10
+enemy_anim_times_76:
+    .byte $04,$08,$08
+enemy_anim_times_7A:
+    .byte $04
+    .byte $06,$0A
+; per enemy_anim 1-124: enemy_body_z for each frame
+ptrs_enemy_anim_body_z:
+    .addr enemy_anim_body_z_01, enemy_anim_body_z_02, enemy_anim_body_z_02, enemy_anim_body_z_04
+    .addr enemy_anim_body_z_05, enemy_anim_body_z_05, enemy_anim_body_z_01, enemy_anim_body_z_08
+    .addr enemy_anim_body_z_09, enemy_anim_body_z_0A, enemy_anim_body_z_05, enemy_anim_body_z_04
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_0A, enemy_anim_body_z_04, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_05, enemy_anim_body_z_04, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_05, enemy_anim_body_z_05, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_05, enemy_anim_body_z_02, enemy_anim_body_z_1B, enemy_anim_body_z_04
+    .addr enemy_anim_body_z_0A, enemy_anim_body_z_04, enemy_anim_body_z_1F, enemy_anim_body_z_04
+    .addr enemy_anim_body_z_0A, enemy_anim_body_z_1F, enemy_anim_body_z_0A, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_0A, enemy_anim_body_z_04, enemy_anim_body_z_05, enemy_anim_body_z_28
+    .addr enemy_anim_body_z_0A, enemy_anim_body_z_2A, enemy_anim_body_z_01, enemy_anim_body_z_2C
+    .addr enemy_anim_body_z_2D, enemy_anim_body_z_2E, enemy_anim_body_z_05, enemy_anim_body_z_30
+    .addr enemy_anim_body_z_30, enemy_anim_body_z_04, enemy_anim_body_z_0A, enemy_anim_body_z_1F
+    .addr enemy_anim_body_z_05, enemy_anim_body_z_01, enemy_anim_body_z_04, enemy_anim_body_z_0A
+    .addr enemy_anim_body_z_1F, enemy_anim_body_z_04, enemy_anim_body_z_1F, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_3E, enemy_anim_body_z_04, enemy_anim_body_z_40
+    .addr enemy_anim_body_z_41, enemy_anim_body_z_42, enemy_anim_body_z_43, enemy_anim_body_z_02
+    .addr enemy_anim_body_z_2D, enemy_anim_body_z_46, enemy_anim_body_z_46, enemy_anim_body_z_48
+    .addr enemy_anim_body_z_49, enemy_anim_body_z_4A, enemy_anim_body_z_4B, enemy_anim_body_z_49
+    .addr enemy_anim_body_z_49, enemy_anim_body_z_49, enemy_anim_body_z_41, enemy_anim_body_z_50
+    .addr enemy_anim_body_z_50, enemy_anim_body_z_50, enemy_anim_body_z_53, enemy_anim_body_z_53
+    .addr enemy_anim_body_z_53, enemy_anim_body_z_56, enemy_anim_body_z_02, enemy_anim_body_z_02
+    .addr enemy_anim_body_z_59, enemy_anim_body_z_1B, enemy_anim_body_z_42, enemy_anim_body_z_41
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_05, enemy_anim_body_z_02, enemy_anim_body_z_01
+    .addr enemy_anim_body_z_56, enemy_anim_body_z_56, enemy_anim_body_z_56, enemy_anim_body_z_56
+    .addr enemy_anim_body_z_56, enemy_anim_body_z_02, enemy_anim_body_z_02, enemy_anim_body_z_02
+    .addr enemy_anim_body_z_02, enemy_anim_body_z_6A, enemy_anim_body_z_6A, enemy_anim_body_z_6A
+    .addr enemy_anim_body_z_6A, enemy_anim_body_z_6A, enemy_anim_body_z_6F, enemy_anim_body_z_0A
+    .addr enemy_anim_body_z_04, enemy_anim_body_z_1F, enemy_anim_body_z_05, enemy_anim_body_z_05
+    .addr enemy_anim_body_z_05, enemy_anim_body_z_76, enemy_anim_body_z_76, enemy_anim_body_z_76
+    .addr enemy_anim_body_z_02, enemy_anim_body_z_1F, enemy_anim_body_z_04, enemy_anim_body_z_2D
+enemy_anim_body_z_01:
+    .byte $07
+enemy_anim_body_z_02:
+    .byte $00
+enemy_anim_body_z_04:
+    .byte $17,$17,$17,$17
+enemy_anim_body_z_05:
+    .byte $17
+enemy_anim_body_z_08:
+    .byte $10,$10,$10,$10
+enemy_anim_body_z_09:
+    .byte $17,$1C
+enemy_anim_body_z_0A:
+    .byte $17,$17
+enemy_anim_body_z_1B:
+    .byte $17,$0F
+enemy_anim_body_z_1F:
+    .byte $17,$17,$17
+enemy_anim_body_z_28:
+    .byte $13,$13
+    .byte $13,$13
+enemy_anim_body_z_2A:
+    .byte $0F
+enemy_anim_body_z_2C:
+    .byte $0A
+enemy_anim_body_z_2D:
+    .byte $0F,$0F
+enemy_anim_body_z_2E:
+    .byte $1F
+enemy_anim_body_z_30:
+    .byte $0A
+enemy_anim_body_z_3E:
+    .byte $17,$17,$17,$17,$17
+enemy_anim_body_z_40:
+    .byte $17,$17,$17
+    .byte $17,$17,$17,$17
+enemy_anim_body_z_41:
+    .byte $07,$07
+enemy_anim_body_z_42:
+    .byte $07,$07,$07,$07
+enemy_anim_body_z_43:
+    .byte $0C
+enemy_anim_body_z_46:
+    .byte $06,$06,$06,$06
+enemy_anim_body_z_4B:
+    .byte $0C
+    .byte $0C,$0C,$0C
+enemy_anim_body_z_48:
+    .byte $11
+enemy_anim_body_z_49:
+    .byte $07,$07
+enemy_anim_body_z_4A:
+    .byte $07,$07,$07
+enemy_anim_body_z_50:
+    .byte $08,$08
+enemy_anim_body_z_53:
+    .byte $09,$09,$09
+enemy_anim_body_z_56:
+    .byte $00,$00
+enemy_anim_body_z_59:
+    .byte $00,$00,$00
+enemy_anim_body_z_6A:
+    .byte $10,$10,$10,$10
+enemy_anim_body_z_6F:
+    .byte $0E,$0E,$0E
+enemy_anim_body_z_76:
+    .byte $0F,$0F,$0F
 ; CDL: read by animate_enemy
 data_01CD01:
     .byte $0F,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
@@ -1044,107 +1611,598 @@ data_01CD01:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00
+; the same three tables for the bosses (bit 5 of ram_05D9), animations 1-125
+ptrs_boss_anim_sprites:
+    .addr boss_anim_sprites_01, boss_anim_sprites_02, boss_anim_sprites_03, boss_anim_sprites_04
+    .addr boss_anim_sprites_05, boss_anim_sprites_06, boss_anim_sprites_07, boss_anim_sprites_08
+    .addr boss_anim_sprites_09, boss_anim_sprites_0A, boss_anim_sprites_0B, boss_anim_sprites_0C
+    .addr boss_anim_sprites_0D, boss_anim_sprites_0E, boss_anim_sprites_0F, boss_anim_sprites_10
+    .addr boss_anim_sprites_11, boss_anim_sprites_12, boss_anim_sprites_13, boss_anim_sprites_14
+    .addr boss_anim_sprites_15, boss_anim_sprites_16, boss_anim_sprites_17, boss_anim_sprites_18
+    .addr boss_anim_sprites_13, boss_anim_sprites_1A, boss_anim_sprites_1B, boss_anim_sprites_1C
+    .addr boss_anim_sprites_1D, boss_anim_sprites_1E, boss_anim_sprites_1F, boss_anim_sprites_20
+    .addr boss_anim_sprites_21, boss_anim_sprites_22, boss_anim_sprites_23, boss_anim_sprites_24
+    .addr boss_anim_sprites_1F, boss_anim_sprites_26, boss_anim_sprites_27, boss_anim_sprites_28
+    .addr boss_anim_sprites_29, boss_anim_sprites_2A, boss_anim_sprites_2B, boss_anim_sprites_2C
+    .addr boss_anim_sprites_2D, boss_anim_sprites_2E, boss_anim_sprites_2F, boss_anim_sprites_30
+    .addr boss_anim_sprites_31, boss_anim_sprites_32, boss_anim_sprites_33, boss_anim_sprites_34
+    .addr boss_anim_sprites_35, boss_anim_sprites_36, boss_anim_sprites_37, boss_anim_sprites_38
+    .addr boss_anim_sprites_39, boss_anim_sprites_3A, boss_anim_sprites_3B, boss_anim_sprites_3C
+    .addr boss_anim_sprites_3D, boss_anim_sprites_3E, boss_anim_sprites_3F, boss_anim_sprites_40
+    .addr boss_anim_sprites_41, boss_anim_sprites_42, boss_anim_sprites_43, boss_anim_sprites_44
+    .addr boss_anim_sprites_45, boss_anim_sprites_45, boss_anim_sprites_47, boss_anim_sprites_48
+    .addr boss_anim_sprites_49, boss_anim_sprites_4A, boss_anim_sprites_4B, boss_anim_sprites_4C
+    .addr boss_anim_sprites_4C, boss_anim_sprites_4E, boss_anim_sprites_4F, boss_anim_sprites_50
+    .addr boss_anim_sprites_51, boss_anim_sprites_52, boss_anim_sprites_53, boss_anim_sprites_54
+    .addr boss_anim_sprites_55, boss_anim_sprites_56, boss_anim_sprites_57, boss_anim_sprites_58
+    .addr boss_anim_sprites_59, boss_anim_sprites_04, boss_anim_sprites_05, boss_anim_sprites_5C
+    .addr boss_anim_sprites_5D, boss_anim_sprites_5E, boss_anim_sprites_5F, boss_anim_sprites_60
+    .addr boss_anim_sprites_61, boss_anim_sprites_62, boss_anim_sprites_63, boss_anim_sprites_64
+    .addr boss_anim_sprites_65, boss_anim_sprites_66, boss_anim_sprites_67, boss_anim_sprites_68
+    .addr boss_anim_sprites_69, boss_anim_sprites_6A, boss_anim_sprites_6B, boss_anim_sprites_6C
+    .addr boss_anim_sprites_6D, boss_anim_sprites_6E, boss_anim_sprites_6F, boss_anim_sprites_70
+    .addr boss_anim_sprites_71, boss_anim_sprites_72, boss_anim_sprites_73, boss_anim_sprites_74
+    .addr boss_anim_sprites_75, boss_anim_sprites_76, boss_anim_sprites_77, boss_anim_sprites_78
+    .addr boss_anim_sprites_79, boss_anim_sprites_7A, boss_anim_sprites_7B, boss_anim_sprites_7C
+    .addr boss_anim_sprites_7D
+boss_anim_sprites_01:
+    .byte $0D,$00
+boss_anim_sprites_02:
+    .byte $02,$03
+    .byte $02,$01,$00
+boss_anim_sprites_03:
+    .byte $07,$00
+boss_anim_sprites_04:
+    .byte $01,$04,$00
+boss_anim_sprites_05:
+    .byte $05,$06,$00
+boss_anim_sprites_06:
+    .byte $09,$0A,$09,$08,$00
+boss_anim_sprites_07:
+    .byte $0B,$00
+boss_anim_sprites_08:
+    .byte $0C,$00
+boss_anim_sprites_09:
+    .byte $11,$00
+boss_anim_sprites_0A:
+    .byte $12,$13,$12,$11,$00
+boss_anim_sprites_0B:
+    .byte $1A,$1B,$1A,$19,$00
+boss_anim_sprites_0C:
+    .byte $1E,$00
+boss_anim_sprites_0D:
+    .byte $1F,$00
+boss_anim_sprites_0E:
+    .byte $11,$15,$00
+boss_anim_sprites_0F:
+    .byte $14,$1C,$1D,$00
+boss_anim_sprites_10:
+    .byte $17,$18,$17,$16,$00
+boss_anim_sprites_11:
+    .byte $1C,$D4,$1D,$D4,$1C,$00
+boss_anim_sprites_12:
+    .byte $21,$20,$21,$22,$00
+boss_anim_sprites_13:
+    .byte $2B,$2C,$2C,$2B,$00
+boss_anim_sprites_14:
+    .byte $23,$24,$25,$00
+boss_anim_sprites_15:
+    .byte $26,$00
+boss_anim_sprites_16:
+    .byte $27,$28,$29,$2A,$00
+boss_anim_sprites_17:
+    .byte $2D,$00
+boss_anim_sprites_18:
+    .byte $2E,$00
+boss_anim_sprites_1A:
+    .byte $30
+    .byte $31,$30,$2F,$00
+boss_anim_sprites_1B:
+    .byte $35,$0E,$00
+boss_anim_sprites_1C:
+    .byte $32,$33,$34,$00
+boss_anim_sprites_1D:
+    .byte $0F,$00
+boss_anim_sprites_1E:
+    .byte $10,$00
+boss_anim_sprites_20:
+    .byte $41
+    .byte $40,$00
+boss_anim_sprites_21:
+    .byte $45,$00
+boss_anim_sprites_22:
+    .byte $43,$00
+boss_anim_sprites_23:
+    .byte $42,$00
+boss_anim_sprites_24:
+    .byte $44,$00
+boss_anim_sprites_1F:
+    .byte $36,$37,$38,$37,$00
+boss_anim_sprites_26:
+    .byte $3E
+    .byte $3D,$3E,$3F,$3E,$3F,$3E,$3F,$3E,$3F,$00
+boss_anim_sprites_27:
+    .byte $39,$3A,$3B,$00
+boss_anim_sprites_28:
+    .byte $3B,$3C
+    .byte $00
+boss_anim_sprites_29:
+    .byte $46,$47,$48,$47,$00
+boss_anim_sprites_2A:
+    .byte $49,$4A,$4B,$49,$00
+boss_anim_sprites_2B:
+    .byte $47,$49,$00
+boss_anim_sprites_2C:
+    .byte $47,$4C
+    .byte $4D,$4E,$4D,$4E,$4C,$00
+boss_anim_sprites_2D:
+    .byte $4F,$00
+boss_anim_sprites_2E:
+    .byte $4C,$00
+boss_anim_sprites_2F:
+    .byte $5B,$5C,$00
+boss_anim_sprites_30:
+    .byte $5A,$00
+boss_anim_sprites_31:
+    .byte $60
+    .byte $00
+boss_anim_sprites_32:
+    .byte $61,$00
+boss_anim_sprites_33:
+    .byte $50,$51,$52,$51,$00
+boss_anim_sprites_34:
+    .byte $54,$58,$59,$58,$00
+boss_anim_sprites_35:
+    .byte $50,$62,$00
+boss_anim_sprites_36:
+    .byte $53,$54,$55,$56,$57,$53,$54,$00
+boss_anim_sprites_37:
+    .byte $5D,$5E,$00
+boss_anim_sprites_38:
+    .byte $5F,$00
+boss_anim_sprites_39:
+    .byte $66,$00
+boss_anim_sprites_3A:
+    .byte $64
+    .byte $65,$64,$63,$00
+boss_anim_sprites_3B:
+    .byte $67,$00
+boss_anim_sprites_3C:
+    .byte $6D,$00
+boss_anim_sprites_3D:
+    .byte $67,$6A,$6B,$6A,$00
+boss_anim_sprites_3E:
+    .byte $6A,$6C,$00
+boss_anim_sprites_3F:
+    .byte $73,$00
+boss_anim_sprites_40:
+    .byte $74,$00
+boss_anim_sprites_41:
+    .byte $6E,$6F,$6E,$6D,$71,$72,$71,$70,$00
+boss_anim_sprites_42:
+    .byte $71,$72,$71
+    .byte $70,$00
+boss_anim_sprites_43:
+    .byte $6A,$6B,$6A,$6B,$6A,$6B,$6A,$6B,$6A,$6B,$00
+boss_anim_sprites_44:
+    .byte $67,$63,$00
+boss_anim_sprites_45:
+    .byte $76,$77,$76,$75,$00
+boss_anim_sprites_47:
+    .byte $78,$79,$7A,$00
+boss_anim_sprites_48:
+    .byte $78,$79,$7A,$7B,$7C,$7D,$00
+boss_anim_sprites_49:
+    .byte $80,$00
+boss_anim_sprites_4A:
+    .byte $81,$00
+boss_anim_sprites_4B:
+    .byte $75,$00
+boss_anim_sprites_4C:
+    .byte $7E,$7F,$00
+boss_anim_sprites_4E:
+    .byte $68,$69,$00
+boss_anim_sprites_4F:
+    .byte $83,$84,$83,$82
+    .byte $00
+boss_anim_sprites_50:
+    .byte $85,$86,$88,$89,$00
+boss_anim_sprites_51:
+    .byte $85,$86,$00
+boss_anim_sprites_52:
+    .byte $88,$89,$00
+boss_anim_sprites_53:
+    .byte $87,$00
+boss_anim_sprites_54:
+    .byte $8D,$8E
+    .byte $8F,$00
+boss_anim_sprites_55:
+    .byte $98,$00
+boss_anim_sprites_56:
+    .byte $99,$00
+boss_anim_sprites_57:
+    .byte $9A,$00
+boss_anim_sprites_58:
+    .byte $87,$9A,$00
+boss_anim_sprites_59:
+    .byte $20,$00
+boss_anim_sprites_5C:
+    .byte $93,$94,$00
+boss_anim_sprites_5D:
+    .byte $93,$94,$95,$96,$97,$00
+boss_anim_sprites_5E:
+    .byte $91,$00
+boss_anim_sprites_5F:
+    .byte $AB,$00
+boss_anim_sprites_60:
+    .byte $9C,$9B,$9C,$9D,$00
+boss_anim_sprites_61:
+    .byte $A0
+    .byte $AA,$A8,$00
+boss_anim_sprites_62:
+    .byte $9E,$9F,$9E,$00
+boss_anim_sprites_63:
+    .byte $A9,$00
+boss_anim_sprites_64:
+    .byte $A2,$A3,$A4,$A6,$A7,$00
+boss_anim_sprites_65:
+    .byte $A2
+    .byte $00
+boss_anim_sprites_66:
+    .byte $A5,$AE,$AF,$B0,$00
+boss_anim_sprites_67:
+    .byte $AC,$00
+boss_anim_sprites_68:
+    .byte $AC,$AD,$A1,$00
+boss_anim_sprites_69:
+    .byte $9B,$00
+boss_anim_sprites_6A:
+    .byte $CB,$B1
+    .byte $00
+boss_anim_sprites_6B:
+    .byte $B2,$B3,$B2,$B1,$00
+boss_anim_sprites_6C:
+    .byte $B9,$BA,$00
+boss_anim_sprites_6D:
+    .byte $CE,$00
+boss_anim_sprites_6E:
+    .byte $CE,$CF,$00
+boss_anim_sprites_6F:
+    .byte $CB,$C1
+    .byte $00
+boss_anim_sprites_70:
+    .byte $C9,$CA,$00
+boss_anim_sprites_71:
+    .byte $B5,$B6,$B5,$B4,$00
+boss_anim_sprites_72:
+    .byte $BD,$BE,$00
+boss_anim_sprites_73:
+    .byte $B7,$BB,$00
+boss_anim_sprites_74:
+    .byte $B4
+    .byte $B7,$B8,$BC,$00
+boss_anim_sprites_75:
+    .byte $B7,$B8,$00
+boss_anim_sprites_76:
+    .byte $BF,$C0,$00
+boss_anim_sprites_77:
+    .byte $C2,$00
+boss_anim_sprites_78:
+    .byte $C4,$C5,$C6,$C3
+    .byte $C3,$00
+boss_anim_sprites_79:
+    .byte $C7,$C8,$00
+boss_anim_sprites_7A:
+    .byte $D0,$D1,$00
+boss_anim_sprites_7B:
+    .byte $D2,$D3,$00
+boss_anim_sprites_7C:
+    .byte $D2,$00
 ; CDL: read by step_enemy_anim
-data_01CD7D:
-    .byte $00,$00,$79,$CE,$7B,$CE,$80,$CE,$82,$CE,$85,$CE,$88,$CE,$8D,$CE
-    .byte $8F,$CE,$91,$CE,$93,$CE,$98,$CE,$9D,$CE,$9F,$CE,$A1,$CE,$A4,$CE
-    .byte $A8,$CE,$AD,$CE,$B3,$CE,$B8,$CE,$BD,$CE,$C1,$CE,$C3,$CE,$C8,$CE
-    .byte $CA,$CE,$B8,$CE,$CC,$CE,$D1,$CE,$D4,$CE,$D8,$CE,$DA,$CE,$E7,$CE
-    .byte $DC,$CE,$DF,$CE,$E1,$CE,$E3,$CE,$E5,$CE,$E7,$CE,$EC,$CE,$F7,$CE
-    .byte $FB,$CE,$FE,$CE,$03,$CF,$08,$CF,$0B,$CF,$13,$CF,$15,$CF,$17,$CF
-    .byte $1A,$CF,$1C,$CF,$1E,$CF,$20,$CF,$25,$CF,$2A,$CF,$2D,$CF,$35,$CF
-    .byte $38,$CF,$3A,$CF,$3C,$CF,$41,$CF,$43,$CF,$45,$CF,$4A,$CF,$4D,$CF
-    .byte $4F,$CF,$51,$CF,$5A,$CF,$5F,$CF,$6A,$CF,$6D,$CF,$6D,$CF,$72,$CF
-    .byte $76,$CF,$7D,$CF,$7F,$CF,$81,$CF,$83,$CF,$83,$CF,$86,$CF,$89,$CF
-    .byte $8E,$CF,$93,$CF,$96,$CF,$99,$CF,$9B,$CF,$9F,$CF,$A1,$CF,$A3,$CF
-    .byte $A5,$CF,$A8,$CF,$82,$CE,$85,$CE,$AA,$CF,$AD,$CF,$B3,$CF,$B5,$CF
-    .byte $B7,$CF,$BC,$CF,$C0,$CF,$C4,$CF,$C6,$CF,$CC,$CF,$CE,$CF,$D3,$CF
-    .byte $D5,$CF,$D9,$CF,$DB,$CF,$DE,$CF,$E3,$CF,$E6,$CF,$E8,$CF,$EB,$CF
-    .byte $EE,$CF,$F1,$CF,$F6,$CF,$F9,$CF,$FC,$CF,$01,$D0,$04,$D0,$07,$D0
-    .byte $09,$D0,$0F,$D0,$12,$D0,$15,$D0,$18,$D0,$1A,$D0,$0D,$00,$02,$03
-    .byte $02,$01,$00,$07,$00,$01,$04,$00,$05,$06,$00,$09,$0A,$09,$08,$00
-    .byte $0B,$00,$0C,$00,$11,$00,$12,$13,$12,$11,$00,$1A,$1B,$1A,$19,$00
-    .byte $1E,$00,$1F,$00,$11,$15,$00,$14,$1C,$1D,$00,$17,$18,$17,$16,$00
-    .byte $1C,$D4,$1D,$D4,$1C,$00,$21,$20,$21,$22,$00,$2B,$2C,$2C,$2B,$00
-    .byte $23,$24,$25,$00,$26,$00,$27,$28,$29,$2A,$00,$2D,$00,$2E,$00,$30
-    .byte $31,$30,$2F,$00,$35,$0E,$00,$32,$33,$34,$00,$0F,$00,$10,$00,$41
-    .byte $40,$00,$45,$00,$43,$00,$42,$00,$44,$00,$36,$37,$38,$37,$00,$3E
-    .byte $3D,$3E,$3F,$3E,$3F,$3E,$3F,$3E,$3F,$00,$39,$3A,$3B,$00,$3B,$3C
-    .byte $00,$46,$47,$48,$47,$00,$49,$4A,$4B,$49,$00,$47,$49,$00,$47,$4C
-    .byte $4D,$4E,$4D,$4E,$4C,$00,$4F,$00,$4C,$00,$5B,$5C,$00,$5A,$00,$60
-    .byte $00,$61,$00,$50,$51,$52,$51,$00,$54,$58,$59,$58,$00,$50,$62,$00
-    .byte $53,$54,$55,$56,$57,$53,$54,$00,$5D,$5E,$00,$5F,$00,$66,$00,$64
-    .byte $65,$64,$63,$00,$67,$00,$6D,$00,$67,$6A,$6B,$6A,$00,$6A,$6C,$00
-    .byte $73,$00,$74,$00,$6E,$6F,$6E,$6D,$71,$72,$71,$70,$00,$71,$72,$71
-    .byte $70,$00,$6A,$6B,$6A,$6B,$6A,$6B,$6A,$6B,$6A,$6B,$00,$67,$63,$00
-    .byte $76,$77,$76,$75,$00,$78,$79,$7A,$00,$78,$79,$7A,$7B,$7C,$7D,$00
-    .byte $80,$00,$81,$00,$75,$00,$7E,$7F,$00,$68,$69,$00,$83,$84,$83,$82
-    .byte $00,$85,$86,$88,$89,$00,$85,$86,$00,$88,$89,$00,$87,$00,$8D,$8E
-    .byte $8F,$00,$98,$00,$99,$00,$9A,$00,$87,$9A,$00,$20,$00,$93,$94,$00
-    .byte $93,$94,$95,$96,$97,$00,$91,$00,$AB,$00,$9C,$9B,$9C,$9D,$00,$A0
-    .byte $AA,$A8,$00,$9E,$9F,$9E,$00,$A9,$00,$A2,$A3,$A4,$A6,$A7,$00,$A2
-    .byte $00,$A5,$AE,$AF,$B0,$00,$AC,$00,$AC,$AD,$A1,$00,$9B,$00,$CB,$B1
-    .byte $00,$B2,$B3,$B2,$B1,$00,$B9,$BA,$00,$CE,$00,$CE,$CF,$00,$CB,$C1
-    .byte $00,$C9,$CA,$00,$B5,$B6,$B5,$B4,$00,$BD,$BE,$00,$B7,$BB,$00,$B4
-    .byte $B7,$B8,$BC,$00,$B7,$B8,$00,$BF,$C0,$00,$C2,$00,$C4,$C5,$C6,$C3
-    .byte $C3,$00,$C7,$C8,$00,$D0,$D1,$00,$D2,$D3,$00,$D2,$00
+boss_anim_sprites_7D:
+    .byte $90,$00
+ptrs_boss_anim_times:
+    .addr boss_anim_times_01, boss_anim_times_02, boss_anim_times_03, boss_anim_times_04
+    .addr boss_anim_times_04, boss_anim_times_02, boss_anim_times_07, boss_anim_times_08
+    .addr boss_anim_times_01, boss_anim_times_02, boss_anim_times_0B, boss_anim_times_07
+    .addr boss_anim_times_08, boss_anim_times_0E, boss_anim_times_0F, boss_anim_times_02
+    .addr boss_anim_times_11, boss_anim_times_02, boss_anim_times_13, boss_anim_times_14
+    .addr boss_anim_times_01, boss_anim_times_0B, boss_anim_times_01, boss_anim_times_08
+    .addr boss_anim_times_19, boss_anim_times_02, boss_anim_times_1B, boss_anim_times_1C
+    .addr boss_anim_times_07, boss_anim_times_08, boss_anim_times_0B, boss_anim_times_0E
+    .addr boss_anim_times_21, boss_anim_times_21, boss_anim_times_07, boss_anim_times_08
+    .addr boss_anim_times_02, boss_anim_times_26, boss_anim_times_27, boss_anim_times_28
+    .addr boss_anim_times_02, boss_anim_times_2A, boss_anim_times_2B, boss_anim_times_2C
+    .addr boss_anim_times_08, boss_anim_times_08, boss_anim_times_2F, boss_anim_times_21
+    .addr boss_anim_times_07, boss_anim_times_08, boss_anim_times_33, boss_anim_times_34
+    .addr boss_anim_times_35, boss_anim_times_36, boss_anim_times_0E, boss_anim_times_38
+    .addr boss_anim_times_01, boss_anim_times_3A, boss_anim_times_01, boss_anim_times_38
+    .addr boss_anim_times_02, boss_anim_times_3E, boss_anim_times_07, boss_anim_times_08
+    .addr boss_anim_times_41, boss_anim_times_0B, boss_anim_times_43, boss_anim_times_28
+    .addr boss_anim_times_02, boss_anim_times_0B, boss_anim_times_47, boss_anim_times_48
+    .addr boss_anim_times_07, boss_anim_times_08, boss_anim_times_4B, boss_anim_times_4C
+    .addr boss_anim_times_4D, boss_anim_times_28, boss_anim_times_02, boss_anim_times_50
+    .addr boss_anim_times_51, boss_anim_times_51, boss_anim_times_01, boss_anim_times_54
+    .addr boss_anim_times_07, boss_anim_times_08, boss_anim_times_01, boss_anim_times_58
+    .addr boss_anim_times_01, boss_anim_times_5A, boss_anim_times_5A, boss_anim_times_01
+    .addr boss_anim_times_5D, boss_anim_times_01, boss_anim_times_01, boss_anim_times_02
+    .addr boss_anim_times_61, boss_anim_times_62, boss_anim_times_63, boss_anim_times_64
+    .addr boss_anim_times_65, boss_anim_times_66, boss_anim_times_07, boss_anim_times_68
+    .addr boss_anim_times_01, boss_anim_times_6A, boss_anim_times_6B, boss_anim_times_6C
+    .addr boss_anim_times_07, boss_anim_times_6E, boss_anim_times_6F, boss_anim_times_70
+    .addr boss_anim_times_6B, boss_anim_times_6F, boss_anim_times_73, boss_anim_times_74
+    .addr boss_anim_times_75, boss_anim_times_76, boss_anim_times_01, boss_anim_times_78
+    .addr boss_anim_times_79, boss_anim_times_7A, boss_anim_times_7B, boss_anim_times_7C
+    .addr boss_anim_times_21
+boss_anim_times_01:
+    .byte $08
+boss_anim_times_02:
+    .byte $08,$08,$08
+    .byte $08
+boss_anim_times_03:
+    .byte $18
+boss_anim_times_04:
+    .byte $06,$08
+boss_anim_times_5A:
+    .byte $10,$08
+boss_anim_times_07:
+    .byte $10
+boss_anim_times_08:
+    .byte $C0
+boss_anim_times_0B:
+    .byte $04,$04,$04,$04
+boss_anim_times_26:
+    .byte $02,$06,$04,$04
+    .byte $04,$04,$04,$04,$04,$00
+boss_anim_times_0E:
+    .byte $10,$10
+boss_anim_times_0F:
+    .byte $40,$18,$10
+boss_anim_times_11:
+    .byte $10,$08,$0C,$08,$08
+boss_anim_times_13:
+    .byte $10,$20,$08,$20
+boss_anim_times_14:
+    .byte $06,$10,$08
+boss_anim_times_19:
+    .byte $04,$08,$08,$20
+boss_anim_times_1B:
+    .byte $08,$10
+boss_anim_times_1C:
+    .byte $08,$08,$08
+boss_anim_times_21:
+    .byte $00
+boss_anim_times_27:
+    .byte $06,$04,$08
+boss_anim_times_28:
+    .byte $08,$08
+boss_anim_times_2B:
+    .byte $06,$06
+boss_anim_times_2C:
+    .byte $04,$04,$08,$08,$08,$08,$04
+boss_anim_times_2A:
+    .byte $04
+    .byte $06,$06,$06
+boss_anim_times_2F:
+    .byte $14,$14
+boss_anim_times_33:
+    .byte $0A,$0A,$0A,$0A
+boss_anim_times_34:
+    .byte $06,$06,$06,$06
+boss_anim_times_36:
+    .byte $04,$04,$04
+    .byte $04,$04,$04,$04
+boss_anim_times_35:
+    .byte $08,$20
+boss_anim_times_38:
+    .byte $20
+boss_anim_times_3E:
+    .byte $08,$20
+boss_anim_times_41:
+    .byte $08,$08,$08,$08,$08,$08,$08
+    .byte $08
+boss_anim_times_43:
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$18
+boss_anim_times_47:
+    .byte $04,$04,$10
+boss_anim_times_48:
+    .byte $04,$04
+    .byte $08,$04,$04,$20
+boss_anim_times_4B:
+    .byte $18
+boss_anim_times_4C:
+    .byte $10,$10
+boss_anim_times_4D:
+    .byte $40,$00
+boss_anim_times_50:
+    .byte $0C,$04,$06,$08
+boss_anim_times_54:
+    .byte $10,$06,$10
+boss_anim_times_58:
+    .byte $08,$00
+boss_anim_times_3A:
+    .byte $0C,$0C,$0C,$0C
+boss_anim_times_5D:
+    .byte $08,$08,$08,$08,$08
+boss_anim_times_61:
+    .byte $06,$06,$10
+boss_anim_times_62:
+    .byte $06,$16
+    .byte $06
+boss_anim_times_63:
+    .byte $04
+boss_anim_times_64:
+    .byte $04,$04,$04,$0C,$00
+boss_anim_times_65:
+    .byte $30
+boss_anim_times_66:
+    .byte $20,$08,$08,$00
+boss_anim_times_68:
+    .byte $20,$20,$C0
+boss_anim_times_6A:
+    .byte $0E
+    .byte $0E
+boss_anim_times_6B:
+    .byte $0C,$0C,$0C,$0C
+boss_anim_times_6C:
+    .byte $08,$00
+boss_anim_times_6E:
+    .byte $10,$00
+boss_anim_times_70:
+    .byte $18,$00
+boss_anim_times_6F:
+    .byte $04,$04
+boss_anim_times_73:
+    .byte $06,$14
+boss_anim_times_74:
+    .byte $04
+    .byte $02,$08,$00
+boss_anim_times_75:
+    .byte $02,$00
+boss_anim_times_76:
+    .byte $10,$00
+boss_anim_times_78:
+    .byte $0C,$08,$08,$08,$00
+boss_anim_times_79:
+    .byte $10,$18
+boss_anim_times_7A:
+    .byte $18,$18
+boss_anim_times_7B:
+    .byte $10,$90
+boss_anim_times_7C:
+    .byte $0C
 ; CDL: read by step_enemy_anim
-data_01D01A:
-    .byte $90,$00,$16,$D1,$17,$D1,$1B,$D1,$1C,$D1,$1C,$D1,$17,$D1,$20,$D1
-    .byte $21,$D1,$16,$D1,$17,$D1,$22,$D1,$20,$D1,$21,$D1,$30,$D1,$32,$D1
-    .byte $17,$D1,$35,$D1,$17,$D1,$3A,$D1,$3E,$D1,$16,$D1,$22,$D1,$16,$D1
-    .byte $21,$D1,$41,$D1,$17,$D1,$45,$D1,$47,$D1,$20,$D1,$21,$D1,$22,$D1
-    .byte $30,$D1,$4A,$D1,$4A,$D1,$20,$D1,$21,$D1,$17,$D1,$26,$D1,$4B,$D1
-    .byte $4E,$D1,$17,$D1,$59,$D1,$50,$D1,$52,$D1,$21,$D1,$21,$D1,$5D,$D1
-    .byte $4A,$D1,$20,$D1,$21,$D1,$5F,$D1,$63,$D1,$6E,$D1,$67,$D1,$30,$D1
-    .byte $70,$D1,$16,$D1,$9C,$D1,$16,$D1,$70,$D1,$17,$D1,$71,$D1,$20,$D1
-    .byte $21,$D1,$73,$D1,$22,$D1,$7B,$D1,$4E,$D1,$17,$D1,$22,$D1,$85,$D1
-    .byte $88,$D1,$20,$D1,$21,$D1,$8E,$D1,$8F,$D1,$91,$D1,$4E,$D1,$17,$D1
-    .byte $93,$D1,$DD,$D1,$DD,$D1,$16,$D1,$97,$D1,$20,$D1,$21,$D1,$16,$D1
-    .byte $9A,$D1,$16,$D1,$1E,$D1,$1E,$D1,$16,$D1,$A0,$D1,$16,$D1,$16,$D1
-    .byte $17,$D1,$A5,$D1,$A8,$D1,$AB,$D1,$AC,$D1,$B1,$D1,$B2,$D1,$20,$D1
-    .byte $B6,$D1,$16,$D1,$B9,$D1,$BB,$D1,$BF,$D1,$20,$D1,$C1,$D1,$C5,$D1
-    .byte $C3,$D1,$BB,$D1,$C5,$D1,$C7,$D1,$C9,$D1,$CD,$D1,$CF,$D1,$16,$D1
-    .byte $D1,$D1,$D6,$D1,$D8,$D1,$DA,$D1,$DC,$D1,$4A,$D1,$08,$08,$08,$08
-    .byte $08,$18,$06,$08,$10,$08,$10,$C0,$04,$04,$04,$04,$02,$06,$04,$04
-    .byte $04,$04,$04,$04,$04,$00,$10,$10,$40,$18,$10,$10,$08,$0C,$08,$08
-    .byte $10,$20,$08,$20,$06,$10,$08,$04,$08,$08,$20,$08,$10,$08,$08,$08
-    .byte $00,$06,$04,$08,$08,$08,$06,$06,$04,$04,$08,$08,$08,$08,$04,$04
-    .byte $06,$06,$06,$14,$14,$0A,$0A,$0A,$0A,$06,$06,$06,$06,$04,$04,$04
-    .byte $04,$04,$04,$04,$08,$20,$20,$08,$20,$08,$08,$08,$08,$08,$08,$08
-    .byte $08,$04,$04,$04,$04,$04,$04,$04,$04,$04,$18,$04,$04,$10,$04,$04
-    .byte $08,$04,$04,$20,$18,$10,$10,$40,$00,$0C,$04,$06,$08,$10,$06,$10
-    .byte $08,$00,$0C,$0C,$0C,$0C,$08,$08,$08,$08,$08,$06,$06,$10,$06,$16
-    .byte $06,$04,$04,$04,$04,$0C,$00,$30,$20,$08,$08,$00,$20,$20,$C0,$0E
-    .byte $0E,$0C,$0C,$0C,$0C,$08,$00,$10,$00,$18,$00,$04,$04,$06,$14,$04
-    .byte $02,$08,$00,$02,$00,$10,$00,$0C,$08,$08,$08,$00,$10,$18,$18,$18
-    .byte $10,$90,$0C
-; CDL: read by step_enemy_anim
-data_01D1DD:
-    .byte $06,$10,$D9,$D2,$DA,$D2,$DE,$D2,$DF,$D2,$DF,$D2,$E1,$D2,$DE,$D2
-    .byte $E5,$D2,$DE,$D2,$DA,$D2,$E1,$D2,$DE,$D2,$E5,$D2,$DF,$D2,$E6,$D2
-    .byte $DA,$D2,$E9,$D2,$E1,$D2,$EE,$D2,$F2,$D2,$D9,$D2,$F5,$D2,$F9,$D2
-    .byte $F9,$D2,$EE,$D2,$DA,$D2,$DF,$D2,$E6,$D2,$F9,$D2,$F9,$D2,$FC,$D2
-    .byte $DF,$D2,$E5,$D2,$FA,$D2,$FB,$D2,$E5,$D2,$FC,$D2,$E1,$D2,$00,$D3
-    .byte $03,$D3,$E1,$D2,$05,$D3,$05,$D3,$07,$D3,$0E,$D3,$0F,$D3,$10,$D3
-    .byte $12,$D3,$FB,$D2,$13,$D3,$14,$D3,$18,$D3,$1C,$D3,$1E,$D3,$25,$D3
-    .byte $27,$D3,$28,$D3,$FC,$D2,$D9,$D2,$29,$D3,$2A,$D3,$2D,$D3,$F9,$D2
-    .byte $F9,$D2,$FC,$D2,$FC,$D2,$2F,$D3,$2D,$D3,$DA,$D2,$DA,$D2,$2A,$D3
-    .byte $39,$D3,$DE,$D2,$DE,$D2,$DE,$D2,$DF,$D2,$DF,$D2,$2D,$D3,$DA,$D2
-    .byte $FC,$D2,$2D,$D3,$2D,$D3,$29,$D3,$2A,$D3,$29,$D3,$29,$D3,$29,$D3
-    .byte $2D,$D3,$D9,$D2,$DF,$D2,$DF,$D2,$3F,$D3,$40,$D3,$3F,$D3,$3F,$D3
-    .byte $45,$D3,$49,$D3,$49,$D3,$3F,$D3,$40,$D3,$3F,$D3,$45,$D3,$3F,$D3
-    .byte $49,$D3,$3F,$D3,$4C,$D3,$4E,$D3,$05,$D3,$52,$D3,$05,$D3,$4C,$D3
-    .byte $4C,$D3,$53,$D3,$05,$D3,$05,$D3,$53,$D3,$05,$D3,$05,$D3,$05,$D3
-    .byte $53,$D3,$05,$D3,$05,$D3,$05,$D3,$05,$D3,$29,$D3,$17,$1F,$1F,$1F
-    .byte $1F,$1F,$1F,$1F,$17,$17,$17,$17,$0F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
-    .byte $1F,$19,$19,$19,$19,$17,$17,$17,$0F,$0F,$0F,$0F,$00,$23,$1D,$1C
-    .byte $1C,$1C,$1C,$1C,$19,$19,$19,$19,$17,$17,$17,$0D,$0D,$0D,$0D,$0D
-    .byte $17,$1B,$0D,$07,$07,$19,$0A,$1B,$1B,$1B,$1B,$16,$17,$17,$17,$18
-    .byte $18,$16,$16,$16,$17,$15,$16,$16,$18,$18,$18,$25,$1C,$1C,$1C,$1C
-    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1F,$1F,$1F,$1F
-    .byte $1F,$1F,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$27
-    .byte $27,$27,$27,$27,$27,$27,$17,$17,$17,$17
+boss_anim_times_51:
+    .byte $06,$10
+ptrs_boss_anim_body_z:
+    .addr boss_anim_body_z_01, boss_anim_body_z_02, boss_anim_body_z_03, boss_anim_body_z_04
+    .addr boss_anim_body_z_04, boss_anim_body_z_06, boss_anim_body_z_03, boss_anim_body_z_08
+    .addr boss_anim_body_z_03, boss_anim_body_z_02, boss_anim_body_z_06, boss_anim_body_z_03
+    .addr boss_anim_body_z_08, boss_anim_body_z_04, boss_anim_body_z_0F, boss_anim_body_z_02
+    .addr boss_anim_body_z_11, boss_anim_body_z_06, boss_anim_body_z_13, boss_anim_body_z_14
+    .addr boss_anim_body_z_01, boss_anim_body_z_16, boss_anim_body_z_17, boss_anim_body_z_17
+    .addr boss_anim_body_z_13, boss_anim_body_z_02, boss_anim_body_z_04, boss_anim_body_z_0F
+    .addr boss_anim_body_z_17, boss_anim_body_z_17, boss_anim_body_z_1F, boss_anim_body_z_04
+    .addr boss_anim_body_z_08, boss_anim_body_z_22, boss_anim_body_z_23, boss_anim_body_z_08
+    .addr boss_anim_body_z_1F, boss_anim_body_z_06, boss_anim_body_z_27, boss_anim_body_z_28
+    .addr boss_anim_body_z_06, boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_2C
+    .addr boss_anim_body_z_2D, boss_anim_body_z_2E, boss_anim_body_z_2F, boss_anim_body_z_30
+    .addr boss_anim_body_z_23, boss_anim_body_z_32, boss_anim_body_z_33, boss_anim_body_z_34
+    .addr boss_anim_body_z_35, boss_anim_body_z_36, boss_anim_body_z_37, boss_anim_body_z_38
+    .addr boss_anim_body_z_39, boss_anim_body_z_1F, boss_anim_body_z_01, boss_anim_body_z_3C
+    .addr boss_anim_body_z_3D, boss_anim_body_z_3E, boss_anim_body_z_17, boss_anim_body_z_17
+    .addr boss_anim_body_z_1F, boss_anim_body_z_1F, boss_anim_body_z_43, boss_anim_body_z_3E
+    .addr boss_anim_body_z_02, boss_anim_body_z_02, boss_anim_body_z_3D, boss_anim_body_z_48
+    .addr boss_anim_body_z_03, boss_anim_body_z_03, boss_anim_body_z_03, boss_anim_body_z_04
+    .addr boss_anim_body_z_04, boss_anim_body_z_3E, boss_anim_body_z_02, boss_anim_body_z_1F
+    .addr boss_anim_body_z_3E, boss_anim_body_z_3E, boss_anim_body_z_3C, boss_anim_body_z_3D
+    .addr boss_anim_body_z_3C, boss_anim_body_z_3C, boss_anim_body_z_3C, boss_anim_body_z_3E
+    .addr boss_anim_body_z_01, boss_anim_body_z_04, boss_anim_body_z_04, boss_anim_body_z_5C
+    .addr boss_anim_body_z_5D, boss_anim_body_z_5C, boss_anim_body_z_5C, boss_anim_body_z_60
+    .addr boss_anim_body_z_61, boss_anim_body_z_61, boss_anim_body_z_5C, boss_anim_body_z_5D
+    .addr boss_anim_body_z_5C, boss_anim_body_z_60, boss_anim_body_z_5C, boss_anim_body_z_61
+    .addr boss_anim_body_z_5C, boss_anim_body_z_6A, boss_anim_body_z_6B, boss_anim_body_z_2A
+    .addr boss_anim_body_z_6D, boss_anim_body_z_2A, boss_anim_body_z_6A, boss_anim_body_z_6A
+    .addr boss_anim_body_z_71, boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_71
+    .addr boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_71
+    .addr boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_2A, boss_anim_body_z_2A
+    .addr boss_anim_body_z_3C
+boss_anim_body_z_01:
+    .byte $17
+boss_anim_body_z_02:
+    .byte $1F,$1F,$1F
+    .byte $1F
+boss_anim_body_z_03:
+    .byte $1F
+boss_anim_body_z_04:
+    .byte $1F,$1F
+boss_anim_body_z_06:
+    .byte $17,$17,$17,$17
+boss_anim_body_z_08:
+    .byte $0F
+boss_anim_body_z_0F:
+    .byte $1F,$1F,$1F
+boss_anim_body_z_11:
+    .byte $1F,$1F,$1F,$1F
+    .byte $1F
+boss_anim_body_z_13:
+    .byte $19,$19,$19,$19
+boss_anim_body_z_14:
+    .byte $17,$17,$17
+boss_anim_body_z_16:
+    .byte $0F,$0F,$0F,$0F
+boss_anim_body_z_17:
+    .byte $00
+boss_anim_body_z_22:
+    .byte $23
+boss_anim_body_z_23:
+    .byte $1D
+boss_anim_body_z_1F:
+    .byte $1C
+    .byte $1C,$1C,$1C
+boss_anim_body_z_27:
+    .byte $1C,$19,$19
+boss_anim_body_z_28:
+    .byte $19,$19
+boss_anim_body_z_2A:
+    .byte $17,$17
+boss_anim_body_z_2C:
+    .byte $17,$0D,$0D,$0D,$0D,$0D
+    .byte $17
+boss_anim_body_z_2D:
+    .byte $1B
+boss_anim_body_z_2E:
+    .byte $0D
+boss_anim_body_z_2F:
+    .byte $07,$07
+boss_anim_body_z_30:
+    .byte $19
+boss_anim_body_z_32:
+    .byte $0A
+boss_anim_body_z_33:
+    .byte $1B,$1B,$1B,$1B
+boss_anim_body_z_34:
+    .byte $16,$17,$17,$17
+boss_anim_body_z_35:
+    .byte $18
+    .byte $18
+boss_anim_body_z_36:
+    .byte $16,$16,$16,$17,$15,$16,$16
+boss_anim_body_z_37:
+    .byte $18,$18
+boss_anim_body_z_38:
+    .byte $18
+boss_anim_body_z_39:
+    .byte $25
+boss_anim_body_z_3C:
+    .byte $1C
+boss_anim_body_z_3D:
+    .byte $1C,$1C,$1C
+boss_anim_body_z_3E:
+    .byte $1C,$1C
+boss_anim_body_z_43:
+    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+boss_anim_body_z_48:
+    .byte $1F,$1F,$1F,$1F
+    .byte $1F,$1F
+boss_anim_body_z_5C:
+    .byte $24
+boss_anim_body_z_5D:
+    .byte $24,$24,$24,$24,$24
+boss_anim_body_z_60:
+    .byte $24,$24,$24,$24
+boss_anim_body_z_61:
+    .byte $24,$24,$24
+boss_anim_body_z_6A:
+    .byte $27
+    .byte $27
+boss_anim_body_z_6B:
+    .byte $27,$27,$27,$27
+boss_anim_body_z_6D:
+    .byte $27
+boss_anim_body_z_71:
+    .byte $17,$17,$17,$17
 ; a new enemy of type A in a free enemy slot, placed relative to enemy X
 ; (kept in ram_0760); carry set when no slot is free
 spawn_enemy_from_enemy:

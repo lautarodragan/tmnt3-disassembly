@@ -141,7 +141,6 @@ dispatch_boss:
     iny
     lda (zp_08),y
     sta zp_0B
-loc_04A0D2:
     jmp (zp_0A)
 ; the handler table of each boss, by boss_number 1-12 (dispatch_boss: read as
 ; ptrs_boss_states-2,y with Y = 2 x boss_number); enemy_state indexes the table
@@ -907,10 +906,8 @@ loc_04A613:
     ldx ram_0760
 ; (not executed in the CDL traces)
     lda #$00
-loc_04A618:
 ; (not executed in the CDL traces)
     sta enemy_resume_state,x
-loc_04A61B:
 ; (not executed in the CDL traces)
     rts
 ; the points for each boss, by boss_number 1-12 (award_boss_points: read as
