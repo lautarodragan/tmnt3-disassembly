@@ -52,6 +52,23 @@ class Diverged(Exception):
     pass
 
 
+def dmc_map(base, shifted):
+    """{$4012 value in the shifted build: the normal build's} for the DMC
+    samples (dpcm_sample_*), from the debug files next to the ROMs."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import srcmap
+    out = {}
+    try:
+        ma = srcmap.SrcMap.load(os.path.join(os.path.dirname(base), "tmnt3.dbg"))
+        mb = srcmap.SrcMap.load(os.path.join(os.path.dirname(shifted), "tmnt3.dbg"))
+    except OSError:
+        return {v: v for v in range(256)}
+    for name, a in ma.labels.items():
+        if name.startswith("dpcm_sample_") and name in mb.labels:
+            out[((mb.labels[name] & 0xFFFF) - 0xC000) >> 6 & 0xFF] = ((a & 0xFFFF) - 0xC000) >> 6 & 0xFF
+    return out
+
+
 class Pair:
     """Two consoles stepped together; looks like one Console (the first) to
     game.py / plays.py / sync.py.  Inputs and RAM writes go to both."""
@@ -74,6 +91,7 @@ class Pair:
         self.jitter = 0
         self.small_run = 0
         self.qa, self.qb = [], []
+        self.dmc_map = dmc_map(base, shifted)
 
     # -- the Console interface used by game/plays/sync -------------------------
     @property
@@ -116,12 +134,14 @@ class Pair:
                 self.compare()
 
     def compare_apu(self):
-        """The APU writes, in order (but $4012, the DMC sample address,
-        which moves with the samples). Compared as one stream: a frame's
+        """The APU writes, in order; the shifted build's $4012 values (the
+        DMC sample addresses, which move with the samples) translated to the
+        normal build's (dmc_map). Compared as one stream: a frame's
         writes may end a few cycles later in the shifted build and fall into
         the next emulated frame."""
-        self.qa += [(r[2], r[3]) for r in self.a.watch_log() if r[2] != 0x4012]
-        self.qb += [(r[2], r[3]) for r in self.b.watch_log() if r[2] != 0x4012]
+        self.qa += [(r[2], r[3]) for r in self.a.watch_log()]
+        self.qb += [(r[2], self.dmc_map.get(r[3], -1) if r[2] == 0x4012 else r[3])
+                    for r in self.b.watch_log()]
         n = min(len(self.qa), len(self.qb))
         k = next((i for i in range(n) if self.qa[i] != self.qb[i]), n)
         if k < n or max(len(self.qa), len(self.qb)) - n > 64:
