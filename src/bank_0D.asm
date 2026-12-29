@@ -2888,7 +2888,8 @@ loc_0DD7D3:
     sta enemy_state,x
     jmp clear_enemy_velocity
 ; state 9: unhittable; counting enemy_var_3 down: at $14 animation $6A and
-; spawns enemy type $37 below it (zp_17 $80, $81 for type $7C); at the end
+; spawns enemy type $37 below it (the rider leaping off: leap_down_start;
+; zp_17 $80, $81 for type $7C); at the end
 ; no body box, hidden, sound $4A; state 10
 hover_leave:
 ; (not executed in the CDL traces)

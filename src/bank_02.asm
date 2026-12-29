@@ -288,8 +288,8 @@ tbl_enemy_36_states:
     .addr sub_03C057
 ; CDL: not read in the traces
 tbl_enemy_37_states:
-    .addr sub_03C062
-    .addr sub_03C07D
+    .addr leap_down_start
+    .addr leap_down
 ; CDL: not read in the traces
 tbl_enemy_38_states:
     .addr sub_02B210

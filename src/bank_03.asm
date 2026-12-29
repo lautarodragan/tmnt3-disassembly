@@ -45,7 +45,10 @@ sub_03C057:
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03C062:
+; type $37 (area 8, emulator; spawned by the hover types $7A / $7C as they
+; leave: the rider jumping off), state 1: animation 5, a leap (set_enemy_leap_facing
+; $34), shadow kept; state 2
+leap_down_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -66,7 +69,9 @@ sub_03C062:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03C07D:
+; state 2: drifting left and down until it lands; then it becomes the enemy of
+; resume entry $0F ($22 with bit 0 of enemy_flags: type $7C's rider)
+leap_down:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
