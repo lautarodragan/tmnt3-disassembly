@@ -3228,12 +3228,39 @@ loc_1E9288:
     bne @loop
     jmp loc_1E9276
 ; CDL: read by draw_vram_screen
-; compressed screens (draw_vram_screen), indexed by 2 x screen
+; compressed screens (draw_vram_screen), indexed by 2 x screen; those in
+; bank $0E are not labelled yet
 ptrs_vram_screens:
-    .byte $BE,$D8,$E8,$D8,$77,$DB,$84,$B2,$F3,$D8,$35,$DA,$B7,$B0,$3A,$B4
-    .byte $05,$D2,$DD,$D2,$B8,$D3,$DD,$D2,$91,$D4,$79,$D5,$D7,$D6,$B3,$D7
-    .byte $E3,$D9,$A8,$DA,$6B,$DB,$44,$DC,$E7,$DC,$CD,$DE,$93,$DF,$66,$D8
-    .byte $E0,$DB,$C7,$B5,$59,$DC,$87,$B3,$9A,$DC,$EA,$B1
+    .addr vram_screen_00
+    .addr vram_screen_01
+    .addr vram_screen_02
+    .addr $B284   ; screen 3, bank $0E
+    .addr vram_screen_04
+    .addr vram_screen_05
+    .addr $B0B7   ; screen 6, bank $0E
+    .addr $B43A   ; screen 7, bank $0E
+    .addr vram_screen_08
+    .addr vram_screen_09
+    .addr vram_screen_10
+    .addr vram_screen_09
+    .addr vram_screen_12
+    .addr vram_screen_13
+    .addr vram_screen_14
+    .addr vram_screen_15
+    .addr vram_screen_16
+    .addr vram_screen_17
+    .addr vram_screen_18
+    .addr vram_screen_19
+    .addr vram_screen_20
+    .addr vram_screen_21
+    .addr vram_screen_22
+    .addr vram_screen_23
+    .addr vram_screen_24
+    .addr $B5C7   ; screen 25, bank $0E
+    .addr vram_screen_26
+    .addr $B387   ; screen 27, bank $0E
+    .addr vram_screen_28
+    .addr $B1EA   ; screen 29, bank $0E
 ; CDL: read by draw_vram_screen
 ; bank pair of each compressed screen (draw_vram_screen)
 vram_screen_banks:

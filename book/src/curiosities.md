@@ -45,8 +45,20 @@ value the licence screen is compressed screen `$36` instead of `6`
 (`run_licence_screen`), the title shows a second sprite (object slot 1, metasprite `$26`), the other
 three title codes of `ptrs_title_codes` work instead of the first (each
 code has a version byte, `data_0CA67E`), and a number of game routines take
-other branches. It looks like the switch between this version and another
-release of the same code.
+other branches. In a copy of the ROM with that byte set to 1 (emulator;
+the copy is not part of the project) the title says "© KONAMI 1991", a "2"
+is drawn over the "III" of the logo, and the menu is 1 TURTLE, 2 TURTLES,
+OPTION: as far as we know, the Japanese release, which is called
+*Teenage Mutant Ninja Turtles 2: The Manhattan Project*. Its three codes
+open an OPTION menu with only STAGE, one with only CONTINUE, and a screen
+with the text "T.M.N.T.2" (compressed screen 28, from `sub_13DCDB`) that
+comes out garbled here: it sets IRQ split mode `$17`, one past the end of
+`irq_first_lines` and `tbl_irq_handlers` in this ROM. The licence screen
+(compressed screen 27 instead of 3) is the other version's too. Among the
+compressed screens there is also one that only says "NOW CREATING"
+(screen 23); no code that draws it was found.
+
+![Version byte 1: the title, code 1, code 2](img/curiosities/version1.png)
 
 "MSTR" probably stands for master, a release ROM. Without the `M`, any
 button skips the licence screen, which otherwise waits for its timer
