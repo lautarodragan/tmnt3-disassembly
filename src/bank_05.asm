@@ -6029,7 +6029,11 @@ tbl_boss_07_states:
     .addr leatherhead_grab
     .addr leatherhead_hold
     .addr leatherhead_release
-    .byte $00,$00,$F6,$A8,$09,$A9,$26,$DF,$43,$DF
+    .addr $0000
+    .addr boss_state_hurt
+    .addr boss_state_thrown_back
+    .addr leatherhead_defeated
+    .addr leatherhead_sink
 ; boss 7, state 0: hidden (obj_flags $A0) under the sewer water: IRQ split mode 9 with its lines in ram_0390-ram_0397, palette $42; state 1
 leatherhead_start:
     lda data_1FFFEF
@@ -6666,8 +6670,9 @@ leatherhead_release:
     beq loc_05DF65
 ; (not executed in the CDL traces)
     jmp loc_05DD43
-; (unreferenced: found by the scan after a routine end)
-sub_05DF26:
+; state 18 (its defeated state): when the animation ends, hidden, the split
+; counters at $40, points, sound $8E; state 19
+leatherhead_defeated:
 ; (not executed in the CDL traces)
     jsr sub_04A65E
 ; (not executed in the CDL traces)
@@ -6690,13 +6695,29 @@ sub_05DF26:
     lda #$8E
 ; (not executed in the CDL traces)
     jmp loc_05D37A
-    .byte $DE,$F1,$05,$D0,$0B,$A9,$04,$9D,$F1,$05,$EE,$90,$03,$CE,$91,$03
-    .byte $DE,$F9,$05,$D0,$0D,$A9,$03,$9D,$F9,$05,$EE,$92,$03,$CE,$93,$03
-    .byte $F0,$01
+; state 19 (decoded by hand: it was bytes): the water closes again: the split
+; lines of leatherhead_rise move back, one every 4 / 3 frames, until ram_0393
+; is 0; then leatherhead_gone
+leatherhead_sink:
+    dec enemy_var_1,x
+    bne @lines_2
+    lda #$04
+    sta enemy_var_1,x
+    inc ram_0390
+    dec ram_0391
+@lines_2:
+    dec enemy_var_2,x
+    bne loc_05DF65
+    lda #$03
+    sta enemy_var_2,x
+    inc ram_0392
+    dec ram_0393
+    beq leatherhead_gone
 loc_05DF65:
     rts
-; (unreferenced: found by the scan after a routine end)
-sub_05DF66:
+; IRQ split back to mode 1 (line $BF, $D2 in the other version), the area is
+; clear (play_state + 1), remove_boss
+leatherhead_gone:
 ; (not executed in the CDL traces)
     lda #$BF
 ; (not executed in the CDL traces)
