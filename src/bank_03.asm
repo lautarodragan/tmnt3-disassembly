@@ -472,7 +472,7 @@ sub_03C257:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jsr sub_03CB58
+    jsr start_enemy_action
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -638,7 +638,7 @@ sub_03C319:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jmp sub_03CB58
+    jmp start_enemy_action
 @call_get_target_dx:
 ; (not executed in the CDL traces)
     jsr get_target_dx
@@ -798,7 +798,7 @@ sub_03C3F7:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jmp sub_03CB58
+    jmp start_enemy_action
 loc_03C406:
 ; (not executed in the CDL traces)
     jsr get_target_dx
@@ -1007,7 +1007,7 @@ sub_03C4CA:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jmp sub_03CB58
+    jmp start_enemy_action
 loc_03C4F8:
     jsr get_target_dx
 ; (not executed in the CDL traces)
@@ -2269,7 +2269,8 @@ sub_03CB3C:
     clc
 loc_03CB57:
     rts
-sub_03CB58:
+; A: animation, Y: its time (far_set_enemy_anim_timed); stops and locks the facing
+start_enemy_action:
     jsr far_set_enemy_anim_timed
     jsr clear_enemy_velocity
     jmp lock_enemy_facing
