@@ -162,7 +162,7 @@ build/snes/runtime.o: $(snes_src) | build/snes
 # The runtime (snes/runtime/*.asm, linked with the start-up stub) and its
 # data: the CHR images and the sound program, placed by tools/snes/layout.py
 # in the lower halves of banks $C1 and up (build/snes/layout.inc, .json).
-rt_modules := ppu oam vblank apu data verify init hwentry nmi
+rt_modules := ppu oam vblank apu data verify init hwentry nmi irq
 rt_objs    := $(patsubst %,build/snes/rt_%.o,$(rt_modules))
 rt_src     := $(wildcard snes/runtime/*.asm snes/runtime/*.inc)
 
@@ -170,7 +170,7 @@ build/snes/layout.inc: $(rom) build/snes/apu.bin snes/runtime/nes_palette.txt to
 	$(PYTHON) -m tools.snes.layout --nes $(rom) --apu build/snes/apu.bin
 
 build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc build/snes/view_table.bin | build/snes
-	$(CA65) $(SNES_CA65FLAGS) -I snes/runtime -I build/snes -o $@ $<
+	$(CA65) $(SNES_CA65FLAGS) $(RT_FLAGS) -I snes/runtime -I build/snes -o $@ $<
 
 build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
 	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o $(rt_objs)
@@ -179,10 +179,10 @@ build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
 # whose addresses build/snes/rt_symbols.inc gives), linked in the shape of
 # the cartridge by snes/program.cfg: the banks the views are made of.
 build/snes/rt_symbols.inc: build/snes/runtime.bin
-	sed -n 's/^al \(C0[0-9A-F]*\) \.\(rt_[A-Za-z0-9_]*\)$$/\2 = $$\1/p' build/tmnt3-snes.lbl > $@
+	sed -n 's/^al \([0-9A-F]*\) \.\(rt_[A-Za-z0-9_]*\)$$/\2 = $$\1/p' build/tmnt3-snes.lbl > $@
 
-build/snes/program.o: $(src_files) $(asset_files) build/snes/rt_symbols.inc | build/snes
-	$(CA65) $(CA65FLAGS) -D SNES -I build/snes -o $@ src/main.asm
+build/snes/program.o: $(src_files) $(asset_files) build/snes/rt_symbols.inc snes/irq_sites.inc | build/snes
+	$(CA65) $(CA65FLAGS) -D SNES -I build/snes -I snes -o $@ src/main.asm
 
 build/snes/program.nes: build/snes/program.o snes/program.cfg
 	$(LD65) -C snes/program.cfg -m build/snes/program.map -Ln build/snes/program.lbl -o $@ build/snes/program.o

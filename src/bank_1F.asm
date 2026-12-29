@@ -151,7 +151,13 @@ dpcm_sample_b3 = $E000
 dpcm_sample_b7 = $E140
 dpcm_sample_b9 = $E2C0
 dpcm_sample_ba = $E300
+    .assert * = $E000, error, "irq_sites.inc must be at $E000 (snes/runtime/irq.asm)"
+.include "irq_sites.inc"        ; (the IRQ handlers' write sites: snes/)
 .include "hw_stubs.inc"         ; (the calls of src/hw.inc into the runtime)
+; the version byte and "MSTR" (data_1FFFEF): $FFEE-$FFEF is the SNES's native
+; IRQ vector, VIEWTAIL's (snes/boot.asm)
+data_1FFFEF:
+    .byte $00,$4D,$53,$54,$52
 .endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
@@ -3674,8 +3680,12 @@ data_1FFF01:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 ; CDL: read by 0C:A02B
+.ifndef SNES
 data_1FFFEF:
     .byte $00,$4D,$53,$54,$52
+.else
+    .byte $FF,$4D,$53,$54,$52   ; (data_1FFFEF is in the space of the DMC samples)
+.endif
 ; CDL: read by debug_pause_menu
 data_1FFFF4:
     .byte $39,$31,$31,$30,$30,$38
