@@ -940,7 +940,7 @@ loc_04A65A:
     rts
 sub_04A65E:
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -1402,13 +1402,13 @@ sub_04A872:
 ; (not executed in the CDL traces)
     beq loc_04A8B3
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
     bne loc_04A8C8
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)
@@ -1983,7 +1983,7 @@ loc_04AB11:
     bne loc_04AB1D
 loc_04AB1D:
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -1997,7 +1997,7 @@ loc_04AB1D:
 ; (not executed in the CDL traces)
     beq loc_04AB77
 ; (not executed in the CDL traces)
-    dec ram_05A9,x
+    dec enemy_anim_timer,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -2065,13 +2065,13 @@ sub_04AB78:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
     bcc loc_04AB8D
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -2132,13 +2132,13 @@ sub_04ABC4:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
     bcc loc_04ABD9
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -2237,13 +2237,13 @@ loc_04AC26:
     jmp sub_1E83D8
 sub_04AC3C:
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
     bne loc_04AC71
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$17
 ; (not executed in the CDL traces)
@@ -2418,7 +2418,7 @@ sub_04AD07:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -2428,7 +2428,7 @@ sub_04AD07:
 ; (not executed in the CDL traces)
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
@@ -2447,7 +2447,7 @@ loc_04AD21:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
@@ -2464,7 +2464,7 @@ loc_04AD37:
 ; (not executed in the CDL traces)
     bne loc_04AD48
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$0C
 ; (not executed in the CDL traces)
@@ -2481,7 +2481,7 @@ loc_04AD48:
 ; (not executed in the CDL traces)
     bne loc_04AD59
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
@@ -2498,7 +2498,7 @@ loc_04AD59:
 ; (not executed in the CDL traces)
     bne loc_04AD68
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
@@ -3483,13 +3483,13 @@ sub_04B1BD:
     jmp loc_05D168
 sub_04B1C8:
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
     bne loc_04B1DE
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)
@@ -3679,7 +3679,7 @@ sub_04B2B0:
 ; (not executed in the CDL traces)
     bcs loc_04B2AF
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -3723,13 +3723,13 @@ sub_04B2E3:
 ; (not executed in the CDL traces)
     jsr sub_04B344
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
     bne loc_04B2AF
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     beq loc_04B319
 ; (not executed in the CDL traces)
@@ -3737,7 +3737,7 @@ sub_04B2E3:
 ; (not executed in the CDL traces)
     bne loc_04B2AF
 ; (not executed in the CDL traces)
-    dec ram_05A9,x
+    dec enemy_anim_timer,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -4187,7 +4187,7 @@ sub_04B50C:
 ; (not executed in the CDL traces)
     bcs loc_04B520
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -4318,7 +4318,7 @@ sub_04B597:
 ; (not executed in the CDL traces)
     bcs loc_04B5A7
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -4469,13 +4469,13 @@ sub_04B641:
 ; (not executed in the CDL traces)
     jsr sub_04B840
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
     bcc loc_04B656
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -4877,7 +4877,7 @@ sub_04B80A:
 ; (not executed in the CDL traces)
     jsr sub_04B840
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -5516,13 +5516,13 @@ sub_04BAFD:
 ; (not executed in the CDL traces)
     bmi loc_04BB4D
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
     bne loc_04BB25
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$0F
 ; (not executed in the CDL traces)
@@ -5582,7 +5582,7 @@ loc_04BB4D:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_05A1,x
+    sta enemy_anim_frame,x
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -5643,7 +5643,7 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     bmi loc_04BB4D
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -6178,13 +6178,13 @@ loc_04BE1F:
 ; (not executed in the CDL traces)
     bne loc_04BE44
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
     bne loc_04BE44
 ; (not executed in the CDL traces)
-    inc ram_05A9,x
+    inc enemy_anim_timer,x
 loc_04BE44:
 ; (not executed in the CDL traces)
     jsr sub_05C147
@@ -6577,7 +6577,7 @@ sub_04BFDF:
 ; (not executed in the CDL traces)
     bcs loc_04BFDE
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)

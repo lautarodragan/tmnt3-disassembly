@@ -216,6 +216,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_y_vel_frac` | `$0581` | Y velocity, fraction |
 | `enemy_z_vel` | `$0589` | Z velocity, integer part |
 | `enemy_z_vel_frac` | `$0591` | Z velocity, fraction |
+| `enemy_anim` | `$0599` | animation number (set_enemy_anim): step_enemy_anim reads its frames (metasprite, duration, body height) from the tables indexed by it (the boss tables when bit 5 of ram_05D9 is set); 0 not animated (animate_enemies) |
+| `enemy_anim_frame` | `$05A1` | index of the next frame of enemy_anim (step_enemy_anim; back to 0 when the animation ends, which sets bit 5 of ram_05C9) |
+| `enemy_anim_timer` | `$05A9` | frames left of the current animation frame (animate_enemy counts it down, step_enemy_anim sets it) |
 | `enemy_timer` | `$05B1` | decremented every frame by update_enemies, whatever the state |
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
 | `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
@@ -233,6 +236,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `aux_x_hi` | `$06B5` | high byte of the X position (non-zero with aux_y_hi or aux_z_hi: hidden, update_aux_objects) |
 | `aux_y_hi` | `$06BB` | high byte of the Y position |
 | `aux_z_hi` | `$06C1` | high byte of the Z position |
+| `aux_anim` | `$06EB` | animation number of the aux object (set_aux_anim); step_aux_anim reads its frames (metasprite, duration) from the frame lists it indexes |
+| `aux_anim_frame` | `$06F1` | index of the next frame of aux_anim (step_aux_anim; 0 again when it ends, which sets bit 5 of ram_06FD) |
+| `aux_anim_timer` | `$06F7` | frames left of the current frame of aux_anim (animate_aux) |
 | `aux_hit_kind` | `$0709` | the player_hit_kind the aux object causes |
 | `aux_hit_box` | `$0721` | hit box of the aux object (check_object_hits): bits 0-4 the index into the hitbox_ranges tables, bit 6 can be deflected by an attack, bit 7 none |
 | `aux_hits` | `$0727` | incremented when the aux object hits a player (hit_player_by_aux); $80 when an attack deflected it |
@@ -246,7 +252,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `spawn_group_type` | `$076B` | enemy_type of the current group |
 | `spawn_group_count` | `$076D` | enemies of the current group left to spawn (bits 0-2 of the group's second byte) |
 | `spawn_group_entrance` | `$076E` | entrance of the group's enemies (bits 3-7 of its second byte), read by start_enemy_entrance |
-| `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (sub_01D5EB) or comes from a single spawn-list entry |
+| `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (free_enemy_slot) or comes from a single spawn-list entry |
 | `spawn_wave` | `$0770` | wave number of the running wave (index into ptrs_spawn_waves, ptrs_spawn_waves_80 for $80 and up), from the spawn-list entry |
 | `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to ram_05D9, bit 2 to bit 3 of ram_05E1, bit 3: no entry delay (ram_0689) |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |

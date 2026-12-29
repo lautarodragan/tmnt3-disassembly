@@ -535,11 +535,11 @@ loc_15D08F:
     sta obj_flags+2,y
     sta obj_z+2,y
     sta obj_attr+2,y
-    sta ram_0599,x
+    sta enemy_anim,x
     lda #$02
     sta obj_sprite_set+2,y
     lda #$04
-    sta ram_05A9,y
+    sta enemy_anim_timer,y
     rts
 sub_15D0D2:
     ldx #$07
@@ -552,10 +552,10 @@ loc_15D0DC:
     bpl loc_15D0D4
     rts
 sub_15D0E0:
-    dec ram_05A9,x
+    dec enemy_anim_timer,x
     bne loc_15D101
     lda #$04
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     inc obj_attr+2,x
     lda obj_attr+2,x
     cmp #$03

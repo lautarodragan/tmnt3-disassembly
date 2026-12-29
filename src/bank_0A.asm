@@ -4063,7 +4063,7 @@ sub_0AB72C:
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)

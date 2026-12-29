@@ -723,9 +723,9 @@ loc_00A46A:
     sta enemy_state,x
 loc_00A492:
     sta obj_sprite+2,x
-    sta ram_0599,x
-    sta ram_05A1,x
-    sta ram_05A9,x
+    sta enemy_anim,x
+    sta enemy_anim_frame,x
+    sta enemy_anim_timer,x
     sta obj_attr+2,x
     sta enemy_body_z,x
     sta enemy_hit,x
@@ -1901,7 +1901,7 @@ spawn_wave_83:
 ; aux slots 5 down to 0 (object slots 15 down to 10): the handler of aux_type
 ; and aux_state (dispatch_aux), then hide the ones off screen.
 update_aux_objects:
-    jsr sub_01C0C5
+    jsr animate_aux_objects
     jsr sub_01C5FB
     ldx #$05
 @loop:
@@ -2091,7 +2091,7 @@ sub_00B8B9:
     inc aux_state,x
     lda #$01
     ldy #$08
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
     lda #$00
     sta aux_hit_box,x
     lda #$09
@@ -2112,7 +2112,7 @@ sub_00B8E5:
     inc aux_state,x
     lda #$02
     ldy #$08
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
     lda #$40
     sta aux_hit_box,x
     lda #$05
@@ -2155,7 +2155,7 @@ sub_00B938:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2194,7 +2194,7 @@ sub_00B96A:
     inc aux_state,x
     lda #$04
     ldy #$08
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
     lda #$00
     sta aux_hit_box,x
     lda #$05
@@ -2214,7 +2214,7 @@ sub_00B991:
     lda #$06
 sub_00B993:
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
@@ -2266,7 +2266,7 @@ sub_00B9CC:
     inc aux_state,x
     lda #$08
     ldy #$08
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
     lda #$00
     sta aux_hit_box,x
     lda #$0A
@@ -2286,7 +2286,7 @@ sub_00B9F1:
 ; (not executed in the CDL traces)
     jmp sub_1E843D
 loc_00B9FE:
-    lda ram_06F1,x
+    lda aux_anim_frame,x
     asl a
     tay
     lda loc_00BA1F+2,y
@@ -2305,7 +2305,7 @@ loc_00BA1F:
 sub_00BA28:
     inc aux_state,x
     lda #$07
-    jsr sub_01C097
+    jsr set_aux_anim
     lda #$80
     sta ram_0703,x
     lda #$02
@@ -2342,7 +2342,7 @@ loc_00BA69:
     lda #$12
 loc_00BA74:
     ldy #$08
-    jmp sub_01C0AA
+    jmp set_aux_anim_timed
     .byte $FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83,$3B,$EF,$A3,$5B
     .byte $0F,$C6,$7B,$2F
 sub_00BA8D:
@@ -2357,7 +2357,7 @@ sub_00BA95:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2395,7 +2395,7 @@ loc_00BAC2:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     jmp sub_01C291
 sub_00BACF:
@@ -2415,7 +2415,7 @@ sub_00BAD8:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2453,7 +2453,7 @@ sub_00BB05:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -2497,7 +2497,7 @@ loc_00BB39:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jmp sub_01C0AA
+    jmp set_aux_anim_timed
 sub_00BB43:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -2516,7 +2516,7 @@ sub_00BB4C:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -2560,7 +2560,7 @@ loc_00BB7B:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     jmp loc_00BB94
 loc_00BB8D:
@@ -2569,7 +2569,7 @@ loc_00BB8D:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 loc_00BB94:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -2606,7 +2606,7 @@ sub_00BBAB:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda random_hi
 ; (not executed in the CDL traces)
@@ -2712,7 +2712,7 @@ sub_00BC24:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     jsr sub_01C291
 ; (not executed in the CDL traces)
@@ -2749,7 +2749,7 @@ loc_00BC5B:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda random_hi
 ; (not executed in the CDL traces)
@@ -2847,7 +2847,7 @@ sub_00BCCB:
 ; (not executed in the CDL traces)
     ldy #$40
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -2889,7 +2889,7 @@ loc_00BCFE:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BD04:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -2963,7 +2963,7 @@ sub_00BD4C:
 ; (not executed in the CDL traces)
     lda #$19
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3000,7 +3000,7 @@ sub_00BD76:
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3027,7 +3027,7 @@ sub_00BD9C:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BDA4:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -3048,7 +3048,7 @@ sub_00BDAD:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3219,7 +3219,7 @@ sub_00BE85:
     sta aux_hit_kind,x
     inc aux_state,x
     lda #$1D
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BEA1:
     dec ram_070F,x
     bne loc_00BEB3
@@ -3253,7 +3253,7 @@ sub_00BEB7:
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 loc_00BECC:
 ; (not executed in the CDL traces)
     jmp sub_1E843D
@@ -3263,7 +3263,7 @@ sub_00BECF:
 ; (not executed in the CDL traces)
     lda #$1F
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -3300,7 +3300,7 @@ sub_00BEFA:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BF02:
 ; (not executed in the CDL traces)
     lda ram_069D,x
@@ -3322,7 +3322,7 @@ sub_00BF14:
 ; (not executed in the CDL traces)
     lda #$21
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -3362,7 +3362,7 @@ sub_00BF42:
     sta ram_0703,x
     inc aux_state,x
     lda #$22
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BF54:
     jsr sub_01C67B
     beq loc_00BEF6
@@ -3378,7 +3378,7 @@ sub_00BF5C:
     lda #$05
     sta aux_hit_kind,x
     lda #$23
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BF78:
     jsr sub_01C67B
     bne loc_00BF83
@@ -3413,7 +3413,7 @@ sub_00BF86:
 ; (not executed in the CDL traces)
     lda #$24
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -3439,7 +3439,7 @@ sub_00BFBC:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BFC4:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -3454,7 +3454,7 @@ loc_00BFCE:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_00BFD4:
 ; (not executed in the CDL traces)
     lda #$27
@@ -3481,7 +3481,7 @@ sub_00BFE0:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
-    jsr sub_01C097
+    jsr set_aux_anim
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
@@ -3493,4 +3493,4 @@ sub_00BFF7:
     lda #$25
 ; (not executed in the CDL traces)
     ldy #$00
-    .byte $20, <sub_01C0AA ; jsr sub_01C0AA (continues at the start of bank 1)
+    .byte $20, <set_aux_anim_timed ; jsr set_aux_anim_timed (continues at the start of bank 1)

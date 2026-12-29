@@ -712,7 +712,7 @@ loc_1E83B7:
     jmp pop_bank_pair
 sub_1E83C0:
     jsr push_bank_pair_00
-    jsr sub_01C6FE
+    jsr animate_enemies
     jmp pop_bank_pair
 sub_1E83C9:
     pha
@@ -722,13 +722,13 @@ sub_1E83C9:
     pla
     tay
     pla
-    jsr sub_01C6E3
+    jsr set_enemy_anim_timed
     jmp pop_bank_pair
 sub_1E83D8:
     pha
     jsr push_bank_pair_00
     pla
-    jsr sub_01C6D0
+    jsr set_enemy_anim
     jmp pop_bank_pair
 sub_1E83E3:
     pha
@@ -798,11 +798,11 @@ sub_1E842B:
     jmp pop_bank_pair
 sub_1E8434:
     jsr push_bank_pair_00
-    jsr sub_01D5EB
+    jsr free_enemy_slot
     jmp pop_bank_pair
 sub_1E843D:
     jsr push_bank_pair_00
-    jsr sub_01D61C
+    jsr free_aux_slot
     jmp pop_bank_pair
 loc_1E8446:
     jsr push_bank_pair_00
@@ -4549,10 +4549,10 @@ loc_1E9B82:
 ; (not executed in the CDL traces)
     rts
 sub_1E9B86:
-    cmp ram_05A1,x
+    cmp enemy_anim_frame,x
     bne @return
     tya
-    cmp ram_05A9,x
+    cmp enemy_anim_timer,x
 @return:
     rts
 sub_1E9B90:
@@ -4761,7 +4761,7 @@ sub_1E9C81:
     ldy #$07
 @loop:
 ; (not executed in the CDL traces)
-    cmp ram_0599,y
+    cmp enemy_anim,y
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)

@@ -1496,7 +1496,7 @@ loc_02A8FE:
 loc_02A93F:
     rts
 sub_02A940:
-    lda ram_0599,x
+    lda enemy_anim,x
     cmp #$09
     beq loc_02A96F
     lda area
@@ -1520,7 +1520,7 @@ data_02A96B:
     .byte $04,$04,$05,$05
 loc_02A96F:
     inc enemy_invuln_timer,x
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
     cmp #$02
     beq loc_02A9A6
     lda #$01
@@ -1710,7 +1710,7 @@ loc_02AA78:
     bpl loc_02AA78
 loc_02AA80:
 ; (not executed in the CDL traces)
-    lda ram_06F1,y
+    lda aux_anim_frame,y
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -2120,7 +2120,7 @@ loc_02ACFA:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
@@ -4305,11 +4305,11 @@ loc_02B8B0:
     rts
 sub_02B8B1:
     jsr $D09A                            ; bank depends on the caller
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
     cmp #$02
     bne loc_02B8C5
     lda #$00
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     lda #$01
     jsr $DDF5                            ; bank depends on the caller
 loc_02B8C5:
@@ -5124,7 +5124,7 @@ sub_02BD5E:
 ; (not executed in the CDL traces)
     jsr sub_02BB24
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -5132,7 +5132,7 @@ sub_02BD5E:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 loc_02BD6D:
 ; (not executed in the CDL traces)
     lda enemy_state,x
@@ -5157,7 +5157,7 @@ loc_02BD6D:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     bne loc_02BD91
 loc_02BD8C:

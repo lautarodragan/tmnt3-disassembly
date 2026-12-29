@@ -23,7 +23,7 @@
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -86,13 +86,13 @@ loc_0BC062:
     jmp loc_0BC142
 sub_0BC068:
 ; (not executed in the CDL traces)
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
     bne loc_0BC0B2
 ; (not executed in the CDL traces)
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)

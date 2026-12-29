@@ -85,13 +85,13 @@ sub_08A094:
     jsr sub_08A2DE
     lda ram_06CD
     beq loc_08A0E2
-    dec ram_05A9
+    dec enemy_anim_timer
     bne loc_08A0BF
     ldy ram_05F1
     lda data_08A0E3,y
     sta obj_sprite+2
     lda data_08A0E7,y
-    sta ram_05A9
+    sta enemy_anim_timer
     lda ram_05F1
     clc
     adc #$01
@@ -101,13 +101,13 @@ sub_08A094:
 loc_08A0BC:
     sta ram_05F1
 loc_08A0BF:
-    dec ram_05AA
+    dec enemy_anim_timer+1
     bne loc_08A0E2
     ldy ram_05F2
     lda data_08A0EB,y
     sta obj_sprite+3
     lda data_08A0EF,y
-    sta ram_05AA
+    sta enemy_anim_timer+1
     lda ram_05F2
     clc
     adc #$01
@@ -170,13 +170,13 @@ sub_08A132:
     jsr sub_08A2DE
     lda ram_06CD
     beq loc_08A15D
-    dec ram_05A9
+    dec enemy_anim_timer
     bne loc_08A15D
     ldy ram_05F1
     lda data_08A0F3,y
     sta obj_sprite+2
     lda data_08A0F7,y
-    sta ram_05A9
+    sta enemy_anim_timer
     lda ram_05F1
     clc
     adc #$01
@@ -792,7 +792,7 @@ sub_08A7A8:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0599,x
+    sta enemy_anim,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -802,7 +802,7 @@ sub_08A7A8:
 ; (not executed in the CDL traces)
     lda data_08A864,y
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -840,19 +840,19 @@ loc_08A7F9:
 ; (not executed in the CDL traces)
     jsr sub_08A908
 ; (not executed in the CDL traces)
-    dec ram_05A9,x
+    dec enemy_anim_timer,x
 ; (not executed in the CDL traces)
     bne loc_08A834
 ; (not executed in the CDL traces)
-    inc ram_0599,x
+    inc enemy_anim,x
 ; (not executed in the CDL traces)
-    lda ram_0599,x
+    lda enemy_anim,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
     lda data_08A864,y
 ; (not executed in the CDL traces)
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
 ; (not executed in the CDL traces)
     lda data_08A86C,y
 ; (not executed in the CDL traces)
@@ -2727,9 +2727,9 @@ loc_08B2A1:
     sta obj_sprite_set+2,x
     sta obj_z+2,x
     sta enemy_state,x
-    sta ram_0599,x
+    sta enemy_anim,x
     lda #$01
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     sta enemy_type,x
     inc zp_00
     dex
@@ -3934,11 +3934,11 @@ sub_08B982:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_059B
+    sta enemy_anim+2
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_05AB
+    sta enemy_anim_timer+2
 ; (not executed in the CDL traces)
     jmp loc_08BA95
 loc_08B9AB:
@@ -3957,13 +3957,13 @@ sub_08B9F5:
 ; (not executed in the CDL traces)
     jsr sub_08BAEA
 ; (not executed in the CDL traces)
-    dec ram_05AB
+    dec enemy_anim_timer+2
 ; (not executed in the CDL traces)
     bne loc_08BA19
 ; (not executed in the CDL traces)
-    inc ram_059B
+    inc enemy_anim+2
 ; (not executed in the CDL traces)
-    ldy ram_059B
+    ldy enemy_anim+2
 ; (not executed in the CDL traces)
     lda data_08BA1A,y
 ; (not executed in the CDL traces)
@@ -3973,7 +3973,7 @@ sub_08B9F5:
 ; (not executed in the CDL traces)
     bmi loc_08BA12
 ; (not executed in the CDL traces)
-    sta ram_05AB
+    sta enemy_anim_timer+2
 ; (not executed in the CDL traces)
     rts
 loc_08BA12:
@@ -4101,13 +4101,13 @@ loc_08BA97:
 ; (not executed in the CDL traces)
     sta obj_z+5,x
 ; (not executed in the CDL traces)
-    sta ram_059C,x
+    sta enemy_anim+3,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
     lda data_08BB2D,y
 ; (not executed in the CDL traces)
-    sta ram_05AC,x
+    sta enemy_anim_timer+3,x
 ; (not executed in the CDL traces)
     lda data_08BAD6,y
 ; (not executed in the CDL traces)
@@ -4180,13 +4180,13 @@ loc_08BAF1:
 ; (not executed in the CDL traces)
     sta obj_y+5,x
 ; (not executed in the CDL traces)
-    dec ram_05AC,x
+    dec enemy_anim_timer+3,x
 ; (not executed in the CDL traces)
     bne loc_08BB25
 ; (not executed in the CDL traces)
-    inc ram_059C,x
+    inc enemy_anim+3,x
 ; (not executed in the CDL traces)
-    ldy ram_059C,x
+    ldy enemy_anim+3,x
 ; (not executed in the CDL traces)
     lda data_08BB29,y
 ; (not executed in the CDL traces)
@@ -4194,7 +4194,7 @@ loc_08BAF1:
 ; (not executed in the CDL traces)
     lda data_08BB2D,y
 ; (not executed in the CDL traces)
-    sta ram_05AC,x
+    sta enemy_anim_timer+3,x
 loc_08BB25:
 ; (not executed in the CDL traces)
     dex

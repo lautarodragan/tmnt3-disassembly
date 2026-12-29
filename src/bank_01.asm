@@ -3,7 +3,7 @@
 
 .segment "BANK_01"
 
-    .byte >sub_01C0AA ; operand of the jsr at 00:BFFE (bank 0)
+    .byte >set_aux_anim_timed ; operand of the jsr at 00:BFFE (bank 0)
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -53,7 +53,7 @@ loc_01C02F:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
     inc aux_state,x
 loc_01C03E:
@@ -75,7 +75,7 @@ sub_01C047:
     lda #$06
     sta ram_06FD,x
     lda #$2A
-    jsr sub_01C0AA
+    jsr set_aux_anim_timed
     lda #$00
     ldy #$0A
     jsr sub_01C4D4
@@ -96,54 +96,60 @@ loc_01C072:
     sta ram_0715,x
     jsr sub_01C291
     lda #$2B
-    jmp sub_01C097
+    jmp set_aux_anim
 sub_01C08F:
     jsr sub_01C67B
     beq loc_01C03E
     jmp sub_1E843D
-sub_01C097:
-    sta ram_06EB,x
+; aux object X starts animation A (aux_anim) from its first frame
+set_aux_anim:
+    sta aux_anim,x
     lda #$00
-    sta ram_06F1,x
+    sta aux_anim_frame,x
     lda ram_06FD,x
     and #$DF
     sta ram_06FD,x
-    jmp sub_01C0E2
-sub_01C0AA:
-    sta ram_06EB,x
+    jmp step_aux_anim
+; as set_aux_anim, then the first frame lasts Y frames
+set_aux_anim_timed:
+    sta aux_anim,x
     sty zp_17
     lda #$00
-    sta ram_06F1,x
+    sta aux_anim_frame,x
     lda ram_06FD,x
     and #$DF
     sta ram_06FD,x
-    jsr sub_01C0E2
+    jsr step_aux_anim
     lda zp_17
-    sta ram_06F7,x
+    sta aux_anim_timer,x
     rts
-sub_01C0C5:
+; every aux object with a sprite and an animation: animate_aux
+animate_aux_objects:
     ldx #$05
 @loop:
     lda obj_sprite+10,x
     beq @next
-    lda ram_06EB,x
+    lda aux_anim,x
     beq @next
-    jsr sub_01C0D8
+    jsr animate_aux
 @next:
     dex
     bpl @loop
 loc_01C0D7:
     rts
-sub_01C0D8:
-    lda ram_06F7,x
+; counts aux_anim_timer down, then the next frame (step_aux_anim)
+animate_aux:
+    lda aux_anim_timer,x
     beq loc_01C0D7
-    dec ram_06F7,x
+    dec aux_anim_timer,x
     bne loc_01C0D7
-sub_01C0E2:
+; the next frame of aux_anim: obj_sprite and its duration from two tables of
+; frame lists; a 0 restarts the animation and sets bit 5 of ram_06FD
+step_aux_anim:
     lda ram_06FD,x
     and #$DF
     sta ram_06FD,x
-    lda ram_06EB,x
+    lda aux_anim,x
     asl a
     tay
     lda loc_01C122+2,y
@@ -154,7 +160,7 @@ sub_01C0E2:
     sta zp_12
     lda data_01C1F7+1,y
     sta zp_13
-    lda ram_06F1,x
+    lda aux_anim_frame,x
 @loop:
     tay
     lda (zp_10),y
@@ -163,14 +169,14 @@ sub_01C0E2:
     ora #$20
     sta ram_06FD,x
     lda #$00
-    sta ram_06F1,x
+    sta aux_anim_frame,x
     beq @loop
 @done:
     sta obj_sprite+10,x
     lda (zp_12),y
-    sta ram_06F7,x
+    sta aux_anim_timer,x
 loc_01C122:
-    inc ram_06F1,x
+    inc aux_anim_frame,x
 loc_01C125:
     rts
     .byte $7C,$C1,$80,$C1,$84,$C1,$89,$C1,$8B,$C1,$8D,$C1,$8F,$C1,$93,$C1
@@ -187,7 +193,7 @@ loc_01C125:
     .byte $37,$38,$00,$56,$57,$5C,$00,$39,$00,$3D,$3E,$3F,$00,$40,$41,$00
     .byte $44,$45,$46,$00,$47,$45,$46,$00,$42,$43,$00,$48,$00,$49,$00,$4A
     .byte $4B
-; CDL: read by sub_01C0E2
+; CDL: read by step_aux_anim
 data_01C1F7:
     .byte $4C,$00,$4F,$C2,$52,$C2,$55,$C2,$59,$C2,$59,$C2,$59,$C2,$5A,$C2
     .byte $5D,$C2,$59,$C2,$59,$C2,$60,$C2,$59,$C2,$62,$C2,$59,$C2,$55,$C2
@@ -775,61 +781,66 @@ loc_01C6BE:
     sta aux_x_hi,x
 ; (not executed in the CDL traces)
     rts
-sub_01C6D0:
-    sta ram_0599,x
+; enemy X starts animation A (enemy_anim) from its first frame
+set_enemy_anim:
+    sta enemy_anim,x
     lda #$00
-    sta ram_05A1,x
+    sta enemy_anim_frame,x
     lda ram_05C9,x
     and #$DF
     sta ram_05C9,x
-    jmp sub_01C75D
-sub_01C6E3:
-    sta ram_0599,x
+    jmp step_enemy_anim
+; as set_enemy_anim, then the first frame lasts Y frames (enemy_anim_timer)
+set_enemy_anim_timed:
+    sta enemy_anim,x
     sty zp_17
     lda #$00
-    sta ram_05A1,x
+    sta enemy_anim_frame,x
     lda ram_05C9,x
     and #$DF
     sta ram_05C9,x
-    jsr sub_01C75D
+    jsr step_enemy_anim
     lda zp_17
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     rts
-sub_01C6FE:
+; every enemy with a sprite and an animation: animate_enemy
+animate_enemies:
     ldx #$07
 @loop:
     lda enemy_type,x
     beq @next
     lda obj_sprite+2,x
     beq @next
-    lda ram_0599,x
+    lda enemy_anim,x
     beq @next
-    jsr sub_01C716
+    jsr animate_enemy
 @next:
     dex
     bpl @loop
 loc_01C715:
     rts
-sub_01C716:
+; counts enemy_anim_timer down and then shows the next frame (step_enemy_anim);
+; for some animations (bit 7 of data_01CD01) only while the enemy moves
+animate_enemy:
     lda ram_05C9,x
     and #$DF
     sta ram_05C9,x
-    lda ram_05A9,x
+    lda enemy_anim_timer,x
     beq loc_01C715
     lda ram_05D9,x
     and #$20
     bne loc_01C758
-    ldy ram_0599,x
+    ldy enemy_anim,x
     lda data_01CD01,y
     bpl loc_01C758
     lda area
     cmp #$01
     bne loc_01C73F
     lda #$01
-    sta ram_05A1,x
-    bne sub_01C75D
+    sta enemy_anim_frame,x
+    bne step_enemy_anim
 loc_01C73F:
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
     cmp #$02
     bcc loc_01C758
     cmp #$03
@@ -840,10 +851,13 @@ loc_01C73F:
     ora enemy_y_vel,x
     beq loc_01C715
 loc_01C758:
-    dec ram_05A9,x
+    dec enemy_anim_timer,x
     bne loc_01C715
-sub_01C75D:
-    lda ram_0599,x
+; the next frame of enemy_anim: obj_sprite, its duration (enemy_anim_timer) and
+; enemy_body_z from three tables of frame lists (boss ones with bit 5 of
+; ram_05D9); a 0 restarts the animation and sets bit 5 of ram_05C9
+step_enemy_anim:
+    lda enemy_anim,x
     asl a
     tay
     lda ram_05D9,x
@@ -876,7 +890,7 @@ loc_01C78A:
     lda data_01CBB4+1,y
     sta zp_15
 loc_01C7A8:
-    lda ram_05A1,x
+    lda enemy_anim_frame,x
 @loop:
     tay
     lda (zp_10),y
@@ -885,16 +899,16 @@ loc_01C7A8:
     ora #$20
     sta ram_05C9,x
     lda #$00
-    sta ram_05A1,x
+    sta enemy_anim_frame,x
     beq @loop
 @done:
     sta obj_sprite+2,x
     lda (zp_12),y
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     lda (zp_14),y
     sta enemy_body_z,x
 loc_01C7CC:
-    inc ram_05A1,x
+    inc enemy_anim_frame,x
 loc_01C7CF:
     rts
     .byte $C8,$C8,$CA,$C8,$CC,$C8,$CE,$C8,$D3,$C8,$D5,$C8,$D7,$C8,$D9,$C8
@@ -937,7 +951,7 @@ loc_01C7CF:
     .byte $7A,$00,$7B,$00,$71,$72,$71,$00,$88,$87,$00,$7D,$7E,$7D,$7C,$00
     .byte $7F,$80,$7F,$00,$81,$00,$82,$00,$83,$00,$84,$85,$86,$00,$8A,$8B
     .byte $8C,$89,$00,$8A,$89,$8C,$8B,$00,$94,$95,$96,$97,$00
-; CDL: read by sub_01C75D
+; CDL: read by step_enemy_anim
 data_01CA4D:
     .byte $EA,$00,$47,$CB,$48,$CB,$48,$CB,$49,$CB,$48,$CB,$48,$CB,$48,$CB
     .byte $4D,$CB,$51,$CB,$9E,$CB,$48,$CB,$49,$CB,$49,$CB,$53,$CB,$49,$CB
@@ -962,7 +976,7 @@ data_01CA4D:
     .byte $04,$04,$00,$07,$07,$07,$08,$00,$08,$0C,$08,$0C,$06,$01,$01,$03
     .byte $03,$08,$0D,$04,$04,$04,$04,$04,$06,$00,$04,$04,$00,$08,$00,$08
     .byte $08,$00,$10,$04,$08,$08,$04
-; CDL: read by sub_01C75D
+; CDL: read by step_enemy_anim
 data_01CBB4:
     .byte $06,$0A,$AE,$CC,$AF,$CC,$AF,$CC,$B0,$CC,$B4,$CC,$B4,$CC,$AE,$CC
     .byte $B5,$CC,$B9,$CC,$BB,$CC,$B4,$CC,$B0,$CC,$B0,$CC,$BB,$CC,$B0,$CC
@@ -985,7 +999,7 @@ data_01CBB4:
     .byte $17,$17,$17,$17,$07,$07,$07,$07,$07,$07,$0C,$06,$06,$06,$06,$0C
     .byte $0C,$0C,$0C,$11,$07,$07,$07,$07,$07,$08,$08,$09,$09,$09,$00,$00
     .byte $00,$00,$00,$10,$10,$10,$10,$0E,$0E,$0E,$0F,$0F,$0F
-; CDL: read by sub_01C716
+; CDL: read by animate_enemy
 data_01CD01:
     .byte $0F,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$80
     .byte $00,$80,$00,$80,$00,$80,$00,$00,$00,$00,$00,$00,$80,$00,$80,$00
@@ -995,7 +1009,7 @@ data_01CD01:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_01C75D
+; CDL: read by step_enemy_anim
 data_01CD7D:
     .byte $00,$00,$79,$CE,$7B,$CE,$80,$CE,$82,$CE,$85,$CE,$88,$CE,$8D,$CE
     .byte $8F,$CE,$91,$CE,$93,$CE,$98,$CE,$9D,$CE,$9F,$CE,$A1,$CE,$A4,$CE
@@ -1039,7 +1053,7 @@ data_01CD7D:
     .byte $00,$C9,$CA,$00,$B5,$B6,$B5,$B4,$00,$BD,$BE,$00,$B7,$BB,$00,$B4
     .byte $B7,$B8,$BC,$00,$B7,$B8,$00,$BF,$C0,$00,$C2,$00,$C4,$C5,$C6,$C3
     .byte $C3,$00,$C7,$C8,$00,$D0,$D1,$00,$D2,$D3,$00,$D2,$00
-; CDL: read by sub_01C75D
+; CDL: read by step_enemy_anim
 data_01D01A:
     .byte $90,$00,$16,$D1,$17,$D1,$1B,$D1,$1C,$D1,$1C,$D1,$17,$D1,$20,$D1
     .byte $21,$D1,$16,$D1,$17,$D1,$22,$D1,$20,$D1,$21,$D1,$30,$D1,$32,$D1
@@ -1070,7 +1084,7 @@ data_01D01A:
     .byte $0E,$0C,$0C,$0C,$0C,$08,$00,$10,$00,$18,$00,$04,$04,$06,$14,$04
     .byte $02,$08,$00,$02,$00,$10,$00,$0C,$08,$08,$08,$00,$10,$18,$18,$18
     .byte $10,$90,$0C
-; CDL: read by sub_01C75D
+; CDL: read by step_enemy_anim
 data_01D1DD:
     .byte $06,$10,$D9,$D2,$DA,$D2,$DE,$D2,$DF,$D2,$DF,$D2,$E1,$D2,$DE,$D2
     .byte $E5,$D2,$DE,$D2,$DA,$D2,$E1,$D2,$DE,$D2,$E5,$D2,$DF,$D2,$E6,$D2
@@ -1351,9 +1365,9 @@ loc_01D4F8:
     lda #$00
     sta obj_flags+10,y
     sta obj_sprite+10,y
-    sta ram_06EB,y
-    sta ram_06F1,y
-    sta ram_06F7,y
+    sta aux_anim,y
+    sta aux_anim_frame,y
+    sta aux_anim_timer,y
     sta ram_070F,y
     sta ram_0715,y
     sta ram_071B,y
@@ -1444,9 +1458,9 @@ loc_01D5C2:
 loc_01D5CB:
     lda ram_05C1,x
     and #$03
-    beq sub_01D5EB
+    beq free_enemy_slot
     cmp #$03
-    beq sub_01D5EB
+    beq free_enemy_slot
     and #$01
     beq loc_01D5E2
     lda ram_0774,y
@@ -1459,7 +1473,10 @@ loc_01D5E2:
     sbc #$01
 loc_01D5E8:
     sta ram_0774,y
-sub_01D5EB:
+; empties enemy slot X: type, state, sprite, the flag fields and its linked slot
+; 18+X; one less in wave_enemy_count unless it came from the spawn list (bit 6
+; of ram_05E1)
+free_enemy_slot:
     lda ram_05E1,x
     and #$40
     bne loc_01D5F5
@@ -1479,7 +1496,8 @@ loc_01D5F5:
     sta enemy_type,x
     sta enemy_state,x
     rts
-sub_01D61C:
+; empties aux slot X (aux_type and the sprite)
+free_aux_slot:
     lda #$00
     sta aux_type,x
     sta obj_sprite+10,x
@@ -1987,7 +2005,7 @@ loc_01D9E6:
     sta enemy_type,x
     lda #$01
     sta enemy_state,x
-    sta ram_05A9,x
+    sta enemy_anim_timer,x
     lda ram_05D1,x
     and #$BF
     sta ram_05D1,x
