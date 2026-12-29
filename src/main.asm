@@ -2,7 +2,12 @@
 ; One translation unit: every bank file is included here, so labels are
 ; visible across banks. Layout: src/tmnt3.cfg (book: Cartridge).
 
+.ifdef SNES
+.setcpu "65816"                 ; the SNES build (make snes): the same code, native mode
+.include "rt_symbols.inc"       ; the runtime's entry points (generated: build/snes/)
+.else
 .setcpu "6502"
+.endif
 
 .include "nes.inc"
 .include "hw.inc"

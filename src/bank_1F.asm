@@ -3,6 +3,9 @@
 
 .segment "BANK_1F"
 
+.ifndef SNES
+; (the SNES build leaves the DMC samples out: its sound program plays BRR copies of
+; them, tools/snes/apu_build.py; dmc_samples keeps their addresses, below)
 ; CDL: DMC sample data
 dpcm_sample_b3:
     .byte $38,$F9,$0E,$82,$E1,$6C,$63,$94,$1D,$3F,$1F,$CF,$CB,$ED,$C9,$0C
@@ -139,6 +142,13 @@ dpcm_sample_ba:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+.else
+dpcm_sample_b3 = $E000
+dpcm_sample_b7 = $E140
+dpcm_sample_b9 = $E2C0
+dpcm_sample_ba = $E300
+.include "hw_stubs.inc"         ; (the calls of src/hw.inc into the runtime)
+.endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
 delay_y:
@@ -2518,8 +2528,17 @@ scroll_band_speed_lo:
 reset_handler:
     sei
     cld
+.ifdef SNES
+    rep #$10                    ; the SNES: native mode, the stack in page 1 as on the NES
+    .i16
+    ldx #$01FF
+    txs
+    sep #$10
+    .i8
+.else
     ldx #$FF
     txs
+.endif
     lda #$00
     ppu_sta PPUCTRL
     ppu_sta PPUMASK
@@ -3608,6 +3627,7 @@ update_stage_objects:
     jsr map_bank_pair
     jsr update_enemies
     jmp far_update_aux_objects
+.ifndef SNES                    ; (unused $FF bytes: the SNES build needs the room)
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
@@ -3615,6 +3635,7 @@ update_stage_objects:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF
+.endif
 ; CDL: not read in the traces
 data_1FFF01:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
@@ -3639,6 +3660,13 @@ data_1FFFEF:
 data_1FFFF4:
     .byte $39,$31,$31,$30,$30,$38
 ; CPU vectors
+.ifdef SNES
+; the SNES build: in their own segment at $FFF8 (snes/program.cfg), with the reset
+; handler at $FFF8 too, where the runtime finds it ($FFFC is the SNES reset vector
+; there: snes/boot.asm)
+.segment "NES_VECTORS"
+    .addr reset_handler
+.endif
     .addr nmi_handler
     .addr reset_handler
     .addr $00E3    ; IRQ: JMP in RAM, written by the game
