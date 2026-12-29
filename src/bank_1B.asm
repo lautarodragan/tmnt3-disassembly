@@ -344,14 +344,21 @@ sfx_3A_noise:
     .byte $AC,$AD,$6C,$6D,$3C,$3D,$FF
 sfx_7B_sfxsq:
     .byte $04,$30,$89,$17,$90,$27,$70,$37,$50
-    .byte $47,$30,$47,$10,$FE,$FF,$02,$C9
+    .byte $47,$30
+sfx_7B_sfxsq_loop:
+    .byte $47,$10,$FE,$FF
+    .addr sfx_7B_sfxsq_loop
 sfx_7B_tri:
     .byte $01,$90,$12,$C0,$12,$A0,$12,$80
-    .byte $12,$60,$12,$40,$12,$20,$12,$00,$11,$E0,$11,$C0,$E8,$02,$11,$A0
-    .byte $11,$80,$FE,$FF,$1E,$C9
+    .byte $12,$60,$12,$40,$12,$20,$12,$00,$11,$E0,$11,$C0,$E8,$02
+sfx_7B_tri_loop:
+    .byte $11,$A0
+    .byte $11,$80,$FE,$FF
+    .addr sfx_7B_tri_loop
 sfx_7B_noise:
     .byte $01,$C9,$A9,$99,$89,$CC,$AC,$9C,$8C,$FE
-    .byte $FF,$26,$C9
+    .byte $FF
+    .addr sfx_7B_noise
 sfx_7C_sfxsq:
     .byte $01,$B0,$88,$A5,$00,$00,$0F,$30,$84,$74,$00,$14,$00
     .byte $FF
@@ -472,15 +479,28 @@ sfx_32_noise:
     .byte $01,$E5,$17,$E9,$1A,$03
     .byte $CC,$CC,$CD,$5D,$00,$2E,$2E,$2E,$FF
 sfx_80_sfxsq:
-    .byte $ED,$0C,$FD,$E1,$CC,$ED,$09
-    .byte $FD,$E1,$CC,$ED,$04,$FD,$E1,$CC,$ED,$00,$FD,$E1,$CC,$FE,$FF,$98
-    .byte $CC
+    .byte $ED,$0C,$FD
+    .addr sfx_80_noise_sub
+    .byte $ED,$09
+    .byte $FD
+    .addr sfx_80_noise_sub
+    .byte $ED,$04,$FD
+    .addr sfx_80_noise_sub
+sfx_80_sfxsq_loop:
+    .byte $ED,$00,$FD
+    .addr sfx_80_noise_sub
+    .byte $FE,$FF
+    .addr sfx_80_sfxsq_loop
 sfx_80_noise:
     .byte $FB,$02,$3A,$2D,$2D,$3A,$0A,$2D,$FE,$02,$02,$FB,$2D,$FE,$0A
     .byte $FB,$02,$6A,$3D,$3D,$6A,$0A,$3D,$FE,$02,$02,$FB,$3D,$FE,$0A,$FB
-    .byte $02,$BA,$5D,$5D,$BA,$0A,$5D,$FE,$02,$02,$FB,$5D,$FE,$0A,$FB,$02
-    .byte $FA,$7D,$7D,$FA,$0A,$7D,$FE,$02,$02,$FB,$7D,$FE,$0A,$FE,$FF,$CE
-    .byte $CC,$FB,$01,$B0,$88,$F4,$22,$70,$10,$00,$00,$00,$00,$F4,$22,$90
+    .byte $02,$BA,$5D,$5D,$BA,$0A,$5D,$FE,$02,$02,$FB,$5D,$FE,$0A
+sfx_80_noise_loop:
+    .byte $FB,$02
+    .byte $FA,$7D,$7D,$FA,$0A,$7D,$FE,$02,$02,$FB,$7D,$FE,$0A,$FE,$FF
+    .addr sfx_80_noise_loop
+sfx_80_noise_sub:
+    .byte $FB,$01,$B0,$88,$F4,$22,$70,$10,$00,$00,$00,$00,$F4,$22,$90
     .byte $10,$E8,$0A,$00,$FE,$02,$E8,$01,$00,$00,$54,$22,$10,$10,$00,$00
     .byte $00,$00,$54,$22,$10,$10,$E8,$0A,$00,$FF
 sfx_81_sfxsq:
@@ -496,11 +516,36 @@ sfx_82_noise:
     .byte $EB,$EC,$DC,$CC,$BC,$AC,$9C,$8C,$7C,$04,$6C,$5C,$4C,$3C,$2C,$1C
     .byte $FF
 sfx_59_sfxsq:
-    .byte $01,$B0,$88,$ED,$0C,$FD,$A9,$CD,$ED,$0B,$FD,$A9,$CD,$ED,$0A
-    .byte $FD,$A9,$CD,$ED,$09,$FD,$A9,$CD,$ED,$08,$FD,$A9,$CD,$ED,$07,$FD
-    .byte $A9,$CD,$ED,$06,$FD,$A9,$CD,$ED,$05,$FD,$A9,$CD,$ED,$04,$FD,$A9
-    .byte $CD,$ED,$03,$FD,$A9,$CD,$ED,$02,$FD,$A9,$CD,$ED,$01,$FD,$A9,$CD
-    .byte $ED,$00,$FB,$FD,$A9,$CD,$FE,$06,$FF,$A2,$80,$40,$10,$00,$00,$F4
+    .byte $01,$B0,$88,$ED,$0C,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$0B,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$0A
+    .byte $FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$09,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$08,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$07,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$06,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$05,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$04,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$03,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$02,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$01,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $ED,$00,$FB,$FD
+    .addr sfx_59_sfxsq_sub
+    .byte $FE,$06,$FF
+sfx_59_sfxsq_sub:
+    .byte $A2,$80,$40,$10,$00,$00,$F4
     .byte $22,$70,$10,$E8,$06,$00,$E8,$01,$FF
 sfx_59_noise:
     .byte $02,$2A,$1D,$2A,$1D,$1D,$1D
@@ -562,7 +607,9 @@ sfx_53_sfxsq:
     .byte $10,$1F,$10,$0D,$00,$10,$16,$00,$10,$19,$10,$11,$FF
 sfx_53_sq2:
     .byte $EB,$88,$ED
-    .byte $06,$E8,$02,$00,$FD,$81,$CF,$FF
+    .byte $06,$E8,$02,$00,$FD
+    .addr sfx_53_sfxsq
+    .byte $FF
 sfx_53_noise:
     .byte $02,$E9,$7C,$EA,$7C,$01,$E5,$77
     .byte $E6,$78,$D7,$79,$03,$C9,$97,$B9,$87,$A9,$77,$89,$67,$69,$57,$49
@@ -596,8 +643,11 @@ sfx_69_noise:
 sfx_0B_noise:
     .byte $0F,$35,$FF
 sfx_5A_noise:
-    .byte $02,$FB,$35,$FE,$40,$45
-    .byte $FE,$FF,$BF,$D0
+    .byte $02,$FB,$35,$FE,$40
+sfx_5A_noise_loop:
+    .byte $45
+    .byte $FE,$FF
+    .addr sfx_5A_noise_loop
 sfx_8E_noise:
     .byte $02,$FB,$35,$FE,$30,$FB,$25,$FE,$30,$FB,$15,$FE
     .byte $20,$FF
@@ -682,10 +732,11 @@ sfx_63_noise:
     .byte $E7,$E8,$E9,$EB,$EC,$03,$ED,$EC,$DB,$CA,$BC,$AC,$7C,$5C,$3C,$2C
     .byte $FF
 sfx_8B_sfxsq:
-    .byte $09,$B0,$83,$C2,$00,$FE,$FF,$B1,$D3
+    .byte $09,$B0,$83,$C2,$00,$FE,$FF
+    .addr sfx_8B_sfxsq
 sfx_8B_noise:
     .byte $03,$EE,$FA,$EE,$FE,$FF
-    .byte $BA,$D3
+    .addr sfx_8B_noise
 sfx_8C_sfxsq:
     .byte $08,$B0,$83,$C2,$00,$A2,$00,$0C,$B0,$84,$E1,$10,$EC,$C1
     .byte $A1,$71,$51,$31,$11,$FF
@@ -796,16 +847,31 @@ sfx_20_noise:
     .byte $03,$CA,$00,$AA,$9A,$7A,$5A,$4A,$3A,$2A,$1A,$FF
 sfx_83_tri:
     .byte $E8,$30
-    .byte $00,$01,$90,$13,$A0,$13,$80,$13,$60,$13,$40,$13,$60,$13,$80,$FE
-    .byte $FF,$51,$D7
+    .byte $00
+sfx_83_tri_loop:
+    .byte $01,$90,$13,$A0,$13,$80,$13,$60,$13,$40,$13,$60,$13,$80,$FE
+    .byte $FF
+    .addr sfx_83_tri_loop
 sfx_83_noise:
-    .byte $0E,$3F,$4F,$5F,$6F,$7F,$8F,$FE,$FF,$69,$D7
+    .byte $0E,$3F,$4F,$5F,$6F,$7F
+sfx_83_noise_loop:
+    .byte $8F,$FE,$FF
+    .addr sfx_83_noise_loop
 sfx_84_sfxsq:
-    .byte $FD,$83
-    .byte $D7,$FE,$FF,$6E,$D7
+    .byte $FD
+    .addr sfx_84_sq2_sub
+    .byte $FE,$FF
+    .addr sfx_84_sfxsq
 sfx_84_sq2:
-    .byte $E8,$08,$00,$EB,$02,$ED,$04,$FD,$83,$D7,$FE
-    .byte $FF,$7C,$D7,$FB,$01,$B0,$88,$66,$00,$EC,$70,$80,$90,$A0,$90,$80
+    .byte $E8,$08,$00,$EB,$02,$ED,$04
+sfx_84_sq2_loop:
+    .byte $FD
+    .addr sfx_84_sq2_sub
+    .byte $FE
+    .byte $FF
+    .addr sfx_84_sq2_loop
+sfx_84_sq2_sub:
+    .byte $FB,$01,$B0,$88,$66,$00,$EC,$70,$80,$90,$A0,$90,$80
     .byte $70,$FF
 sfx_87_noise:
     .byte $03,$FB,$DF,$5E,$FE,$1A,$04,$FB,$DF,$5E,$FE,$02,$05,$FB
@@ -861,9 +927,11 @@ sfx_89_sq2:
     .byte $91,$60,$91,$80,$81,$A0,$81,$C0,$71,$E0,$72,$00,$62,$20,$62,$40
     .byte $52,$60,$52,$80,$42,$A0,$11,$00,$11,$20,$11,$40,$11,$60,$11,$80
     .byte $11,$A0,$11,$C0,$11,$E0,$12,$00,$12,$20,$12,$40,$12,$60,$12,$80
-    .byte $12,$A0,$FE,$FF,$D4,$D8
+    .byte $12,$A0,$FE,$FF
+    .addr sfx_89_sq2
 sfx_89_noise:
-    .byte $02,$EE,$EA,$EF,$9A,$E9,$FE,$FF,$36,$D9
+    .byte $02,$EE,$EA,$EF,$9A,$E9,$FE,$FF
+    .addr sfx_89_noise
 sfx_40_noise:
     .byte $01,$9D,$1F,$9B,$2F,$02,$98,$59,$19,$29,$19,$FF
 sfx_88_sfxsq:
@@ -880,7 +948,12 @@ sfx_25_noise:
     .byte $02,$CE,$AB,$AC,$9D,$8E,$06,$9E,$7E,$5E,$3E
     .byte $1E,$FF
 sfx_85_sfxsq:
-    .byte $02,$B0,$88,$FD,$A0,$D9,$EB,$7F,$ED,$05,$FD,$A0,$D9,$FF
+    .byte $02,$B0,$88,$FD
+    .addr sfx_85_sfxsq_sub
+    .byte $EB,$7F,$ED,$05,$FD
+    .addr sfx_85_sfxsq_sub
+    .byte $FF
+sfx_85_sfxsq_sub:
     .byte $92,$80,$91,$C0,$92,$78,$91,$B8,$92,$70,$91,$B0,$92,$68,$91,$A8
     .byte $82,$60,$81,$A0,$82,$58,$81,$98,$82,$50,$81,$90,$82,$48,$81,$88
     .byte $72,$40,$71,$80,$72,$38,$71,$78,$72,$30,$71,$70,$72,$28,$71,$68
@@ -897,10 +970,12 @@ sfx_73_noise:
 sfx_8D_sq2:
     .byte $01,$B0,$88,$51,$53,$61,$40
     .byte $71,$2E,$71,$1D,$81,$0D,$81,$1D,$81,$2E,$71,$40,$61,$53,$51,$68
-    .byte $FE,$FF,$29,$DA
+    .byte $FE,$FF
+    .addr sfx_8D_sq2
 sfx_8D_tri:
     .byte $03,$20,$70,$AA,$70,$A0,$70,$97,$70,$8F,$70,$87
-    .byte $70,$7F,$70,$87,$70,$8F,$70,$97,$70,$A0,$FE,$FF,$44,$DA
+    .byte $70,$7F,$70,$87,$70,$8F,$70,$97,$70,$A0,$FE,$FF
+    .addr sfx_8D_tri
 sfx_94_sfxsq:
     .byte $05,$82
     .byte $88,$10,$D5,$10,$8E,$10,$A9,$02,$B0,$88,$E0,$6A,$D0,$6A,$B0,$6A
@@ -912,7 +987,11 @@ song_A9_sq2:
     .byte $81,$E9,$83,$51,$81,$E9,$84,$51,$81,$E9,$85,$51,$81,$E9,$86,$51
     .byte $81,$E9,$87,$51,$81,$E9,$88,$51,$81,$E9,$89,$51,$81,$D1,$E9,$8A
     .byte $51,$81,$E9,$8B,$51,$81,$D0,$E9,$00,$EB,$10,$10,$65,$E1,$0F,$F3
-    .byte $A0,$E7,$00,$EB,$00,$E8,$00,$FD,$FB,$DB,$FD,$2C,$DC,$FF
+    .byte $A0,$E7,$00,$EB,$00,$E8,$00,$FD
+    .addr song_A9_drums_sub
+    .byte $FD
+    .addr song_A9_drums_sub2
+    .byte $FF
 song_A9_sq1:
     .byte $E8,$83
     .byte $E0,$06,$37,$84,$63,$E7,$50,$11,$EC,$0A,$11,$0A,$E2,$71,$F1,$A0
@@ -921,60 +1000,108 @@ song_A9_sq1:
     .byte $E9,$85,$51,$81,$E9,$86,$51,$81,$E9,$87,$51,$81,$E9,$88,$51,$81
     .byte $E9,$89,$51,$81,$E9,$8A,$51,$81,$E9,$8B,$51,$81,$E9,$00,$EB,$10
     .byte $10,$65,$E1,$0F,$F3,$AF,$E1,$01,$09,$E7,$00,$E8,$00,$EB,$00,$D0
-    .byte $FD,$3F,$DC,$FD,$69,$DC,$FF
+    .byte $FD
+    .addr song_A9_drums_sub3
+    .byte $FD
+    .addr song_A9_drums_sub4
+    .byte $FF
 song_A9_tri:
     .byte $E8,$04,$E0,$06,$03,$E7,$50,$11,$EC
     .byte $0A,$11,$0A,$F1,$A0,$EC,$00,$E1,$04,$F3,$51,$81,$E9,$81,$51,$81
     .byte $E9,$82,$51,$81,$E9,$83,$51,$81,$E9,$84,$51,$81,$E9,$85,$51,$81
     .byte $E9,$86,$51,$81,$E9,$87,$51,$81,$E9,$88,$51,$81,$E9,$89,$51,$81
     .byte $E9,$8A,$51,$81,$E9,$8B,$51,$81,$E9,$00,$E0,$0F,$01,$F0,$A0,$E7
-    .byte $00,$EB,$00,$E8,$00,$FD,$7A,$DC,$FD,$A3,$DC,$FF
+    .byte $00,$EB,$00,$E8,$00,$FD
+    .addr song_A9_drums_sub5
+    .byte $FD
+    .addr song_A9_drums_sub6
+    .byte $FF
 song_A9_drums:
     .byte $E0,$01,$FB,$C4
     .byte $C1,$33,$C1,$33,$B1,$33,$B1,$33,$B1,$33,$FE,$03,$84,$84,$74,$74
     .byte $B4,$B2,$B2,$E1,$04,$FB,$A1,$FE,$06,$FB,$91,$FE,$06,$FB,$81,$FE
     .byte $06,$FB,$71,$FE,$06,$E1,$01,$B1,$31,$31,$31,$31,$31,$31,$31,$31
     .byte $30,$05,$0A,$0A,$0A,$0A,$0A,$0A,$06,$00,$00,$00,$00,$00,$E0,$04
-    .byte $B2,$C1,$C1,$B2,$72,$C2,$B2,$B2,$B2,$FD,$B1,$DC,$B1,$B1,$B1,$B1
-    .byte $B2,$B1,$E0,$04,$91,$81,$74,$B2,$B2,$B2,$FF,$EA,$00,$E0,$08,$76
+    .byte $B2,$C1,$C1,$B2,$72,$C2,$B2,$B2,$B2,$FD
+    .addr song_A9_drums_sub7
+    .byte $B1,$B1,$B1,$B1
+    .byte $B2,$B1,$E0,$04,$91,$81,$74,$B2,$B2,$B2,$FF
+song_A9_drums_sub:
+    .byte $EA,$00,$E0,$08,$76
     .byte $82,$16,$E2,$B7,$EB,$02,$10,$01,$F2,$92,$B2,$92,$B2,$92,$B1,$92
     .byte $91,$B2,$C2,$F3,$22,$F2,$C2,$F3,$22,$F2,$C2,$F3,$21,$F2,$C2,$C1
-    .byte $F3,$22,$52,$72,$52,$72,$52,$71,$52,$51,$72,$FF,$21,$21,$21,$21
-    .byte $F2,$C2,$EC,$10,$11,$0A,$F3,$23,$01,$EC,$00,$21,$21,$22,$FF,$EA
+    .byte $F3,$22,$52,$72,$52,$72,$52,$71,$52,$51,$72,$FF
+song_A9_drums_sub2:
+    .byte $21,$21,$21,$21
+    .byte $F2,$C2,$EC,$10,$11,$0A,$F3,$23,$01,$EC,$00,$21,$21,$22,$FF
+song_A9_drums_sub3:
+    .byte $EA
     .byte $00,$E0,$08,$74,$82,$16,$E2,$B7,$EB,$03,$10,$01,$F2,$22,$22,$22
     .byte $22,$22,$21,$22,$21,$42,$52,$52,$52,$52,$52,$51,$52,$51,$62,$72
-    .byte $72,$72,$72,$A2,$A1,$A2,$A1,$A2,$FF,$91,$91,$91,$91,$72,$EC,$10
-    .byte $11,$0A,$93,$01,$EC,$00,$91,$91,$92,$FF,$E0,$08,$05,$F2,$FB,$21
+    .byte $72,$72,$72,$A2,$A1,$A2,$A1,$A2,$FF
+song_A9_drums_sub4:
+    .byte $91,$91,$91,$91,$72,$EC,$10
+    .byte $11,$0A,$93,$01,$EC,$00,$91,$91,$92,$FF
+song_A9_drums_sub5:
+    .byte $E0,$08,$05,$F2,$FB,$21
     .byte $FE,$0A,$F1,$91,$91,$B1,$B1,$F2,$21,$41,$FB,$51,$FE,$0A,$F1,$C1
     .byte $C1,$F2,$21,$21,$51,$61,$FB,$71,$FE,$06,$81,$81,$FB,$A1,$FE,$06
-    .byte $C1,$C1,$FF,$F3,$21,$21,$21,$21,$F2,$C2,$F3,$22,$02,$21,$21,$21
-    .byte $FF,$E0,$08,$FB,$C1,$11,$B1,$11,$C1,$11,$B1,$11,$C1,$11,$B1,$C1
+    .byte $C1,$C1,$FF
+song_A9_drums_sub6:
+    .byte $F3,$21,$21,$21,$21,$F2,$C2,$F3,$22,$02,$21,$21,$21
+    .byte $FF
+song_A9_drums_sub7:
+    .byte $E0,$08,$FB,$C1,$11,$B1,$11,$C1,$11,$B1,$11,$C1,$11,$B1,$C1
     .byte $11,$C1,$B1,$11,$FE,$03,$FF
 song_AA_sq2:
-    .byte $FD,$FB,$DB,$E5,$16,$E3,$18,$E2,$3B
+    .byte $FD
+    .addr song_A9_drums_sub
+    .byte $E5,$16,$E3,$18,$E2,$3B
     .byte $EA,$01,$F0,$21,$F1,$71,$61,$21,$41,$F0,$C1,$B1,$F1,$21,$D2,$F2
-    .byte $C1,$21,$B1,$E5,$1A,$22,$E5,$16,$71,$81,$91,$D0,$EA,$00,$FD,$FB
-    .byte $DB,$FD,$2C,$DC,$FF
+    .byte $C1,$21,$B1,$E5,$1A,$22,$E5,$16,$71,$81,$91,$D0,$EA,$00,$FD
+    .addr song_A9_drums_sub
+    .byte $FD
+    .addr song_A9_drums_sub2
+    .byte $FF
 song_AA_sq1:
-    .byte $FD,$3F,$DC,$E1,$04,$E2,$70,$E2,$00,$EB,$00
+    .byte $FD
+    .addr song_A9_drums_sub3
+    .byte $E1,$04,$E2,$70,$E2,$00,$EB,$00
     .byte $E0,$08,$75,$82,$16,$E2,$37,$EA,$01,$F2,$21,$F3,$71,$61,$21,$41
     .byte $F2,$C1,$B1,$F3,$21,$F2,$71,$F1,$91,$F2,$61,$F1,$92,$F0,$71,$81
-    .byte $91,$EA,$00,$FD,$3F,$DC,$FD,$69,$DC,$FF
+    .byte $91,$EA,$00,$FD
+    .addr song_A9_drums_sub3
+    .byte $FD
+    .addr song_A9_drums_sub4
+    .byte $FF
 song_AA_tri:
-    .byte $FD,$7A,$DC,$F1,$21,$F2
+    .byte $FD
+    .addr song_A9_drums_sub5
+    .byte $F1,$21,$F2
     .byte $71,$61,$21,$41,$F1,$C1,$B1,$F2,$21,$F1,$C1,$21,$B1,$21,$A1,$71
-    .byte $81,$91,$FD,$7A,$DC,$FD,$A3,$DC,$FF
+    .byte $81,$91,$FD
+    .addr song_A9_drums_sub5
+    .byte $FD
+    .addr song_A9_drums_sub6
+    .byte $FF
 song_AA_drums:
-    .byte $FD,$B1,$DC,$C1,$B1,$C1,$C1
+    .byte $FD
+    .addr song_A9_drums_sub7
+    .byte $C1,$B1,$C1,$C1
     .byte $B1,$C1,$81,$71,$E1,$04,$B2,$C1,$C1,$B2,$82,$C2,$B2,$B2,$B2,$FD
-    .byte $B1,$DC,$B1,$B1,$B1,$B1,$B2,$B1,$E0,$04,$91,$81,$74,$B2,$B2,$B2
+    .addr song_A9_drums_sub7
+    .byte $B1,$B1,$B1,$B1,$B2,$B1,$E0,$04,$91,$81,$74,$B2,$B2,$B2
     .byte $FF
 song_AB_sq2:
-    .byte $E8,$83,$E0,$07,$B7,$82,$16,$FD,$F2,$DD,$E2,$70,$E2,$37,$A1
+    .byte $E8,$83,$E0,$07,$B7,$82,$16,$FD
+    .addr song_AB_drums_sub
+    .byte $E2,$70,$E2,$37,$A1
     .byte $A1,$A1,$A1,$F4,$12,$21,$E2,$00,$EA,$00,$E5,$33,$34,$FF
 song_AB_sq1:
     .byte $E0,$07
-    .byte $77,$82,$16,$E8,$8F,$FD,$F2,$DD,$E8,$83,$E2,$37,$F3,$51,$51,$51
+    .byte $77,$82,$16,$E8,$8F,$FD
+    .addr song_AB_drums_sub
+    .byte $E8,$83,$E2,$37,$F3,$51,$51,$51
     .byte $51,$82,$91,$E2,$00,$EA,$00,$E5,$75,$A4,$FF
 song_AB_tri:
     .byte $E8,$83,$E0,$07,$05
@@ -984,17 +1111,22 @@ song_AB_tri:
 song_AB_drums:
     .byte $E0,$01,$B7,$97,$87,$77,$B7,$87,$77,$B1,$3D,$B7,$B7,$C7
     .byte $94,$95,$85,$87,$87,$B7,$B7,$B7,$B7,$B7,$C7,$C7,$B1,$3D,$0E,$07
-    .byte $60,$FF,$EA,$02,$E2,$B6,$F2,$31,$E5,$1A,$EB,$07,$10,$04,$F3,$32
+    .byte $60,$FF
+song_AB_drums_sub:
+    .byte $EA,$02,$E2,$B6,$F2,$31,$E5,$1A,$EB,$07,$10,$04,$F3,$32
     .byte $EB,$00,$E5,$16,$31,$72,$F4,$31,$12,$FB,$F3,$C1,$F4,$11,$FE,$02
     .byte $F3,$C1,$81,$91,$FF
 song_AC_sq2:
     .byte $E0,$04,$38,$82,$19,$EA,$03,$E2,$77,$EB,$05
-    .byte $10,$03,$F3,$A3,$FD,$AF,$DE,$E7,$50,$26,$E5,$11,$E1,$06,$5B,$E5
+    .byte $10,$03,$F3,$A3,$FD
+    .addr song_AC_drums_sub
+    .byte $E7,$50,$26,$E5,$11,$E1,$06,$5B,$E5
     .byte $16,$F3,$81,$E2,$71,$EA,$00,$E5,$2A,$EC,$10,$11,$0A,$A3,$FF
 song_AC_sq1:
     .byte $E0
-    .byte $04,$38,$82,$19,$EA,$03,$E2,$77,$EB,$15,$10,$03,$F1,$A3,$FD,$AF
-    .byte $DE,$E7,$50,$3A,$E5,$11,$E1,$06,$52,$E5,$16,$F0,$FB,$51,$FE,$09
+    .byte $04,$38,$82,$19,$EA,$03,$E2,$77,$EB,$15,$10,$03,$F1,$A3,$FD
+    .addr song_AC_drums_sub
+    .byte $E7,$50,$3A,$E5,$11,$E1,$06,$52,$E5,$16,$F0,$FB,$51,$FE,$09
     .byte $F3,$31,$E2,$71,$EA,$00,$E5,$2A,$EC,$15,$11,$0A,$53,$FF
 song_AC_tri:
     .byte $E0,$04
@@ -1003,7 +1135,9 @@ song_AC_tri:
 song_AC_drums:
     .byte $E0,$04
     .byte $C3,$B3,$C3,$B2,$C3,$C1,$B3,$C3,$B2,$E1,$01,$B1,$35,$E1,$03,$91
-    .byte $91,$92,$92,$81,$81,$82,$82,$71,$71,$72,$C2,$C2,$B2,$B2,$FF,$EB
+    .byte $91,$92,$92,$81,$81,$82,$82,$71,$71,$72,$C2,$C2,$B2,$B2,$FF
+song_AC_drums_sub:
+    .byte $EB
     .byte $00,$E5,$16,$83,$E5,$19,$73,$E5,$16,$52,$33,$31,$23,$E5,$19,$33
     .byte $E5,$16,$42,$FF
 song_AD_sq2:

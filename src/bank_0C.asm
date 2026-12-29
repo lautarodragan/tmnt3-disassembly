@@ -3233,9 +3233,8 @@ intro_sprites_9:
 intro_sprites_10:
     .byte $00,$0F,$86,$81,$FF
 map_screens_area16:
-    .byte $AB
-    .byte $BC,$EB,$BC,$2B,$BD,$2B,$BD,$2B,$BD,$2B,$BD,$2B,$BD,$6B,$BD,$AB
-    .byte $BD,$AB,$BD,$AB,$BD,$AB,$BD,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .addr map_screens_area16+$18, map_screens_area16+$58, map_screens_area16+$98, map_screens_area16+$98, map_screens_area16+$98, map_screens_area16+$98, map_screens_area16+$98, map_screens_area16+$D8, map_screens_area16+$118, map_screens_area16+$118, map_screens_area16+$118, map_screens_area16+$118
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$02,$00,$03,$00,$00,$00,$00,$04
     .byte $05,$00,$00,$00,$00,$00,$00
 ; CDL: read by draw_map_attr_row_at

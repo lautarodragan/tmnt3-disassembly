@@ -266,7 +266,9 @@ song_A2_sq2:
     .byte $C1,$B1,$A1,$91,$81,$71,$61,$51,$41,$F3,$11,$21,$31,$41,$51,$61
     .byte $71,$81,$71,$61,$51,$41,$31,$21,$11,$F2,$C1,$EA,$00,$E0,$03,$79
     .byte $83,$27,$E2,$3B,$D0,$F2,$22,$D2,$F1,$22,$22,$D0,$F2,$22,$D2,$F1
-    .byte $22,$22,$D0,$F2,$22,$D2,$F1,$22,$D0,$E2,$00,$E0,$03,$78,$84,$16
+    .byte $22,$22,$D0,$F2,$22,$D2,$F1,$22,$D0,$E2,$00
+song_A2_sq2_loop:
+    .byte $E0,$03,$78,$84,$16
     .byte $E2,$3B,$D0,$F2,$12,$12,$D1,$42,$D0,$12,$D1,$62,$D0,$12,$D1,$82
     .byte $D1,$12,$E2,$30,$E2,$77,$82,$D2,$72,$62,$D1,$42,$D2,$12,$E4,$83
     .byte $E5,$11,$E7,$50,$24,$F1,$B6,$E8,$00,$D0,$E0,$03,$36,$82,$13,$E2
@@ -283,12 +285,15 @@ song_A2_sq2:
     .byte $04,$E2,$76,$F3,$41,$11,$F2,$A1,$81,$41,$11,$E2,$77,$E1,$03,$B2
     .byte $F1,$12,$12,$F2,$B2,$E2,$76,$E1,$04,$91,$81,$71,$61,$51,$41,$E2
     .byte $00,$E0,$03,$38,$83,$00,$E7,$50,$42,$EB,$05,$10,$06,$F2,$B6,$EB
-    .byte $00,$46,$B4,$A6,$36,$A4,$FE,$FF,$1F,$D0
+    .byte $00,$46,$B4,$A6,$36,$A4,$FE,$FF
+    .addr song_A2_sq2_loop
 song_A2_sq1:
     .byte $E0,$04,$73,$81,$00,$E6
     .byte $12,$E7,$50,$22,$F3,$50,$60,$80,$F2,$E7,$00,$E6,$00,$E0,$03,$78
     .byte $84,$16,$E2,$3B,$F1,$D0,$82,$D1,$F0,$82,$82,$D0,$F1,$82,$D1,$F0
-    .byte $82,$82,$D0,$F1,$82,$D1,$F0,$82,$D0,$E2,$00,$E0,$03,$36,$84,$16
+    .byte $82,$82,$D0,$F1,$82,$D1,$F0,$82,$D0,$E2,$00
+song_A2_sq1_loop:
+    .byte $E0,$03,$36,$84,$16
     .byte $E2,$37,$F1,$D0,$82,$D1,$82,$D0,$B2,$D1,$82,$D0,$F2,$12,$F1,$D1
     .byte $82,$D0,$F2,$32,$D1,$F1,$82,$D0,$E2,$30,$E2,$77,$F2,$32,$D1,$22
     .byte $12,$D0,$F1,$B2,$D1,$82,$E5,$11,$66,$FB,$E8,$8C,$E0,$03,$79,$84
@@ -307,11 +312,13 @@ song_A2_sq1:
     .byte $82,$82,$F2,$62,$E1,$04,$61,$51,$41,$31,$21,$11,$E0,$03,$36,$83
     .byte $17,$E2,$36,$EA,$02,$F2,$42,$42,$42,$F1,$B2,$B2,$B2,$F2,$42,$42
     .byte $32,$32,$32,$F1,$A2,$A2,$A2,$F2,$32,$32,$E2,$00,$EA,$00,$FE,$FF
-    .byte $5F,$D1
+    .addr song_A2_sq1_loop
 song_A2_tri:
     .byte $E0,$04,$00,$F2,$A0,$B0,$F3,$10,$E0,$03,$07,$F2,$22,$F1
     .byte $22,$22,$D2,$22,$22,$D2,$22,$E0,$03,$07,$F2,$12,$12,$42,$12,$62
-    .byte $12,$82,$12,$F2,$82,$72,$62,$42,$12,$F1,$B2,$B4,$E0,$03,$06,$FB
+    .byte $12,$82,$12,$F2,$82,$72,$62,$42,$12,$F1,$B2,$B4
+song_A2_tri_loop:
+    .byte $E0,$03,$06,$FB
     .byte $F2,$12,$12,$42,$12,$12,$12,$F1,$B2,$F2,$12,$12,$12,$42,$12,$12
     .byte $12,$62,$12,$F2,$12,$12,$42,$12,$12,$12,$F1,$B2,$F2,$12,$12,$12
     .byte $F3,$12,$02,$42,$66,$FE,$02,$F2,$62,$62,$92,$62,$62,$62,$42,$62
@@ -321,11 +328,13 @@ song_A2_tri:
     .byte $B2,$F3,$12,$F2,$14,$14,$44,$74,$12,$12,$F3,$12,$F2,$12,$E1,$04
     .byte $11,$F1,$C1,$B1,$91,$81,$71,$E1,$03,$F2,$32,$42,$42,$32,$42,$42
     .byte $32,$42,$22,$32,$32,$22,$32,$32,$22,$32,$E3,$07,$F2,$12,$12,$42
-    .byte $12,$62,$12,$82,$12,$82,$72,$62,$42,$12,$F1,$B2,$B4,$FE,$FF,$B0
-    .byte $D2
+    .byte $12,$62,$12,$82,$12,$82,$72,$62,$42,$12,$F1,$B2,$B4,$FE,$FF
+    .addr song_A2_tri_loop
 song_A2_drums:
     .byte $E0,$04,$C0,$C0,$C0,$E1,$03,$B2,$C2,$C2,$B2,$C2,$C2,$B2,$C2
-    .byte $E1,$03,$00,$82,$92,$B2,$82,$92,$B2,$74,$C4,$B4,$C4,$B4,$C4,$B2
+    .byte $E1,$03,$00,$82,$92,$B2,$82,$92,$B2,$74
+song_A2_drums_loop:
+    .byte $C4,$B4,$C4,$B4,$C4,$B2
     .byte $C4,$C2,$B4,$C4,$B4,$C4,$B4,$82,$82,$C4,$B2,$B6,$C4,$B4,$C4,$B4
     .byte $C4,$B2,$C4,$C2,$B4,$C4,$B4,$C4,$B4,$91,$91,$92,$82,$82,$82,$72
     .byte $72,$72,$FB,$C4,$B4,$FE,$04,$FB,$91,$81,$72,$C2,$FE,$04,$B2,$B2
@@ -333,52 +342,154 @@ song_A2_drums:
     .byte $12,$12,$B2,$C2,$C2,$B2,$B2,$C4,$B4,$E1,$04,$C1,$C1,$C1,$E1,$03
     .byte $B4,$C2,$12,$B2,$12,$E1,$04,$91,$81,$71,$81,$71,$71,$E1,$03,$B6
     .byte $B6,$B4,$B6,$B6,$B4,$C3,$11,$34,$14,$34,$72,$B2,$C2,$B2,$72,$C2
-    .byte $74,$FE,$FF,$6E,$D3
+    .byte $74,$FE,$FF
+    .addr song_A2_drums_loop
 song_A3_sq2:
     .byte $E0,$08,$76,$82,$13,$E2,$3B,$E7,$50,$25,$EB
-    .byte $10,$10,$05,$F3,$16,$56,$86,$EB,$00,$FD,$4D,$D5,$E0,$08,$37,$82
-    .byte $16,$E2,$77,$EA,$02,$FD,$68,$D5,$FD,$9A,$D5,$E7,$50,$04,$FD,$68
-    .byte $D5,$FC,$FD,$9A,$D5,$FE,$03,$E7,$00,$FB,$FD,$4D,$D5,$FE,$02,$E8
-    .byte $03,$FD,$68,$D5,$FD,$9A,$D5,$E7,$50,$02,$FD,$68,$D5,$FC,$FD,$9A
-    .byte $D5,$FE,$03,$E7,$00,$FB,$FD,$4D,$D5,$FE,$02,$E8,$00,$FE,$FF,$00
-    .byte $D4
+    .byte $10,$10,$05,$F3,$16,$56,$86,$EB,$00,$FD
+    .addr song_A3_drums_sub
+song_A3_sq2_loop:
+    .byte $E0,$08,$37,$82
+    .byte $16,$E2,$77,$EA,$02,$FD
+    .addr song_A3_drums_sub2
+    .byte $FD
+    .addr song_A3_drums_sub3
+    .byte $E7,$50,$04,$FD
+    .addr song_A3_drums_sub2
+    .byte $FC,$FD
+    .addr song_A3_drums_sub3
+    .byte $FE,$03,$E7,$00,$FB,$FD
+    .addr song_A3_drums_sub
+    .byte $FE,$02,$E8
+    .byte $03,$FD
+    .addr song_A3_drums_sub2
+    .byte $FD
+    .addr song_A3_drums_sub3
+    .byte $E7,$50,$02,$FD
+    .addr song_A3_drums_sub2
+    .byte $FC,$FD
+    .addr song_A3_drums_sub3
+    .byte $FE,$03,$E7,$00,$FB,$FD
+    .addr song_A3_drums_sub
+    .byte $FE,$02,$E8,$00,$FE,$FF
+    .addr song_A3_sq2_loop
 song_A3_sq1:
     .byte $E0,$08,$BB,$83,$17,$E2,$3B,$F0,$FB,$11,$FE,$06,$FB,$51,$FE
-    .byte $06,$FB,$81,$FE,$06,$FD,$D3,$D5,$E0,$08,$37,$83,$16,$E2,$BB,$EA
-    .byte $03,$E8,$8C,$FD,$68,$D5,$FD,$9A,$D5,$FD,$68,$D5,$FC,$FD,$9A,$D5
-    .byte $FE,$03,$E8,$00,$FB,$FD,$D3,$D5,$FE,$02,$E0,$08,$37,$83,$16,$E2
-    .byte $BB,$EA,$03,$E8,$89,$FD,$68,$D5,$FD,$9A,$D5,$FD,$68,$D5,$FC,$FD
-    .byte $9A,$D5,$FE,$03,$E8,$03,$FB,$FD,$D3,$D5,$FE,$02,$FE,$FF,$5C,$D4
+    .byte $06,$FB,$81,$FE,$06,$FD
+    .addr song_A3_drums_sub4
+song_A3_sq1_loop:
+    .byte $E0,$08,$37,$83,$16,$E2,$BB,$EA
+    .byte $03,$E8,$8C,$FD
+    .addr song_A3_drums_sub2
+    .byte $FD
+    .addr song_A3_drums_sub3
+    .byte $FD
+    .addr song_A3_drums_sub2
+    .byte $FC,$FD
+    .addr song_A3_drums_sub3
+    .byte $FE,$03,$E8,$00,$FB,$FD
+    .addr song_A3_drums_sub4
+    .byte $FE,$02,$E0,$08,$37,$83,$16,$E2
+    .byte $BB,$EA,$03,$E8,$89,$FD
+    .addr song_A3_drums_sub2
+    .byte $FD
+    .addr song_A3_drums_sub3
+    .byte $FD
+    .addr song_A3_drums_sub2
+    .byte $FC,$FD
+    .addr song_A3_drums_sub3
+    .byte $FE,$03,$E8,$03,$FB,$FD
+    .addr song_A3_drums_sub4
+    .byte $FE,$02,$FE,$FF
+    .addr song_A3_sq1_loop
 song_A3_tri:
     .byte $E0,$08,$05,$F2,$FB,$11,$FE,$06,$FB,$51,$FE,$06,$FB,$81,$FE,$06
-    .byte $FD,$F0,$D5,$FD,$00,$D6,$FD,$21,$D6,$FD,$47,$D6,$E8,$82,$FD,$47
-    .byte $D6,$E8,$84,$FD,$47,$D6,$E8,$00,$FD,$21,$D6,$FD,$53,$D6,$E8,$8C
-    .byte $FD,$53,$D6,$E8,$00,$FB,$FD,$F0,$D5,$FE,$02,$E8,$03,$FD,$00,$D6
-    .byte $FD,$21,$D6,$FD,$47,$D6,$E8,$01,$FD,$47,$D6,$E8,$81,$FD,$47,$D6
-    .byte $E8,$03,$FD,$21,$D6,$FD,$53,$D6,$E8,$89,$FD,$53,$D6,$E8,$03,$FB
-    .byte $FD,$F0,$D5,$FE,$02,$E8,$00,$FE,$FF,$B7,$D4
+    .byte $FD
+    .addr song_A3_drums_sub5
+song_A3_tri_loop:
+    .byte $FD
+    .addr song_A3_drums_sub6
+    .byte $FD
+    .addr song_A3_drums_sub7
+    .byte $FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$82,$FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$84,$FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$00,$FD
+    .addr song_A3_drums_sub7
+    .byte $FD
+    .addr song_A3_drums_sub9
+    .byte $E8,$8C
+    .byte $FD
+    .addr song_A3_drums_sub9
+    .byte $E8,$00,$FB,$FD
+    .addr song_A3_drums_sub5
+    .byte $FE,$02,$E8,$03,$FD
+    .addr song_A3_drums_sub6
+    .byte $FD
+    .addr song_A3_drums_sub7
+    .byte $FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$01,$FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$81,$FD
+    .addr song_A3_drums_sub8
+    .byte $E8,$03,$FD
+    .addr song_A3_drums_sub7
+    .byte $FD
+    .addr song_A3_drums_sub9
+    .byte $E8,$89,$FD
+    .addr song_A3_drums_sub9
+    .byte $E8,$03,$FB
+    .byte $FD
+    .addr song_A3_drums_sub5
+    .byte $FE,$02,$E8,$00,$FE,$FF
+    .addr song_A3_tri_loop
 song_A3_drums:
     .byte $E0,$08,$FB,$B1,$C1
-    .byte $C1,$FE,$06,$E1,$01,$FB,$A4,$94,$84,$74,$FE,$03,$E0,$08,$FC,$FB
+    .byte $C1,$FE,$06,$E1,$01,$FB,$A4,$94,$84,$74,$FE,$03
+song_A3_drums_loop:
+    .byte $E0,$08,$FC,$FB
     .byte $C1,$11,$C1,$B1,$11,$B1,$FE,$06,$FB,$C1,$11,$B1,$FE,$04,$FE,$02
     .byte $FB,$B1,$FE,$18,$E1,$01,$FB,$A4,$A4,$A4,$A4,$94,$94,$94,$94,$84
-    .byte $84,$84,$84,$FE,$02,$FE,$FF,$20,$D5,$E0,$01,$B6,$83,$15,$E7,$00
+    .byte $84,$84,$84,$FE,$02,$FE,$FF
+    .addr song_A3_drums_loop
+song_A3_drums_sub:
+    .byte $E0,$01,$B6,$83,$15,$E7,$00
     .byte $F3,$B4,$84,$14,$F2,$B4,$F4,$14,$F3,$84,$14,$F2,$B4,$F3,$B4,$84
-    .byte $14,$F2,$B4,$FF,$E1,$08,$FB,$F1,$E5,$13,$62,$E5,$16,$F2,$61,$F1
+    .byte $14,$F2,$B4,$FF
+song_A3_drums_sub2:
+    .byte $E1,$08,$FB,$F1,$E5,$13,$62,$E5,$16,$F2,$61,$F1
     .byte $61,$F2,$11,$31,$FE,$02,$FB,$E5,$13,$F1,$42,$E5,$16,$F2,$41,$F1
     .byte $41,$B1,$F2,$11,$FE,$02,$FB,$E5,$13,$F1,$22,$E5,$16,$F2,$21,$F1
-    .byte $21,$91,$B1,$FE,$02,$FF,$EB,$06,$10,$06,$F1,$E5,$13,$12,$F2,$EB
+    .byte $21,$91,$B1,$FE,$02,$FF
+song_A3_drums_sub3:
+    .byte $EB,$06,$10,$06,$F1,$E5,$13,$12,$F2,$EB
     .byte $00,$E5,$16,$11,$EB,$06,$10,$06,$F1,$E5,$13,$52,$F2,$EB,$00,$E5
     .byte $16,$51,$EB,$06,$10,$06,$F1,$E5,$13,$62,$F2,$EB,$00,$E5,$16,$61
-    .byte $EB,$06,$10,$06,$F1,$E5,$13,$82,$F2,$EB,$00,$E5,$16,$81,$FF,$E9
+    .byte $EB,$06,$10,$06,$F1,$E5,$13,$82,$F2,$EB,$00,$E5,$16,$81,$FF
+song_A3_drums_sub4:
+    .byte $E9
     .byte $81,$E2,$00,$E0,$01,$B2,$80,$00,$08,$F3,$B4,$84,$14,$F2,$B4,$F4
-    .byte $14,$F3,$84,$14,$F2,$B4,$F3,$B4,$84,$E9,$00,$FF,$E3,$00,$EC,$20
-    .byte $11,$05,$E7,$50,$0F,$F3,$16,$E7,$00,$EC,$00,$FF,$E0,$08,$06,$FB
+    .byte $14,$F3,$84,$14,$F2,$B4,$F3,$B4,$84,$E9,$00,$FF
+song_A3_drums_sub5:
+    .byte $E3,$00,$EC,$20
+    .byte $11,$05,$E7,$50,$0F,$F3,$16,$E7,$00,$EC,$00,$FF
+song_A3_drums_sub6:
+    .byte $E0,$08,$06,$FB
     .byte $F2,$62,$D1,$61,$F3,$11,$31,$FE,$02,$FB,$F2,$42,$D1,$41,$B1,$F3
-    .byte $11,$FE,$02,$F2,$FB,$22,$D1,$21,$91,$B1,$FE,$02,$FF,$E0,$08,$06
+    .byte $11,$FE,$02,$F2,$FB,$22,$D1,$21,$91,$B1,$FE,$02,$FF
+song_A3_drums_sub7:
+    .byte $E0,$08,$06
     .byte $FB,$EB,$06,$10,$06,$F2,$12,$EB,$00,$D1,$EB,$06,$10,$06,$52,$EB
     .byte $00,$D1,$EB,$06,$10,$06,$62,$EB,$00,$D1,$EB,$06,$10,$06,$82,$EB
-    .byte $00,$D1,$FF,$FB,$F2,$61,$61,$61,$61,$F3,$81,$71,$FE,$02,$FF,$F4
+    .byte $00,$D1,$FF
+song_A3_drums_sub8:
+    .byte $FB,$F2,$61,$61,$61,$61,$F3,$81,$71,$FE,$02,$FF
+song_A3_drums_sub9:
+    .byte $F4
     .byte $11,$F3,$C1,$B1,$A1,$91,$81,$71,$61,$51,$41,$31,$21,$FF
 song_A4_sq2:
     .byte $E0,$02
@@ -389,7 +500,9 @@ song_A4_sq2:
     .byte $A1,$FE,$03,$F3,$11,$31,$41,$71,$FB,$F3,$A1,$51,$41,$F2,$A1,$FE
     .byte $03,$F3,$81,$41,$31,$11,$A1,$51,$31,$81,$31,$11,$A1,$81,$51,$41
     .byte $31,$11,$F2,$A1,$E3,$07,$E2,$77,$E2,$30,$E5,$13,$F2,$A1,$F3,$11
-    .byte $41,$E0,$06,$38,$83,$00,$E2,$77,$E7,$50,$25,$F3,$8D,$E5,$13,$F2
+    .byte $41
+song_A4_sq2_loop:
+    .byte $E0,$06,$38,$83,$00,$E2,$77,$E7,$50,$25,$F3,$8D,$E5,$13,$F2
     .byte $A1,$F3,$11,$41,$E5,$00,$7D,$E5,$13,$F2,$A1,$F3,$11,$41,$E5,$00
     .byte $A8,$E5,$13,$83,$73,$52,$43,$E5,$00,$5A,$E5,$13,$F2,$A1,$F3,$11
     .byte $41,$E5,$00,$8D,$E5,$13,$F2,$A1,$F3,$11,$41,$E5,$00,$7D,$E5,$13
@@ -401,66 +514,115 @@ song_A4_sq2:
     .byte $48,$E5,$15,$71,$E5,$11,$17,$E5,$16,$F2,$91,$81,$A1,$91,$B1,$A1
     .byte $C1,$B1,$E5,$11,$38,$48,$14,$7C,$E7,$50,$23,$F2,$90,$EB,$10,$10
     .byte $06,$F4,$1D,$EB,$00,$E0,$06,$37,$82,$13,$E2,$77,$F2,$A1,$F3,$11
-    .byte $41,$FE,$FF,$D5,$D6
+    .byte $41,$FE,$FF
+    .addr song_A4_sq2_loop
 song_A4_sq1:
     .byte $E0,$02,$38,$83,$16,$E2,$77,$F2,$41,$51,$61
     .byte $71,$81,$A3,$E1,$06,$A1,$A1,$E5,$11,$A5,$E2,$B6,$E5,$16,$E1,$04
     .byte $F1,$A1,$B1,$C1,$F2,$11,$21,$31,$41,$51,$61,$71,$81,$91,$E1,$06
     .byte $E2,$B7,$E5,$16,$A1,$A1,$A1,$A2,$A1,$E5,$11,$A8,$E5,$16,$E3,$0A
-    .byte $F0,$A1,$A1,$E0,$06,$7B,$84,$16,$E2,$BB,$FD,$1A,$DA,$33,$13,$F0
-    .byte $A7,$03,$E4,$83,$E2,$3B,$FD,$1A,$DA,$53,$13,$F0,$A3,$83,$72,$62
+    .byte $F0,$A1,$A1,$E0,$06,$7B,$84,$16,$E2,$BB,$FD
+    .addr song_A4_drums_sub
+    .byte $33,$13,$F0
+    .byte $A7,$03
+song_A4_sq1_loop:
+    .byte $E4,$83,$E2,$3B,$FD
+    .addr song_A4_drums_sub
+    .byte $53,$13,$F0,$A3,$83,$72,$62
     .byte $F1,$53,$33,$13,$F0,$A3,$81,$81,$A2,$F1,$53,$33,$13,$F0,$A3,$F1
     .byte $82,$32,$53,$33,$13,$F0,$A3,$81,$81,$A2,$F1,$33,$13,$F0,$A2,$A1
-    .byte $A2,$A2,$A2,$A1,$E0,$06,$7B,$84,$16,$E2,$37,$FD,$36,$DA,$21,$22
+    .byte $A2,$A2,$A2,$A1,$E0,$06,$7B,$84,$16,$E2,$37,$FD
+    .addr song_A4_drums_sub2
+    .byte $21,$22
     .byte $21,$21,$11,$F0,$A1,$71,$F1,$31,$31,$D6,$31,$31,$D0,$E2,$77,$FD
-    .byte $36,$DA,$31,$F0,$81,$A1,$F1,$11,$F0,$FB,$31,$FE,$08,$F0,$51,$51
+    .addr song_A4_drums_sub2
+    .byte $31,$F0,$81,$A1,$F1,$11,$F0,$FB,$31,$FE,$08,$F0,$51,$51
     .byte $51,$51,$FB,$F1,$51,$F0,$52,$51,$FE,$02,$91,$51,$F1,$31,$81,$F1
     .byte $51,$51,$51,$51,$FB,$F2,$51,$F1,$52,$51,$FE,$02,$F1,$51,$F0,$A1
-    .byte $A1,$F1,$11,$FE,$FF,$E6,$D7
+    .byte $A1,$F1,$11,$FE,$FF
+    .addr song_A4_sq1_loop
 song_A4_tri:
     .byte $E0,$02,$05,$F2,$41,$51,$61,$71,$81
     .byte $63,$E1,$06,$A1,$A1,$F3,$E0,$01,$00,$21,$31,$41,$53,$E7,$50,$33
     .byte $E1,$06,$5C,$E3,$05,$F2,$A1,$A1,$A1,$F3,$52,$51,$82,$41,$31,$11
-    .byte $F2,$A1,$81,$A1,$F3,$A1,$A1,$E8,$8C,$FD,$8B,$D9,$33,$13,$F1,$A7
-    .byte $03,$FD,$8B,$D9,$53,$13,$F1,$A3,$83,$72,$62,$F2,$53,$33,$13,$F1
+    .byte $F2,$A1,$81,$A1,$F3,$A1,$A1,$E8,$8C,$FD
+    .addr song_A4_drums_sub3
+    .byte $33,$13,$F1,$A7
+    .byte $03
+song_A4_tri_loop:
+    .byte $FD
+    .addr song_A4_drums_sub3
+    .byte $53,$13,$F1,$A3,$83,$72,$62,$F2,$53,$33,$13,$F1
     .byte $A3,$81,$81,$A2,$F2,$53,$33,$13,$F1,$A3,$F2,$82,$32,$53,$33,$13
     .byte $F1,$A3,$81,$81,$A2,$F2,$33,$13,$F1,$A2,$A1,$A2,$A2,$A2,$A1,$FD
-    .byte $AA,$D9,$21,$22,$21,$21,$11,$F1,$A1,$71,$F2,$31,$33,$FD,$AA,$D9
+    .addr song_A4_drums_sub4
+    .byte $21,$22,$21,$21,$11,$F1,$A1,$71,$F2,$31,$33,$FD
+    .addr song_A4_drums_sub4
     .byte $31,$F1,$81,$A1,$F2,$11,$FB,$31,$FE,$08,$F2,$51,$51,$51,$51,$FB
     .byte $F2,$51,$F1,$52,$51,$FE,$02,$91,$51,$F2,$11,$51,$F2,$51,$51,$51
     .byte $51,$FB,$F2,$51,$F1,$52,$51,$FE,$02,$51,$F0,$A1,$A1,$F1,$11,$FE
-    .byte $FF,$A5,$D8
+    .byte $FF
+    .addr song_A4_tri_loop
 song_A4_drums:
     .byte $E0,$01,$FB,$12,$FE,$05,$B1,$35,$C6,$C6,$B1,$30,$0D
     .byte $93,$93,$96,$96,$83,$83,$86,$86,$76,$76,$B1,$35,$C6,$C6,$BC,$B6
-    .byte $B1,$3B,$96,$96,$86,$86,$76,$76,$B6,$B6,$FD,$CF,$D9,$FD,$CF,$D9
+    .byte $B1,$3B,$96,$96,$86,$86,$76,$76,$B6,$B6,$FD
+    .addr song_A4_drums_sub5
+song_A4_drums_loop:
+    .byte $FD
+    .addr song_A4_drums_sub5
     .byte $E1,$06,$FB,$C2,$B1,$C2,$C1,$B1,$C2,$C1,$B2,$C1,$C1,$B2,$FE,$03
-    .byte $C2,$B1,$C2,$C1,$B2,$B1,$B2,$B2,$B2,$B1,$FD,$F1,$D9,$11,$C1,$B1
-    .byte $C1,$E1,$01,$B1,$35,$B1,$30,$01,$FD,$F1,$D9,$FB,$B1,$FE,$0C,$FB
+    .byte $C2,$B1,$C2,$C1,$B2,$B1,$B2,$B2,$B2,$B1,$FD
+    .addr song_A4_drums_sub6
+    .byte $11,$C1,$B1
+    .byte $C1,$E1,$01,$B1,$35,$B1,$30,$01,$FD
+    .addr song_A4_drums_sub6
+    .byte $FB,$B1,$FE,$0C,$FB
     .byte $B1,$B2,$B1,$FE,$02,$FB,$B1,$FE,$08,$FB,$B1,$B2,$B1,$FE,$02,$B1
-    .byte $B1,$B1,$B1,$FE,$FF,$41,$D9,$E0,$06,$03,$F2,$53,$33,$13,$F1,$A3
+    .byte $B1,$B1,$B1,$FE,$FF
+    .addr song_A4_drums_loop
+song_A4_drums_sub3:
+    .byte $E0,$06,$03,$F2,$53,$33,$13,$F1,$A3
     .byte $81,$81,$A2,$F2,$53,$33,$13,$F1,$A3,$F2,$82,$32,$53,$33,$13,$F1
-    .byte $A3,$81,$81,$A2,$F2,$FF,$E0,$06,$04,$FB,$F2,$31,$F1,$52,$62,$72
+    .byte $A3,$81,$81,$A2,$F2,$FF
+song_A4_drums_sub4:
+    .byte $E0,$06,$04,$FB,$F2,$31,$F1,$52,$62,$72
     .byte $81,$FE,$03,$91,$81,$A1,$91,$B1,$A1,$C1,$B1,$FB,$F2,$31,$F1,$52
-    .byte $62,$72,$81,$FE,$02,$81,$81,$81,$81,$F2,$FF,$E0,$06,$FB,$C2,$B1
+    .byte $62,$72,$81,$FE,$02,$81,$81,$81,$81,$F2,$FF
+song_A4_drums_sub5:
+    .byte $E0,$06,$FB,$C2,$B1
     .byte $C2,$C1,$B1,$C2,$C1,$B2,$C1,$C1,$B2,$FE,$03,$C2,$B1,$C2,$C1,$B2
-    .byte $E1,$01,$93,$93,$96,$86,$83,$83,$76,$B6,$B6,$B6,$FF,$E0,$06,$FB
+    .byte $E1,$01,$93,$93,$96,$86,$83,$83,$76,$B6,$B6,$B6,$FF
+song_A4_drums_sub6:
+    .byte $E0,$06,$FB
     .byte $C1,$C1,$B1,$C1,$11,$C1,$B1,$11,$FE,$03,$B1,$C1,$B1,$B1,$81,$81
     .byte $B1,$B1,$FB,$C1,$C1,$B1,$C1,$11,$C1,$B1,$11,$FE,$02,$C1,$C1,$B1
-    .byte $11,$C1,$C1,$B1,$C1,$FF,$F1,$53,$33,$13,$F0,$A3,$81,$81,$A2,$F1
+    .byte $11,$C1,$C1,$B1,$C1,$FF
+song_A4_drums_sub:
+    .byte $F1,$53,$33,$13,$F0,$A3,$81,$81,$A2,$F1
     .byte $53,$33,$13,$F0,$A3,$F1,$82,$32,$53,$33,$13,$F0,$A3,$81,$81,$A2
-    .byte $F1,$FF,$FB,$F1,$31,$F0,$52,$62,$72,$81,$FE,$03,$91,$81,$A1,$91
+    .byte $F1,$FF
+song_A4_drums_sub2:
+    .byte $FB,$F1,$31,$F0,$52,$62,$72,$81,$FE,$03,$91,$81,$A1,$91
     .byte $B1,$A1,$C1,$B1,$FB,$F1,$31,$F0,$52,$62,$72,$81,$FE,$02,$81,$81
     .byte $81,$81,$F1,$FF
 song_A5_sq2:
-    .byte $FD,$F5,$DC,$E7,$50,$21,$E5,$A3,$E2,$31,$F4,$E1
+    .byte $FD
+    .addr song_A7_drums_sub
+    .byte $E7,$50,$21,$E5,$A3,$E2,$31,$F4,$E1
     .byte $06,$20,$FF
 song_A5_sq1:
-    .byte $FD,$F2,$DD,$FF
+    .byte $FD
+    .addr song_A7_drums_sub2
+    .byte $FF
 song_A5_tri:
-    .byte $FD,$07,$DE,$FF
+    .byte $FD
+    .addr song_A7_drums_sub3
+    .byte $FF
 song_A5_drums:
-    .byte $FD,$1A,$DE,$FF
+    .byte $FD
+    .addr song_A7_drums_sub4
+    .byte $FF
 song_A6_sq2:
     .byte $E0
     .byte $04,$38,$84,$48,$FB,$F1,$04,$81,$C1,$F2,$36,$E5,$28,$82,$0A,$82
@@ -468,7 +630,8 @@ song_A6_sq2:
     .byte $A4,$82,$B4,$A2,$04,$82,$04,$12,$54,$82,$FE,$02,$E5,$A8,$F1,$86
     .byte $A4,$C2,$F2,$34,$82,$C4,$F1,$68,$84,$A2,$F2,$14,$62,$A4,$E1,$0D
     .byte $E5,$A6,$F1,$58,$E1,$04,$F2,$32,$04,$32,$C2,$82,$32,$22,$12,$F1
-    .byte $C6,$FE,$FF,$73,$DA
+    .byte $C6,$FE,$FF
+    .addr song_A6_sq2
 song_A6_sq1:
     .byte $FB,$E0,$04,$75,$83,$38,$F1,$04,$51,$81,$C6
     .byte $F2,$32,$04,$F1,$C2,$82,$32,$F2,$32,$08,$32,$04,$32,$E4,$81,$54
@@ -476,100 +639,181 @@ song_A6_sq1:
     .byte $82,$64,$E4,$84,$E5,$17,$56,$F1,$E4,$82,$E5,$47,$82,$84,$F2,$32
     .byte $FE,$02,$E0,$04,$73,$81,$93,$F3,$3C,$F2,$C4,$F3,$32,$04,$1E,$F2
     .byte $A4,$F3,$12,$04,$E1,$0D,$F2,$E5,$A6,$C8,$E1,$04,$A2,$04,$0C,$06
-    .byte $FE,$FF,$C9,$DA
+    .byte $FE,$FF
+    .addr song_A6_sq1
 song_A6_tri:
     .byte $E0,$04,$07,$FB,$F1,$82,$02,$82,$C6,$82,$04,$06
     .byte $CA,$C2,$04,$C2,$A4,$C2,$06,$F2,$16,$F1,$82,$04,$06,$F2,$14,$F1
     .byte $C2,$04,$A2,$04,$82,$06,$FE,$02,$80,$82,$04,$60,$02,$62,$04,$E1
-    .byte $0D,$58,$E1,$04,$32,$04,$0C,$36,$FE,$FF,$28,$DB
+    .byte $0D,$58,$E1,$04,$32,$04,$0C,$36,$FE,$FF
+    .addr song_A6_tri
 song_A6_drums:
     .byte $E0,$04,$FB,$06
     .byte $16,$C6,$16,$06,$14,$12,$14,$02,$16,$FE,$04,$FB,$06,$14,$12,$56
-    .byte $16,$FE,$03,$C6,$06,$12,$12,$12,$36,$FE,$FF,$60,$DB
+    .byte $16,$FE,$03,$C6,$06,$12,$12,$12,$36,$FE,$FF
+    .addr song_A6_drums
 song_A7_sq2:
-    .byte $FD,$F5,$DC
-    .byte $E7,$50,$21,$E5,$A3,$E2,$31,$F4,$E1,$06,$20,$FD,$34,$DD,$11,$11
-    .byte $D4,$11,$11,$EB,$00,$D0,$FD,$34,$DD,$41,$41,$D4,$41,$41,$EB,$00
-    .byte $D0,$FD,$F5,$DC,$E8,$0D,$FD,$F5,$DC,$E7,$50,$21,$E5,$A3,$E2,$31
+    .byte $FD
+    .addr song_A7_drums_sub
+    .byte $E7,$50,$21,$E5,$A3,$E2,$31,$F4,$E1,$06,$20,$FD
+    .addr song_A7_drums_sub5
+    .byte $11,$11
+    .byte $D4,$11,$11,$EB,$00,$D0,$FD
+    .addr song_A7_drums_sub5
+    .byte $41,$41,$D4,$41,$41,$EB,$00
+    .byte $D0,$FD
+    .addr song_A7_drums_sub
+    .byte $E8,$0D,$FD
+    .addr song_A7_drums_sub
+    .byte $E7,$50,$21,$E5,$A3,$E2,$31
     .byte $D1,$F4,$EC,$03,$11,$02,$EA,$00,$E1,$06,$20,$EC,$00,$E8,$01,$E0
     .byte $08,$76,$82,$16,$E2,$37,$F3,$71,$71,$71,$71,$E5,$1A,$52,$72,$02
     .byte $E5,$16,$71,$71,$72,$FF
 song_A7_sq1:
-    .byte $FD,$F2,$DD,$FD,$79,$DD,$46,$F0,$AA,$E5
+    .byte $FD
+    .addr song_A7_drums_sub2
+    .byte $FD
+    .addr song_A7_drums_sub6
+    .byte $46,$F0,$AA,$E5
     .byte $15,$EB,$02,$10,$01,$E2,$70,$E2,$37,$F2,$A1,$A1,$D4,$A1,$A1,$D0
-    .byte $FD,$79,$DD,$E7,$00,$A0,$E5,$15,$EB,$02,$10,$01,$E2,$70,$E2,$37
+    .byte $FD
+    .addr song_A7_drums_sub6
+    .byte $E7,$00,$A0,$E5,$15,$EB,$02,$10,$01,$E2,$70,$E2,$37
     .byte $F3,$11,$11,$D4,$11,$11,$EB,$00,$D0,$E7,$50,$21,$E8,$01,$E8,$01
-    .byte $E0,$04,$38,$83,$16,$FD,$BD,$DD,$E8,$01,$E0,$04,$3B,$84,$16,$FD
-    .byte $BD,$DD,$E0,$06,$72,$80,$11,$E2,$00,$EA,$00,$E7,$58,$01,$EC,$03
+    .byte $E0,$04,$38,$83,$16,$FD
+    .addr song_A7_drums_sub7
+    .byte $E8,$01,$E0,$04,$3B,$84,$16,$FD
+    .addr song_A7_drums_sub7
+    .byte $E0,$06,$72,$80,$11,$E2,$00,$EA,$00,$E7,$58,$01,$EC,$03
     .byte $11,$02,$F5,$20,$EC,$00,$E8,$01,$E0,$08,$76,$82,$16,$E2,$37,$F3
     .byte $21,$21,$21,$21,$E5,$1A,$F2,$C2,$F3,$22,$02,$E5,$16,$21,$21,$22
     .byte $FF
 song_A7_tri:
-    .byte $FD,$07,$DE,$FD,$9E,$DD,$46,$F0,$AA,$E3,$08,$F3,$11,$11,$02
-    .byte $FD,$9E,$DD,$A0,$E3,$08,$F3,$41,$41,$02,$E8,$01,$E8,$01,$E0,$04
+    .byte $FD
+    .addr song_A7_drums_sub3
+    .byte $FD
+    .addr song_A7_drums_sub8
+    .byte $46,$F0,$AA,$E3,$08,$F3,$11,$11,$02
+    .byte $FD
+    .addr song_A7_drums_sub8
+    .byte $A0,$E3,$08,$F3,$41,$41,$02,$E8,$01,$E8,$01,$E0,$04
     .byte $03,$F1,$62,$D2,$72,$D2,$62,$D2,$72,$D2,$92,$D2,$72,$D2,$92,$D2
     .byte $A2,$D2,$92,$D2,$A2,$D2,$C2,$D2,$A2,$D2,$F2,$62,$D2,$72,$D2,$62
     .byte $D2,$72,$D2,$92,$D2,$72,$D2,$92,$D2,$A2,$D2,$92,$D2,$A2,$D2,$C2
     .byte $D2,$A2,$D2,$E0,$06,$00,$20,$E0,$08,$06,$F2,$71,$71,$71,$71,$E3
     .byte $0A,$52,$72,$02,$E3,$06,$71,$71,$72,$FF
 song_A7_drums:
-    .byte $FD,$1A,$DE,$E0,$06,$FB
+    .byte $FD
+    .addr song_A7_drums_sub4
+    .byte $E0,$06,$FB
     .byte $00,$00,$00,$0C,$B1,$B1,$02,$FE,$02,$E0,$01,$FB,$B1,$3F,$FE,$16
     .byte $B4,$B4,$B4,$B4,$B4,$B4,$B4,$B4,$B1,$34,$34,$34,$34,$34,$34,$E1
     .byte $06,$3C,$E0,$04,$B2,$B2,$B2,$B2,$B4,$B2,$91,$81,$74,$B2,$B2,$B2
-    .byte $FF,$E0,$04,$76,$83,$14,$E2,$3F,$EA,$02,$F2,$C1,$F3,$11,$21,$31
+    .byte $FF
+song_A7_drums_sub:
+    .byte $E0,$04,$76,$83,$14,$E2,$3F,$EA,$02,$F2,$C1,$F3,$11,$21,$31
     .byte $41,$51,$61,$71,$81,$71,$61,$51,$41,$31,$21,$11,$71,$81,$91,$A1
     .byte $B1,$C1,$F4,$11,$21,$31,$21,$11,$F3,$C1,$B1,$A1,$91,$81,$C1,$F4
     .byte $11,$21,$31,$41,$51,$61,$71,$81,$71,$61,$51,$41,$31,$21,$11,$FF
+song_A7_drums_sub5:
     .byte $E0,$06,$35,$82,$16,$E2,$77,$F4,$FB,$D0,$71,$D5,$71,$D1,$71,$D5
     .byte $71,$D2,$71,$D5,$71,$FE,$04,$FB,$D0,$71,$D5,$71,$D1,$71,$D5,$71
     .byte $FE,$02,$FB,$D0,$71,$D5,$71,$D1,$71,$D5,$71,$D2,$71,$D5,$71,$FE
     .byte $04,$FB,$D0,$71,$D5,$71,$FE,$02,$D0,$E0,$06,$7A,$83,$15,$E2,$37
-    .byte $EB,$02,$10,$01,$FF,$E0,$06,$37,$82,$24,$E2,$7B,$EA,$03,$EB,$0A
+    .byte $EB,$02,$10,$01,$FF
+song_A7_drums_sub6:
+    .byte $E0,$06,$37,$82,$24,$E2,$7B,$EA,$03,$EB,$0A
     .byte $10,$07,$F1,$76,$EB,$00,$66,$46,$F0,$A6,$E5,$27,$B4,$F1,$14,$E5
-    .byte $24,$EB,$0A,$10,$07,$76,$EB,$00,$66,$FF,$E0,$06,$01,$EB,$0A,$10
+    .byte $24,$EB,$0A,$10,$07,$76,$EB,$00,$66,$FF
+song_A7_drums_sub8:
+    .byte $E0,$06,$01,$EB,$0A,$10
     .byte $07,$F1,$76,$EB,$00,$66,$46,$F0,$A6,$E3,$05,$B4,$F1,$14,$E3,$01
-    .byte $EB,$0A,$10,$07,$76,$EB,$00,$66,$FF,$E2,$7B,$EA,$03,$F0,$62,$F1
+    .byte $EB,$0A,$10,$07,$76,$EB,$00,$66,$FF
+song_A7_drums_sub7:
+    .byte $E2,$7B,$EA,$03,$F0,$62,$F1
     .byte $62,$F0,$72,$F1,$72,$F0,$62,$F1,$62,$F0,$72,$F1,$72,$F0,$92,$F1
     .byte $92,$F0,$72,$F1,$72,$F0,$92,$F1,$92,$F0,$A2,$F1,$A2,$F0,$92,$F1
-    .byte $92,$F0,$A2,$F1,$A2,$F0,$C2,$F1,$C2,$F0,$A2,$F1,$A2,$FF,$E0,$04
+    .byte $92,$F0,$A2,$F1,$A2,$F0,$C2,$F1,$C2,$F0,$A2,$F1,$A2,$FF
+song_A7_drums_sub2:
+    .byte $E0,$04
     .byte $B4,$81,$A3,$E6,$31,$E7,$50,$32,$F3,$70,$80,$A0,$E1,$06,$F4,$20
-    .byte $E6,$00,$FF,$E0,$04,$00,$E7,$50,$31,$F2,$70,$80,$E7,$00,$A0,$E7
-    .byte $50,$33,$E1,$06,$20,$FF,$E0,$04,$FB,$00,$FE,$03,$E1,$01,$B1,$33
+    .byte $E6,$00,$FF
+song_A7_drums_sub3:
+    .byte $E0,$04,$00,$E7,$50,$31,$F2,$70,$80,$E7,$00,$A0,$E7
+    .byte $50,$33,$E1,$06,$20,$FF
+song_A7_drums_sub4:
+    .byte $E0,$04,$FB,$00,$FE,$03,$E1,$01,$B1,$33
     .byte $34,$34,$34,$34,$34,$E1,$06,$3C,$FF
 song_A8_sq2:
-    .byte $EF,$0A,$E8,$82,$FD,$BE,$DE
-    .byte $E8,$82,$FD,$97,$DF,$E2,$B6,$FD,$BC,$DF,$81,$A1,$D3,$A1,$D0,$81
-    .byte $D3,$81,$D0,$A1,$D3,$A1,$D0,$E8,$01,$FD,$BE,$DE,$E8,$01,$FD,$97
-    .byte $DF,$E2,$76,$FD,$BC,$DF,$E8,$82,$F5,$91,$81,$41,$F4,$B1,$91,$81
-    .byte $B1,$FE,$FF,$2D,$DE
+    .byte $EF,$0A,$E8,$82,$FD
+    .addr song_A8_drums_sub
+    .byte $E8,$82,$FD
+    .addr song_A8_drums_sub2
+    .byte $E2,$B6,$FD
+    .addr song_A8_drums_sub3
+    .byte $81,$A1,$D3,$A1,$D0,$81
+    .byte $D3,$81,$D0,$A1,$D3,$A1,$D0,$E8,$01,$FD
+    .addr song_A8_drums_sub
+    .byte $E8,$01,$FD
+    .addr song_A8_drums_sub2
+    .byte $E2,$76,$FD
+    .addr song_A8_drums_sub3
+    .byte $E8,$82,$F5,$91,$81,$41,$F4,$B1,$91,$81
+    .byte $B1,$FE,$FF
+    .addr song_A8_sq2
 song_A8_sq1:
-    .byte $E8,$82,$FD,$05,$DF,$E8,$82,$FD,$3D,$DF,$E9
-    .byte $01,$E2,$B6,$F3,$84,$A2,$82,$A1,$82,$81,$A2,$82,$E8,$01,$FD,$05
-    .byte $DF,$E8,$01,$FD,$3D,$DF,$E9,$81,$E2,$00,$F3,$84,$A2,$82,$A1,$81
-    .byte $E8,$82,$F5,$91,$81,$41,$F4,$B1,$91,$81,$FE,$FF,$69,$DE
+    .byte $E8,$82,$FD
+    .addr song_A8_drums_sub4
+    .byte $E8,$82,$FD
+    .addr song_A8_drums_sub5
+    .byte $E9
+    .byte $01,$E2,$B6,$F3,$84,$A2,$82,$A1,$82,$81,$A2,$82,$E8,$01,$FD
+    .addr song_A8_drums_sub4
+    .byte $E8,$01,$FD
+    .addr song_A8_drums_sub5
+    .byte $E9,$81,$E2,$00,$F3,$84,$A2,$82,$A1,$81
+    .byte $E8,$82,$F5,$91,$81,$41,$F4,$B1,$91,$81,$FE,$FF
+    .addr song_A8_sq1
 song_A8_tri:
     .byte $E8,$82
-    .byte $FD,$68,$DF,$B2,$F2,$31,$01,$61,$55,$E8,$01,$FD,$68,$DF,$82,$F1
+    .byte $FD
+    .addr song_A8_drums_sub6
+    .byte $B2,$F2,$31,$01,$61,$55,$E8,$01,$FD
+    .addr song_A8_drums_sub6
+    .byte $82,$F1
     .byte $61,$01,$51,$85,$E8,$00,$FE
+; LAYOUT: an empty channel: its $FF is the second byte of the goto before
 song_A8_drums:
-    .byte $FF,$A2,$DE,$E0,$06,$37,$83,$16,$EA
+    .byte $FF
+    .addr song_A8_tri
+song_A8_drums_sub:
+    .byte $E0,$06,$37,$83,$16,$EA
     .byte $03,$E2,$76,$F2,$11,$F3,$11,$F2,$B1,$A1,$B1,$11,$A1,$11,$B1,$11
     .byte $A1,$11,$B1,$F3,$11,$F2,$A1,$81,$E0,$06,$B7,$84,$14,$EA,$00,$E2
     .byte $B6,$F3,$81,$D3,$81,$D0,$A1,$D3,$A1,$D0,$81,$D3,$81,$D0,$A1,$81
     .byte $D3,$81,$D0,$81,$A1,$D3,$A1,$D0,$81,$D3,$81,$D0,$A1,$D3,$A1,$D0
-    .byte $FF,$E0,$06,$39,$83,$16,$E2,$77,$F1,$11,$11,$D7,$11,$11,$D0,$11
+    .byte $FF
+song_A8_drums_sub4:
+    .byte $E0,$06,$39,$83,$16,$E2,$77,$F1,$11,$11,$D7,$11,$11,$D0,$11
     .byte $F0,$B1,$A1,$B1,$D7,$F1,$11,$F0,$B1,$A1,$B1,$D0,$81,$D7,$81,$D0
     .byte $A1,$D7,$A1,$D0,$EA,$00,$E0,$06,$B2,$80,$13,$E9,$01,$E2,$B6,$F3
-    .byte $84,$A2,$82,$A1,$82,$81,$A2,$82,$FF,$E0,$06,$39,$83,$16,$E2,$77
+    .byte $84,$A2,$82,$A1,$82,$81,$A2,$82,$FF
+song_A8_drums_sub5:
+    .byte $E0,$06,$39,$83,$16,$E2,$77
     .byte $F1,$11,$11,$D7,$11,$11,$D0,$11,$F0,$B1,$A1,$B1,$D7,$F1,$11,$F0
     .byte $B1,$A1,$B1,$D0,$81,$D7,$81,$D0,$A1,$D7,$A1,$D0,$EA,$00,$E0,$06
-    .byte $B2,$80,$13,$FF,$E0,$06,$05,$F2,$11,$11,$02,$11,$F1,$B1,$A1,$B1
+    .byte $B2,$80,$13,$FF
+song_A8_drums_sub6:
+    .byte $E0,$06,$05,$F2,$11,$11,$02,$11,$F1,$B1,$A1,$B1
     .byte $04,$81,$01,$A1,$01,$EB,$04,$10,$07,$B3,$EB,$00,$A3,$82,$61,$01
     .byte $A1,$85,$F2,$11,$11,$02,$11,$F1,$B1,$A1,$B1,$04,$81,$01,$A1,$01
-    .byte $B3,$A3,$FF,$E0,$06,$37,$83,$16,$EA,$03,$E2,$76,$F2,$B1,$F3,$11
+    .byte $B3,$A3,$FF
+song_A8_drums_sub2:
+    .byte $E0,$06,$37,$83,$16,$EA,$03,$E2,$76,$F2,$B1,$F3,$11
     .byte $F1,$B1,$F2,$11,$B1,$A1,$61,$81,$61,$11,$51,$11,$61,$81,$51,$11
-    .byte $E0,$06,$B7,$84,$14,$EA,$00,$FF,$F3,$81,$D3,$81,$D0,$A1,$D3,$A1
+    .byte $E0,$06,$B7,$84,$14,$EA,$00,$FF
+song_A8_drums_sub3:
+    .byte $F3,$81,$D3,$81,$D0,$A1,$D3,$A1
     .byte $D0,$81,$D3,$81,$D0,$A1,$81,$D3,$81,$D0,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$4D,$53,$54,$52

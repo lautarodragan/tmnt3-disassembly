@@ -1258,7 +1258,7 @@ enemy_anim_sprites_41:
     .byte $CA,$D1
     .byte $00
 enemy_anim_sprites_42:
-    .byte $C9,$CA,$CB,$CA,$00
+    .byte $C9,$CA,$CB,$CA,$00   ; [num] metasprites
 enemy_anim_sprites_43:
     .byte $D0,$00
 enemy_anim_sprites_44:

@@ -136,7 +136,37 @@ def scan(src):
         findings += scan_code(src, path, lines)
         findings += scan_data(src, path, lines)
     findings += scan_tables(src)
+    findings += scan_word_runs(src)
     return findings
+
+
+def scan_word_runs(src):
+    """Data labels whose first bytes, written as numbers, read as 3 words
+    that are addresses just after the label: a list of pointers into
+    itself (as the map_screens_ lists are)?"""
+    out = []
+    for path, lines in src.files.items():
+        for k, ln in enumerate(lines):
+            if not ln.label or ln.label.startswith("@") or ln.addr is None and not ln.label:
+                continue
+            a = src.m.labels.get(ln.label)
+            if a is None:
+                continue
+            first = next((x for x in lines[k:k + 6] if x.addr is not None), None)
+            if first is None or not first.code.startswith(".byte") or first.marked \
+                    or not re.search(r"\$[0-9A-Fa-f]{2}", first.code):
+                continue
+            b = a >> 16
+            lo, hi = srcmap.HOME[b], srcmap.HOME[b] + 0x2000
+            if b < 0x1A:
+                lo, hi = 0xA000, 0xE000
+            off = srcmap.rom_offset(a)
+            ws = [src.rom[off + 2 * i] | src.rom[off + 2 * i + 1] << 8 for i in range(3)]
+            here = a & 0xFFFF
+            if all(lo <= w < hi and here <= w < here + 0x800 for w in ws) and len(set(ws)) > 1:
+                out.append(("word-run", path, first.no, "%s: %s" % (
+                    ln.label, " ".join("$%04X" % w for w in ws))))
+    return out
 
 
 def scan_code(src, path, lines):
