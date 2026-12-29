@@ -712,7 +712,7 @@ board_holes_start:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    lda data_0BC3D3,x
+    lda board_holes_start_enemy_timer_table,x
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -732,7 +732,7 @@ board_holes_start:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_0BC3D3:
+board_holes_start_enemy_timer_table:
     .byte $40,$38,$30,$28,$20,$18,$10,$08
 ; states 2-4: map blocks of holes drawn into the boardwalk in steps (draw_board_hole), four frames apart
 board_holes_open:
@@ -779,7 +779,7 @@ board_holes_open:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
-    lda data_0BC416,y
+    lda board_holes_open_enemy_timer_table,y
 loc_0BC412:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
@@ -787,7 +787,7 @@ loc_0BC415:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BC416:
+board_holes_open_enemy_timer_table:
     .byte $04,$04,$04,$04
 board_holes_next:
 ; (not executed in the CDL traces)
@@ -1688,11 +1688,11 @@ draw_train_doors:
 ; (not executed in the CDL traces)
     ldy enemy_var_1,x
 ; (not executed in the CDL traces)
-    lda data_0BCA58,y
+    lda draw_train_doors_camera_x_table,y
 ; (not executed in the CDL traces)
     sta camera_x+1
 ; (not executed in the CDL traces)
-    lda data_0BCA5A,y
+    lda draw_train_doors_camera_x_table_2,y
 ; (not executed in the CDL traces)
     sta camera_x
 sub_0BC9BD:
@@ -1787,10 +1787,10 @@ data_0BCA1A:
     .byte $24,$00,$60,$00,$25,$00,$40,$20,$1C,$00,$60,$20,$1D,$00,$40,$00
     .byte $0D,$00,$60,$00,$0E,$00,$40,$20,$11,$00,$60,$20,$12,$00
 ; CDL: not read in the traces
-data_0BCA58:
+draw_train_doors_camera_x_table:
     .byte $00,$01
 ; CDL: not read in the traces
-data_0BCA5A:
+draw_train_doors_camera_x_table_2:
     .byte $00,$A0
 ; CDL: not read in the traces
 tbl_enemy_E7_states:
@@ -2283,7 +2283,7 @@ shutter_close:
     bpl loc_0BCC42
 ; (not executed in the CDL traces)
     jmp remove_stage_object
-; queues one row of the shutter (data_0BCCC9) at ram_07A4/5 and steps the address; minus when done
+; queues one row of the shutter (shutter_draw_row_ppu_queue_table) at ram_07A4/5 and steps the address; minus when done
 shutter_draw_row:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -2325,7 +2325,7 @@ loc_0BCC8A:
     tay
 @loop:
 ; (not executed in the CDL traces)
-    lda data_0BCCC9,y
+    lda shutter_draw_row_ppu_queue_table,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -2378,7 +2378,7 @@ loc_0BCCC8:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BCCC9:
+shutter_draw_row_ppu_queue_table:
     .byte $00,$00,$00,$00,$00,$00,$00,$77,$AA,$AA,$AA,$AA,$AA,$AA
 ; CDL: not read in the traces
 tbl_enemy_EC_states:
@@ -2393,7 +2393,7 @@ ec_spawner_start:
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    lda data_0BCCF8,y
+    lda ec_spawner_start_enemy_var_3_table,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -2407,7 +2407,7 @@ ec_spawner_start:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_0BCCF8:
+ec_spawner_start_enemy_var_3_table:
     .byte $15,$1C,$23
 ; state 2: an enemy of type $3C (or $3F with bit 2 of the variant); state 3
 ec_spawner_spawn:
@@ -2580,7 +2580,7 @@ manhole_cover_fly:
 @return:
 ; (not executed in the CDL traces)
     rts
-; the attack box A of the table at data_0BCE20 (3 bytes: box, X offset by the facing, Z offset); as set_type_70_attack_box
+; the attack box A of the table at set_stage_object_attack_box_enemy_attack_box_table (3 bytes: box, X offset by the facing, Z offset); as set_type_70_attack_box
 set_stage_object_attack_box:
     sta zp_10
     asl a
@@ -2591,7 +2591,7 @@ set_stage_object_attack_box:
     sta zp_11
     sta zp_12
     sta zp_13
-    lda data_0BCE20+1,y
+    lda set_stage_object_attack_box_enemy_attack_box_table+1,y
     sta zp_10
     bpl loc_0BCDC9
 ; (not executed in the CDL traces)
@@ -2599,7 +2599,7 @@ set_stage_object_attack_box:
 ; (not executed in the CDL traces)
     sta zp_11
 loc_0BCDC9:
-    lda data_0BCE20,y
+    lda set_stage_object_attack_box_enemy_attack_box_table,y
     sta enemy_attack_box,x
     and #$20
     php
@@ -2652,12 +2652,12 @@ loc_0BCE1A:
 loc_0BCE1F:
     rts
 ; CDL: read by set_stage_object_attack_box
-data_0BCE20:
+set_stage_object_attack_box_enemy_attack_box_table:
     .byte $00,$00
 ; CDL: read by set_stage_object_attack_box
 data_0BCE22:
     .byte $04,$09,$00,$04,$03,$00,$00,$01,$00,$00
-; enemy_resume_anim / _type / _state from data_0BCE48 (3 bytes per entry A)
+; enemy_resume_anim / _type / _state from set_resume_from_table_enemy_resume_anim_table (3 bytes per entry A)
 set_resume_from_table:
 ; (not executed in the CDL traces)
     sta ram_0776
@@ -2670,24 +2670,24 @@ set_resume_from_table:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BCE48,y
+    lda set_resume_from_table_enemy_resume_anim_table,y
 ; (not executed in the CDL traces)
     sta enemy_resume_anim,x
 ; (not executed in the CDL traces)
-    lda data_0BCE48+1,y
+    lda set_resume_from_table_enemy_resume_anim_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    lda data_0BCE4A,y
+    lda set_resume_from_table_enemy_resume_state_table,y
 ; (not executed in the CDL traces)
     sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BCE48:
+set_resume_from_table_enemy_resume_anim_table:
     .byte $04,$C7
 ; CDL: not read in the traces
-data_0BCE4A:
+set_resume_from_table_enemy_resume_state_table:
     .byte $01
 ; set_stage_object_velocity with bit 7 of A from the facing
 set_stage_object_velocity_facing:
@@ -2705,7 +2705,7 @@ set_stage_object_velocity_facing:
     pla
 ; (not executed in the CDL traces)
     ror a
-; A: an X velocity (data_0BCE98, bit 7 negates), Y: a Z velocity (data_0BCE9A); as set_type_70_velocity
+; A: an X velocity (set_stage_object_velocity_enemy_x_vel_frac_table, bit 7 negates), Y: a Z velocity (set_stage_object_velocity_enemy_z_vel_frac_table); as set_type_70_velocity
 set_stage_object_velocity:
 ; (not executed in the CDL traces)
     sty zp_10
@@ -2718,11 +2718,11 @@ set_stage_object_velocity:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BCE98,y
+    lda set_stage_object_velocity_enemy_x_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_0BCE98+1,y
+    lda set_stage_object_velocity_enemy_x_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -2749,31 +2749,31 @@ set_stage_object_velocity:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BCE9A,y
+    lda set_stage_object_velocity_enemy_z_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_z_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_0BCE9A+1,y
+    lda set_stage_object_velocity_enemy_z_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_z_vel,x
 ; (not executed in the CDL traces)
-    lda data_0BCE9C,y
+    lda set_stage_object_velocity_enemy_var_1_table,y
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    lda data_0BCE9C+1,y
+    lda set_stage_object_velocity_enemy_var_1_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_var_2,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BCE98:
+set_stage_object_velocity_enemy_x_vel_frac_table:
     .byte $00,$00
 ; CDL: not read in the traces
-data_0BCE9A:
+set_stage_object_velocity_enemy_z_vel_frac_table:
     .byte $00,$01
 ; CDL: not read in the traces
-data_0BCE9C:
+set_stage_object_velocity_enemy_var_1_table:
     .byte $60,$00,$00,$00,$D8,$FF,$00,$FF,$E0,$FF,$00,$01,$20,$00,$00,$FD
     .byte $E0,$FF,$00,$01,$08,$00,$00,$FF,$E8,$FF,$00,$01,$18,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$F9,$F0,$FF,$00,$00,$08,$00,$00,$07
@@ -2983,7 +2983,7 @@ ending_step_3:
     jmp loc_0BCFB3
 ; step 4, once per cast member (sequence_index): the member's area and camera
 ; (setup_area), CHR banks, palettes and the sprites of the character and a
-; turtle (data_0BD32A ..., 8 bytes per member)
+; turtle (ending_setup_cast_member_area_table ..., 8 bytes per member)
 ending_setup_cast_member:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
@@ -3004,7 +3004,7 @@ ending_setup_cast_member:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BD32A,y
+    lda ending_setup_cast_member_area_table,y
 ; (not executed in the CDL traces)
     sta area
 ; (not executed in the CDL traces)
@@ -3028,31 +3028,31 @@ loc_0BCFFF:
     sty palette_numbers+1
 loc_0BD006:
 ; (not executed in the CDL traces)
-    lda data_0BD32A+1,y
+    lda ending_setup_cast_member_area_table+1,y
 ; (not executed in the CDL traces)
     sta camera_x+1
 ; (not executed in the CDL traces)
-    lda data_0BD32C,y
+    lda ending_setup_cast_member_camera_x_table,y
 ; (not executed in the CDL traces)
     sta camera_x
 ; (not executed in the CDL traces)
-    lda data_0BD32C+1,y
+    lda ending_setup_cast_member_camera_x_table+1,y
 ; (not executed in the CDL traces)
     sta camera_y+1
 ; (not executed in the CDL traces)
-    lda data_0BD32E,y
+    lda ending_setup_cast_member_camera_y_table,y
 ; (not executed in the CDL traces)
     sta camera_y
 ; (not executed in the CDL traces)
-    ldx data_0BD32E+1,y
+    ldx ending_setup_cast_member_camera_y_table+1,y
 ; (not executed in the CDL traces)
     beq loc_0BD029
 ; (not executed in the CDL traces)
-    lda data_0BD3B8,x
+    lda ending_setup_cast_member_chr_bank_0000_table,x
 ; (not executed in the CDL traces)
     sta chr_bank_0000
 ; (not executed in the CDL traces)
-    lda data_0BD3B8+1,x
+    lda ending_setup_cast_member_chr_bank_0000_table+1,x
 ; (not executed in the CDL traces)
     sta chr_bank_0800
 loc_0BD029:
@@ -3061,68 +3061,68 @@ loc_0BD029:
 ; (not executed in the CDL traces)
     beq loc_0BD040
 ; (not executed in the CDL traces)
-    lda data_0BD3BB,x
+    lda ending_setup_cast_member_palette_numbers_table,x
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
-    lda data_0BD3BB+1,x
+    lda ending_setup_cast_member_palette_numbers_table+1,x
 ; (not executed in the CDL traces)
     sta palette_numbers+2
 ; (not executed in the CDL traces)
-    lda data_0BD3BD,x
+    lda ending_setup_cast_member_palette_numbers_table_2,x
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 loc_0BD040:
 ; (not executed in the CDL traces)
-    lda data_0BD3C7,y
+    lda ending_setup_cast_member_chr_banks_1000_table,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000
 ; (not executed in the CDL traces)
-    lda data_0BD3C7+1,y
+    lda ending_setup_cast_member_chr_banks_1000_table+1,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000+1
 ; (not executed in the CDL traces)
-    lda data_0BD3C9,y
+    lda ending_setup_cast_member_chr_banks_1000_table_2,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
-    lda data_0BD3C9+1,y
+    lda ending_setup_cast_member_chr_banks_1000_table_2+1,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
-    lda data_0BD3CB,y
+    lda ending_setup_cast_member_palette_numbers_table_3,y
 ; (not executed in the CDL traces)
     sta palette_numbers+4
 ; (not executed in the CDL traces)
-    lda data_0BD3CB+1,y
+    lda ending_setup_cast_member_palette_numbers_table_3+1,y
 ; (not executed in the CDL traces)
     sta palette_numbers+5
 ; (not executed in the CDL traces)
-    lda data_0BD3CD,y
+    lda ending_setup_cast_member_obj_sprite_set_table,y
 ; (not executed in the CDL traces)
     sta obj_sprite_set+2
 ; (not executed in the CDL traces)
-    lda data_0BD3CD+1,y
+    lda ending_setup_cast_member_obj_sprite_set_table+1,y
 ; (not executed in the CDL traces)
     sta palette_numbers+7
 ; (not executed in the CDL traces)
-    lda data_0BD457,y
+    lda ending_setup_cast_member_obj_sprite_table,y
 ; (not executed in the CDL traces)
     sta obj_sprite
 ; (not executed in the CDL traces)
-    lda data_0BD459,y
+    lda ending_setup_cast_member_obj_x_table,y
 ; (not executed in the CDL traces)
     sta obj_x
 ; (not executed in the CDL traces)
     sta obj_x+16
 ; (not executed in the CDL traces)
-    lda data_0BD459+1,y
+    lda ending_setup_cast_member_obj_x_table+1,y
 ; (not executed in the CDL traces)
     sta obj_y
 ; (not executed in the CDL traces)
     sta obj_y+16
 ; (not executed in the CDL traces)
-    lda data_0BD45B,y
+    lda ending_setup_cast_member_obj_z_table,y
 ; (not executed in the CDL traces)
     sta obj_z
 ; (not executed in the CDL traces)
@@ -3159,23 +3159,23 @@ loc_0BD040:
 ; (not executed in the CDL traces)
     sta obj_sprite_set+18
 ; (not executed in the CDL traces)
-    lda data_0BD457+1,y
+    lda ending_setup_cast_member_obj_sprite_table+1,y
 ; (not executed in the CDL traces)
     sta obj_sprite+2
 ; (not executed in the CDL traces)
-    lda data_0BD45B+1,y
+    lda ending_setup_cast_member_obj_z_table+1,y
 ; (not executed in the CDL traces)
     sta obj_x+2
 ; (not executed in the CDL traces)
     sta obj_x+18
 ; (not executed in the CDL traces)
-    lda data_0BD45D,y
+    lda ending_setup_cast_member_obj_y_table,y
 ; (not executed in the CDL traces)
     sta obj_y+2
 ; (not executed in the CDL traces)
     sta obj_y+18
 ; (not executed in the CDL traces)
-    lda data_0BD45D+1,y
+    lda ending_setup_cast_member_obj_y_table+1,y
 ; (not executed in the CDL traces)
     sta obj_z+2
 ; (not executed in the CDL traces)
@@ -3738,13 +3738,13 @@ sub_0BD31B:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BD32A:
+ending_setup_cast_member_area_table:
     .byte $00,$00
 ; CDL: not read in the traces
-data_0BD32C:
+ending_setup_cast_member_camera_x_table:
     .byte $00,$00
 ; CDL: not read in the traces
-data_0BD32E:
+ending_setup_cast_member_camera_y_table:
     .byte $00,$00
 ; CDL: not read in the traces
 data_0BD330:
@@ -3758,25 +3758,25 @@ data_0BD330:
     .byte $00,$00,$0B,$06,$E0,$02,$00,$00,$00,$00,$0D,$05,$E0,$01,$00,$00
     .byte $00,$00,$0E,$00,$00,$00,$00,$00
 ; CDL: not read in the traces
-data_0BD3B8:
+ending_setup_cast_member_chr_bank_0000_table:
     .byte $00,$00,$B4
 ; CDL: not read in the traces
-data_0BD3BB:
+ending_setup_cast_member_palette_numbers_table:
     .byte $B6,$A8
 ; CDL: not read in the traces
-data_0BD3BD:
+ending_setup_cast_member_palette_numbers_table_2:
     .byte $AE,$16,$17,$19,$16,$17,$06,$20,$28,$27
 ; CDL: not read in the traces
-data_0BD3C7:
+ending_setup_cast_member_chr_banks_1000_table:
     .byte $05,$00
 ; CDL: not read in the traces
-data_0BD3C9:
+ending_setup_cast_member_chr_banks_1000_table_2:
     .byte $29,$28
 ; CDL: not read in the traces
-data_0BD3CB:
+ending_setup_cast_member_palette_numbers_table_3:
     .byte $00,$04
 ; CDL: not read in the traces
-data_0BD3CD:
+ending_setup_cast_member_obj_sprite_set_table:
     .byte $01,$06,$0B,$00,$29,$28,$01,$04,$01,$0B,$02,$00,$29,$28,$02,$04
     .byte $01,$0C,$03,$00,$29,$28,$03,$04,$01,$0D,$00,$00,$29,$28,$00,$04
     .byte $01,$06,$01,$00,$45,$40,$01,$04,$01,$1C,$01,$00,$52,$54,$03,$04
@@ -3787,16 +3787,16 @@ data_0BD3CD:
     .byte $03,$57,$1A,$00,$73,$71,$01,$04,$03,$43,$00,$00,$50,$85,$03,$04
     .byte $03,$8C,$01,$00,$81,$7F,$00,$04,$03,$71
 ; CDL: not read in the traces
-data_0BD457:
+ending_setup_cast_member_obj_sprite_table:
     .byte $24,$07
 ; CDL: not read in the traces
-data_0BD459:
+ending_setup_cast_member_obj_x_table:
     .byte $78,$88
 ; CDL: not read in the traces
-data_0BD45B:
+ending_setup_cast_member_obj_z_table:
     .byte $00,$B0
 ; CDL: not read in the traces
-data_0BD45D:
+ending_setup_cast_member_obj_y_table:
     .byte $88,$1E,$5F,$07,$80,$7E,$20,$9C,$7E,$1C,$4C,$07,$78,$8E,$28,$94
     .byte $8E,$04,$3E,$52,$78,$81,$00,$97,$81,$33,$40,$06,$6A,$7E,$00,$80
     .byte $7E,$14,$4D,$B2,$48,$7C,$2C,$84,$7E,$00,$4D,$08,$44,$7C,$28,$84

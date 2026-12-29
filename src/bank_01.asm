@@ -723,17 +723,17 @@ set_aux_velocity_facing:
     asl a
     pla
     ror a
-; X velocity: entry A of data_01C523 (negated with carry); Z velocity and
-; gravity: entry Y of data_01C53D / data_01C53F
+; X velocity: entry A of set_aux_velocity_aux_x_vel_frac_table (negated with carry); Z velocity and
+; gravity: entry Y of set_aux_velocity_aux_z_vel_frac_table / set_aux_velocity_aux_gravity_frac_table
 set_aux_velocity:
     sty ram_0776
     asl a
     and #$FE
     beq @z_velocity
     tay
-    lda data_01C523,y
+    lda set_aux_velocity_aux_x_vel_frac_table,y
     sta aux_x_vel_frac,x
-    lda data_01C523+1,y
+    lda set_aux_velocity_aux_x_vel_frac_table+1,y
     sta aux_x_vel,x
     bcc @z_velocity
     lda #$00
@@ -747,37 +747,37 @@ set_aux_velocity:
     asl a
     asl a
     tay
-    lda data_01C53D,y
+    lda set_aux_velocity_aux_z_vel_frac_table,y
     sta aux_z_vel_frac,x
-    lda data_01C53D+1,y
+    lda set_aux_velocity_aux_z_vel_frac_table+1,y
     sta aux_z_vel,x
-    lda data_01C53F,y
+    lda set_aux_velocity_aux_gravity_frac_table,y
     sta aux_gravity_frac,x
-    lda data_01C53F+1,y
+    lda set_aux_velocity_aux_gravity_frac_table+1,y
     sta aux_gravity,x
     rts
 ; CDL: read by set_aux_velocity
-data_01C523:
+set_aux_velocity_aux_x_vel_frac_table:
     .byte $00,$00,$00,$FE,$FF,$FF,$80,$FB,$00,$FA,$00,$FC,$C0,$FF,$80,$FF
     .byte $00,$FF,$00,$FE,$00,$FB,$00,$FB,$80,$FD
 ; CDL: not read in the traces
-data_01C53D:
+set_aux_velocity_aux_z_vel_frac_table:
     .byte $00,$03
 ; CDL: read by set_aux_velocity
-data_01C53F:
+set_aux_velocity_aux_gravity_frac_table:
     .byte $60,$00,$00,$02,$20,$00,$00,$FE,$00,$00,$00,$01,$00,$00,$00,$01
     .byte $30,$00,$00,$0A,$60,$00,$00,$03,$00,$00,$00,$04,$00,$00,$00,$05
     .byte $30,$00,$00,$02,$00,$00,$00,$00,$40,$00,$00,$02,$30,$00
-; X velocity entry A of data_01C593, negated when facing left
+; X velocity entry A of set_aux_x_velocity_aux_x_vel_frac_table, negated when facing left
 set_aux_x_velocity:
     asl a
     tay
     lda obj_attr+10,x
     asl a
     asl a
-    lda data_01C593,y
+    lda set_aux_x_velocity_aux_x_vel_frac_table,y
     sta aux_x_vel_frac,x
-    lda data_01C593+1,y
+    lda set_aux_x_velocity_aux_x_vel_frac_table+1,y
     sta aux_x_vel,x
     bcc @return
     lda #$00
@@ -789,7 +789,7 @@ set_aux_x_velocity:
 @return:
     rts
 ; CDL: read by set_aux_x_velocity
-data_01C593:
+set_aux_x_velocity_aux_x_vel_frac_table:
     .byte $E0,$FF,$00,$FD,$00,$FA,$00,$FE,$80,$FC,$E1,$FD,$00,$FD,$E1,$FD
     .byte $00,$FB,$00,$FD,$C0,$FC,$80,$FD,$00,$FE,$00,$FD,$00,$FB,$80,$FD
     .byte $BD,$21,$07,$09,$80,$9D,$21,$07,$60,$BD,$0A,$04,$49,$20,$9D,$0A
@@ -3030,7 +3030,7 @@ update_enemies:
     lda frame_counter
     and #$0F
     tay
-    lda data_01DDF3,y
+    lda update_enemies_sprite_wave_y_table,y
     sta sprite_wave_y
     lda frame_counter
     and #$10
@@ -3478,7 +3478,7 @@ data_01DC6E:
     .byte $98,$BE,$70,$90,$B8,$80,$60,$A8
 ; entrance 7: at random, below the screen (X around data_01DC6E, kept between
 ; spawn_pos and spawn_pos+1) or at Y spawn_pos+2 + 8 with X by scroll_mode
-; (data_01DCCD)
+; (enter_from_random_edge_obj_x_table)
 enter_from_random_edge:
 ; (not executed in the CDL traces)
     lda random_hi
@@ -3507,7 +3507,7 @@ enter_from_random_edge:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_01DCCD,y
+    lda enter_from_random_edge_obj_x_table,y
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
@@ -3554,7 +3554,7 @@ enter_from_random_edge:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_01DCCD:
+enter_from_random_edge_obj_x_table:
     .byte $00,$01,$FF,$01
 ; the enemy's linked slot 18+X: its shadow (metasprite $0A, or $5D low over the
 ; ground where zp_A3 is negative; emulator: a hurt enemy in the air has
@@ -3738,7 +3738,7 @@ loc_01DDB2:
 data_01DDF1:
     .byte $50,$51
 ; CDL: read by update_enemies
-data_01DDF3:
+update_enemies_sprite_wave_y_table:
     .byte $00,$00,$00,$01,$01,$01,$01,$01,$02,$01,$01,$01,$01,$01,$00,$00
 ; after update_boss: the boss blinks (bit 0 of obj_attr toggled every 1 or 2
 ; frames, data_01DE9C) once its health (enemy_hp+7, slot 7) is below its

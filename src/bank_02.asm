@@ -1537,13 +1537,13 @@ brawler_leap:
     jsr far_set_enemy_anim
     jsr clear_enemy_velocity
     ldy difficulty
-    lda data_02A96B,y
+    lda brawler_leap_for_set_enemy_leap_facing_table,y
     tay
     lda #$20
     jsr set_enemy_leap_facing
     jmp enemy_leave_ground
 ; CDL: read by brawler_leap
-data_02A96B:
+brawler_leap_for_set_enemy_leap_facing_table:
     .byte $04,$04,$05,$05
 loc_02A96F:
     inc enemy_invuln_timer,x
@@ -3553,7 +3553,7 @@ water_jumper_start:
     lda #$00
     sta enemy_body_box,x
     ldy difficulty
-    lda data_02B427,y
+    lda water_jumper_start_for_set_enemy_attack_anim_table,y
     tay
     lda #$27
     jsr set_enemy_attack_anim
@@ -3574,7 +3574,7 @@ water_jumper_start:
     lda #$10
     jmp play_sound
 ; CDL: read by water_jumper_start
-data_02B427:
+water_jumper_start_for_set_enemy_attack_anim_table:
     .byte $10,$10,$10,$10
 ; state 2: attack box 8 until the animation ends; animation $28; state 3
 water_jumper_attack:
@@ -3638,13 +3638,13 @@ enemy_8C_state_1:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_02B4CE,y
+    lda enemy_8C_state_1_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_02B4D2,y
+    lda enemy_8C_state_1_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -3672,11 +3672,11 @@ enemy_8C_state_1:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02B4D6,y
+    lda enemy_8C_state_1_enemy_y_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_02B4D6+1,y
+    lda enemy_8C_state_1_enemy_y_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -3696,13 +3696,13 @@ enemy_8C_state_1:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_02B4CE:
+enemy_8C_state_1_for_set_enemy_resume_table:
     .byte $06,$1D,$1E,$20
 ; CDL: not read in the traces
-data_02B4D2:
+enemy_8C_state_1_for_set_sprite_palette_3_table:
     .byte $06,$E1,$0B,$12
 ; CDL: not read in the traces
-data_02B4D6:
+enemy_8C_state_1_enemy_y_vel_frac_table:
     .byte $80,$00,$00,$01,$20,$01,$00,$01
 enemy_8B_state_1:
 ; (not executed in the CDL traces)
@@ -3712,13 +3712,13 @@ enemy_8B_state_1:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_02B533,y
+    lda enemy_8B_state_1_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_02B537,y
+    lda enemy_8B_state_1_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -3752,11 +3752,11 @@ enemy_8B_state_1:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02B53B,y
+    lda enemy_8B_state_1_enemy_y_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_02B53B+1,y
+    lda enemy_8B_state_1_enemy_y_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -3774,13 +3774,13 @@ enemy_8B_state_1:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_02B533:
+enemy_8B_state_1_for_set_enemy_resume_table:
     .byte $06,$1D,$1E,$1F
 ; CDL: not read in the traces
-data_02B537:
+enemy_8B_state_1_for_set_sprite_palette_3_table:
     .byte $06,$E1,$0B,$0C
 ; CDL: not read in the traces
-data_02B53B:
+enemy_8B_state_1_enemy_y_vel_frac_table:
     .byte $80,$00,$00,$01,$20,$01,$00,$01
 enemy_8A_state_1:
 ; (not executed in the CDL traces)
@@ -3790,13 +3790,13 @@ enemy_8A_state_1:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_02B599,y
+    lda enemy_8A_state_1_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_02B59D,y
+    lda enemy_8A_state_1_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -3828,11 +3828,11 @@ enemy_8A_state_1:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02B5A1,y
+    lda enemy_8A_state_1_enemy_y_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_02B5A1+1,y
+    lda enemy_8A_state_1_enemy_y_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -3852,13 +3852,13 @@ enemy_8A_state_1:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_02B599:
+enemy_8A_state_1_for_set_enemy_resume_table:
     .byte $06,$1D,$1E,$1F
 ; CDL: not read in the traces
-data_02B59D:
+enemy_8A_state_1_for_set_sprite_palette_3_table:
     .byte $06,$E1,$0B,$0C
 ; CDL: not read in the traces
-data_02B5A1:
+enemy_8A_state_1_enemy_y_vel_frac_table:
     .byte $80,$00,$00,$01,$20,$01,$40,$01
 ; waits while an enemy of its kind with a lower state is out (sub_1E9B9D $FF), then resume_enemy
 wait_then_resume:
@@ -4258,7 +4258,7 @@ loc_02B77C:
 loc_02B77E:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-; state 6: slides (its X velocity eased by the facing, data_02B7CD), sound $0E once, attack box $0D, until enemy_timer; then resume_enemy
+; state 6: slides (its X velocity eased by the facing, soldier_16_slide_enemy_x_vel_frac_table), sound $0E once, attack box $0D, until enemy_timer; then resume_enemy
 soldier_16_slide:
 ; (not executed in the CDL traces)
     lda enemy_x_vel_frac,x
@@ -4303,13 +4303,13 @@ soldier_16_slide:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_02B7CD,y
+    adc soldier_16_slide_enemy_x_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
-    adc data_02B7CD+1,y
+    adc soldier_16_slide_enemy_x_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -4325,7 +4325,7 @@ soldier_16_slide:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; CDL: not read in the traces
-data_02B7CD:
+soldier_16_slide_enemy_x_vel_frac_table:
     .byte $06,$00,$FA,$FF
 enemy_86_state_2:
 ; (not executed in the CDL traces)
@@ -4771,13 +4771,13 @@ leap_out_28_start:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_02BAC8,y
+    lda leap_out_28_start_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_02BACC,y
+    lda leap_out_28_start_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -4817,10 +4817,10 @@ leap_out_28_start:
 ; (not executed in the CDL traces)
     jmp show_enemy_shadow
 ; CDL: not read in the traces
-data_02BAC8:
+leap_out_28_start_for_set_enemy_resume_table:
     .byte $06,$1D,$1E,$1F
 ; CDL: not read in the traces
-data_02BACC:
+leap_out_28_start_for_set_sprite_palette_3_table:
     .byte $06,$E1,$0B,$0C
 ; state 2: after enemy_timer it leaps out (set_enemy_leap_facing $25 / $2A, sound $14), visible; state 3
 leap_out_28_wait:
@@ -4960,13 +4960,13 @@ drop_in_29_start:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_02BB96,y
+    lda drop_in_29_start_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_02BB9A,y
+    lda drop_in_29_start_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -4974,10 +4974,10 @@ drop_in_29_start:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_02BB96:
+drop_in_29_start_for_set_enemy_resume_table:
     .byte $06,$1D,$1E,$20
 ; CDL: not read in the traces
-data_02BB9A:
+drop_in_29_start_for_set_sprite_palette_3_table:
     .byte $06,$E1,$0B,$12
 ; state 2: in front again once below Y $74; until it lands; state 3
 drop_in_29_fall:
@@ -5418,7 +5418,7 @@ doorway_31_wait:
     tay
 loc_02BDDA:
 ; (not executed in the CDL traces)
-    lda data_02BDE6,y
+    lda doorway_31_wait_enemy_timer_table,y
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5428,7 +5428,7 @@ loc_02BDDA:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_02BDE6:
+doorway_31_wait_enemy_timer_table:
     .byte $40,$30,$20,$01
 ; state 3: after enemy_timer steps out (Y velocity 2) for a time by slot; state 4 (emerger_30_join)
 doorway_31_step_out:
@@ -5443,7 +5443,7 @@ doorway_31_step_out:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02BE02,y
+    lda doorway_31_step_out_enemy_timer_table,y
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5456,7 +5456,7 @@ loc_02BE01:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_02BE02:
+doorway_31_step_out_enemy_timer_table:
     .byte $10,$20,$30,$40
 ; types $32 / $33, state 1: hidden, enemy_var_3 = variant, emerger_30_start, $40 frames, sound $4D; state 2
 popper_32_start:
@@ -5570,7 +5570,7 @@ popper_32_open:
     inx
 @loop2:
 ; (not executed in the CDL traces)
-    lda data_02BEB5,y
+    lda popper_32_open_ppu_queue_table,y
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
@@ -5635,7 +5635,7 @@ loc_02BEB4:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_02BEB5:
+popper_32_open_ppu_queue_table:
     .byte $FF,$77,$36,$1D,$1D,$1D,$1D,$1D,$FF,$76,$35,$1D,$1D,$1D,$1D,$1D
     .byte $FF,$75,$34,$1D,$1D,$1D,$1D,$1D
 ; state 3: after enemy_timer CHR $3B, animation $2E, a leap out ($31, Y velocity 2, shadow kept); state 4 (drop_in_29_fall)
@@ -5708,7 +5708,7 @@ train_rider_start:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-; state 2: kept at an offset of the train (object slot 9, data_02BF5F by variant); when the train has stopped (bit 0 of enemy_flags_3) walks toward its door (CHR $29, animation 4); state 3
+; state 2: kept at an offset of the train (object slot 9, train_rider_ride_obj_x_table by variant); when the train has stopped (bit 0 of enemy_flags_3) walks toward its door (CHR $29, animation 4); state 3
 train_rider_ride:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
@@ -5719,13 +5719,13 @@ train_rider_ride:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_02BF5F,y
+    adc train_rider_ride_obj_x_table,y
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
     lda enemy_x_hi+7
 ; (not executed in the CDL traces)
-    adc data_02BF62,y
+    adc train_rider_ride_enemy_x_hi_table,y
 ; (not executed in the CDL traces)
     sta enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -5769,10 +5769,10 @@ loc_02BF5E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_02BF5F:
+train_rider_ride_obj_x_table:
     .byte $F8,$1C,$78
 ; CDL: not read in the traces
-data_02BF62:
+train_rider_ride_enemy_x_hi_table:
     .byte $FF,$00,$00
 ; state 3: until it reaches its door (data_02BF7F); stops (CHR $3D, animation $5E); state 4
 train_rider_walk:

@@ -75,7 +75,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of start_from_title do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
-| `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
+| `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from setup_area_bg_chr_anim_table by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
 | `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (select_place_cursors) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
@@ -190,7 +190,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `sound_echo_hi` | `$01A6` | Tournament Fighters: sndEchoHi (by the matched code) |
 | `oam_buffer` | `$0200` |  |
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue, which documents the entry types 1-5: strings until $FF across or down, counted strings, runs of one byte); a 0 type ends it |
-| `sequence_index` | `$0380` | the picture of a sequence being shown: the title's animated intro (update_title_intro: the scene of the intro, tables data_0CB785 ...) and the ending (update_ending: the cast member, 18, ending_setup_cast_member; then the staff line, ptrs_staff_texts); init_title_menu keeps the music when it is not 0 |
+| `sequence_index` | `$0380` | the picture of a sequence being shown: the title's animated intro (update_title_intro: the scene of the intro, tables title_intro_for_far_set_palette_set_table ...) and the ending (update_ending: the cast member, 18, ending_setup_cast_member; then the staff line, ptrs_staff_texts); init_title_menu keeps the music when it is not 0 |
 | `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
 | `debug_chr_bank` | `$03CA` | the CHR bank number the debug CHR viewer shows (debug_chr_viewer) |
@@ -331,7 +331,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `palette_request` | `$0782` | 1: update_enemies loads the sprite palettes (load_sprite_palettes) once ppu_queue has room (set_sprite_palette_3) |
 | `spawn_count` | `$0785` | how many enemies a spawning stage object has left to make (pod_spawner, creature_spawner, hopper_spawner, hover_spawner ...) |
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of enemy_flags_3, run by update_boss; init_enemy_type then reads the boss health tables |
-| `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
+| `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from update_enemies_sprite_wave_y_table by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
 | `scene_players` | `$07B6` | the players in a cutscene: bit 7 player 1, bit 0 player 2 (the scenes of banks 8 / 9) |
 | `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |

@@ -929,7 +929,7 @@ debug_sprite_viewer:
 ; (not executed in the CDL traces)
     rts
 ; pause_step 3 (S): the pad scrolls the stage (scroll_dx / scroll_dy from
-; data_0CA5CC, the map drawn as it goes); B holds scroll_mode 4 (every
+; debug_free_scroll_scroll_dx_table, the map drawn as it goes); B holds scroll_mode 4 (every
 ; direction). check_pause gives scroll_mode back when the pause ends
 debug_free_scroll:
 ; (not executed in the CDL traces)
@@ -956,11 +956,11 @@ debug_free_scroll:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA5CC,y
+    lda debug_free_scroll_scroll_dx_table,y
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    lda data_0CA5CC+1,y
+    lda debug_free_scroll_scroll_dx_table+1,y
 ; (not executed in the CDL traces)
     sta scroll_dy
 ; (not executed in the CDL traces)
@@ -999,7 +999,7 @@ debug_free_scroll:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0CA5CC:
+debug_free_scroll_scroll_dx_table:
     .byte $00,$00,$04,$00,$FC,$00,$00,$00,$00,$04,$04,$04,$FC,$04,$00,$00
     .byte $00,$FC,$04,$FC,$FC,$FC,$00,$00,$02,$00,$FE,$00,$00,$00,$00,$02
     .byte $02,$02,$FE,$02,$00,$00,$00,$FE,$02,$FE,$FE,$FE,$A9,$00,$85,$2F
@@ -1008,7 +1008,7 @@ data_0CA5CC:
     .byte $8A,$A6,$C9,$FF,$D0,$09,$A9,$01,$85,$2E,$A9,$00,$8D,$DA,$04,$60
 ; on the title (bank $0C): follows the four button codes of ptrs_title_codes;
 ; a complete code whose data_0CA67E matches data_1FFFEF sets
-; option_code_entered and option_menu (data_0CA67A)
+; option_code_entered and option_menu (check_title_codes_option_menu_table)
 check_title_codes:
     lda data_1FFFEF+1
     cmp #$4D
@@ -1053,7 +1053,7 @@ loc_0CA63B:
 ; (not executed in the CDL traces)
     sta option_code_entered
 ; (not executed in the CDL traces)
-    lda data_0CA67A,x
+    lda check_title_codes_option_menu_table,x
 ; (not executed in the CDL traces)
     sta option_menu
 @set_player_x_vel:
@@ -1066,7 +1066,7 @@ loc_0CA674:
 loc_0CA679:
     rts
 ; CDL: not read in the traces
-data_0CA67A:
+check_title_codes_option_menu_table:
     .byte $00,$02,$03,$04
 ; CDL: not read in the traces
 data_0CA67E:
@@ -2462,7 +2462,7 @@ title_intro_step_5:
     dec ram_0384
     and #$03
     tay
-    lda data_0CB54A,y
+    lda title_intro_palette_numbers_table,y
     sta palette_numbers,y
     jmp far_load_bg_palettes
 loc_0CB539:
@@ -2474,7 +2474,7 @@ sub_0CB53C:
     jsr scroll_camera
     jmp far_update_map_drawing
 ; CDL: read by title_intro_step_5
-data_0CB54A:
+title_intro_palette_numbers_table:
     .byte $BB,$BC,$BD,$BE
 title_intro_step_6:
     jsr sub_0CB561
@@ -2521,7 +2521,7 @@ loc_0CB5A0:
     tay
     ldx #$00
 @loop:
-    lda data_0CBB84,y
+    lda title_intro_obj_sprite_table,y
     sta obj_sprite,x
     iny
     inx
@@ -2674,7 +2674,7 @@ title_intro_step_11:
     lda #$A8
     sta ppu_ctrl_copy
     ldy sequence_index
-    lda data_0CB70A,y
+    lda title_intro_scroll_x_table,y
     sta scroll_x
     sta zp_00
     lda #$00
@@ -2688,7 +2688,7 @@ title_intro_step_11:
     jsr sub_0CB80F
     jmp loc_0CB45D
 ; CDL: read by title_intro_step_11
-data_0CB70A:
+title_intro_scroll_x_table:
     .byte $00,$14,$28,$3C
 title_intro_step_12:
     inc scroll_x
@@ -2721,14 +2721,14 @@ title_intro_step_13:
     bcs loc_0CB750
     jsr set_mirroring_horizontal
 loc_0CB750:
-    ldx data_0CB785,y
+    ldx title_intro_for_far_set_palette_set_table,y
     jsr far_set_palette_set
     ldy sequence_index
     lda #$80
     sta scroll_x
-    lda data_0CB78D,y
+    lda title_intro_scroll_y_table,y
     sta scroll_y
-    lda data_0CB789,y
+    lda title_intro_ppu_ctrl_copy_table,y
     sta ppu_ctrl_copy
     lda sub_0CB790+1,y
     sta ram_0382
@@ -2742,13 +2742,13 @@ loc_0CB750:
     lda #$01
     jmp sub_0CB80F
 ; CDL: read by title_intro_step_13
-data_0CB785:
+title_intro_for_far_set_palette_set_table:
     .byte $08,$09,$0A,$0B
 ; CDL: read by title_intro_step_13
-data_0CB789:
+title_intro_ppu_ctrl_copy_table:
     .byte $A8,$A8,$A8,$A9
 ; CDL: read by title_intro_step_13
-data_0CB78D:
+title_intro_scroll_y_table:
     .byte $90,$90,$80
 ; CDL: read by title_intro_step_13
 sub_0CB790:
@@ -2885,7 +2885,7 @@ sub_0CB871:
     rts
 ; queues an 8 x 8 tile picture for nametable $218C (columns 12-19, rows
 ; 12-19; ptrs_intro_tiles by sequence_index * 2 + ram_0384) and its two
-; attribute pairs at $23DB / $23E3 (data_0CB954 / data_0CB956)
+; attribute pairs at $23DB / $23E3 (draw_intro_tiles_ppu_queue_table / draw_intro_tiles_ppu_queue_table_2)
 draw_intro_tiles:
     lda sequence_index
     asl a
@@ -2950,13 +2950,13 @@ draw_intro_tiles:
     lda #$02
     sta ppu_queue+4,x
     sta ppu_queue+10,x
-    lda data_0CB954,y
+    lda draw_intro_tiles_ppu_queue_table,y
     sta ppu_queue+5,x
-    lda data_0CB954+1,y
+    lda draw_intro_tiles_ppu_queue_table+1,y
     sta ppu_queue+6,x
-    lda data_0CB956,y
+    lda draw_intro_tiles_ppu_queue_table_2,y
     sta ppu_queue+11,x
-    lda data_0CB956+1,y
+    lda draw_intro_tiles_ppu_queue_table_2+1,y
     sta ppu_queue+12,x
     lda #$FF
     sta ppu_queue,x
@@ -2995,10 +2995,10 @@ sub_0CB923:
 @return:
     rts
 ; CDL: read by draw_intro_tiles
-data_0CB954:
+draw_intro_tiles_ppu_queue_table:
     .byte $00,$F0
 ; CDL: read by draw_intro_tiles
-data_0CB956:
+draw_intro_tiles_ppu_queue_table_2:
     .byte $B4,$FF,$00,$F0,$94,$FF,$5F,$5F,$07,$41,$77,$5F,$07,$11,$7F,$EF
     .byte $AB,$AA,$9F,$FF,$AA,$AA,$66,$55,$55,$95,$66,$55,$55,$95
 ; CDL: read by draw_intro_tiles
@@ -3063,7 +3063,7 @@ intro_tiles_7:
     .byte $94,$95,$96,$97,$57,$57,$57,$57,$98,$9B,$9C,$83,$7A,$57,$57,$57
     .byte $57,$9D,$9E,$9F,$A0,$77,$57,$57,$A1,$A2,$A3,$57,$A4,$76
 ; CDL: read by title_intro_step_8
-data_0CBB84:
+title_intro_obj_sprite_table:
     .byte $00,$00,$00,$00,$00,$00,$17,$00,$00,$00,$00,$00,$00,$00,$18,$00
     .byte $00,$00,$00,$00,$00,$00,$19,$19,$04,$00,$00,$00,$00,$00,$1A,$1A
     .byte $03,$04,$00,$00,$00,$00,$1B,$1B,$00,$03,$00,$00,$00,$00,$1C,$1C

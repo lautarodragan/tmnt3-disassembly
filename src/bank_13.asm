@@ -1012,7 +1012,7 @@ init_option_screen:
 ; (not executed in the CDL traces)
     jmp draw_vram_screen
     .byte $B9,$C4,$D8,$8D,$96,$04
-; the cursor sprite's Y for the row option_code_entered (data_13D8C4, by menu)
+; the cursor sprite's Y for the row option_code_entered (place_option_cursor_obj_y_table, by menu)
 place_option_cursor:
 ; (not executed in the CDL traces)
     lda option_menu
@@ -1033,7 +1033,7 @@ place_option_cursor:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_13D8C4,y
+    lda place_option_cursor_obj_y_table,y
 ; (not executed in the CDL traces)
     sta obj_y
 ; (not executed in the CDL traces)
@@ -1042,7 +1042,7 @@ place_option_cursor:
 data_13D8BF:
     .byte $0C,$0C,$3A,$00,$3A
 ; CDL: not read in the traces
-data_13D8C4:
+place_option_cursor_obj_y_table:
     .byte $00,$3C,$54,$6C,$84,$A4,$FF,$00,$3C,$54,$6C,$84,$A4,$FF,$00,$3C
     .byte $00,$00,$00,$54,$FF,$00,$00,$00,$00,$00,$00,$FF,$00,$3C,$00,$00
     .byte $00,$54,$FF

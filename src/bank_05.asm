@@ -6303,7 +6303,7 @@ leatherhead_bite:
     lsr a
     lsr a
     tay
-    lda data_05DD54,y
+    lda leatherhead_bite_chr_banks_1000_table,y
     sta chr_banks_1000+2
 loc_05DD42:
     rts
@@ -6316,7 +6316,7 @@ loc_05DD43:
     lda #$33
     jmp far_set_enemy_anim
 ; CDL: read by leatherhead_bite
-data_05DD54:
+leatherhead_bite_chr_banks_1000_table:
     .byte $6E,$6D,$6D,$6D,$6D,$6E,$6D
 ; state 9: after enemy_timer, the spitting animation ($35); state 10
 leatherhead_spit_start:
@@ -6329,7 +6329,7 @@ leatherhead_spit_start:
     sta enemy_timer,x
     inc enemy_state,x
     jmp sub_1E9BC7
-; state 10: at enemy_timer $12 spits four aux type $1B in a spread (velocities data_05DDD5 / data_05DDE5)
+; state 10: at enemy_timer $12 spits four aux type $1B in a spread (velocities leatherhead_spit_aux_x_vel_frac_table / leatherhead_spit_aux_z_vel_frac_table)
 leatherhead_spit:
     jsr sub_05DF80
     lda obj_x+2,x
@@ -6364,13 +6364,13 @@ leatherhead_spit:
     lda zp_00
     ora zp_01
     tay
-    lda data_05DDD5+1,y
+    lda leatherhead_spit_aux_x_vel_frac_table+1,y
     sta aux_x_vel,x
-    lda data_05DDD5,y
+    lda leatherhead_spit_aux_x_vel_frac_table,y
     sta aux_x_vel_frac,x
-    lda data_05DDE5+1,y
+    lda leatherhead_spit_aux_z_vel_frac_table+1,y
     sta aux_z_vel,x
-    lda data_05DDE5,y
+    lda leatherhead_spit_aux_z_vel_frac_table,y
     sta aux_z_vel_frac,x
     ldx zp_02
 @next:
@@ -6380,10 +6380,10 @@ leatherhead_spit:
     lda #$30
     jmp play_sound
 ; CDL: read by leatherhead_spit
-data_05DDD5:
+leatherhead_spit_aux_x_vel_frac_table:
     .byte $D6,$FD,$96,$FD,$80,$FD,$00,$00,$2A,$02,$6A,$02,$80,$02,$00,$00
 ; CDL: read by leatherhead_spit
-data_05DDE5:
+leatherhead_spit_aux_z_vel_frac_table:
     .byte $40,$01,$A5,$00,$00,$00,$00,$00,$40,$01,$A5,$00,$00,$00,$00,$00
 ; state 11: the lunge: hit kind 4 (held), speed class 3; state 12
 leatherhead_lunge:

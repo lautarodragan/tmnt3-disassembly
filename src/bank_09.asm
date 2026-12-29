@@ -1788,13 +1788,13 @@ area_exit_03_step_9:
 ; (not executed in the CDL traces)
     sty enemy_var_2
 ; (not executed in the CDL traces)
-    lda data_09C7B7,y
+    lda area_exit_03_obj_sprite_table,y
 ; (not executed in the CDL traces)
     beq loc_09C76E
 ; (not executed in the CDL traces)
     sta obj_sprite+2
 ; (not executed in the CDL traces)
-    lda data_09C7BD,y
+    lda area_exit_03_enemy_anim_timer_table,y
 ; (not executed in the CDL traces)
     sta enemy_anim_timer
 ; (not executed in the CDL traces)
@@ -1811,10 +1811,10 @@ area_exit_03_step_9:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_09C7B7:
+area_exit_03_obj_sprite_table:
     .byte $BE,$BF,$C0,$C1,$C2,$00
 ; CDL: not read in the traces
-data_09C7BD:
+area_exit_03_enemy_anim_timer_table:
     .byte $40,$30,$20,$20,$20
 ; CDL: not read in the traces
 data_09C7C2:
@@ -3979,7 +3979,7 @@ area_exit_09_step_6:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_09D14A,y
+    lda area_exit_09_scene_vars_table,y
 ; (not executed in the CDL traces)
     sta scene_vars+$25
 ; (not executed in the CDL traces)
@@ -3987,7 +3987,7 @@ area_exit_09_step_6:
 ; (not executed in the CDL traces)
     sta scene_vars+$32
 ; (not executed in the CDL traces)
-    lda data_09D14A+1,y
+    lda area_exit_09_scene_vars_table+1,y
 ; (not executed in the CDL traces)
     sta scene_vars+$26
 ; (not executed in the CDL traces)
@@ -4057,7 +4057,7 @@ area_exit_09_step_6:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_09D14A:
+area_exit_09_scene_vars_table:
     .byte $DF,$22,$DF,$22
 sub_09D14E:
 ; (not executed in the CDL traces)
@@ -4437,7 +4437,7 @@ area_exit_09_step_10:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_09D32F,y
+    lda area_exit_09_scene_vars_table_2,y
 ; (not executed in the CDL traces)
     sta scene_vars+$25
 ; (not executed in the CDL traces)
@@ -4445,7 +4445,7 @@ area_exit_09_step_10:
 ; (not executed in the CDL traces)
     sta scene_vars+$32
 ; (not executed in the CDL traces)
-    lda data_09D32F+1,y
+    lda area_exit_09_scene_vars_table_2+1,y
 ; (not executed in the CDL traces)
     sta scene_vars+$26
 ; (not executed in the CDL traces)
@@ -4480,7 +4480,7 @@ area_exit_09_step_10:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_09D32F:
+area_exit_09_scene_vars_table_2:
     .byte $DA,$22,$DF,$22
 area_exit_09_step_14:
 ; (not executed in the CDL traces)
@@ -4650,13 +4650,13 @@ area_exit_09_step_17:
 ; (not executed in the CDL traces)
     ldy enemy_anim+5
 ; (not executed in the CDL traces)
-    lda data_09D420,y
+    lda area_exit_09_obj_sprite_table,y
 ; (not executed in the CDL traces)
     beq @set_obj_sprite
 ; (not executed in the CDL traces)
     sta obj_sprite+7
 ; (not executed in the CDL traces)
-    lda data_09D429,y
+    lda area_exit_09_enemy_anim_timer_table,y
 ; (not executed in the CDL traces)
     sta enemy_anim_timer+5
 @return:
@@ -4700,10 +4700,10 @@ area_exit_09_step_17:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_09D420:
+area_exit_09_obj_sprite_table:
     .byte $E1,$E2,$E3,$E4,$E5,$E6,$E5,$E7,$00
 ; CDL: not read in the traces
-data_09D429:
+area_exit_09_enemy_anim_timer_table:
     .byte $00,$08,$08,$08,$08,$08,$0A,$0A
 area_exit_09_step_18:
 ; (not executed in the CDL traces)

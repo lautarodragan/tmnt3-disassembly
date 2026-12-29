@@ -222,11 +222,11 @@ climber_3C_start:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    lda data_03C1AF,y
+    lda climber_3C_start_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
-    lda data_03C1B1,y
+    lda climber_3C_start_for_set_enemy_resume_table,y
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
@@ -286,10 +286,10 @@ climber_3C_end:
 ; (not executed in the CDL traces)
     jmp loc_02BC1B
 ; CDL: not read in the traces
-data_03C1AF:
+climber_3C_start_for_set_sprite_palette_3_table:
     .byte $0B,$06
 ; CDL: not read in the traces
-data_03C1B1:
+climber_3C_start_for_set_enemy_resume_table:
     .byte $03,$06
 ; CDL: not read in the traces
 data_03C1B3:
@@ -1690,11 +1690,11 @@ black_ball_start:
     ldy #$31
     jsr set_enemy_chr
     jsr get_enemy_variant
-    lda data_03C816,y
+    lda black_ball_start_enemy_timer_table,y
     sta enemy_timer,x
     jmp sub_1E9BC7
 ; CDL: read by black_ball_start
-data_03C816:
+black_ball_start_enemy_timer_table:
     .byte $10,$40,$60,$80
 ; state 2: after enemy_timer, appears at a random height above its place (facing set in area 4); state 3
 black_ball_drop:
@@ -4726,16 +4726,16 @@ set_enemy_leap_facing:
     asl a
     pla
     ror a
-; as set_enemy_jump (bank 30) with bank 3's tables: X velocity entry A of data_03DAB4, Z velocity and gravity entry Y
+; as set_enemy_jump (bank 30) with bank 3's tables: X velocity entry A of set_enemy_leap_enemy_x_vel_frac_table, Z velocity and gravity entry Y
 set_enemy_leap:
     sty zp_10
     asl a
     and #$FE
     beq @check_zp_10
     tay
-    lda data_03DAB4,y
+    lda set_enemy_leap_enemy_x_vel_frac_table,y
     sta enemy_x_vel_frac,x
-    lda data_03DAB4+1,y
+    lda set_enemy_leap_enemy_x_vel_frac_table+1,y
     sta enemy_x_vel,x
     bcc @check_zp_10
     lda #$00
@@ -4750,13 +4750,13 @@ set_enemy_leap:
     asl a
     tay
     bcs loc_03DA9B
-    lda data_03DB18,y
+    lda set_enemy_leap_enemy_z_vel_frac_table,y
     sta enemy_z_vel_frac,x
-    lda data_03DB18+1,y
+    lda set_enemy_leap_enemy_z_vel_frac_table+1,y
     sta enemy_z_vel,x
-    lda data_03DB1A,y
+    lda set_enemy_leap_enemy_var_1_table,y
     sta enemy_var_1,x
-    lda data_03DB1A+1,y
+    lda set_enemy_leap_enemy_var_1_table+1,y
     sta enemy_var_2,x
     rts
 loc_03DA9B:
@@ -4779,7 +4779,7 @@ loc_03DA9B:
 ; (not executed in the CDL traces)
     rts
 ; CDL: read by set_enemy_leap
-data_03DAB4:
+set_enemy_leap_enemy_x_vel_frac_table:
     .byte $00,$00,$00,$FE,$60,$FF,$80,$FF,$00,$FD,$00,$FC,$00,$FD,$00,$FC
     .byte $80,$FC,$00,$FA,$00,$FC,$00,$F9,$80,$FF,$80,$FC,$80,$FD,$00,$FD
     .byte $00,$FC,$00,$FE,$00,$FD,$00,$03,$00,$04,$00,$05,$00,$06,$00,$FD
@@ -4788,10 +4788,10 @@ data_03DAB4:
     .byte $80,$02,$00,$FF,$00,$FB,$00,$F8,$00,$FE,$80,$FF,$80,$00,$00,$FE
     .byte $00,$03,$00,$FC
 ; CDL: read by set_enemy_leap
-data_03DB18:
+set_enemy_leap_enemy_z_vel_frac_table:
     .byte $00,$03
 ; CDL: read by set_enemy_leap
-data_03DB1A:
+set_enemy_leap_enemy_var_1_table:
     .byte $30,$00,$80,$01,$40,$00,$00,$08,$60,$00,$00,$08,$C0,$00,$00,$03
     .byte $08,$00,$00,$06,$20,$00,$00,$0D,$C0,$00,$00,$01,$60,$00,$00,$05
     .byte $60,$00,$00,$06,$60,$00,$00,$08,$60,$00,$00,$06,$40,$00,$00,$07
@@ -4814,7 +4814,7 @@ data_03DC18:
 ; CDL: not read in the traces
 data_03DC1A:
     .byte $80,$00,$00,$04,$60,$00
-; X velocity entry A by difficulty (data_03DC4F), negated when it faces left
+; X velocity entry A by difficulty (set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table), negated when it faces left
 set_enemy_x_vel_by_difficulty:
     asl a
     asl a
@@ -4823,9 +4823,9 @@ set_enemy_x_vel_by_difficulty:
     asl a
     adc zp_10
     tay
-    lda data_03DC4F,y
+    lda set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table,y
     sta enemy_x_vel_frac,x
-    lda data_03DC4F+1,y
+    lda set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table+1,y
     sta enemy_x_vel,x
     lda obj_attr+2,x
     and #$40
@@ -4840,7 +4840,7 @@ set_enemy_x_vel_by_difficulty:
 @return:
     rts
 ; CDL: read by set_enemy_x_vel_by_difficulty
-data_03DC4F:
+set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table:
     .byte $00,$FE,$80,$FE,$00,$FD,$80,$FD,$00,$FE,$80,$FE,$00,$FD,$00,$FE
     .byte $00,$02,$00,$02,$00,$FA,$00,$FC,$00,$FA,$00,$FB,$00,$F9,$00,$FA
     .byte $00,$03,$00,$03,$20,$C5,$9A,$38,$BD,$39,$05,$D0,$11,$BD,$7A,$04
@@ -4983,25 +4983,25 @@ data_03DD56:
 ; CDL: not read in the traces
 data_03DD5A:
     .byte $00,$03,$80,$03,$00,$04,$00,$05,$00,$FD,$80,$FD,$00,$FC,$00,$FB
-; enemy_resume_anim, enemy_resume_type, enemy_resume_state from entry A of data_03DD86
+; enemy_resume_anim, enemy_resume_type, enemy_resume_state from entry A of set_enemy_resume_enemy_resume_anim_table
 set_enemy_resume:
     sta ram_0776
     asl a
     clc
     adc ram_0776
     tay
-    lda data_03DD86,y
+    lda set_enemy_resume_enemy_resume_anim_table,y
     sta enemy_resume_anim,x
-    lda data_03DD86+1,y
+    lda set_enemy_resume_enemy_resume_anim_table+1,y
     sta enemy_resume_type,x
-    lda data_03DD88,y
+    lda set_enemy_resume_enemy_resume_state_table,y
     sta enemy_resume_state,x
     rts
 ; CDL: read by set_enemy_resume
-data_03DD86:
+set_enemy_resume_enemy_resume_anim_table:
     .byte $04,$06
 ; CDL: read by set_enemy_resume
-data_03DD88:
+set_enemy_resume_enemy_resume_state_table:
     .byte $05,$04,$05,$04,$04,$07,$02,$04,$08,$02,$04,$09,$02,$04,$0A,$04
     .byte $04,$05,$02,$04,$0B,$04,$04,$0C,$04,$04,$0D,$05,$1C,$0E,$02,$1E
     .byte $0F,$02,$20,$10,$02,$04,$11,$02,$04,$12,$02,$04,$05,$03,$04,$16
@@ -5015,7 +5015,7 @@ sub_03DDEC:
 ; (not executed in the CDL traces)
     adc (play_state),y
     .byte $02,$3B,$57,$03
-; attack box entry A of data_03DE5D: the box, X offset (mirrored by the facing), Z offset; none off screen
+; attack box entry A of set_enemy_attack_box_enemy_attack_box_table: the box, X offset (mirrored by the facing), Z offset; none off screen
 set_enemy_attack_box:
     sta zp_10
     asl a
@@ -5026,9 +5026,9 @@ set_enemy_attack_box:
     sta zp_11
     sta zp_12
     sta zp_13
-    lda data_03DE5D,y
+    lda set_enemy_attack_box_enemy_attack_box_table,y
     sta enemy_attack_box,x
-    lda data_03DE5D+1,y
+    lda set_enemy_attack_box_enemy_attack_box_table+1,y
     sta zp_10
     bpl @check_obj_attr
     dec zp_11
@@ -5073,7 +5073,7 @@ loc_03DE57:
 loc_03DE5C:
     rts
 ; CDL: read by set_enemy_attack_box
-data_03DE5D:
+set_enemy_attack_box_enemy_attack_box_table:
     .byte $02,$FC
 ; CDL: read by set_enemy_attack_box
 data_03DE5F:

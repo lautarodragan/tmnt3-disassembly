@@ -2986,11 +2986,11 @@ aux_10_state_2:
 ; (not executed in the CDL traces)
     ldy aux_x_accel,x
 ; (not executed in the CDL traces)
-    lda data_00BD34,y
+    lda aux_10_state_2_aux_y_vel_table,y
 ; (not executed in the CDL traces)
     sta aux_y_vel,x
 ; (not executed in the CDL traces)
-    lda data_00BD37,y
+    lda aux_10_state_2_aux_y_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta aux_y_vel_frac,x
 ; (not executed in the CDL traces)
@@ -3001,10 +3001,10 @@ aux_10_state_2:
 data_00BD31:
     .byte $15,$16,$17
 ; CDL: not read in the traces
-data_00BD34:
+aux_10_state_2_aux_y_vel_table:
     .byte $FD,$00,$01
 ; CDL: not read in the traces
-data_00BD37:
+aux_10_state_2_aux_y_vel_frac_table:
     .byte $E1,$00,$6A
 aux_10_state_3:
 ; (not executed in the CDL traces)

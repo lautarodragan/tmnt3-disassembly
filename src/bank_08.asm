@@ -88,9 +88,9 @@ intro_story_step_9:
     dec enemy_anim_timer
     bne @animate_2
     ldy enemy_var_1
-    lda data_08A0E3,y
+    lda intro_story_obj_sprite_table,y
     sta obj_sprite+2
-    lda data_08A0E7,y
+    lda intro_story_enemy_anim_timer_table,y
     sta enemy_anim_timer
     lda enemy_var_1
     clc
@@ -104,9 +104,9 @@ intro_story_step_9:
     dec enemy_anim_timer+1
     bne @return
     ldy enemy_var_1+1
-    lda data_08A0EB,y
+    lda intro_story_obj_sprite_table_2,y
     sta obj_sprite+3
-    lda data_08A0EF,y
+    lda intro_story_enemy_anim_timer_table_2,y
     sta enemy_anim_timer+1
     lda enemy_var_1+1
     clc
@@ -119,22 +119,22 @@ intro_story_step_9:
 @return:
     rts
 ; CDL: read by intro_story_step_9
-data_08A0E3:
+intro_story_obj_sprite_table:
     .byte $BA,$BB,$BA,$BB
 ; CDL: read by intro_story_step_9
-data_08A0E7:
+intro_story_enemy_anim_timer_table:
     .byte $50,$04,$08,$04
 ; CDL: read by intro_story_step_9
-data_08A0EB:
+intro_story_obj_sprite_table_2:
     .byte $B8,$B9,$B8,$B9
 ; CDL: read by intro_story_step_9
-data_08A0EF:
+intro_story_enemy_anim_timer_table_2:
     .byte $09,$09,$09,$09
 ; CDL: read by intro_story_step_17
-data_08A0F3:
+intro_story_obj_sprite_table_3:
     .byte $C7,$C8,$C7,$C8
 ; CDL: read by intro_story_step_17
-data_08A0F7:
+intro_story_enemy_anim_timer_table_3:
     .byte $09,$09,$09,$09
 intro_story_step_13:
     jsr update_story_text
@@ -174,9 +174,9 @@ intro_story_step_17:
     dec enemy_anim_timer
     bne @return
     ldy enemy_var_1
-    lda data_08A0F3,y
+    lda intro_story_obj_sprite_table_3,y
     sta obj_sprite+2
-    lda data_08A0F7,y
+    lda intro_story_enemy_anim_timer_table_3,y
     sta enemy_anim_timer
     lda enemy_var_1
     clc
@@ -270,11 +270,11 @@ intro_story_step_21:
     asl a
     asl a
     tay
-    lda data_08A21F,y
+    lda intro_story_obj_sprite_table_4,y
     sta obj_sprite+4,x
-    lda data_08A21F+1,y
+    lda intro_story_obj_sprite_table_4+1,y
     sta obj_x+4,x
-    lda data_08A221,y
+    lda intro_story_obj_y_table,y
     sta obj_y+4,x
     lda #$00
     sta obj_flags+4,x
@@ -289,10 +289,10 @@ intro_story_step_21:
 data_08A21B:
     .byte $00,$01,$00,$FF
 ; CDL: read by intro_story_step_21
-data_08A21F:
+intro_story_obj_sprite_table_4:
     .byte $AE,$78
 ; CDL: read by intro_story_step_21
-data_08A221:
+intro_story_obj_y_table:
     .byte $7F,$00,$AF,$84,$7B,$00,$AE,$58,$77,$00,$AF,$98,$6F,$00,$4C,$D0
     .byte $A2
 intro_story_step_3:
@@ -324,7 +324,7 @@ intro_story_step_4:
     jmp set_irq_split_mode
 intro_story_step_29:
     jsr stop_irq_splits
-; the next page of the intro story: its sprites (data_08A2B8, data_08A2C8), a fade in, the VRAM address of its text (story_text_vram)
+; the next page of the intro story: its sprites (data_08A2B8, story_show_page_scene_vars_table), a fade in, the VRAM address of its text (story_text_vram)
 story_show_page:
     jsr sub_08B4D9
     lda scene_vars+$22
@@ -337,7 +337,7 @@ story_show_page:
     jsr sub_08B29F
 @page_sprites:
     ldy scene_vars+$22
-    lda data_08A2C8,y
+    lda story_show_page_scene_vars_table,y
     jsr sub_08B42E
     lda #$80
     sta scene_vars+$20
@@ -363,7 +363,7 @@ story_show_page:
 data_08A2B8:
     .byte $00,$01,$00,$19,$01,$03,$00,$1A,$01,$05,$01,$11,$01,$0F,$00,$13
 ; CDL: read by story_show_page
-data_08A2C8:
+story_show_page_scene_vars_table:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$A5,$F8,$05,$F9,$30,$05,$CE,$C3
     .byte $06,$D0,$02,$E6,$41,$60
 ; the story text of the intro steps, by scene_vars+$29 (tbl_story_text_steps)
@@ -544,7 +544,7 @@ story_text_step_4:
     and #$0F
     sta scene_vars+$22
     tay
-    lda data_08A44E,y
+    lda story_text_scene_vars_table,y
     sta scene_vars+$20
     lda #$00
     sta scene_vars+$29
@@ -552,7 +552,7 @@ story_text_step_4:
     inc play_substate
     rts
 ; CDL: read by story_text_step_4
-data_08A44E:
+story_text_scene_vars_table:
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10
 ; CDL: read by story_show_page
 ; per page (as ptrs_story_texts): the VRAM address of the text's first line
@@ -798,7 +798,7 @@ area_cutscene_08_step_0:
     ldy #$03
 @loop:
 ; (not executed in the CDL traces)
-    lda data_08A799,y
+    lda area_cutscene_08_enemy_target_table,y
 ; (not executed in the CDL traces)
     sta enemy_target,y
 ; (not executed in the CDL traces)
@@ -818,7 +818,7 @@ area_cutscene_08_step_0:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08A799:
+area_cutscene_08_enemy_target_table:
     .byte $20,$60,$A0,$E0
 area_cutscene_08_step_1:
 ; (not executed in the CDL traces)
@@ -1031,7 +1031,7 @@ area_cutscene_08_step_2:
     ldx ppu_queue_end
 @loop:
 ; (not executed in the CDL traces)
-    lda data_08A8B8,y
+    lda area_cutscene_08_ppu_queue_table,y
 ; (not executed in the CDL traces)
     beq @done
 ; (not executed in the CDL traces)
@@ -1064,7 +1064,7 @@ data_08A8A8:
 data_08A8B3:
     .byte $00,$0E,$1C,$0E,$00
 ; CDL: not read in the traces
-data_08A8B8:
+area_cutscene_08_ppu_queue_table:
     .byte $01,$0F,$21,$07,$26,$27,$FF,$01,$2F,$21,$0B,$2A,$FF,$00,$01,$0F
     .byte $21,$8C,$8D,$8E,$FF,$01,$2F,$21,$0B,$2A,$FF,$00,$01,$0F,$21,$8F
     .byte $90,$91,$FF,$01,$2F,$21,$92,$93,$FF,$00
@@ -1217,7 +1217,7 @@ area_cutscene_0B_step_0:
     bcc loc_08A99F
 ; (not executed in the CDL traces)
     ldx #$01
-; a player in a cutscene: state 0, a delay (data_08A9A0), visible flags (data_08A9A2), animation $98
+; a player in a cutscene: state 0, a delay (scene_player_wait_player_hurt_timer_table), visible flags (scene_player_wait_obj_flags_table), animation $98
 scene_player_wait:
 ; (not executed in the CDL traces)
     lda #$00
@@ -1228,11 +1228,11 @@ scene_player_wait:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_08A9A0,y
+    lda scene_player_wait_player_hurt_timer_table,y
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
-    lda data_08A9A2,y
+    lda scene_player_wait_obj_flags_table,y
 ; (not executed in the CDL traces)
     sta obj_flags,x
 ; (not executed in the CDL traces)
@@ -1243,10 +1243,10 @@ loc_08A99F:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08A9A0:
+scene_player_wait_player_hurt_timer_table:
     .byte $01,$20
 ; CDL: not read in the traces
-data_08A9A2:
+scene_player_wait_obj_flags_table:
     .byte $80,$C0
 area_cutscene_0B_step_1:
 ; (not executed in the CDL traces)
@@ -1832,16 +1832,16 @@ data_08AD48:
 data_08AD58:
     .byte $BE,$BE,$A0,$BE,$BE,$BE,$BE,$90,$BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE
 ; part of play_state 8: the camera and stage_pos at the area's start
-; (data_08ADD0), spawn_index 0, the turtles' CHR banks, the area's palettes in
+; (setup_area_camera_x_table), spawn_index 0, the turtles' CHR banks, the area's palettes in
 ; palette_numbers
 setup_area:
     lda area
     asl a
     tay
-    lda data_08ADD0,y
+    lda setup_area_camera_x_table,y
     sta camera_x+1
     sta stage_pos_x+1
-    lda data_08ADD0+1,y
+    lda setup_area_camera_x_table+1,y
     sta camera_y+1
     sta stage_pos_y+1
     lda #$00
@@ -1851,14 +1851,14 @@ setup_area:
     sta stage_pos_y
     sta spawn_index
     ldy area
-    lda data_08ADEE,y
+    lda setup_area_for_set_chr_0000_table,y
     jsr set_chr_0000
     ldy player_anim
-    lda data_08ADFE,y
+    lda setup_area_chr_banks_1000_table,y
     sta chr_banks_1000
     ldy ram_04EC
     bmi @palettes
-    lda data_08ADFE,y
+    lda setup_area_chr_banks_1000_table,y
     sta chr_banks_1000+1
 @palettes:
     lda area
@@ -1867,14 +1867,14 @@ setup_area:
     tay
     ldx #$00
 @loop:
-    lda data_08AE02,y
+    lda setup_area_palette_numbers_table,y
     sta palette_numbers,x
     iny
     inx
     cpx #$04
     bne @loop
     ldy area
-    lda data_08AE42,y
+    lda setup_area_bg_chr_anim_table,y
     sta bg_chr_anim
     jsr sub_08B4D9
     inc play_state
@@ -1887,23 +1887,23 @@ setup_area:
 ; (not executed in the CDL traces)
     rts
 ; CDL: read by setup_area
-data_08ADD0:
+setup_area_camera_x_table:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$01,$00,$00
 ; CDL: read by setup_area
-data_08ADEE:
+setup_area_for_set_chr_0000_table:
     .byte $00,$01,$02,$04,$0A,$0B,$06,$07,$0C,$0D,$03,$05,$08,$08,$09,$10
 ; CDL: read by setup_area
-data_08ADFE:
+setup_area_chr_banks_1000_table:
     .byte $04,$08,$0C,$10
 ; CDL: read by setup_area
-data_08AE02:
+setup_area_palette_numbers_table:
     .byte $05,$13,$14,$15,$05,$1B,$1E,$18,$05,$1F,$20,$21,$05,$20,$28,$29
     .byte $05,$20,$68,$69,$05,$74,$75,$76,$05,$35,$36,$38,$05,$35,$36,$38
     .byte $05,$20,$90,$9B,$05,$20,$90,$7F,$05,$20,$23,$24,$05,$20,$24,$23
     .byte $05,$44,$20,$FE,$05,$44,$20,$41,$05,$23,$20,$24,$05,$13,$14,$15
 ; CDL: read by setup_area
-data_08AE42:
+setup_area_bg_chr_anim_table:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$01,$FF,$FF,$FF,$FF,$FF
 loc_08AE52:
     jsr far_draw_map_rows_to_d0
@@ -1956,7 +1956,7 @@ start_area_music:
     jsr check_hud_idle
     bne @return
     ldx area
-    lda data_08AEC0,x
+    lda start_area_music_for_set_hud_location_table,x
     bmi @next
     jsr set_hud_location
 @next:
@@ -1971,7 +1971,7 @@ start_area_music:
 @return:
     rts
 ; CDL: read by check_hud_idle
-data_08AEC0:
+start_area_music_for_set_hud_location_table:
     .byte $80,$02,$02,$02,$02,$02,$80,$02,$80,$80,$02,$02,$80,$80,$80,$80
 ; CDL: read by check_hud_idle
 ; the sound started with each area (start_area_music), by area; 0 none. The
@@ -2055,7 +2055,7 @@ area_clear_step_0:
 ; (not executed in the CDL traces)
     ldy area
 ; (not executed in the CDL traces)
-    lda data_08AF91,y
+    lda area_clear_scene_vars_table,y
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
@@ -2097,7 +2097,7 @@ area_clear_step_0:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08AF91:
+area_clear_scene_vars_table:
     .byte $01,$5A,$01,$01,$5A,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
 area_clear_step_1:
 ; (not executed in the CDL traces)
@@ -2553,7 +2553,7 @@ area_clear_step_4:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_08B18C,y
+    lda area_clear_for_play_sound_table,y
 ; (not executed in the CDL traces)
     jsr play_sound
 @timer:
@@ -2570,7 +2570,7 @@ area_clear_step_4:
 data_08B17D:
     .byte $00,$FF,$00,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$01,$FF
 ; CDL: not read in the traces
-data_08B18C:
+area_clear_for_play_sound_table:
     .byte $AB,$AC
 area_clear_step_5:
 ; (not executed in the CDL traces)
@@ -3589,7 +3589,7 @@ area_exit_0E_step_5:
     ldy #$00
 @loop:
 ; (not executed in the CDL traces)
-    lda data_08B801,y
+    lda area_exit_0E_ppu_queue_table,y
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
@@ -3647,7 +3647,7 @@ area_exit_0E_step_5:
 ; (not executed in the CDL traces)
     jmp far_load_palettes
 ; CDL: not read in the traces
-data_08B801:
+area_exit_0E_ppu_queue_table:
     .byte $04,$6A,$21,$0C,$01,$04,$8A,$21,$0C,$01,$04,$AA,$21,$0C,$01,$04
     .byte $CA,$21,$0C,$01,$04,$EA,$21,$0C,$01
 area_exit_0E_step_6:
@@ -3795,7 +3795,7 @@ area_exit_0E_step_10:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_08B8ED,y
+    lda area_exit_0E_palette_buffer_table,y
 ; (not executed in the CDL traces)
     sta palette_buffer+2
 ; (not executed in the CDL traces)
@@ -3803,7 +3803,7 @@ area_exit_0E_step_10:
 ; (not executed in the CDL traces)
     sta palette_buffer+13
 ; (not executed in the CDL traces)
-    lda data_08B8F1,y
+    lda area_exit_0E_palette_buffer_table_2,y
 ; (not executed in the CDL traces)
     sta palette_buffer+3
 ; (not executed in the CDL traces)
@@ -3850,10 +3850,10 @@ loc_08B8E4:
 data_08B8E5:
     .byte $00,$01,$00,$00,$00,$FF,$00,$00
 ; CDL: not read in the traces
-data_08B8ED:
+area_exit_0E_palette_buffer_table:
     .byte $32,$12,$12,$22
 ; CDL: not read in the traces
-data_08B8F1:
+area_exit_0E_palette_buffer_table_2:
     .byte $21,$01,$01,$11
 area_exit_0E_step_11:
 ; (not executed in the CDL traces)
@@ -3914,11 +3914,11 @@ area_exit_0E_step_15:
 ; (not executed in the CDL traces)
     ldy scene_vars+$0E
 ; (not executed in the CDL traces)
-    lda data_08B95B,y
+    lda area_exit_0E_scene_vars_table,y
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
-    lda data_08B95F,y
+    lda area_exit_0E_palette_buffer_table_3,y
 ; (not executed in the CDL traces)
     beq @next
 ; (not executed in the CDL traces)
@@ -3942,10 +3942,10 @@ area_exit_0E_step_15:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08B95B:
+area_exit_0E_scene_vars_table:
     .byte $08,$08,$08,$20
 ; CDL: not read in the traces
-data_08B95F:
+area_exit_0E_palette_buffer_table_3:
     .byte $16,$26,$36,$00
 area_exit_0E_step_16:
 ; (not executed in the CDL traces)
@@ -3958,7 +3958,7 @@ area_exit_0E_step_16:
     ldx ppu_queue_end
 @loop:
 ; (not executed in the CDL traces)
-    lda data_08B9AC,y
+    lda area_exit_0E_ppu_queue_table_2,y
 ; (not executed in the CDL traces)
     beq @done
 ; (not executed in the CDL traces)
@@ -4013,7 +4013,7 @@ loc_08B9AB:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08B9AC:
+area_exit_0E_ppu_queue_table_2:
     .byte $01,$31,$21,$7D,$FF,$01,$4D,$21,$42,$43
 ; CDL: not read in the traces
     .byte $44,$7E,$7F,$C0,$FF,$01,$6B,$21,$41,$41,$45,$46,$47,$C1,$C2,$C3
@@ -4032,11 +4032,11 @@ area_exit_0E_step_17:
 ; (not executed in the CDL traces)
     ldy enemy_anim+2
 ; (not executed in the CDL traces)
-    lda data_08BA1A,y
+    lda area_exit_0E_obj_sprite_table,y
 ; (not executed in the CDL traces)
     sta obj_sprite+4
 ; (not executed in the CDL traces)
-    lda data_08BA1E,y
+    lda area_exit_0E_enemy_anim_timer_table,y
 ; (not executed in the CDL traces)
     bmi @set
 ; (not executed in the CDL traces)
@@ -4054,10 +4054,10 @@ area_exit_0E_step_17:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08BA1A:
+area_exit_0E_obj_sprite_table:
     .byte $F1,$F2,$F3,$00
 ; CDL: not read in the traces
-data_08BA1E:
+area_exit_0E_enemy_anim_timer_table:
     .byte $00,$04,$04,$04,$FF
 area_exit_0E_step_13:
 ; (not executed in the CDL traces)
@@ -4875,7 +4875,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     ldx ram_050F
 ; (not executed in the CDL traces)
-    lda data_08BDFB,x
+    lda area_exit_00_obj_x_table,x
 ; (not executed in the CDL traces)
     sta obj_x
 ; (not executed in the CDL traces)
@@ -4893,7 +4893,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
-    lda data_08BDFB,x
+    lda area_exit_00_obj_x_table,x
 ; (not executed in the CDL traces)
     sta obj_x+1
 ; (not executed in the CDL traces)
@@ -4926,7 +4926,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08BDFB:
+area_exit_00_obj_x_table:
     .byte $B0,$D0
 sub_08BDFD:
 ; (not executed in the CDL traces)

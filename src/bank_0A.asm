@@ -259,7 +259,7 @@ draw_sign_blocks:
 loc_0AA158:
 ; (not executed in the CDL traces)
     rts
-; state 4: unhittable, attack box 3, until it lands: hidden, sound $55, the area's screen data changed (map_screens from data_0AA198: the fallen sign), removed
+; state 4: unhittable, attack box 3, until it lands: hidden, sound $55, the area's screen data changed (map_screens from falling_sign_fall_map_screens_table: the fallen sign), removed
 falling_sign_fall:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
@@ -292,11 +292,11 @@ falling_sign_fall:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda data_0AA198
+    lda falling_sign_fall_map_screens_table
 ; (not executed in the CDL traces)
     sta map_screens
 ; (not executed in the CDL traces)
-    lda data_0AA198+1
+    lda falling_sign_fall_map_screens_table+1
 ; (not executed in the CDL traces)
     sta map_screens+1
 ; (not executed in the CDL traces)
@@ -311,7 +311,7 @@ data_0AA190:
 data_0AA194:
     .byte $9A,$8B,$AD,$AE
 ; CDL: not read in the traces
-data_0AA198:
+falling_sign_fall_map_screens_table:
     .byte $19,$A0
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C1_C4_states:
@@ -1446,7 +1446,7 @@ loc_0AA790:
 ; CDL: not read in the traces
 data_0AA791:
     .byte $01,$02,$03,$04,$63
-; state 4: queues the rows, 10 tiles each, six a frame; the scroll and sprite_wave_y set for the step (data_0AAED9 ...); after step $31, state 5
+; state 4: queues the rows, 10 tiles each, six a frame; the scroll and sprite_wave_y set for the step (scroll_seq_draw_rows_ppu_ctrl_copy_table ...); after step $31, state 5
 scroll_seq_draw_rows:
 ; (not executed in the CDL traces)
     jsr scroll_seq_cap_speed
@@ -1550,15 +1550,15 @@ loc_0AA7F4:
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    eor data_0AAED9,y
+    eor scroll_seq_draw_rows_ppu_ctrl_copy_table,y
 ; (not executed in the CDL traces)
     sta ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    lda data_0AAEE1,y
+    lda scroll_seq_draw_rows_scroll_y_table,y
 ; (not executed in the CDL traces)
     sta scroll_y
 ; (not executed in the CDL traces)
-    lda data_0AAEE5,y
+    lda scroll_seq_draw_rows_sprite_wave_y_table,y
 ; (not executed in the CDL traces)
     sta sprite_wave_y
 ; (not executed in the CDL traces)
@@ -2917,7 +2917,7 @@ ball_spawner_spawn:
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
-    lda data_0AAE0C,y
+    lda ball_spawner_spawn_obj_y_table,y
 ; (not executed in the CDL traces)
     sta obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2941,7 +2941,7 @@ loc_0AAE07:
 ball_spawner_places:
     .byte $01,$FF
 ; CDL: not read in the traces
-data_0AAE0C:
+ball_spawner_spawn_obj_y_table:
     .byte $94,$11,$FF,$82,$15,$FF,$A6,$21,$FF,$70,$25,$FF,$94,$29,$FF,$B8
     .byte $51,$00,$A6,$55,$00,$82,$5B,$FF,$70,$5F,$FF,$94,$63,$FF,$B8,$00
 ; the hit check of the stage objects ($C0-$FF): on a hit, enemy_hp down by
@@ -3039,13 +3039,13 @@ scroll_seq_row_ptrs:
 scroll_seq_row_counts:
     .byte $0E,$00,$0D,$00,$0E,$00,$0F
 ; CDL: not read in the traces
-data_0AAED9:
+scroll_seq_draw_rows_ppu_ctrl_copy_table:
     .byte $02,$00,$00,$02,$FF,$FF,$01,$01
 ; CDL: not read in the traces
-data_0AAEE1:
+scroll_seq_draw_rows_scroll_y_table:
     .byte $00,$E8,$00,$08
 ; CDL: not read in the traces
-data_0AAEE5:
+scroll_seq_draw_rows_sprite_wave_y_table:
     .byte $00,$08,$00,$F8
 scroll_seq_tiles_0:
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
@@ -3176,7 +3176,7 @@ type_42_spawner_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
-    lda data_0AB225,y
+    lda type_42_spawner_start_enemy_var_3_table,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -3188,7 +3188,7 @@ type_42_spawner_start:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_0AB225:
+type_42_spawner_start_enemy_var_3_table:
     .byte $00,$30
 type_42_spawner_wait:
 ; (not executed in the CDL traces)
@@ -3314,11 +3314,11 @@ hatch_b_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
-    lda data_0AB2F6,y
+    lda hatch_b_start_for_set_sprite_palette_3_table,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
-    lda data_0AB2FA,y
+    lda hatch_b_start_for_set_object_chr_table,y
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -3378,10 +3378,10 @@ loc_0AB2F5:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0AB2F6:
+hatch_b_start_for_set_sprite_palette_3_table:
     .byte $06,$06,$06,$06
 ; CDL: not read in the traces
-data_0AB2FA:
+hatch_b_start_for_set_object_chr_table:
     .byte $29,$29,$29,$29
 ; state 2: the blocks (draw_gate_blocks) from frame enemy_var_3 down to enemy_var_2; state 3
 hatch_b_open:
@@ -3825,7 +3825,7 @@ tech_door_next_frame:
 ; (not executed in the CDL traces)
     ldy enemy_var_2,x
 ; (not executed in the CDL traces)
-    lda data_0AB52C,y
+    lda tech_door_next_frame_enemy_var_3_table,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -3836,7 +3836,7 @@ loc_0AB52B:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0AB52C:
+tech_door_next_frame_enemy_var_3_table:
     .byte $62,$55,$48,$3B,$2E
 ; state 2: the door's block sets, five frames (tech_door_next_frame); then bit 0 set in every enemy's flags (they come out), $60 frames; state 3
 tech_door_open:
@@ -4827,7 +4827,7 @@ loc_0ABAAA:
     bne loc_0ABAB6
 loc_0ABAB3:
 ; (not executed in the CDL traces)
-    lda data_0ABAEC,y
+    lda arch_spawner_clear_bars_ppu_queue_table,y
 loc_0ABAB6:
     sta ppu_queue+4,x
     inx
@@ -4861,7 +4861,7 @@ set_all_enemy_flags_bit0:
 loc_0ABAEB:
     rts
 ; CDL: not read in the traces
-data_0ABAEC:
+arch_spawner_clear_bars_ppu_queue_table:
     .byte $01,$01,$01,$01,$01,$01,$01,$01
 ; CDL: read by arch_spawner_clear_bars
 data_0ABAF4:
@@ -5498,13 +5498,13 @@ loc_0ABE1A:
 ; (not executed in the CDL traces)
     sta ram_0679,x
 ; (not executed in the CDL traces)
-    lda data_0ABE48,y
+    lda carrier_next_leg_for_set_carrier_velocity_table,y
 ; (not executed in the CDL traces)
     jsr set_carrier_velocity
 ; (not executed in the CDL traces)
     ldy enemy_resume_anim,x
 ; (not executed in the CDL traces)
-    lda data_0ABE48+1,y
+    lda carrier_next_leg_for_set_carrier_velocity_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5534,7 +5534,7 @@ carrier_legs:
 data_0ABE46:
     .byte $FF,$2C
 ; CDL: not read in the traces
-data_0ABE48:
+carrier_next_leg_for_set_carrier_velocity_table:
     .byte $01,$01,$FF,$FF,$FF,$80,$00,$02,$FF,$FF,$FF,$60,$00,$04,$80,$FF
     .byte $80,$9C,$00,$05,$FF,$FF,$FF,$40,$00,$07,$FF,$FF,$FF,$00,$00,$06
     .byte $FF,$FF,$FF,$40,$02,$06,$FF,$FF,$FF,$30,$03,$08,$FF,$FF,$FF,$60
@@ -5574,28 +5574,28 @@ set_carrier_velocity:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0ABED6,y
+    lda set_carrier_velocity_enemy_x_vel_frac_table,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_0ABED6+1,y
+    lda set_carrier_velocity_enemy_x_vel_frac_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
-    lda data_0ABED8,y
+    lda set_carrier_velocity_enemy_resume_type_table,y
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    lda data_0ABED8+1,y
+    lda set_carrier_velocity_enemy_resume_type_table+1,y
 ; (not executed in the CDL traces)
     sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0ABED6:
+set_carrier_velocity_enemy_x_vel_frac_table:
     .byte $00,$00
 ; CDL: not read in the traces
-data_0ABED8:
+set_carrier_velocity_enemy_resume_type_table:
     .byte $00,$00,$00,$04,$20,$00,$80,$FF,$00,$00,$00,$03,$10,$00
 set_carrier_split:
 ; (not executed in the CDL traces)

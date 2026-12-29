@@ -601,32 +601,32 @@ loc_04A3C6:
     sta zp_09
     sta ram_0784
     rts
-; the boss's sprite CHR banks: chr_banks_1000+2 / +3 from pair A of data_04A3D9
+; the boss's sprite CHR banks: chr_banks_1000+2 / +3 from pair A of set_boss_chr_chr_banks_1000_table
 set_boss_chr:
     asl a
     tay
-    lda data_04A3D9,y
+    lda set_boss_chr_chr_banks_1000_table,y
     sta chr_banks_1000+2
-    lda data_04A3D9+1,y
+    lda set_boss_chr_chr_banks_1000_table+1,y
     sta chr_banks_1000+3
     rts
 ; CDL: read by set_boss_chr
-data_04A3D9:
+set_boss_chr_chr_banks_1000_table:
     .byte $56,$55,$57,$58,$5D,$5C,$60,$61,$63,$5C,$64,$66,$6A,$4B,$6E,$6C
     .byte $52,$53,$72,$71,$75,$76,$78,$71,$7A,$79,$7D,$79,$82,$7F,$80,$7F
     .byte $50,$85,$84,$85,$4F,$68,$50,$68,$86,$85,$7D,$68,$7D,$79
-; enemy velocity entry A of data_04A43B / data_04A43D (X negated when facing left)
+; enemy velocity entry A of set_boss_velocity_enemy_x_vel_frac_table / set_boss_velocity_enemy_y_vel_frac_table (X negated when facing left)
 set_boss_velocity:
     asl a
     asl a
     tay
-    lda data_04A43B,y
+    lda set_boss_velocity_enemy_x_vel_frac_table,y
     sta enemy_x_vel_frac,x
-    lda data_04A43B+1,y
+    lda set_boss_velocity_enemy_x_vel_frac_table+1,y
     sta enemy_x_vel,x
-    lda data_04A43D,y
+    lda set_boss_velocity_enemy_y_vel_frac_table,y
     sta enemy_y_vel_frac,x
-    lda data_04A43D+1,y
+    lda set_boss_velocity_enemy_y_vel_frac_table+1,y
     sta enemy_y_vel,x
     lda obj_attr+2,x
     and #$40
@@ -648,10 +648,10 @@ set_boss_velocity:
 @return:
     rts
 ; CDL: not read in the traces
-data_04A43B:
+set_boss_velocity_enemy_x_vel_frac_table:
     .byte $00,$02
 ; CDL: read by set_boss_velocity
-data_04A43D:
+set_boss_velocity_enemy_y_vel_frac_table:
     .byte $00,$00,$C0,$FF,$00,$00,$80,$00,$00,$00,$80,$FE,$00,$00,$00,$03
     .byte $00,$00
 ; the boss's next X and Y (boss_next_x, boss_next_y), then the background check (loc_04A1E2)
@@ -716,7 +716,7 @@ release_face_lock:
     and #$F3
     sta enemy_flags,x
     rts
-; attack box entry A of data_04A4F3 / data_04A4F5: the box, its X offset
+; attack box entry A of set_boss_attack_box_enemy_attack_box_table / data_04A4F5: the box, its X offset
 ; (mirrored with the facing) and Z offset; none ($80) when it would be off
 ; screen
 set_boss_attack_box:
@@ -728,9 +728,9 @@ set_boss_attack_box:
     lda #$00
     sta zp_11
     sta zp_12
-    lda data_04A4F3,y
+    lda set_boss_attack_box_enemy_attack_box_table,y
     sta enemy_attack_box,x
-    lda data_04A4F3+1,y
+    lda set_boss_attack_box_enemy_attack_box_table+1,y
     sta zp_10
     bpl @check_obj_attr
 ; (not executed in the CDL traces)
@@ -783,7 +783,7 @@ loc_04A4ED:
 loc_04A4F2:
     rts
 ; CDL: not read in the traces
-data_04A4F3:
+set_boss_attack_box_enemy_attack_box_table:
     .byte $04,$EC
 ; CDL: read by set_boss_attack_box
 data_04A4F5:
@@ -793,25 +793,25 @@ data_04A4F5:
     .byte $33,$05,$F6,$20,$05,$EC,$24,$05,$F6,$20,$05,$EB,$2A,$05,$F0,$18
     .byte $05,$E3,$16,$05,$EC,$28,$05,$F0,$0B,$05,$F0,$30,$05,$EB,$30,$08
     .byte $00,$28,$04,$E9,$1D,$04,$F2,$1C,$05,$EE,$0A,$05,$F6,$20
-; enemy_resume_anim, _type, _state from entry A of data_04A56F (as set_enemy_resume)
+; enemy_resume_anim, _type, _state from entry A of set_boss_resume_enemy_resume_anim_table (as set_enemy_resume)
 set_boss_resume:
     sta ram_0776
     asl a
     clc
     adc ram_0776
     tay
-    lda data_04A56F,y
+    lda set_boss_resume_enemy_resume_anim_table,y
     sta enemy_resume_anim,x
-    lda data_04A56F+1,y
+    lda set_boss_resume_enemy_resume_anim_table+1,y
     sta enemy_resume_type,x
-    lda data_04A571,y
+    lda set_boss_resume_enemy_resume_state_table,y
     sta enemy_resume_state,x
     rts
 ; CDL: not read in the traces
-data_04A56F:
+set_boss_resume_enemy_resume_anim_table:
     .byte $02,$01
 ; CDL: read by set_boss_resume
-data_04A571:
+set_boss_resume_enemy_resume_state_table:
     .byte $04,$0A,$02,$03,$10,$02,$09,$12,$03,$04,$1A,$04,$02,$25,$05,$06
     .byte $29,$06,$04,$33,$07,$05,$3A,$0A,$03,$41,$0A,$07,$45,$08,$06,$44
     .byte $0A,$0D,$45,$08,$0E,$4F,$09,$07,$4F,$09,$0B,$60,$0C,$05,$6B,$0B

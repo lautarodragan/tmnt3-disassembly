@@ -769,14 +769,14 @@ water_creature_let_go:
     tay
     lda obj_x+2,x
     clc
-    adc data_0DCCF0,y
+    adc water_creature_let_go_obj_x_table,y
     sta obj_x+2,x
     lda enemy_flags_4,x
     ora #$01
     sta enemy_flags_4,x
     jsr sub_0DDC5E
 ; CDL: read by water_creature_let_go
-data_0DCCF0:
+water_creature_let_go_obj_x_table:
     .byte $F0,$10
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_72_states:
@@ -1225,7 +1225,7 @@ loc_0DCF84:
 ; CDL: not read in the traces
 type_73_shake_dx:
     .byte $01,$FF,$FF,$01
-; state 4: every 4 frames spawns an enemy of type $71 (bit 0 of enemy_flags: water_creature_start_hop), six of them (enemy_var_3); moves in two steps (data_0DCFF4 / data_0DCFF6), then removed
+; state 4: every 4 frames spawns an enemy of type $71 (bit 0 of enemy_flags: water_creature_start_hop), six of them (enemy_var_3); moves in two steps (type_73_burst_obj_x_table / type_73_burst_obj_z_table), then removed
 type_73_burst:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -1283,7 +1283,7 @@ loc_0DCFCD:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0DCFF4,y
+    adc type_73_burst_obj_x_table,y
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
@@ -1291,7 +1291,7 @@ loc_0DCFCD:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0DCFF6,y
+    adc type_73_burst_obj_z_table,y
 ; (not executed in the CDL traces)
     sta obj_z+2,x
 ; (not executed in the CDL traces)
@@ -1300,10 +1300,10 @@ loc_0DCFF1:
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
 ; CDL: not read in the traces
-data_0DCFF4:
+type_73_burst_obj_x_table:
     .byte $08,$FC
 ; CDL: not read in the traces
-data_0DCFF6:
+type_73_burst_obj_z_table:
     .byte $00,$06
 ; CDL: not read in the traces
 tbl_enemy_74_states:
@@ -1867,7 +1867,7 @@ steering_flyer_ready:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0DD2F4,y
+    lda steering_flyer_ready_enemy_resume_type_table,y
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
@@ -1886,7 +1886,7 @@ loc_0DD2F3:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0DD2F4:
+steering_flyer_ready_enemy_resume_type_table:
     .byte $02,$06,$0A,$0E
 loc_0DD2F8:
 ; (not executed in the CDL traces)
@@ -3659,8 +3659,8 @@ set_type_70_velocity_facing:
     asl a
     pla
     ror a
-; A: an X velocity (bits 0-6 index data_0DDD8E, bit 7 negates it); Y: a Z
-; velocity and the values of enemy_var_1/2 (data_0DDDA4 / data_0DDDA6, 4 bytes
+; A: an X velocity (bits 0-6 index set_type_70_velocity_enemy_x_vel_frac_table, bit 7 negates it); Y: a Z
+; velocity and the values of enemy_var_1/2 (set_type_70_velocity_enemy_z_vel_frac_table / set_type_70_velocity_enemy_var_1_table, 4 bytes
 ; each)
 set_type_70_velocity:
     sty zp_10
@@ -3668,9 +3668,9 @@ set_type_70_velocity:
     and #$FE
     beq loc_0DDD70
     tay
-    lda data_0DDD8E,y
+    lda set_type_70_velocity_enemy_x_vel_frac_table,y
     sta enemy_x_vel_frac,x
-    lda data_0DDD8E+1,y
+    lda set_type_70_velocity_enemy_x_vel_frac_table+1,y
     sta enemy_x_vel,x
     bcc loc_0DDD70
     lda #$00
@@ -3684,30 +3684,30 @@ loc_0DDD70:
     asl a
     asl a
     tay
-    lda data_0DDDA4,y
+    lda set_type_70_velocity_enemy_z_vel_frac_table,y
     sta enemy_z_vel_frac,x
-    lda data_0DDDA4+1,y
+    lda set_type_70_velocity_enemy_z_vel_frac_table+1,y
     sta enemy_z_vel,x
-    lda data_0DDDA6,y
+    lda set_type_70_velocity_enemy_var_1_table,y
     sta enemy_var_1,x
-    lda data_0DDDA6+1,y
+    lda set_type_70_velocity_enemy_var_1_table+1,y
     sta enemy_var_2,x
     rts
 ; CDL: read by set_type_70_velocity
-data_0DDD8E:
+set_type_70_velocity_enemy_x_vel_frac_table:
     .byte $00,$00,$00,$FE,$00,$FE,$96,$FE,$00,$FF,$00,$01,$80,$FF,$00,$FC
     .byte $00,$FF,$80,$FC,$00,$FD
 ; CDL: read by set_type_70_velocity
-data_0DDDA4:
+set_type_70_velocity_enemy_z_vel_frac_table:
     .byte $80,$03
 ; CDL: read by set_type_70_velocity
-data_0DDDA6:
+set_type_70_velocity_enemy_var_1_table:
     .byte $30,$00,$00,$00,$40,$00,$00,$00,$50,$00,$80,$03,$40,$00,$00,$07
     .byte $40,$00,$00,$04,$40,$00,$40,$04,$3C,$00,$00,$02,$40,$00,$00,$04
     .byte $40,$00,$00,$06,$40,$00,$C0,$FE,$E0,$FF,$40,$01,$20,$00,$C0,$FE
     .byte $D0,$FF,$40,$01,$30,$00,$00,$FE,$40,$00,$80,$FC,$D0,$FF,$00,$00
     .byte $D0,$FF,$00,$06,$40,$00,$40,$02,$40,$00,$40,$03,$40,$00
-; the attack box A of the table at data_0DDE56 (3 bytes: box, X offset by the facing, Z offset); off screen none
+; the attack box A of the table at set_type_70_attack_box_enemy_attack_box_table (3 bytes: box, X offset by the facing, Z offset); off screen none
 set_type_70_attack_box:
     sta zp_10
     asl a
@@ -3718,9 +3718,9 @@ set_type_70_attack_box:
     sta zp_11
     sta zp_12
     sta zp_13
-    lda data_0DDE56,y
+    lda set_type_70_attack_box_enemy_attack_box_table,y
     sta enemy_attack_box,x
-    lda data_0DDE56+1,y
+    lda set_type_70_attack_box_enemy_attack_box_table+1,y
     sta zp_10
     bpl loc_0DDE12
     dec zp_11
@@ -3761,7 +3761,7 @@ loc_0DDE50:
 loc_0DDE55:
     rts
 ; CDL: read by set_type_70_attack_box
-data_0DDE56:
+set_type_70_attack_box_enemy_attack_box_table:
     .byte $02,$00
 ; CDL: read by set_type_70_attack_box
 data_0DDE58:

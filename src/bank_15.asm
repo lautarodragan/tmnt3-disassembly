@@ -2082,15 +2082,15 @@ game_over_step_0:
     ldx #$00
 @loop:
 ; (not executed in the CDL traces)
-    lda data_15DB8B,x
+    lda game_over_obj_sprite_table,x
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
 ; (not executed in the CDL traces)
-    lda data_15DB8D,x
+    lda game_over_obj_x_table,x
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
-    lda data_15DB8F,x
+    lda game_over_obj_y_table,x
 ; (not executed in the CDL traces)
     sta obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2165,13 +2165,13 @@ game_over_step_0:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_15DB8B:
+game_over_obj_sprite_table:
     .byte $77,$7A
 ; CDL: not read in the traces
-data_15DB8D:
+game_over_obj_x_table:
     .byte $A0,$54
 ; CDL: not read in the traces
-data_15DB8F:
+game_over_obj_y_table:
     .byte $7E,$60
 game_over_step_1:
 ; (not executed in the CDL traces)
@@ -2417,19 +2417,19 @@ loc_15DC9D:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_15DD20,y
+    lda game_over_ppu_queue_table,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_15DD20+1,y
+    lda game_over_ppu_queue_table+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
-    lda data_15DD22,y
+    lda game_over_ppu_queue_table_2,y
 ; (not executed in the CDL traces)
     sta ppu_queue+6,x
 ; (not executed in the CDL traces)
-    lda data_15DD22+1,y
+    lda game_over_ppu_queue_table_2+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+7,x
 ; (not executed in the CDL traces)
@@ -2530,10 +2530,10 @@ loc_15DCFC:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15DD20:
+game_over_ppu_queue_table:
     .byte $C8,$21
 ; CDL: not read in the traces
-data_15DD22:
+game_over_ppu_queue_table_2:
     .byte $08,$22,$C8,$21
 game_over_step_6:
 ; (not executed in the CDL traces)
@@ -2549,7 +2549,7 @@ game_over_step_6:
 ; (not executed in the CDL traces)
     ldy area
 ; (not executed in the CDL traces)
-    lda data_15DD52,y
+    lda game_over_area_table,y
 ; (not executed in the CDL traces)
     sta area
 ; (not executed in the CDL traces)
@@ -2579,7 +2579,7 @@ loc_15DD51:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15DD52:
+game_over_area_table:
     .byte $00,$01,$02,$03,$04,$04,$06,$06,$08,$08,$0A,$0B,$0C,$0D,$0D
 ; CDL: not read in the traces
 data_15DD61:

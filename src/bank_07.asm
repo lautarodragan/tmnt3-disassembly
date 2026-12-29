@@ -451,7 +451,7 @@ loc_07C22E:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-; queues the countdown digit of player_state 11 (player_hurt_timer / 16: data_07C275) on the HUD, by zp_94
+; queues the countdown digit of player_state 11 (player_hurt_timer / 16: draw_select_countdown_ppu_queue_table_2) on the HUD, by zp_94
 draw_select_countdown:
 ; (not executed in the CDL traces)
     lda zp_94
@@ -469,11 +469,11 @@ draw_select_countdown:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
-    lda data_07C269,y
+    lda draw_select_countdown_ppu_queue_table,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_07C269+1,y
+    lda draw_select_countdown_ppu_queue_table+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -493,7 +493,7 @@ draw_select_countdown:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_07C275,y
+    lda draw_select_countdown_ppu_queue_table_2,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -514,10 +514,10 @@ loc_07C266:
 ; (not executed in the CDL traces)
     jmp respawn_player
 ; CDL: not read in the traces
-data_07C269:
+draw_select_countdown_ppu_queue_table:
     .byte $6D,$22,$ED,$28,$6D,$2B,$7D,$22,$FD,$28,$7D,$2B
 ; CDL: not read in the traces
-data_07C275:
+draw_select_countdown_ppu_queue_table_2:
     .byte $35,$81,$82,$83,$84,$85,$86,$87,$88,$89
 loc_07C27F:
 ; (not executed in the CDL traces)
@@ -1514,7 +1514,7 @@ loc_07CABC:
     clc
     adc zp_00
     tay
-    lda data_07CB99,y
+    lda place_player_for_area_obj_z_table,y
     sta obj_z,x
     sta player_return_z,x
     sta obj_z+SLOT_SHADOWS,x
@@ -1525,10 +1525,10 @@ loc_07CABC:
     iny
     iny
 @set_position:
-    lda data_07CB9B,y
+    lda place_player_for_area_obj_x_table,y
     sta obj_x,x
     sta obj_x+SLOT_SHADOWS,x
-    lda data_07CB9B+1,y
+    lda place_player_for_area_obj_x_table+1,y
     sta obj_y,x
     sta obj_y+SLOT_SHADOWS,x
 ; standing animation ($80), no action, no attack, the state's counters cleared
@@ -1600,10 +1600,10 @@ loc_07CB3F:
     sta obj_sprite+SLOT_SHADOWS,x
     rts
 ; CDL: read by place_player_for_area
-data_07CB99:
+place_player_for_area_obj_z_table:
     .byte $00,$00
 ; CDL: read by place_player_for_area
-data_07CB9B:
+place_player_for_area_obj_x_table:
     .byte $80,$A0,$60,$B0,$00,$00,$80,$A0,$60,$B0,$00,$00,$48,$78,$2C,$8C
     .byte $20,$00,$80,$A0,$60,$B0,$00,$00,$5C,$6C,$2C,$78,$20,$00,$38,$80
     .byte $20,$90,$20,$80,$48,$98,$28,$A8,$00,$00,$48,$70,$28,$80,$00,$00
@@ -1611,7 +1611,7 @@ data_07CB9B:
     .byte $00,$00,$10,$80,$20,$90,$00,$00,$40,$94,$28,$A8,$00,$00,$80,$A0
     .byte $60,$B0,$00,$00,$28,$BC,$38,$90
 ; CDL: not read in the traces
-data_07CBF3:
+animate_player_splash_obj_sprite_table:
     .byte $00,$00,$47,$47,$46
 ; CDL: not read in the traces
 data_07CBF8:
@@ -2060,7 +2060,7 @@ update_player_control:
     jsr set_player_anim
     lda p1_turtle,x
     tay
-    lda data_07CED3,y
+    lda update_player_control_for_set_player_anim_table,y
     jmp play_sound
 @throw:
     lda #$90
@@ -2068,7 +2068,7 @@ update_player_control:
     lda #$0A
     jmp play_sound
 ; CDL: read by update_player_control
-data_07CED3:
+update_player_control_for_set_player_anim_table:
     .byte $09,$08,$07,$06
 loc_07CED7:
     lda player_input_new,x
@@ -2529,11 +2529,11 @@ enter_special_state:
     sta player_action,x
     lda p1_turtle,x
     tay
-    lda data_07D29E,y
+    lda enter_special_state_player_attack_depth_table,y
     sta player_attack_depth,x
-    lda data_07D296,y
+    lda enter_special_state_player_z_vel_table,y
     sta player_z_vel,x
-    lda data_07D29A,y
+    lda enter_special_state_player_gravity_table,y
     sta player_gravity,x
     lda #$00
     sta player_z_vel_frac,x
@@ -2554,7 +2554,7 @@ enter_special_state:
     tay
     lda data_07D2A2,y
     sta ram_0527,x
-    lda data_07D2A6,y
+    lda enter_special_state_for_play_sound_table,y
     jsr play_sound
     lda zp_A3
     bne @clear_splash
@@ -2567,21 +2567,21 @@ enter_special_state:
     sta obj_flags+26,x
     rts
 ; CDL: read by update_player_control
-data_07D296:
+enter_special_state_player_z_vel_table:
     .byte $02,$00,$00,$00
 ; CDL: read by update_player_control
-data_07D29A:
+enter_special_state_player_gravity_table:
     .byte $40,$00,$80,$00
 ; CDL: read by update_player_control
-data_07D29E:
+enter_special_state_player_attack_depth_table:
     .byte $20,$1C,$1E,$1C
 ; CDL: read by update_player_control
 data_07D2A2:
     .byte $09,$02,$FF,$04
 ; CDL: read by update_player_control
-data_07D2A6:
+enter_special_state_for_play_sound_table:
     .byte $45,$44,$43,$41
-; the jump kick: attack box 2, a push forward (data_07D8F1), player_action bit 1
+; the jump kick: attack box 2, a push forward (start_jump_kick_player_x_vel_frac_table), player_action bit 1
 start_jump_kick:
     lda player_input,x
     and #$03
@@ -2616,9 +2616,9 @@ start_jump_kick:
     beq @push
     ldy #$02
 @push:
-    lda data_07D8F1,y
+    lda start_jump_kick_player_x_vel_frac_table,y
     sta player_x_vel_frac,x
-    lda data_07D8F1+1,y
+    lda start_jump_kick_player_x_vel_frac_table+1,y
     sta player_x_vel,x
     lda #$00
     sta player_y_vel_frac,x
@@ -3495,7 +3495,7 @@ data_07D8A3:
 data_07D8E1:
     .byte $00,$00,$00,$00,$80,$00,$00,$00,$80,$FF,$00,$00,$00,$00,$00,$00
 ; CDL: read by update_player_control
-data_07D8F1:
+start_jump_kick_player_x_vel_frac_table:
     .byte $00,$04,$00,$FC
 ; the special attack of the player's turtle (p1_turtle,x): Leonardo here,
 ; special_raphael, special_michelangelo, special_donatello
@@ -3946,7 +3946,7 @@ special_donatello:
     ldy ram_0503,x
     lda data_07DC81,y
     sta ram_0527,x
-    lda data_07DC86,y
+    lda special_donatello_for_play_sound_table,y
     jsr play_sound
 @count:
     dec player_invuln_timer,x
@@ -3971,7 +3971,7 @@ special_donatello:
 data_07DC81:
     .byte $04,$04,$04,$04,$84
 ; CDL: read by sub_07DB1C
-data_07DC86:
+special_donatello_for_play_sound_table:
     .byte $41,$41,$41,$41,$41
 loc_07DC8B:
     lda player_z_vel_frac,x
@@ -4236,7 +4236,7 @@ clear_player_xy_velocity:
     sta player_y_vel_frac,x
     rts
 ; slot 26 + X: the splash of a jump in the water areas (update_player_control:
-; sound $10, ram_0759 = 4 frames of data_07CBF3 / data_07CBF8), kept in place
+; sound $10, ram_0759 = 4 frames of animate_player_splash_obj_sprite_table / data_07CBF8), kept in place
 ; while the screen scrolls
 animate_player_splash:
     lda ram_0759,x
@@ -4260,7 +4260,7 @@ animate_player_splash:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_07CBF3,y
+    lda animate_player_splash_obj_sprite_table,y
 ; (not executed in the CDL traces)
     sta obj_sprite+26,x
 ; (not executed in the CDL traces)
