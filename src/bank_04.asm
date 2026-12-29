@@ -5955,7 +5955,7 @@ loc_04BC40:
 ; boss 9: Shredder (the ending's cast roll; book: Enemies)
 tbl_boss_09_states:
     .addr shredder_start
-    .addr shredder_build_machine
+    .addr shredder_draw_blocks
     .addr shredder_fade_bg
     .addr shredder_intro_wait
     .addr shredder_fade_in
@@ -5975,7 +5975,8 @@ tbl_boss_09_states:
     .addr shredder_fall
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-; every 16 frames redraws four map blocks of the background from shredder_anim_blocks, one per frame (the machine behind Shredder moving)
+; every 16 frames redraws four map blocks of the background from shredder_anim_blocks, one per frame (a part of the background that moves; the screenshot in the book shows a
+; large doorway behind Shredder)
 shredder_animate_blocks:
 ; (not executed in the CDL traces)
     dec ram_07A3
@@ -6094,8 +6095,8 @@ shredder_start:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-; state 1: draws map blocks (shredder_machine_blocks), six per row, four rows, one row every 8 frames; state 2
-shredder_build_machine:
+; state 1: draws map blocks (shredder_intro_blocks), six per row, four rows, one row every 8 frames; state 2
+shredder_draw_blocks:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6142,7 +6143,7 @@ shredder_build_machine:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda shredder_machine_blocks,y
+    lda shredder_intro_blocks,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
@@ -6152,7 +6153,7 @@ shredder_build_machine:
 ; (not executed in the CDL traces)
     dec ram_07A0
 ; (not executed in the CDL traces)
-    bpl shredder_build_machine
+    bpl shredder_draw_blocks
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -6180,7 +6181,7 @@ loc_04BD4D:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-shredder_machine_blocks:
+shredder_intro_blocks:
     .byte $44,$45,$25,$26,$27,$28,$40,$41,$00,$00,$33,$37,$03,$10,$3A,$3B
     .byte $3E,$3F,$03,$10,$38,$39,$3C,$3D,$03,$10,$31,$32,$35,$36
 ; state 2: background palette 3 through shredder_bg_fade, one step every 16 frames; state 3
