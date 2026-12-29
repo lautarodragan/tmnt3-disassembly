@@ -3290,11 +3290,11 @@ ptrs_vram_screens:
     .addr vram_screen_00
     .addr vram_screen_01
     .addr vram_screen_02
-    .addr $B284   ; screen 3, bank $0E
+    .addr vram_screen_03
     .addr vram_screen_04
     .addr vram_screen_05
-    .addr $B0B7   ; screen 6, bank $0E
-    .addr $B43A   ; screen 7, bank $0E
+    .addr vram_screen_06
+    .addr vram_screen_07
     .addr vram_screen_08
     .addr vram_screen_09
     .addr vram_screen_10
@@ -3312,11 +3312,11 @@ ptrs_vram_screens:
     .addr vram_screen_22
     .addr vram_screen_23
     .addr vram_screen_24
-    .addr $B5C7   ; screen 25, bank $0E
+    .addr vram_screen_25
     .addr vram_screen_26
-    .addr $B387   ; screen 27, bank $0E
+    .addr vram_screen_27
     .addr vram_screen_28
-    .addr $B1EA   ; screen 29, bank $0E
+    .addr vram_screen_29
 ; CDL: read by draw_vram_screen
 ; bank pair of each compressed screen (draw_vram_screen)
 vram_screen_banks:
