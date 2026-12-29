@@ -1068,9 +1068,21 @@ loc_04A6C9:
 ; CDL: not read in the traces
 ; boss 1: Rocksteady (the ending's cast roll; book: Enemies)
 tbl_boss_01_states:
-    .byte $1F,$A7,$2A,$A7,$6A,$A7,$80,$A7,$9E,$A7,$58,$A8,$72,$A8,$C9,$A8
-    .byte $F6,$A8,$09,$A9,$52,$A9,$E4,$A6,$06,$A7
-sub_04A6E4:
+    .addr rocksteady_start
+    .addr rocksteady_jump_in
+    .addr rocksteady_land
+    .addr rocksteady_ready
+    .addr rocksteady_main
+    .addr rocksteady_punch
+    .addr rocksteady_shoot
+    .addr rocksteady_charge
+    .addr boss_state_hurt
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
+    .addr rocksteady_intro
+    .addr rocksteady_intro_end
+; state 11: after enemy_timer, spawns an enemy of type $95 next to it (spawn_enemy_from_enemy), sound $74; state 12
+rocksteady_intro:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1099,7 +1111,8 @@ sub_04A6E4:
     lda #$74
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04A706:
+; state 12: after enemy_timer, sounds $75 and $99, state 1
+rocksteady_intro_end:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1120,7 +1133,8 @@ sub_04A706:
     lda #$99
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04A71F:
+; state 0 (enemy_state indexes tbl_boss_01_states from 0): to state 11, the intro
+rocksteady_start:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -1132,7 +1146,8 @@ sub_04A71F:
 loc_04A729:
 ; (not executed in the CDL traces)
     rts
-sub_04A72A:
+; state 1: jumps in (set_enemy_jump, enemy_leave_ground), dust (aux type $13), animation 1; state 2
+rocksteady_jump_in:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1185,7 +1200,8 @@ sub_04A72A:
     lda #$00
 ; (not executed in the CDL traces)
     jmp set_boss_resume
-sub_04A76A:
+; state 2: moves (move_enemy_z, move_boss) until it lands; sound $76, state 3
+rocksteady_land:
 ; (not executed in the CDL traces)
     jsr far_move_enemy_z
 ; (not executed in the CDL traces)
@@ -1203,7 +1219,8 @@ loc_04A775:
     lda #$76
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04A780:
+; state 3: then the body box, the walking animation; state 4
+rocksteady_ready:
 ; (not executed in the CDL traces)
     jsr sub_05D1DE
 ; (not executed in the CDL traces)
@@ -1229,7 +1246,11 @@ sub_04A780:
 loc_04A79D:
 ; (not executed in the CDL traces)
     rts
-sub_04A79E:
+; state 4: walks at its target (faster below $20 health); close to the player
+; it punches (state 5), at a distance or at a jumping player it fires (state
+; 6, with ammunition in enemy_var_3), from time to time it charges (state 7);
+; a hit sends it to state 8 (check_boss_hit)
+rocksteady_main:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -1248,7 +1269,7 @@ sub_04A79E:
 ; (not executed in the CDL traces)
     jsr set_enemy_speed_class
 ; (not executed in the CDL traces)
-    jsr sub_04A962
+    jsr check_boss_hit
 ; (not executed in the CDL traces)
     bcs loc_04A79D
 ; (not executed in the CDL traces)
@@ -1391,9 +1412,10 @@ loc_04A824:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp face_boss_velocity
-sub_04A858:
+; state 5: the punch (attack box 0, hit kind 6, 8 damage) until the animation ends
+rocksteady_punch:
 ; (not executed in the CDL traces)
-    jsr sub_04A962
+    jsr check_boss_hit
 ; (not executed in the CDL traces)
     bcs loc_04A8C8
 ; (not executed in the CDL traces)
@@ -1412,9 +1434,10 @@ sub_04A858:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04A872:
+; state 6: fires at animation frame 2: aux type $11 (or $12 for the last shot), enemy_var_3 shots
+rocksteady_shoot:
 ; (not executed in the CDL traces)
-    jsr sub_04A962
+    jsr check_boss_hit
 ; (not executed in the CDL traces)
     bcs loc_04A8C8
 ; (not executed in the CDL traces)
@@ -1492,9 +1515,10 @@ sub_04A872:
 loc_04A8C8:
 ; (not executed in the CDL traces)
     rts
-sub_04A8C9:
+; state 7: charges across the screen with attack box 1 until an edge or the timer
+rocksteady_charge:
 ; (not executed in the CDL traces)
-    jsr sub_04A962
+    jsr check_boss_hit
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1625,7 +1649,10 @@ boss_state_defeated:
     jsr award_boss_points
 ; (not executed in the CDL traces)
     jmp remove_boss
-sub_04A962:
+; the boss took a hit (sub_05D26A): sound $61, a short blink (enemy_delay) and
+; invulnerability; a strong one puts it in state 8 (hurt, animation 7; carry
+; set), else a flinch (sub_05D166). Carry clear: no hit
+check_boss_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
