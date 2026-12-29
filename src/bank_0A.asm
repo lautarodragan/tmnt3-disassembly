@@ -4028,7 +4028,7 @@ tbl_enemy_E0_states:
     .addr sub_0AB72C
     .addr sub_0AB77F
     .addr sub_0AB7DB
-    .addr sub_0AB801
+    .addr spawn_enemy_pair
 sub_0AB711:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -4243,7 +4243,10 @@ sub_0AB7DB:
     bcs loc_0AB7DA
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
-sub_0AB801:
+; state 5 of stage object type $E0: spawns the next enemy of pair enemy_var_2
+; (ptrs_enemy_pairs, entry enemy_var_3, counting down), flags_3 = 3; after the
+; last, sub_0BCF29
+spawn_enemy_pair:
 ; (not executed in the CDL traces)
     lda enemy_var_2,x
 ; (not executed in the CDL traces)
@@ -4251,11 +4254,11 @@ sub_0AB801:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0AB843,y
+    lda ptrs_enemy_pairs,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_0AB843+1,y
+    lda ptrs_enemy_pairs+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -4311,20 +4314,58 @@ sub_0AB801:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-data_0AB843:
-    .byte $63,$B8,$6B,$B8,$73,$B8,$7B,$B8,$83,$B8,$8B,$B8,$93,$B8,$9B,$B8
-    .byte $A3,$B8,$AB,$B8,$B3,$B8,$BB,$B8,$C3,$B8,$CB,$B8,$D3,$B8,$DB,$B8
-    .byte $7F,$20,$00,$05,$81,$20,$00,$05,$7F,$30,$00,$08,$81,$30,$00,$08
-    .byte $7F,$20,$00,$09,$81,$40,$00,$09,$7F,$50,$00,$0F,$81,$60,$00,$0F
-    .byte $7F,$30,$00,$16,$81,$30,$00,$16,$7F,$40,$00,$22,$81,$20,$00,$22
-    .byte $7F,$20,$00,$21,$81,$20,$00,$21,$7F,$40,$00,$0E,$81,$40,$00,$0E
-    .byte $7F,$40,$00,$22,$81,$20,$00,$22,$7F,$40,$00,$22,$81,$20,$00,$22
-    .byte $7F,$40,$00,$50,$81,$20,$00,$50,$7F,$40,$00,$52,$81,$20,$00,$52
-    .byte $7F,$40,$00,$53,$81,$20,$00,$53,$7F,$40,$00,$54,$81,$20,$00,$54
+; per pair number (enemy_var_2, spawn_enemy_pair): two enemies, 4 bytes each: X
+; offset ($7F / $81: at both sides of the screen), Y offset, Z offset, type
+ptrs_enemy_pairs:
+    .addr enemy_pair_00
+    .addr enemy_pair_01
+    .addr enemy_pair_02
+    .addr enemy_pair_03
+    .addr enemy_pair_04
+    .addr enemy_pair_05
+    .addr enemy_pair_06
+    .addr enemy_pair_07
+    .addr enemy_pair_08
+    .addr enemy_pair_09
+    .addr enemy_pair_0A
+    .addr enemy_pair_0B
+    .addr enemy_pair_0C
+    .addr enemy_pair_0D
+    .addr enemy_pair_0E
+    .addr enemy_pair_0F
+enemy_pair_00:
+    .byte $7F,$20,$00,$05,$81,$20,$00,$05
+enemy_pair_01:
+    .byte $7F,$30,$00,$08,$81,$30,$00,$08
+enemy_pair_02:
+    .byte $7F,$20,$00,$09,$81,$40,$00,$09
+enemy_pair_03:
+    .byte $7F,$50,$00,$0F,$81,$60,$00,$0F
+enemy_pair_04:
+    .byte $7F,$30,$00,$16,$81,$30,$00,$16
+enemy_pair_05:
+    .byte $7F,$40,$00,$22,$81,$20,$00,$22
+enemy_pair_06:
+    .byte $7F,$20,$00,$21,$81,$20,$00,$21
+enemy_pair_07:
+    .byte $7F,$40,$00,$0E,$81,$40,$00,$0E
+enemy_pair_08:
+    .byte $7F,$40,$00,$22,$81,$20,$00,$22
+enemy_pair_09:
+    .byte $7F,$40,$00,$22,$81,$20,$00,$22
+enemy_pair_0A:
+    .byte $7F,$40,$00,$50,$81,$20,$00,$50
+enemy_pair_0B:
+    .byte $7F,$40,$00,$52,$81,$20,$00,$52
+enemy_pair_0C:
+    .byte $7F,$40,$00,$53,$81,$20,$00,$53
+enemy_pair_0D:
+    .byte $7F,$40,$00,$54,$81,$20,$00,$54
+enemy_pair_0E:
     .byte $7F,$40
-; CDL: not read in the traces
-sub_0AB8D5:
-    .byte $00,$51,$81,$20,$00,$51,$7F,$40,$00,$55,$81,$20,$00,$55
+    .byte $00,$51,$81,$20,$00,$51
+enemy_pair_0F:
+    .byte $7F,$40,$00,$55,$81,$20,$00,$55
 ; CDL: not read in the traces
 tbl_enemy_DD_states:
     .addr sub_0AB8E7
