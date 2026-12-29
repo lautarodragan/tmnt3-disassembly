@@ -413,7 +413,7 @@ tbl_boss_12_states:
     .addr sub_05C6AC
     .addr sub_05C126
     .addr sub_05C6C4
-    .addr sub_04A952
+    .addr boss_state_defeated
 sub_05C1EC:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2689,7 +2689,7 @@ loc_05CCCB:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
-    jsr sub_04A67F
+    jsr slow_boss_near_point
 ; (not executed in the CDL traces)
     jmp move_boss
 loc_05CCE2:
@@ -3564,7 +3564,7 @@ loc_05D0DA:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
-    jsr sub_04A67F
+    jsr slow_boss_near_point
 ; (not executed in the CDL traces)
     jsr sub_05CF56
 ; (not executed in the CDL traces)
@@ -4033,9 +4033,9 @@ tbl_boss_05_states:
     .addr sub_05D5B5
     .addr sub_05D5D7
     .addr sub_05D618
-    .addr sub_04A8F6
-    .addr sub_04A909
-    .addr sub_04A952
+    .addr boss_state_hurt
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
 sub_05D32B:
 ; (not executed in the CDL traces)
     lda #$20
@@ -5629,7 +5629,7 @@ sub_05DA52:
 ; (unreferenced: found by the scan after a routine end)
 sub_05DA62:
 ; (not executed in the CDL traces)
-    jsr sub_04A8F6
+    jsr boss_state_hurt
 ; (not executed in the CDL traces)
     lda enemy_state,x
 ; (not executed in the CDL traces)

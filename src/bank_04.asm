@@ -918,7 +918,8 @@ loc_04A61B:
 boss_points:
     .byte $01,$20,$01,$50,$01,$00,$02,$00,$02,$50,$01,$20,$03,$00,$03,$50
     .byte $05,$00,$04,$50,$07,$00,$10,$00
-sub_04A634:
+; carry set when the target player is above its shadow (in the air), unless bits 7 and 0-2 of enemy_timer2 are clear
+is_target_in_air:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -938,7 +939,8 @@ sub_04A634:
 @return:
 ; (not executed in the CDL traces)
     rts
-loc_04A648:
+; turns the boss toward its X velocity (bit 6 of obj_attr)
+face_boss_velocity:
 ; (not executed in the CDL traces)
     lda enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -990,7 +992,8 @@ sub_04A65E:
 ; CDL: not read in the traces
 data_04A676:
     .byte $02,$02,$02,$02,$02,$01,$01,$01,$01
-sub_04A67F:
+; within $30 pixels of the point zp_18 / zp_19 the X and Y velocities drop to 0.5
+slow_boss_near_point:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -1265,7 +1268,7 @@ loc_04A7AE:
 ; (not executed in the CDL traces)
     bcs loc_04A7E1
 ; (not executed in the CDL traces)
-    jsr sub_04A634
+    jsr is_target_in_air
 ; (not executed in the CDL traces)
     lda #$83
 ; (not executed in the CDL traces)
@@ -1389,7 +1392,7 @@ loc_04A824:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    jmp loc_04A648
+    jmp face_boss_velocity
 sub_04A858:
 ; (not executed in the CDL traces)
     jsr sub_04A962
@@ -1529,7 +1532,10 @@ loc_04A8E8:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
-sub_04A8F6:
+; a boss state used by several bosses (third-last in their tables): 16 frames
+; unhittable; when the animation ends, back to enemy_resume_type/_state
+; (sub_1E9AB1)
+boss_state_hurt:
     lda #$10
     sta enemy_invuln_timer,x
     jsr sub_1E9AA2
@@ -1538,7 +1544,10 @@ loc_04A900:
     jsr clear_enemy_hit
     jsr release_face_lock
     jmp sub_1E9AB1
-sub_04A909:
+; a boss state used by several bosses (second-last): moving with its
+; velocity, turned back at X $10 / $F0 (boss 11: also by bit 1 of
+; obj_flags), until sub_1E9A35 reports the landing: next state
+boss_state_thrown_back:
 ; (not executed in the CDL traces)
     lda boss_number
 ; (not executed in the CDL traces)
@@ -1603,7 +1612,9 @@ loc_04A949:
     inc enemy_state,x
 loc_04A951:
     rts
-sub_04A952:
+; the last state of the bosses' tables: when its animation ends, the area is
+; cleared (play_state + 1, update_area_clear), award_boss_points, remove_boss
+boss_state_defeated:
 ; (not executed in the CDL traces)
     jsr sub_04A65E
 ; (not executed in the CDL traces)
@@ -1700,9 +1711,9 @@ tbl_boss_02_states:
     .addr sub_04AC3C
     .addr sub_04AC8F
     .addr sub_04AD07
-    .addr sub_04A8F6
-    .addr sub_04A909
-    .addr sub_04A952
+    .addr boss_state_hurt
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
 sub_04A9C5:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2078,7 +2089,7 @@ loc_04AB6B:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    jmp loc_04A648
+    jmp face_boss_velocity
 loc_04AB77:
 ; (not executed in the CDL traces)
     rts
@@ -2744,7 +2755,7 @@ tbl_boss_03_states:
     .addr sub_04B126
     .addr sub_04B142
     .addr sub_04B153
-    .addr sub_04A909
+    .addr boss_state_thrown_back
     .addr sub_04B15E
 sub_04AE64:
 ; (not executed in the CDL traces)
@@ -3532,8 +3543,8 @@ tbl_boss_04_states:
     .addr sub_04B2B0
     .addr sub_04B2E3
     .addr sub_04B32D
-    .addr sub_04A909
-    .addr sub_04A952
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
 sub_04B1EF:
 ; (not executed in the CDL traces)
     inc enemy_state,x
