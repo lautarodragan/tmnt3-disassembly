@@ -78,3 +78,41 @@ book-check:
 
 book: book-check
 	$(MDBOOK) build book
+
+# --- Emulator harness (tools/emu/, tests/, cores/; docs/cdl-format.md) ---
+# The core is a libretro build of Mesen (pinned commit) with the CDL /
+# timing / watch patch. The emulator targets run the original ROM
+# (tools/emu/rom.py: $TMNT3_ROM, build/tmnt3.nes or rom/tmnt3.nes).
+CORE   := build/cores/mesen_libretro.so
+
+.PHONY: cores emu-test goldens trace trace-quick lag
+
+# The libretro core (Mesen, pinned commit + cores/patches/mesen-cdl.patch).
+cores: $(CORE)
+$(CORE): cores/build.sh $(wildcard cores/patches/*.patch)
+	cores/build.sh mesen
+
+# emu-test: the pytest suite (golden screenshots of the title and stage
+# starts, CDL and harness checks). ROM: $$TMNT3_ROM, build/tmnt3.nes or
+# rom/tmnt3.nes (see tools/emu/rom.py).
+#   make emu-test [ROM=other.nes] [TESTS="tests/test_screens.py ..."]
+TESTS ?= tests
+emu-test: cores
+	$(PYTHON) -m pytest $(TESTS) $(if $(ROM),--rom "$(abspath $(ROM))")
+
+# goldens: rewrite tests/goldens/ (only after changing the tests or the core).
+goldens: cores
+	$(PYTHON) -m pytest tests/test_screens.py --update-goldens
+
+# trace: run every tracer scenario with the CDL on and merge into cdl/tmnt3.cdl.
+#   make trace [TRACE="attract play_stage2_2p"]
+trace: cores
+	$(PYTHON) -m tools.trace $(TRACE)
+
+trace-quick: cores
+	$(PYTHON) -m tools.trace --quick $(TRACE)
+
+# lag: per stage and mode (1P/2P), the share of lagged frames and the worst
+# stretches, with screenshots (out/lag/), summary in docs/lag-report.md.
+lag: cores
+	$(PYTHON) -m tools.lag $(LAG)

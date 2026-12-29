@@ -1,0 +1,1016 @@
+diff --git a/.tmnt3-stamp b/.tmnt3-stamp
+new file mode 100644
+index 0000000..f5d4536
+--- /dev/null
++++ b/.tmnt3-stamp
+@@ -0,0 +1 @@
++5a21ff2f0e5ee332ec1e83f43b6a89b0aaf594a6-db07fcfce64cb09e95b4c61bff39d94c457eeddb
+diff --git a/Core/BaseMapper.h b/Core/BaseMapper.h
+index 96b488c..9704a41 100644
+--- a/Core/BaseMapper.h
++++ b/Core/BaseMapper.h
+@@ -13,6 +13,7 @@ class BaseControlDevice;
+ 
+ class BaseMapper : public IMemoryHandler, public Snapshotable, public IBattery
+ {
++	friend struct NesCdlAccess;
+ private:
+ 	MirroringType _mirroringType;
+ 
+diff --git a/Core/CPU.cpp b/Core/CPU.cpp
+index da52796..bd2dfc1 100644
+--- a/Core/CPU.cpp
++++ b/Core/CPU.cpp
+@@ -8,6 +8,7 @@
+ #include "MemoryManager.h"
+ #include "ControlManager.h"
+ #include "Console.h"
++#include "NesCdl.h"
+ 
+ CPU::CPU(shared_ptr<Console> console)
+ {
+@@ -156,6 +157,24 @@ void CPU::Reset(bool softReset, NesModel model)
+ 
+ void CPU::Exec()
+ {
++#ifndef DUMMYCPU
++	if(g_nescdl_active) {
++		uint16_t pc = _state.PC;
++		uint8_t sp = _state.SP;
++		uint64_t c0 = _cycleCount;
++		NesCdl::ExecBegin(pc, sp);
++		uint8_t opCode = GetOPCode();
++		NesCdl::SetOpcode(opCode);
++		_instAddrMode = _addrMode[opCode];
++		_operand = FetchOperand();
++		(this->*_opTable[opCode])();
++		NesCdl::ExecEnd(pc, opCode, _operand, _state.PC, _state.SP, (uint32_t)(_cycleCount - c0), _cycleCount);
++		if(_prevRunIrq || _prevNeedNmi) {
++			IRQ();
++		}
++		return;
++	}
++#endif
+ 	uint8_t opCode = GetOPCode();
+ 	_instAddrMode = _addrMode[opCode];
+ 	_operand = FetchOperand();
+@@ -168,6 +187,11 @@ void CPU::Exec()
+ 
+ void CPU::IRQ() 
+ {
++#ifndef DUMMYCPU
++	uint16_t cdlPc = PC();
++	bool cdlNmi = _needNmi;
++	if(g_nescdl_active) NesCdl::InterruptBegin();
++#endif
+ 	DummyRead();  //fetch opcode (and discard it - $00 (BRK) is forced into the opcode register instead)
+ 	DummyRead();  //read next instruction byte (actually the same as above, since PC increment is suppressed. Also discarded.)
+ 	Push((uint16_t)(PC()));
+@@ -184,6 +208,9 @@ void CPU::IRQ()
+ 
+ 		SetPC(MemoryReadWord(CPU::IRQVector));
+ 	}
++#ifndef DUMMYCPU
++	if(g_nescdl_active) NesCdl::Interrupt(cdlNmi, cdlPc, PC(), _cycleCount);
++#endif
+ }
+ 
+ void CPU::BRK() {
+@@ -218,6 +245,7 @@ void CPU::MemoryWrite(uint16_t addr, uint8_t value, MemoryOperationType operatio
+ 	}
+ #else
+ 	_cpuWrite = true;
++	if(g_nescdl_active) NesCdl::Write(addr, value, operationType == MemoryOperationType::DummyWrite);
+ 	StartCpuCycle(false);
+ 	_memoryManager->Write(addr, value, operationType);
+ 	EndCpuCycle(false);
+@@ -241,6 +269,8 @@ uint8_t CPU::MemoryRead(uint16_t addr, MemoryOperationType operationType) {
+ 	StartCpuCycle(true);
+ 	uint8_t value = _memoryManager->Read(addr, operationType);
+ 	EndCpuCycle(true);
++	if(g_nescdl_active) NesCdl::Read(addr, (int)operationType,
++		_instAddrMode == AddrMode::IndX || _instAddrMode == AddrMode::IndY || _instAddrMode == AddrMode::IndYW);
+ 	return value;
+ #endif
+ }
+@@ -358,6 +388,7 @@ void CPU::ProcessPendingDma(uint16_t readAddress)
+ 			if(_dmcDmaRunning && !_needHalt && !_needDummyRead) {
+ 				//DMC DMA is ready to read a byte (both halt and dummy read cycles were performed before this)
+ 				processCycle();
++				if(g_nescdl_active) NesCdl::DmaRead(_console->GetApu()->GetDmcReadAddress(), true);
+ 				readValue = ProcessDmaRead(_console->GetApu()->GetDmcReadAddress(), prevReadAddress, enableInternalRegReads, isNesBehavior);
+ 				EndCpuCycle(true); 
+ 				_console->GetApu()->SetDmcReadBuffer(readValue);
+@@ -365,6 +396,7 @@ void CPU::ProcessPendingDma(uint16_t readAddress)
+ 			} else if(_spriteDmaTransfer) {
+ 				//DMC DMA is not running, or not ready, run sprite DMA
+ 				processCycle();
++				if(g_nescdl_active) NesCdl::DmaRead(_spriteDmaOffset * 0x100 + spriteReadAddr, false);
+ 				readValue = ProcessDmaRead(_spriteDmaOffset * 0x100 + spriteReadAddr, prevReadAddress, enableInternalRegReads, isNesBehavior);
+ 				EndCpuCycle(true);
+ 				spriteReadAddr++;
+diff --git a/Core/CPU.h b/Core/CPU.h
+index c62c12b..d67fa7b 100644
+--- a/Core/CPU.h
++++ b/Core/CPU.h
+@@ -17,6 +17,7 @@ class DummyCpu;
+ 
+ class CPU : public Snapshotable
+ {
++	friend struct NesCdlAccess;
+ #ifndef DUMMYCPU
+ 	friend DummyCpu;
+ #endif
+diff --git a/Core/NesCdl.cpp b/Core/NesCdl.cpp
+new file mode 100644
+index 0000000..2983c0a
+--- /dev/null
++++ b/Core/NesCdl.cpp
+@@ -0,0 +1,410 @@
++/*****************************************************************************
++   NES Code/Data Logger, frame timing and write watch. See NesCdl.h.
++
++   Locations ("loc", 32 bits) name where an instruction or a target lives:
++     bit 24 clear: PRG ROM offset (bits 0-23); bits 25-26: the 8 KB CPU
++                   window it was seen through (0 $8000, 1 $A000, 2 $C000,
++                   3 $E000), so CPU address = $8000 + window * $2000 +
++                   (offset & $1FFF)
++     bit 24 set:   CPU address (bits 0-15) of code outside PRG ROM (internal
++                   RAM, PRG RAM at $6000-$7FFF, ...)
++     0xFFFFFFFF:   none
++*****************************************************************************/
++#include "stdafx.h"
++#include "NesCdl.h"
++#include "BaseMapper.h"
++
++#include <string.h>
++#include <unordered_map>
++#include <vector>
++
++bool g_nescdl_active = false;
++
++namespace NesCdl {
++
++static const uint32_t NONE = 0xffffffff;
++static const uint32_t CPU_LOC = 0x01000000;
++
++/* exported to nescdl_api.inc */
++BaseMapper *mapper = nullptr;
++bool cdl_on = false, timing_on = false, watch_on = false;
++uint32_t prg_size = 0, chr_size = 0;
++uint8_t *prg_a = nullptr, *prg_b = nullptr, *chr_p = nullptr;
++uint8_t ram_p[0x800], wram_p[0x2000];
++uint32_t *readers = nullptr;
++uint64_t stats[4];               /* instructions from ROM, internal RAM, PRG RAM, other */
++
++struct FlowKey {
++	uint32_t kind, src, dst, ptr;
++	bool operator==(const FlowKey &o) const { return kind == o.kind && src == o.src && dst == o.dst && ptr == o.ptr; }
++};
++struct FlowHash {
++	size_t operator()(const FlowKey &k) const {
++		uint64_t h = k.kind * 0x9E3779B97F4A7C15ull;
++		h ^= (uint64_t)k.src * 0xC2B2AE3D27D4EB4Full + (h << 6);
++		h ^= (uint64_t)k.dst * 0x165667B19E3779F9ull + (h >> 3);
++		h ^= (uint64_t)k.ptr * 0x27D4EB2F165667C5ull;
++		return (size_t)h;
++	}
++};
++std::unordered_map<FlowKey, uint64_t, FlowHash> flows;
++std::unordered_map<uint64_t, uint64_t> xdata;        /* reader loc << 32 | data bank */
++std::unordered_map<uint32_t, uint64_t> contexts;     /* 4 bank bytes ($8000..$E000) */
++
++std::vector<WatchRec> watch_log;
++uint8_t watch_map[0x10000];
++static const size_t WATCH_MAX = 1 << 21;
++
++std::vector<FrameRec> frames;
++static const size_t FRAMES_MAX = 1 << 21;
++uint16_t idle_lo[4], idle_hi[4];
++int idle_n = 0;
++uint32_t frame_no = 0;
++
++/* state of the current instruction */
++static uint16_t cur_pc;
++static uint32_t cur_loc = NONE;
++static int cur_bank = -1;
++static uint8_t cur_op;
++static uint8_t cur_sp;
++static bool in_interrupt = false;    /* between IRQ() start and the handler's first instruction */
++static uint32_t ctx_key = 0;
++static bool ctx_dirty = true;
++static uint32_t shadow[256];
++
++/* timing state */
++static uint64_t frame_start = 0;
++static FrameRec cur_frame;
++static bool prev_idle = false;
++
++void ResetFrameRec()
++{
++	memset(&cur_frame, 0, sizeof(cur_frame));
++	cur_frame.nmi_pc = NONE;
++	cur_frame.nmi_cycle = NONE;
++	cur_frame.idle_entry = NONE;
++}
++
++void MarkDirty() { ctx_dirty = true; }
++
++void SetMapper(BaseMapper *m)
++{
++	mapper = m;
++	ctx_dirty = true;
++}
++
++static inline int32_t rom_off(uint16_t addr)
++{
++	if(addr < 0x8000 || !mapper) {
++		return -1;
++	}
++	int32_t off = mapper->ToAbsoluteAddress(addr);
++	return off;   /* -1 unless PRG ROM */
++}
++
++static inline uint32_t loc_of(uint16_t addr)
++{
++	int32_t off = rom_off(addr);
++	return off >= 0 ? ((uint32_t)off | ((uint32_t)((addr >> 13) & 3) << 25)) : (CPU_LOC | addr);
++}
++
++static inline int bank_of(uint32_t loc)
++{
++	return (loc & CPU_LOC) ? -1 : (int)((loc & 0xffffff) >> 13);
++}
++
++static inline uint8_t *ram_flag(uint16_t addr)
++{
++	if(addr < 0x2000) return &ram_p[addr & 0x7ff];
++	if(addr >= 0x6000 && addr < 0x8000) return &wram_p[addr - 0x6000];
++	return nullptr;
++}
++
++static void mark_a(uint16_t addr, uint8_t flags, uint8_t bflags = 0)
++{
++	int32_t off = rom_off(addr);
++	if(off >= 0) {
++		prg_a[off] |= flags;
++		prg_b[off] |= bflags | (uint8_t)(1 << ((addr >> 13) & 3));
++	} else if(uint8_t *p = ram_flag(addr)) {
++		*p |= flags;
++	}
++}
++
++static void update_context()
++{
++	uint32_t k = 0;
++	for(int w = 0; w < 4; w++) {
++		int32_t off = rom_off(0x8000 + w * 0x2000);
++		uint32_t bank = off >= 0 ? (uint32_t)(off >> 13) & 0xff : 0xff;
++		k |= bank << (8 * w);
++	}
++	ctx_key = k;
++	ctx_dirty = false;
++}
++
++static void add_flow(uint32_t kind, uint32_t src, uint32_t dst, uint32_t ptr)
++{
++	flows[FlowKey{kind, src, dst, ptr}]++;
++}
++
++static inline bool is_idle(uint16_t pc)
++{
++	for(int i = 0; i < idle_n; i++) {
++		if(pc >= idle_lo[i] && pc <= idle_hi[i]) return true;
++	}
++	return false;
++}
++
++void ExecBegin(uint16_t pc, uint8_t sp)
++{
++	cur_pc = pc;
++	cur_sp = sp;
++	in_interrupt = false;
++	if(cdl_on) {
++		int32_t off = rom_off(pc);
++		if(off >= 0) {
++			cur_loc = (uint32_t)off | ((uint32_t)((pc >> 13) & 3) << 25);
++			cur_bank = off >> 13;
++			stats[0]++;
++		} else {
++			cur_loc = CPU_LOC | pc;
++			cur_bank = -1;
++			stats[pc < 0x2000 ? 1 : (pc >= 0x6000 && pc < 0x8000) ? 2 : 3]++;
++		}
++		if(ctx_dirty) update_context();
++		contexts[ctx_key]++;
++	}
++}
++
++/* flow kinds (sidecar "flows") */
++enum { F_JMP_IND = 1, F_RTS_DISPATCH = 2, F_NMI = 3, F_IRQ = 4, F_BRK = 5, F_JSR = 6, F_JMP = 7 };
++
++void ExecEnd(uint16_t pc, uint8_t op, uint16_t operand, uint16_t newPc, uint8_t sp, uint32_t cycles, uint64_t cycleCount)
++{
++	if(timing_on && idle_n) {
++		bool idle = is_idle(pc);
++		if(idle) {
++			cur_frame.idle_cycles += cycles;
++			if(!prev_idle) {
++				/* (re)entered the wait loop: by the main loop when its work is
++				   done, or by the RTI of an NMI handler that does the work */
++				cur_frame.idle_entry = (uint32_t)(cycleCount - cycles - frame_start);
++			}
++		}
++		prev_idle = idle;
++	}
++	if(!cdl_on) return;
++
++	switch(op) {
++		case 0x20: {  /* JSR */
++			mark_a(newPc, A_SUB);
++			shadow[(uint8_t)(sp + 1)] = ((uint16_t)(pc + 2)) | 0x10000;
++			uint32_t dst = loc_of(newPc);
++			if(cur_bank < 0 || bank_of(dst) != cur_bank) {
++				add_flow(F_JSR, cur_loc, dst, NONE);
++			}
++			break;
++		}
++		case 0x4C: {  /* JMP abs */
++			mark_a(newPc, A_JUMP);
++			uint32_t dst = loc_of(newPc);
++			if(cur_bank < 0 || bank_of(dst) != cur_bank) {
++				add_flow(F_JMP, cur_loc, dst, NONE);
++			}
++			break;
++		}
++		case 0x6C:    /* JMP (abs) */
++			mark_a(newPc, A_INDIRECT);
++			add_flow(F_JMP_IND, cur_loc, loc_of(newPc), operand);
++			break;
++		case 0x60: {  /* RTS */
++			uint32_t &s = shadow[(uint8_t)(cur_sp + 1)];
++			if(s != (((uint16_t)(newPc - 1)) | 0x10000u)) {
++				mark_a(newPc, A_INDIRECT, B_RTSDISP);
++				add_flow(F_RTS_DISPATCH, cur_loc, loc_of(newPc), NONE);
++			}
++			s = 0;
++			break;
++		}
++		case 0x00:    /* BRK */
++			mark_a(newPc, A_ENTRY);
++			add_flow(F_BRK, cur_loc, loc_of(newPc), NONE);
++			break;
++		case 0x10: case 0x30: case 0x50: case 0x70:
++		case 0x90: case 0xB0: case 0xD0: case 0xF0:
++			if(newPc != (uint16_t)(pc + 2)) mark_a(newPc, A_JUMP);
++			break;
++	}
++}
++
++void Read(uint16_t addr, int type, bool indirect)
++{
++	if(!cdl_on) return;
++	/* MemoryOperationType: Read 0, ExecOpCode 2, ExecOperand 3 */
++	int32_t off = rom_off(addr);
++	uint8_t window = (uint8_t)(1 << ((addr >> 13) & 3));
++	if(type == 2) {
++		if(off >= 0) {
++			prg_a[off] |= A_OPCODE;
++			prg_b[off] |= window;
++		} else if(uint8_t *p = ram_flag(addr)) {
++			*p |= A_OPCODE;
++		}
++		return;
++	}
++	if(type == 3) {
++		if(off >= 0) {
++			prg_a[off] |= A_OPERAND;
++			prg_b[off] |= window;
++		} else if(uint8_t *p = ram_flag(addr)) {
++			*p |= A_OPERAND;
++		}
++		return;
++	}
++	if(type != 0 || off < 0) {
++		return;
++	}
++	if(in_interrupt) {
++		/* vector fetch */
++		prg_a[off] |= A_DATA;
++		prg_b[off] |= window | B_PTRTAB;
++		return;
++	}
++	prg_a[off] |= A_DATA;
++	prg_b[off] |= window | (indirect ? B_INDDATA : 0);
++	if(cur_op == 0x6C) {
++		prg_b[off] |= B_PTRTAB;
++	}
++	if(!readers[off]) readers[off] = cur_loc + 1;
++	int bank = off >> 13;
++	if(bank != cur_bank) {
++		xdata[((uint64_t)cur_loc << 32) | (uint32_t)bank]++;
++	}
++}
++
++void SetOpcode(uint8_t op) { cur_op = op; }
++
++void Write(uint16_t addr, uint8_t value, bool dummy)
++{
++	if(addr >= 0x8000) ctx_dirty = true;
++	if(watch_on && watch_map[addr] && watch_log.size() < WATCH_MAX) {
++		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc),
++			(uint32_t)addr | (dummy ? 0x10000u : 0), value, frame_no});
++	}
++}
++
++void DmaRead(uint16_t addr, bool dmc)
++{
++	if(!cdl_on) return;
++	int32_t off = rom_off(addr);
++	if(off < 0) return;
++	if(dmc) {
++		prg_a[off] |= A_DMC;
++	} else {
++		prg_b[off] |= B_OAMDMA;
++	}
++	prg_b[off] |= (uint8_t)(1 << ((addr >> 13) & 3));
++}
++
++void Interrupt(bool nmi, uint16_t interruptedPc, uint16_t target, uint64_t cycleCount)
++{
++	if(timing_on) {
++		if(nmi) {
++			if(cur_frame.nmi_count == 0) {
++				cur_frame.nmi_pc = interruptedPc;
++				cur_frame.nmi_cycle = (uint32_t)(cycleCount - 7 - frame_start);
++			}
++			cur_frame.nmi_count++;
++		} else {
++			cur_frame.irq_count++;
++		}
++	}
++	if(cdl_on) {
++		mark_a(target, A_ENTRY);
++		add_flow(nmi ? F_NMI : F_IRQ, loc_of(interruptedPc), loc_of(target), NONE);
++	}
++}
++
++void InterruptBegin() { in_interrupt = true; }
++
++void Chr(uint16_t addr, uint8_t kind)
++{
++	if(!cdl_on || !chr_size || addr >= 0x2000) return;
++	int32_t off = mapper->ToAbsoluteChrAddress(addr);
++	if(off >= 0 && (uint32_t)off < chr_size) chr_p[off] |= kind;
++}
++
++void FrameEnd(uint64_t cycleCount, uint32_t)
++{
++	ctx_dirty = true;
++	if(timing_on) {
++		cur_frame.frame = frame_no;
++		cur_frame.cycles = (uint32_t)(cycleCount - frame_start);
++		if(frames.size() < FRAMES_MAX) frames.push_back(cur_frame);
++	}
++	ResetFrameRec();
++	frame_start = cycleCount;
++	frame_no++;
++}
++
++void FrameBegin(uint64_t cycleCount)
++{
++	frame_start = cycleCount;
++	ResetFrameRec();
++	ctx_dirty = true;
++}
++
++static void put64(uint32_t *o, uint64_t v) { o[0] = (uint32_t)v; o[1] = (uint32_t)(v >> 32); }
++
++size_t ExportFlows(uint32_t *out, size_t max)
++{
++	size_t i = 0;
++	if(out) {
++		for(auto &kv : flows) {
++			if(i >= max) break;
++			uint32_t *o = out + 6 * i++;
++			o[0] = kv.first.kind; o[1] = kv.first.src; o[2] = kv.first.dst; o[3] = kv.first.ptr;
++			put64(o + 4, kv.second);
++		}
++	}
++	return flows.size();
++}
++
++size_t ExportXdata(uint32_t *out, size_t max)
++{
++	size_t i = 0;
++	if(out) {
++		for(auto &kv : xdata) {
++			if(i >= max) break;
++			uint32_t *o = out + 4 * i++;
++			o[0] = (uint32_t)(kv.first >> 32); o[1] = (uint32_t)kv.first;
++			put64(o + 2, kv.second);
++		}
++	}
++	return xdata.size();
++}
++
++size_t ExportContexts(uint32_t *out, size_t max)
++{
++	size_t i = 0;
++	if(out) {
++		for(auto &kv : contexts) {
++			if(i >= max) break;
++			uint32_t *o = out + 3 * i++;
++			o[0] = kv.first;
++			put64(o + 1, kv.second);
++		}
++	}
++	return contexts.size();
++}
++
++void ClearMaps()
++{
++	flows.clear();
++	xdata.clear();
++	contexts.clear();
++	memset(shadow, 0, sizeof(shadow));
++}
++
++} // namespace NesCdl
+diff --git a/Core/NesCdl.h b/Core/NesCdl.h
+new file mode 100644
+index 0000000..e9f89bb
+--- /dev/null
++++ b/Core/NesCdl.h
+@@ -0,0 +1,75 @@
++#pragma once
++/*****************************************************************************
++   NES Code/Data Logger, frame timing and write watch for the Mesen libretro
++   core (tmnt3-disassembly, cores/patches/mesen-cdl.patch).
++
++   Hooks (called from CPU.cpp / PPU.cpp only while g_nescdl_active):
++     NesCdlExecBegin   before the opcode fetch of every instruction
++     NesCdlExecEnd     after the instruction (before a pending IRQ/NMI)
++     NesCdlRead        every CPU read (opcode, operand, data; dummy reads
++                       are ignored)
++     NesCdlWrite       every CPU write
++     NesCdlDmaRead     DMC sample fetches and OAM DMA source reads
++     NesCdlInterrupt   an NMI/IRQ was taken (after the vector was loaded)
++     NesCdlChr         PPU pattern fetches (background, sprite) and $2007
++                       reads below $2000
++
++   The exported C API is in Libretro/nescdl_api.inc; the file format the
++   Python side writes is documented in docs/cdl-format.md of the project.
++*****************************************************************************/
++#include <stdint.h>
++#include <stddef.h>
++#include <vector>
++
++class BaseMapper;
++
++extern bool g_nescdl_active;     /* any of CDL, timing, watch is on */
++
++namespace NesCdl {
++	/* plane A (PRG) */
++	enum : uint8_t {
++		A_OPCODE = 0x01, A_OPERAND = 0x02, A_DATA = 0x04, A_DMC = 0x08,
++		A_SUB = 0x10, A_JUMP = 0x20, A_INDIRECT = 0x40, A_ENTRY = 0x80,
++	};
++	/* plane B (PRG): bits 0-3 CPU window ($8000/$A000/$C000/$E000) */
++	enum : uint8_t {
++		B_W8000 = 0x01, B_WA000 = 0x02, B_WC000 = 0x04, B_WE000 = 0x08,
++		B_PTRTAB = 0x10, B_RTSDISP = 0x20, B_INDDATA = 0x40, B_OAMDMA = 0x80,
++	};
++	/* CHR plane */
++	enum : uint8_t { C_BG = 0x01, C_SPRITE = 0x02, C_CPU = 0x04 };
++
++	void SetMapper(BaseMapper *mapper);
++	void ExecBegin(uint16_t pc, uint8_t sp);
++	void ExecEnd(uint16_t pc, uint8_t opcode, uint16_t operand, uint16_t newPc, uint8_t sp, uint32_t cycles, uint64_t cycleCount);
++	void SetOpcode(uint8_t opcode);
++	void InterruptBegin();
++	void MarkDirty();
++	void Read(uint16_t addr, int type, bool indirect);
++	void Write(uint16_t addr, uint8_t value, bool dummy);
++	void DmaRead(uint16_t addr, bool dmc);
++	void Interrupt(bool nmi, uint16_t interruptedPc, uint16_t target, uint64_t cycleCount);
++	void Chr(uint16_t addr, uint8_t kind);
++	void FrameEnd(uint64_t cycleCount, uint32_t frame);
++
++	/* recorded data, read by Libretro/nescdl_api.inc */
++	struct WatchRec { uint32_t pc, loc, addr, value, frame; };
++	struct FrameRec { uint32_t frame, cycles, idle_cycles, nmi_count, nmi_pc, nmi_cycle, irq_count, idle_entry; };
++	extern BaseMapper *mapper;
++	extern bool cdl_on, timing_on, watch_on;
++	extern uint32_t prg_size, chr_size;
++	extern uint8_t *prg_a, *prg_b, *chr_p;
++	extern uint8_t ram_p[0x800], wram_p[0x2000];
++	extern uint32_t *readers;
++	extern uint64_t stats[4];
++	extern std::vector<WatchRec> watch_log;
++	extern uint8_t watch_map[0x10000];
++	extern std::vector<FrameRec> frames;
++	extern uint16_t idle_lo[4], idle_hi[4];
++	extern int idle_n;
++	size_t ExportFlows(uint32_t *out, size_t max);
++	size_t ExportXdata(uint32_t *out, size_t max);
++	size_t ExportContexts(uint32_t *out, size_t max);
++	void ClearMaps();
++	void FrameBegin(uint64_t cycleCount);
++}
+diff --git a/Core/PPU.cpp b/Core/PPU.cpp
+index 3692210..db75c00 100644
+--- a/Core/PPU.cpp
++++ b/Core/PPU.cpp
+@@ -1,6 +1,7 @@
+ #include "stdafx.h"
+ #include <memory>
+ #include "PPU.h"
++#include "NesCdl.h"
+ #include "CPU.h"
+ #include "APU.h"
+ #include "EmulationSettings.h"
+@@ -362,6 +363,7 @@ uint8_t PPU::ReadRAM(uint16_t addr)
+ 			} else {
+ 				returnValue = _memoryReadBuffer;
+ 				_memoryReadBuffer = ReadVram(_ppuBusAddress & 0x3FFF, MemoryOperationType::Read);
++				if(g_nescdl_active) NesCdl::Chr(_ppuBusAddress & 0x3FFF, NesCdl::C_CPU);
+ 
+ 				if((_ppuBusAddress & 0x3FFF) >= 0x3F00 && !_settings->CheckFlag(EmulationFlags::DisablePaletteRead)) {
+ 					//Note: When grayscale is turned on, the read values also have the grayscale mask applied to them
+@@ -685,11 +687,13 @@ void PPU::LoadTileInfo()
+ 
+ 			case 5:
+ 				_nextTile.LowByte = ReadVram(_nextTile.TileAddr);
++				if(g_nescdl_active) NesCdl::Chr(_nextTile.TileAddr, NesCdl::C_BG);
+ 				_nextTile.AbsoluteTileAddr = _console->GetMapper()->ToAbsoluteChrAddress(_nextTile.TileAddr);
+ 				break;
+ 
+ 			case 7:
+ 				_nextTile.HighByte = ReadVram(_nextTile.TileAddr + 8);
++				if(g_nescdl_active) NesCdl::Chr(_nextTile.TileAddr + 8, NesCdl::C_BG);
+ 				break;
+ 		}
+ 	}
+@@ -730,6 +734,7 @@ void PPU::LoadSprite(uint8_t spriteY, uint8_t tileIndex, uint8_t attributes, uin
+ 			fetchLastSprite = false;
+ 			info.LowByte = ReadVram(tileAddr);
+ 			info.HighByte = ReadVram(tileAddr + 8);
++			if(g_nescdl_active) { NesCdl::Chr(tileAddr, NesCdl::C_SPRITE); NesCdl::Chr(tileAddr + 8, NesCdl::C_SPRITE); }
+ 		}
+ 		info.TileAddr = tileAddr;
+ 		info.AbsoluteTileAddr = _console->GetMapper()->ToAbsoluteChrAddress(tileAddr);
+diff --git a/Core/PPU.h b/Core/PPU.h
+index 55c3182..4180d86 100644
+--- a/Core/PPU.h
++++ b/Core/PPU.h
+@@ -28,6 +28,7 @@ enum PPURegisters
+ 
+ class PPU : public IMemoryHandler, public Snapshotable
+ {
++	friend struct NesCdlAccess;
+ 	protected:
+ 		std::shared_ptr<Console> _console;
+ 		EmulationSettings* _settings;
+diff --git a/Libretro/Makefile.common b/Libretro/Makefile.common
+index a25e446..c1972c1 100644
+--- a/Libretro/Makefile.common
++++ b/Libretro/Makefile.common
+@@ -31,6 +31,7 @@ SOURCES_CXX := $(LIBRETRO_DIR)/libretro.cpp \
+                $(CORE_DIR)/Console.cpp \
+                $(CORE_DIR)/ControlManager.cpp \
+                $(CORE_DIR)/CPU.cpp \
++               $(CORE_DIR)/NesCdl.cpp \
+                $(CORE_DIR)/CrossFeedFilter.cpp \
+                $(CORE_DIR)/DefaultVideoFilter.cpp \
+                $(CORE_DIR)/RawVideoFilter.cpp \
+diff --git a/Libretro/libretro.cpp b/Libretro/libretro.cpp
+index 51f579c..fe47814 100644
+--- a/Libretro/libretro.cpp
++++ b/Libretro/libretro.cpp
+@@ -19,6 +19,8 @@
+ #include "../Core/GameDatabase.h"
+ #include "../Core/SoundMixer.h"
+ #include "../Core/FdsLoader.h"
++#include "../Core/CPU.h"
++#include "../Core/NesCdl.h"
+ #include "../Utilities/FolderUtilities.h"
+ #include "../Utilities/HexUtilities.h"
+ 
+@@ -700,7 +702,9 @@ extern "C" {
+ 			}
+ 		}
+ 
++		if(g_nescdl_active) NesCdl::FrameBegin(_console->GetCpu()->GetCycleCount());
+ 		_console->RunSingleFrame();
++		if(g_nescdl_active) NesCdl::FrameEnd(_console->GetCpu()->GetCycleCount(), 0);
+ 
+ 		if(updated) {
+ 			//Update geometry after running the frame, in case the console's region changed (affects "auto" aspect ratio)
+@@ -1242,3 +1246,5 @@ extern "C" {
+ 		return 0;
+ 	}
+ }
++
++#include "nescdl_api.inc"
+diff --git a/Libretro/nescdl_api.inc b/Libretro/nescdl_api.inc
+new file mode 100644
+index 0000000..553976c
+--- /dev/null
++++ b/Libretro/nescdl_api.inc
+@@ -0,0 +1,295 @@
++/*****************************************************************************
++   Exported C API of the NES CDL / timing / watch / memory access patch
++   (tmnt3-disassembly cores/patches/mesen-cdl.patch). Included at the end of
++   libretro.cpp so that it sees the core's _console. Everything is prefixed
++   retro_ so that link.T exports it. Python side: tools/emu/retro.py.
++
++   CDL
++     uint32_t retro_cdl_enable(int on)      start/stop the CDL; allocates on
++                                            first use; returns the PRG size
++     void     retro_cdl_clear(void)
++     void     retro_cdl_sizes(uint32_t out[2])        PRG size, CHR size
++     uint8_t *retro_cdl_prg_a(void)         PRG size bytes (NesCdl::A_*)
++     uint8_t *retro_cdl_prg_b(void)         PRG size bytes (NesCdl::B_*)
++     uint8_t *retro_cdl_chr(void)           CHR size bytes (NesCdl::C_*)
++     uint8_t *retro_cdl_ram(void)           0x800 bytes, plane-A flags for
++                                            code run from internal RAM
++     uint8_t *retro_cdl_wram(void)          0x2000, same for $6000-$7FFF
++     uint32_t*retro_cdl_readers(void)       PRG size u32: loc+1 of the first
++                                            instruction that read the byte
++     size_t   retro_cdl_flows(uint32_t *out, size_t max)
++              records of 6 u32 {kind, src_loc, dst_loc, ptr, count_lo, count_hi}
++     size_t   retro_cdl_xdata(uint32_t *out, size_t max)
++              records of 4 u32 {reader_loc, data_bank8k, count_lo, count_hi}
++     size_t   retro_cdl_contexts(uint32_t *out, size_t max)
++              records of 3 u32 {banks (8 bits per window, $8000 low), count_lo, count_hi}
++     uint64_t retro_cdl_stat(int which)     instructions run from 0 PRG ROM,
++                                            1 internal RAM, 2 PRG RAM, 3 other
++   Write watch (CPU address space, also mapper registers)
++     void     retro_cdl_watch(uint32_t addr, uint32_t len, int on)
++     size_t   retro_cdl_watch_log(uint32_t *out, size_t max)
++              records of 5 u32 {pc, pc_loc, addr | dummy << 16, value, frame}
++     void     retro_cdl_watch_clear(void)
++   Frame timing
++     void     retro_cdl_timing(int on)
++     void     retro_cdl_idle_range(int i, uint32_t lo, uint32_t hi)
++              i < 4; lo > hi disables; ranges past the last enabled ignored
++     size_t   retro_cdl_frames(uint32_t *out, size_t max)
++              records of 8 u32 {frame, cycles, idle_cycles, nmi_count,
++              nmi_pc, nmi_cycle, irq_count, idle_entry_cycle}
++     void     retro_cdl_frames_clear(void)
++   Memory
++     size_t   retro_nes_read(int space, uint32_t addr, uint8_t *out, size_t len)
++              space: 0 CPU bus (no side effects), 1 PPU bus $0000-$3FFF,
++              2 PRG ROM, 3 CHR ROM, 4 internal RAM, 5 PRG RAM (work RAM),
++              6 nametable RAM, 7 palette RAM (32), 8 OAM (256)
++     size_t   retro_nes_write(int space, uint32_t addr, const uint8_t *in, size_t len)
++              spaces 4, 5, 6, 7, 8
++     void     retro_nes_mapping(int32_t out[12])
++              PRG ROM offset mapped at $8000/$A000/$C000/$E000 (-1: not ROM),
++              CHR offset of the 8 1 KB windows $0000-$1C00 (-1: not CHR ROM)
++     void     retro_nes_regs(uint32_t out[12])
++              PC A X Y SP PS cycles_lo cycles_hi scanline ppu_cycle ppu_frame
++              mirroring(0)
++*****************************************************************************/
++#include "../Core/NesCdl.h"
++#include "../Core/CPU.h"
++#include "../Core/PPU.h"
++
++struct NesCdlAccess {
++	static uint8_t *palette(PPU *p) { return p->_paletteRAM; }
++	static uint8_t *oam(PPU *p) { return p->_spriteRAM; }
++	static uint8_t *nametables(BaseMapper *m) { return m->_nametableRam; }
++	static uint32_t nametable_size(BaseMapper *m) { return m->_nametableCount * BaseMapper::NametableSize; }
++	static State &cpu(CPU *c) { return c->_state; }
++};
++
++static void nescdl_update_active()
++{
++	g_nescdl_active = NesCdl::cdl_on || NesCdl::timing_on || NesCdl::watch_on;
++}
++
++/* the reset handler is an entry point too (power-on happened before the
++   CDL was enabled) */
++static void nescdl_mark_reset()
++{
++	if(!_console || !_console->GetMapper() || !NesCdl::prg_a) return;
++	uint16_t reset = _console->GetMemoryManager()->DebugRead(0xFFFC, true) |
++		(_console->GetMemoryManager()->DebugRead(0xFFFD, true) << 8);
++	int32_t off = _console->GetMapper()->ToAbsoluteAddress(reset);
++	if(off >= 0 && (uint32_t)off < NesCdl::prg_size) NesCdl::prg_a[off] |= NesCdl::A_ENTRY;
++}
++
++extern "C" {
++
++RETRO_API uint32_t retro_cdl_enable(int on)
++{
++	using namespace NesCdl;
++	if(!_console || !_console->GetMapper()) return 0;
++	BaseMapper *m = _console->GetMapper();
++	SetMapper(m);
++	uint32_t psize = m->GetMemorySize(DebugMemoryType::PrgRom);
++	uint32_t csize = m->GetMemorySize(DebugMemoryType::ChrRom);
++	if(on && (!prg_a || psize != prg_size || csize != chr_size)) {
++		delete[] prg_a; delete[] prg_b; delete[] chr_p; delete[] readers;
++		prg_size = psize;
++		chr_size = csize;
++		prg_a = new uint8_t[psize]();
++		prg_b = new uint8_t[psize]();
++		chr_p = new uint8_t[csize ? csize : 1]();
++		readers = new uint32_t[psize]();
++		memset(ram_p, 0, sizeof(ram_p));
++		memset(wram_p, 0, sizeof(wram_p));
++	}
++	cdl_on = on != 0;
++	if(cdl_on) nescdl_mark_reset();
++	nescdl_update_active();
++	return prg_size;
++}
++
++RETRO_API void retro_cdl_clear(void)
++{
++	using namespace NesCdl;
++	if(prg_a) {
++		memset(prg_a, 0, prg_size); memset(prg_b, 0, prg_size);
++		memset(chr_p, 0, chr_size ? chr_size : 1); memset(readers, 0, prg_size * 4);
++	}
++	memset(ram_p, 0, sizeof(ram_p));
++	memset(wram_p, 0, sizeof(wram_p));
++	memset(stats, 0, sizeof(stats));
++	ClearMaps();
++	if(cdl_on) nescdl_mark_reset();
++}
++
++RETRO_API void retro_cdl_sizes(uint32_t *out) { out[0] = NesCdl::prg_size; out[1] = NesCdl::chr_size; }
++RETRO_API uint8_t *retro_cdl_prg_a(void) { return NesCdl::prg_a; }
++RETRO_API uint8_t *retro_cdl_prg_b(void) { return NesCdl::prg_b; }
++RETRO_API uint8_t *retro_cdl_chr(void) { return NesCdl::chr_p; }
++RETRO_API uint8_t *retro_cdl_ram(void) { return NesCdl::ram_p; }
++RETRO_API uint8_t *retro_cdl_wram(void) { return NesCdl::wram_p; }
++RETRO_API uint32_t *retro_cdl_readers(void) { return NesCdl::readers; }
++RETRO_API size_t retro_cdl_flows(uint32_t *out, size_t max) { return NesCdl::ExportFlows(out, max); }
++RETRO_API size_t retro_cdl_xdata(uint32_t *out, size_t max) { return NesCdl::ExportXdata(out, max); }
++RETRO_API size_t retro_cdl_contexts(uint32_t *out, size_t max) { return NesCdl::ExportContexts(out, max); }
++RETRO_API uint64_t retro_cdl_stat(int which) { return (which >= 0 && which < 4) ? NesCdl::stats[which] : 0; }
++
++RETRO_API void retro_cdl_watch(uint32_t addr, uint32_t len, int on)
++{
++	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++) NesCdl::watch_map[a] = on ? 1 : 0;
++	bool any = false;
++	for(uint32_t a = 0; a < 0x10000 && !any; a++) any = NesCdl::watch_map[a] != 0;
++	NesCdl::watch_on = any;
++	if(_console && _console->GetMapper()) NesCdl::SetMapper(_console->GetMapper());
++	nescdl_update_active();
++}
++
++RETRO_API size_t retro_cdl_watch_log(uint32_t *out, size_t max)
++{
++	size_t n = NesCdl::watch_log.size();
++	if(out) {
++		for(size_t i = 0; i < n && i < max; i++) {
++			const NesCdl::WatchRec &r = NesCdl::watch_log[i];
++			out[5 * i] = r.pc; out[5 * i + 1] = r.loc; out[5 * i + 2] = r.addr;
++			out[5 * i + 3] = r.value; out[5 * i + 4] = r.frame;
++		}
++	}
++	return n;
++}
++
++RETRO_API void retro_cdl_watch_clear(void) { NesCdl::watch_log.clear(); }
++
++RETRO_API void retro_cdl_timing(int on)
++{
++	NesCdl::timing_on = on != 0;
++	if(_console && _console->GetMapper()) NesCdl::SetMapper(_console->GetMapper());
++	nescdl_update_active();
++}
++
++RETRO_API void retro_cdl_idle_range(int i, uint32_t lo, uint32_t hi)
++{
++	if(i < 0 || i >= 4) return;
++	NesCdl::idle_lo[i] = (uint16_t)lo;
++	NesCdl::idle_hi[i] = (uint16_t)hi;
++	int n = 0;
++	for(int k = 0; k < 4; k++) if(NesCdl::idle_lo[k] <= NesCdl::idle_hi[k] && !(NesCdl::idle_lo[k] == 0 && NesCdl::idle_hi[k] == 0)) n = k + 1;
++	NesCdl::idle_n = n;
++}
++
++RETRO_API size_t retro_cdl_frames(uint32_t *out, size_t max)
++{
++	size_t n = NesCdl::frames.size();
++	if(out) {
++		for(size_t i = 0; i < n && i < max; i++) {
++			memcpy(out + 8 * i, &NesCdl::frames[i], 8 * sizeof(uint32_t));
++		}
++	}
++	return n;
++}
++
++RETRO_API void retro_cdl_frames_clear(void) { NesCdl::frames.clear(); }
++
++RETRO_API size_t retro_nes_read(int space, uint32_t addr, uint8_t *out, size_t len)
++{
++	if(!_console || !_console->GetMapper()) return 0;
++	BaseMapper *m = _console->GetMapper();
++	PPU *ppu = _console->GetPpu();
++	size_t i = 0;
++	switch(space) {
++		case 0:
++			for(; i < len && addr + i < 0x10000; i++) out[i] = _console->GetMemoryManager()->DebugRead((uint16_t)(addr + i), true);
++			break;
++		case 1:
++			for(; i < len && addr + i < 0x4000; i++) {
++				uint16_t a = (uint16_t)(addr + i);
++				if(a >= 0x3F00) {
++					uint8_t idx = a & 0x1F;
++					if((idx & 0x13) == 0x10) idx &= 0x0F;
++					out[i] = NesCdlAccess::palette(ppu)[idx];
++				} else {
++					out[i] = m->DebugReadVRAM(a, true);
++				}
++			}
++			break;
++		case 2: case 3: case 5: {
++			DebugMemoryType t = space == 2 ? DebugMemoryType::PrgRom : space == 3 ? DebugMemoryType::ChrRom : DebugMemoryType::WorkRam;
++			uint32_t size = m->GetMemorySize(t);
++			for(; i < len && addr + i < size; i++) out[i] = m->GetMemoryValue(t, addr + (uint32_t)i);
++			break;
++		}
++		case 4:
++			for(; i < len && addr + i < 0x800; i++) out[i] = _console->GetMemoryManager()->GetInternalRAM()[addr + i];
++			break;
++		case 6: {
++			uint32_t size = NesCdlAccess::nametable_size(m);
++			for(; i < len && addr + i < size; i++) out[i] = NesCdlAccess::nametables(m)[addr + i];
++			break;
++		}
++		case 7:
++			for(; i < len && addr + i < 0x20; i++) out[i] = NesCdlAccess::palette(ppu)[addr + i];
++			break;
++		case 8:
++			for(; i < len && addr + i < 0x100; i++) out[i] = NesCdlAccess::oam(ppu)[addr + i];
++			break;
++	}
++	return i;
++}
++
++RETRO_API size_t retro_nes_write(int space, uint32_t addr, const uint8_t *in, size_t len)
++{
++	if(!_console || !_console->GetMapper()) return 0;
++	BaseMapper *m = _console->GetMapper();
++	PPU *ppu = _console->GetPpu();
++	size_t i = 0;
++	switch(space) {
++		case 4:
++			for(; i < len && addr + i < 0x800; i++) _console->GetMemoryManager()->GetInternalRAM()[addr + i] = in[i];
++			break;
++		case 5: {
++			uint32_t size = m->GetMemorySize(DebugMemoryType::WorkRam);
++			for(; i < len && addr + i < size; i++) m->SetMemoryValue(DebugMemoryType::WorkRam, addr + (uint32_t)i, in[i]);
++			break;
++		}
++		case 6: {
++			uint32_t size = NesCdlAccess::nametable_size(m);
++			for(; i < len && addr + i < size; i++) NesCdlAccess::nametables(m)[addr + i] = in[i];
++			break;
++		}
++		case 7:
++			for(; i < len && addr + i < 0x20; i++) NesCdlAccess::palette(ppu)[addr + i] = in[i];
++			break;
++		case 8:
++			for(; i < len && addr + i < 0x100; i++) NesCdlAccess::oam(ppu)[addr + i] = in[i];
++			break;
++	}
++	return i;
++}
++
++RETRO_API void retro_nes_mapping(int32_t *out)
++{
++	if(!_console || !_console->GetMapper()) return;
++	BaseMapper *m = _console->GetMapper();
++	uint32_t psize = m->GetMemorySize(DebugMemoryType::PrgRom);
++	uint32_t csize = m->GetMemorySize(DebugMemoryType::ChrRom);
++	for(int w = 0; w < 4; w++) {
++		int32_t off = m->ToAbsoluteAddress((uint16_t)(0x8000 + w * 0x2000));
++		out[w] = (off >= 0 && (uint32_t)off < psize) ? off : -1;
++	}
++	for(int w = 0; w < 8; w++) {
++		int32_t off = csize ? m->ToAbsoluteChrAddress((uint16_t)(w * 0x400)) : -1;
++		out[4 + w] = (off >= 0 && (uint32_t)off < csize) ? off : -1;
++	}
++}
++
++RETRO_API void retro_nes_regs(uint32_t *out)
++{
++	if(!_console) return;
++	State &s = NesCdlAccess::cpu(_console->GetCpu());
++	uint64_t c = _console->GetCpu()->GetCycleCount();
++	PPU *ppu = _console->GetPpu();
++	out[0] = s.PC; out[1] = s.A; out[2] = s.X; out[3] = s.Y; out[4] = s.SP; out[5] = s.PS;
++	out[6] = (uint32_t)c; out[7] = (uint32_t)(c >> 32);
++	out[8] = (uint32_t)ppu->GetCurrentScanline(); out[9] = ppu->GetCurrentCycle(); out[10] = ppu->GetFrameCount();
++	out[11] = 0;
++}
++
++} // extern "C"

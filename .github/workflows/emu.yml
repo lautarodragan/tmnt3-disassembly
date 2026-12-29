@@ -1,0 +1,46 @@
+# Emulator harness: builds the patched Mesen libretro core (cached by the
+# hash of cores/) and runs the pytest suite. The ROM is never committed, so
+# on GitHub the tests that need it are skipped (conftest.py); the CDL file
+# checks and the harness imports still run. With a ROM available (a self-
+# hosted runner, or TMNT3_ROM set locally) the whole suite runs.
+name: emu
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache the core
+        id: core-cache
+        uses: actions/cache@v4
+        with:
+          path: build/cores/mesen_libretro.so
+          key: mesen-core-${{ runner.os }}-${{ hashFiles('cores/**') }}
+
+      - name: Build the core
+        if: steps.core-cache.outputs.cache-hit != 'true'
+        run: cores/build.sh mesen
+
+      - name: Emulator suite
+        run: python3 -m pytest -ra tests
+
+      - name: Upload failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-out
+          path: out/
+          if-no-files-found: ignore

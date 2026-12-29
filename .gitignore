@@ -7,3 +7,5 @@ out/
 __pycache__/
 *.pyc
 book/book/
+*.zip
+.pytest_cache/
