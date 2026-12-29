@@ -112,8 +112,28 @@ written `a:zp_XX`, to keep the encoding.
 
 ## The CDL
 
-With `--cdl`, every executed instruction start of the code/data log is a
-seed, and bytes the log saw read as data but never executed are never
-decoded as code (`tools/cdl.py` reads it). The emulator and its CDL tracer
-are being written in parallel; until their log is committed (as `cdl/tmnt3.cdl`), the
-disassembly is static only.
+`--cdl cdl/tmnt3.cdl` reads the emulator's code/data log (`tools/cdl.py`;
+the project's NESCDL v1 format with its JSON sidecar, or a raw FCEUX/Mesen
+`.cdl`). With it:
+
+- after the static descent, every executed instruction start it hasn't
+  decoded is a seed (with an unknown mapping, so the static mappings come
+  first), repeated until nothing new is found;
+- bytes the traces read as data and never executed are never decoded as
+  code;
+- a cross-bank `jsr`/`jmp` whose bank the static state doesn't know takes
+  the one bank the traces saw it reach (the sidecar's `jsr`/`jmp` flows), and
+  indirect jumps the patterns above don't resolve take the targets of its
+  `jmp_ind` / `rts_dispatch` flows;
+- the source gets comments: `; (not executed in the CDL traces)` where a
+  run of never-executed code starts, and above data blocks `; CDL: read by
+  sub_...` (the routine of the first instruction that read it, from the
+  readers plane), `; CDL: not read in the traces` or `; CDL: DMC sample
+  data`;
+- the report gets a comparison per bank: executed bytes and how many are
+  decoded as code, decoded code never executed, data read, data read but
+  decoded as code (which must be 0), DMC bytes, and the CPU windows each bank
+  was seen through (which must be its home).
+
+The emulator and its tracer are written in parallel; until their log is
+committed (as `cdl/tmnt3.cdl`), the committed disassembly is static only.

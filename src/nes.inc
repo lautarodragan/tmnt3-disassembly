@@ -46,3 +46,7 @@ MMC3_IRQ_LATCH       = $C000
 MMC3_IRQ_RELOAD      = $C001
 MMC3_IRQ_DISABLE     = $E000  ; also acknowledges a pending IRQ
 MMC3_IRQ_ENABLE      = $E001
+
+; Every bank the game maps at $A000 starts with the byte $20 + its number,
+; which is also the value to write to R7 to map it (book: The cartridge).
+BANK_NUMBER_A000     = $A000

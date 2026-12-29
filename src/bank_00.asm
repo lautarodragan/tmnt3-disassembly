@@ -3,7 +3,6 @@
 
 .segment "BANK_00"
 
-data_00A000:
     .byte $20
 sub_00A001:
     lda zp_58

@@ -3,7 +3,6 @@
 
 .segment "BANK_02"
 
-data_02A000:
     .byte $22
 tbl_02A001:
     .addr sub_02A265

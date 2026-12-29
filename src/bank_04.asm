@@ -3,7 +3,6 @@
 
 .segment "BANK_04"
 
-data_04A000:
     .byte $24
 sub_04A001:
     lda ram_07A9

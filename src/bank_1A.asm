@@ -3,7 +3,6 @@
 
 .segment "BANK_1A"
 
-data_1AA000:
     .byte $3A
 sub_1AA001:
     stx zp_D4

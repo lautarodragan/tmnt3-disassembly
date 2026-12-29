@@ -294,6 +294,9 @@ class Disassembler:
         self.exits = collections.defaultdict(set)
         self.writes8001 = set()
         self.engines = set()
+        self.cdl_seeded = set()
+        self.cdl_seeds = set()
+        self.cdl_resolved = set()
         self.entry_names = {}
         self.indirect_unresolved = []
         self.work = collections.deque()
@@ -304,8 +307,14 @@ class Disassembler:
             self.push(b, a, st, call=True)
         for t in self.hints.get('code_tables', []):
             self.hint_table(t)
+        self.drain()
         if self.cdl is not None:
-            self.seed_cdl()
+            # executed code the descent didn't reach, after it (so the
+            # static mappings come first)
+            while self.seed_cdl():
+                self.drain()
+
+    def drain(self):
         while self.work:
             b, a, st = self.work.popleft()
             self.walk(b, a, st)
@@ -428,16 +437,32 @@ class Disassembler:
         self.inner_tables(b, a, entries, st)
 
     def seed_cdl(self):
-        """Executed instruction starts that the descent hasn't found."""
+        """Executed instruction starts that the descent hasn't found.
+        Returns how many were queued."""
+        n = 0
+        covered = set()
+        for (b, a), ins in self.instrs.items():
+            for k in range(ins.length):
+                covered.add((b, a + k))
         for b in range(NUM_BANKS):
             h = self.home[b]
             for off in self.cdl.entry_points(b):
-                self.callees.add((b, h + off))
+                loc = (b, h + off)
+                if loc in covered or loc in self.cdl_seeded:
+                    continue
+                self.cdl_seeded.add(loc)
+                self.cdl_seeds.add(loc)
                 self.push(b, h + off, State(), call=True)
+                n += 1
+        return n
 
     def record_ref(self, ins, val, st, kind):
         """A ROM operand: label if the bank is certain."""
         b = self.window_bank(val, st)
+        if b is None and self.cdl is not None and ins.mn in ('jsr', 'jmp'):
+            b = self.cdl.far_bank(ins.bank, ins.addr)
+            if b is not None and not self.in_bank(b, val):
+                b = None
         if b is None:
             self.unknown_refs.append((ins.bank, ins.addr, val))
             return None
@@ -581,7 +606,11 @@ class Disassembler:
                         st.r7 = None if val is None else val & 0x1F
                         st.ok = True
             elif mn in READS:
-                if mode != 'abs' or mn == 'bit' or True:
+                if mode == 'abs' and v == 0xA000:
+                    # the bank number byte of whatever bank is at $A000
+                    ins.comment = 'the number of the bank mapped at $A000'
+                    ins.target = 'bankid'
+                else:
                     self.record_ref(ins, v, st, 'data')
         # registers
         def setz(val):
@@ -959,7 +988,22 @@ class Disassembler:
                 else:
                     self.read_word_table(b, tlo, st, 'split', ins, split_hi=thi)
                 return
+        if self.cdl_indirect(ins, st):
+            return
         self.indirect_unresolved.append(('jmp-ind', ins.bank, ins.addr))
+
+    def cdl_indirect(self, ins, st):
+        """Targets of an indirect jump seen in the CDL traces."""
+        if self.cdl is None:
+            return False
+        ts = self.cdl.indirect_targets(ins.bank, ins.addr)
+        for (tb, ta) in ts:
+            if self.in_bank(tb, ta):
+                self.callees.add((tb, ta))
+                self.push(tb, ta, st, call=True)
+        if ts:
+            self.cdl_resolved.add((ins.bank, ins.addr))
+        return bool(ts)
 
     def rts_trick(self, ins, st):
         hi, lo = st.pushes[-2], st.pushes[-1]
@@ -971,6 +1015,8 @@ class Disassembler:
                 else:
                     self.read_word_table(b, lo[1], st, 'rts_split', ins, split_hi=hi[1])
                 return
+        if self.cdl_indirect(ins, st):
+            return
         self.indirect_unresolved.append(('rts-push', ins.bank, ins.addr))
 
     # -- unreferenced code ---------------------------------------------------
@@ -1261,6 +1307,8 @@ class Emitter:
                     comment = comment or 'MMC3 register mirror'
             elif isinstance(ins.target, tuple):
                 name = self.ref(ins.target)
+            elif ins.target == 'bankid':
+                name = 'BANK_NUMBER_A000'
             if name is None:
                 name = '$%04X' % v
                 if comment is None:
@@ -1277,6 +1325,43 @@ class Emitter:
                 name = 'a:' + name
         body = {'abs': '%s', 'absx': '%s,x', 'absy': '%s,y', 'ind': '(%s)'}[mode]
         return body % name, comment
+
+    def routine_of(self, bank, addr):
+        """The nearest routine label at or before (bank, addr)."""
+        best = None
+        for (bb, a), n in self.labels.items():
+            if bb == bank and a <= addr and n.startswith('sub_') and (best is None or a > best[0]):
+                best = (a, n)
+        return best[1] if best else fmt(bank, addr)
+
+    def cdl_data_comment(self, b, addr, d_labels):
+        """'; CDL: read by ...' for the data block starting at a label."""
+        d = self.d
+        c = d.cdl
+        h = d.home[b]
+        end = addr + 1
+        while end < h + BANK_SIZE and end not in d_labels and (b, end) not in d.instrs:
+            end += 1
+        offs = range(addr - h, end - h)
+        if any(c.is_dpcm(b, o) for o in offs):
+            return '; CDL: DMC sample data'
+        if not any(c.is_read(b, o) for o in offs):
+            return '; CDL: not read in the traces' if not any(c.is_code(b, o) for o in offs) else None
+        if c.readers is None:
+            return '; CDL: read'
+        for o in offs:
+            r = c.readers[b * BANK_SIZE + o]
+            if r:
+                loc = r - 1
+                if loc & (1 << 24):
+                    return '; CDL: read by code in RAM at $%04X' % (loc & 0xFFFF)
+                off = loc & 0xFFFFFF
+                rb = off >> 13
+                if rb >= NUM_BANKS:
+                    return '; CDL: read'
+                ra = d.home[rb] + (off & 0x1FFF)
+                return '; CDL: read by %s' % self.routine_of(rb, ra)
+        return '; CDL: read'
 
     def emit_bank(self, b):
         d = self.d
@@ -1301,8 +1386,10 @@ class Emitter:
                 hi_tables[t['hi']] = (ta, t)
         data_buf = []
         data_start = [None]
+        last_exec = [True]
 
         def flush():
+            last_exec[0] = True
             if data_buf:
                 for i in range(0, len(data_buf), 16):
                     out.append('    .byte ' + ','.join('$%02X' % x for x in data_buf[i:i + 16]))
@@ -1316,6 +1403,10 @@ class Emitter:
                     out.append('; (unreferenced: found by the scan after a routine end)')
                 elif (b, addr) in d.entry_names and d.entry_names[(b, addr)] in ('reset', 'nmi'):
                     out.append('; %s vector' % d.entry_names[(b, addr)].upper())
+                if d.cdl is not None and (b, addr) not in d.instrs:
+                    c = self.cdl_data_comment(b, addr, d_labels)
+                    if c:
+                        out.append(c)
                 out.append('%s:' % n)
         d_labels = {a2: n for (bb, a2), n in self.labels.items() if bb == b}
         while a < end:
@@ -1338,6 +1429,11 @@ class Emitter:
                     continue
                 if not clash:
                     flush()
+                    if d.cdl is not None:
+                        ex = d.cdl.executed(b, a - h)
+                        if not ex and last_exec[0]:
+                            out.append('; (not executed in the CDL traces)')
+                        last_exec[0] = ex
                     opnd, comment = self.operand(ins)
                     line = '    %s %s' % (ins.mn, opnd) if opnd else '    %s' % ins.mn
                     if comment:
@@ -1496,6 +1592,40 @@ def coverage(d):
     return res
 
 
+def cdl_report(d):
+    """How the static result compares with the CDL traces."""
+    c = d.cdl
+    lines = ['', '## Comparison with the CDL', '',
+             '| bank | executed (opcode+operand) | of it decoded as code | decoded code never executed '
+             '| read as data | read as data but decoded as code | DMC | windows seen |',
+             '|---|---:|---:|---:|---:|---:|---:|---|']
+    tot = [0] * 6
+    for b in range(NUM_BANKS):
+        h = d.home[b]
+        code = set()
+        for (bb, a), ins in d.instrs.items():
+            if bb == b:
+                code.update(range(a - h, a - h + ins.length))
+        ex = sum(1 for i in range(BANK_SIZE) if c.is_code(b, i))
+        exc = sum(1 for i in range(BANK_SIZE) if c.is_code(b, i) and i in code)
+        nex = sum(1 for i in code if not c.is_code(b, i))
+        rd = sum(1 for i in range(BANK_SIZE) if c.is_read(b, i))
+        rdc = sum(1 for i in code if c.is_data_only(b, i))
+        dm = sum(1 for i in range(BANK_SIZE) if c.is_dpcm(b, i))
+        w = ' '.join('$%04X' % x for x in sorted(c.windows(b)))
+        if c.planeb is not None and c.windows(b) - {h}:
+            w += ' (home $%04X)' % h
+        for k, v in enumerate((ex, exc, nex, rd, rdc, dm)):
+            tot[k] += v
+        lines.append('| %d ($%02X) | %d | %d | %d | %d | %d | %d | %s |' % (b, b, ex, exc, nex, rd, rdc, dm, w))
+    lines.append('| **all** | **%d** | **%d** | **%d** | **%d** | **%d** | **%d** | |' % tuple(tot))
+    lines += ['',
+              '- executed instruction starts seeded from the CDL (not reached by the descent): %d'
+              % len(d.cdl_seeds),
+              '- indirect jumps resolved by the CDL\'s flows: %d' % len(d.cdl_resolved), '']
+    return lines
+
+
 def make_report(d, em, path, rom_sha1, cdl_path):
     cov = coverage(d)
     lines = ['# Disassembly report', '',
@@ -1534,6 +1664,8 @@ def make_report(d, em, path, rom_sha1, cdl_path):
             em.labels.get((b, a), fmt(b, a)), t['kind'], len(t['entries']),
             ('`%s`' % fmt(*by)) if by else 'hint',
             'hint' if t.get('hinted') else 'guessed'))
+    if d.cdl is not None:
+        lines += cdl_report(d)
     lines += ['', '## Unresolved indirect control flow', '',
               'Indirect jumps whose targets the static analysis could not find '
               '(to be resolved with the CDL or hints).', '']

@@ -3,7 +3,6 @@
 
 .segment "BANK_14"
 
-data_14A000:
     .byte $34,$3D,$A0,$6D,$A0,$9D,$A0,$D5,$A0,$0D,$A1,$3D,$A1,$3D,$A0,$6D
     .byte $A1,$9D,$A1,$CD,$A1,$FD,$A1,$2D,$A2,$5D,$A2,$8D,$A2,$3D,$A0,$6D
     .byte $A0,$9D,$A0,$D5,$A0,$0D,$A1,$3D,$A1,$6D,$A1,$3D,$A0,$6D,$A1,$9D

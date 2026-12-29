@@ -978,7 +978,7 @@ sub_1E86F5:
     bne sub_1E8705
 sub_1E86F9:
     pha
-    lda $A000                            ; bank depends on the caller
+    lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     ldy zp_F2
     inc zp_F2
     sta a:zp_F3,y
@@ -1012,7 +1012,7 @@ sub_1E871C:
     rts
 sub_1E873A:
     pha
-    lda $A000                            ; bank depends on the caller
+    lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     ldy zp_F2
     inc zp_F2
     sta a:zp_F3,y
@@ -2354,7 +2354,7 @@ sub_1E9169:
     bne loc_1E9168
     lda zp_E9
     pha
-    lda $A000                            ; ROM, bank unknown
+    lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
     ldx #$3A
     ldy #$47
@@ -2382,7 +2382,7 @@ sub_1E919E:
     lda #$01
     sta zp_2A
     sty zp_F1
-    lda $A000                            ; bank depends on the caller
+    lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
     lda #$3A
     ldy #$47
@@ -2406,7 +2406,7 @@ sub_1E91D1:
     lda #$01
     sta zp_2A
     stx zp_F1
-    lda $A000                            ; bank depends on the caller
+    lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
     lda #$3A
     ldy #$47
