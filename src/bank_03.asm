@@ -98,10 +98,10 @@ leap_down:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    bcc @call_set_enemy_resume
+    bcc @become
 ; (not executed in the CDL traces)
     lda #$22
-@call_set_enemy_resume:
+@become:
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
@@ -467,7 +467,7 @@ enemy_50_main:
 ; (not executed in the CDL traces)
     cmp #$18
 ; (not executed in the CDL traces)
-    bcc @call_get_target_dy
+    bcc @check_row
 ; (not executed in the CDL traces)
     jsr get_target_dy
 ; (not executed in the CDL traces)
@@ -499,7 +499,7 @@ enemy_50_main:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     rts
-@call_get_target_dy:
+@check_row:
 ; (not executed in the CDL traces)
     jsr get_target_dy
 ; (not executed in the CDL traces)
@@ -646,7 +646,7 @@ enemy_51_main:
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
-    bcs @call_get_target_dx
+    bcs @check_close
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -659,7 +659,7 @@ enemy_51_main:
     ldy #$10
 ; (not executed in the CDL traces)
     jmp start_enemy_action
-@call_get_target_dx:
+@check_close:
 ; (not executed in the CDL traces)
     jsr get_target_dx
 ; (not executed in the CDL traces)
@@ -1311,7 +1311,7 @@ loc_03C62E:
 ; (not executed in the CDL traces)
     jsr is_enemy_anim_at
 ; (not executed in the CDL traces)
-    bne @load_enemy_x_hi
+    bne @check_on_screen
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -1320,7 +1320,7 @@ loc_03C62E:
     lda #$15
 ; (not executed in the CDL traces)
     jsr set_enemy_attack_box
-@load_enemy_x_hi:
+@check_on_screen:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -1443,7 +1443,7 @@ gold_soldier_main:
 ; (not executed in the CDL traces)
     jsr is_jump_kick_coming
 ; (not executed in the CDL traces)
-    bcc @call_get_target_dy
+    bcc @check_row
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1462,7 +1462,7 @@ gold_soldier_main:
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-@call_get_target_dy:
+@check_row:
 ; (not executed in the CDL traces)
     jsr get_target_dy
 ; (not executed in the CDL traces)
@@ -1770,9 +1770,9 @@ loc_03C88D:
 @check_enemy_type:
     lda enemy_type,x
     cmp #$81
-    beq @to_far_free_enemy_slot
+    beq @free_slot
     jmp far_remove_enemy
-@to_far_free_enemy_slot:
+@free_slot:
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
 ; types $42 / $43 (the Foot soldier balancing on a black ball, area 4): the ball (black_ball_start) and its rider (enemy type $44) on top; state 2
@@ -2273,7 +2273,7 @@ enemy_walk_step:
     lda enemy_flags_2,x
     and #$30
     cmp #$30
-    bne @load_enemy_timer
+    bne @maybe_pause
     lda enemy_timer,x
     ora random_hi
     inc random_hi
@@ -2282,7 +2282,7 @@ enemy_walk_step:
     and #$CF
     sta enemy_flags_2,x
     jmp loc_03CB3A
-@load_enemy_timer:
+@maybe_pause:
     lda enemy_timer,x
     ora random_hi
     inc random_hi
@@ -2472,7 +2472,7 @@ enemy_89_state_2:
 ; (not executed in the CDL traces)
     eor enemy_x_vel,x
 ; (not executed in the CDL traces)
-    bmi @load_enemy_x_vel_frac
+    bmi @accelerate
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -2488,10 +2488,10 @@ enemy_89_state_2:
 ; (not executed in the CDL traces)
     eor enemy_x_vel,x
 ; (not executed in the CDL traces)
-    bpl @load_enemy_x_vel_frac
+    bpl @accelerate
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-@load_enemy_x_vel_frac:
+@accelerate:
 ; (not executed in the CDL traces)
     lda enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -2522,7 +2522,7 @@ enemy_89_state_2:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
-    beq @load_obj_x
+    beq @dx_to_slot_9
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
@@ -2533,7 +2533,7 @@ enemy_89_state_2:
     sta ram_0776
 ; (not executed in the CDL traces)
     jmp @check_enemy_x_hi_4
-@load_obj_x:
+@dx_to_slot_9:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2546,9 +2546,9 @@ enemy_89_state_2:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
-    beq @load_obj_x_6
+    beq @dx_right
 ; (not executed in the CDL traces)
-    bpl @load_obj_x_5
+    bpl @dx_left
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2559,7 +2559,7 @@ enemy_89_state_2:
     adc obj_x+9
 ; (not executed in the CDL traces)
     jmp loc_03CC9E
-@load_obj_x_5:
+@dx_left:
 ; (not executed in the CDL traces)
     lda obj_x+9
 ; (not executed in the CDL traces)
@@ -2570,7 +2570,7 @@ enemy_89_state_2:
     adc obj_x+2,x
 ; (not executed in the CDL traces)
     jmp loc_03CC9E
-@load_obj_x_6:
+@dx_right:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2665,7 +2665,7 @@ loc_03CCC1:
 ; (not executed in the CDL traces)
     sta aux_x_hi,y
 ; (not executed in the CDL traces)
-    beq @load_obj_y
+    beq @copy_y
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2674,7 +2674,7 @@ loc_03CCC1:
     sta obj_sprite+10,y
 ; (not executed in the CDL traces)
     sta aux_anim,y
-@load_obj_y:
+@copy_y:
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2780,18 +2780,18 @@ enemy_8E_state_2:
 ; (not executed in the CDL traces)
     lda enemy_flags_3,x
 ; (not executed in the CDL traces)
-    bmi @to_far_remove_enemy
+    bmi @remove
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
-    bcc @to_far_remove_enemy
+    bcc @remove
 ; (not executed in the CDL traces)
     cmp #$F8
 ; (not executed in the CDL traces)
     bcc loc_03CD8E
-@to_far_remove_enemy:
+@remove:
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
 loc_03CD8E:
@@ -2989,11 +2989,11 @@ enemy_90_state_3:
 ; (not executed in the CDL traces)
     lda #$FB
 ; (not executed in the CDL traces)
-    bne @store_obj_x
+    bne @set_x
 @set_obj_x:
 ; (not executed in the CDL traces)
     lda #$05
-@store_obj_x:
+@set_x:
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 @check_enemy_timer:
@@ -3065,10 +3065,10 @@ enemy_91_state_2:
 ; (not executed in the CDL traces)
     lda enemy_type+6
 ; (not executed in the CDL traces)
-    bne @load_obj_x
+    bne @follow_slot_8
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-@load_obj_x:
+@follow_slot_8:
 ; (not executed in the CDL traces)
     lda obj_x+8
 ; (not executed in the CDL traces)
@@ -3414,10 +3414,10 @@ loc_03D0B5:
 @check_obj_attr:
     lda obj_attr+2,x
     and #$40
-    bne @store_zp_18
+    bne @set_point_x
     lda #$FF
-    bne @store_zp_18
-@store_zp_18:
+    bne @set_point_x
+@set_point_x:
     sta zp_18
     sta zp_1D
     lda obj_y+2,x
@@ -3540,9 +3540,9 @@ loc_03D19F:
     lsr a
     lda player_attack,y
     and #$0F
-    bcc @store_enemy_resume_state
+    bcc @set_resume_state
     lda #$05
-@store_enemy_resume_state:
+@set_resume_state:
     sta enemy_resume_state,x
 loc_03D1C6:
     rts
@@ -3611,13 +3611,13 @@ loc_03D22C:
 loc_03D255:
     ror obj_flags+2,x
     ror obj_flags+2,x
-    bcc @load_bg_collision
+    bcc @check_wall
     rol obj_flags+2,x
     rol obj_flags+2,x
     lda bg_collision
     bmi @check_bg_height
     jmp store_enemy_next_position
-@load_bg_collision:
+@check_wall:
     lda bg_collision
     php
     asl a
@@ -3629,13 +3629,13 @@ loc_03D255:
 @check_bg_height:
     lda bg_height
     beq loc_03D2CE
-    bpl @load_enemy_y_hi
+    bpl @check_on_screen
     clc
     adc obj_z+2,x
     bpl @check_enemy_type
 @return:
     rts
-@load_enemy_y_hi:
+@check_on_screen:
     lda enemy_y_hi,x
     ora enemy_z_hi,x
     bne @check_enemy_type
@@ -3762,7 +3762,7 @@ loc_03D357:
 loc_03D382:
     ror obj_flags+2,x
     ror obj_flags+2,x
-    bcc @load_bg_collision
+    bcc @check_wall
 ; (not executed in the CDL traces)
     rol obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -3773,7 +3773,7 @@ loc_03D382:
     bmi @check_bg_height
 ; (not executed in the CDL traces)
     jmp loc_03D43B
-@load_bg_collision:
+@check_wall:
     lda bg_collision
     php
     asl a
@@ -3809,9 +3809,9 @@ loc_03D3CE:
     lda #$00
     ldy area
     cpy #$03
-    bne @store_obj_z
+    bne @set_shadow_z
     lda #$20
-@store_obj_z:
+@set_shadow_z:
     sta obj_z+18,x
     lda enemy_flags_2,x
     ora #$40
@@ -3909,10 +3909,10 @@ apply_enemy_z_velocity:
     lda enemy_z_vel,x
     sbc enemy_var_2,x
     sta enemy_z_vel,x
-    bpl @load_enemy_z_frac
+    bpl @add_z
     lda #$FF
     sta zp_10
-@load_enemy_z_frac:
+@add_z:
     lda enemy_z_frac,x
     clc
     adc enemy_z_vel_frac,x
@@ -4096,10 +4096,10 @@ sub_03D5DE:
     lda enemy_flags_2,x
     and #$30
     cmp #$30
-    bne @load_difficulty
+    bne @by_difficulty
     lda #$01
     rts
-@load_difficulty:
+@by_difficulty:
     ldy difficulty
     lda data_03D60E,y
     and enemy_timer2,x
@@ -4161,10 +4161,10 @@ sub_03D63D:
     lda enemy_flags_2,x
     and #$30
     cmp #$20
-    beq @call_get_target_player
+    beq @aim
     jsr sub_03D5DE
     beq loc_03D60D
-@call_get_target_player:
+@aim:
     jsr get_target_player
     sta zp_1B
     lda zp_1A
@@ -4195,14 +4195,14 @@ sub_03D63D:
     lda enemy_flags_2,x
     and #$30
     cmp #$30
-    beq @load_zp_19
+    beq @adjust_y
     ldy #$00
     lda zp_19
     cmp #$A0
-    bcc @load_zp_19
+    bcc @adjust_y
     iny
     iny
-@load_zp_19:
+@adjust_y:
     lda zp_19
     clc
     adc data_03D6AE,y
@@ -4241,14 +4241,14 @@ sub_03D6BB:
     sbc obj_x+2,x
     lda #$00
     sbc enemy_x_hi,x
-    bcc @load_zp_1b
+    bcc @target_x
 @set_zp_1f:
     lda #$00
     sta zp_1F
     ldy zp_1B
     lda obj_y,y
     sta zp_19
-@load_zp_1b:
+@target_x:
     ldy zp_1B
     lda obj_x,y
     sec
@@ -4268,14 +4268,14 @@ sub_03D6BB:
     sbc obj_x+2,x
     lda #$00
     sbc enemy_x_hi,x
-    bcs @load_zp_1c
+    bcs @side_offset
 @set_zp_1f_8:
     lda #$00
     sta zp_1F
     ldy zp_1B
     lda obj_y,y
     sta zp_19
-@load_zp_1c:
+@side_offset:
     ldy zp_1C
     lda data_03D737,y
     clc
@@ -4462,10 +4462,10 @@ loc_03D819:
     lda enemy_flags_2,x
     and #$30
     cmp #$30
-    beq @load_zp_1d
+    beq @check_x_reached
     lda zp_0B
     beq loc_03D854
-@load_zp_1d:
+@check_x_reached:
     lda zp_1D
     ora enemy_x_hi,x
     bne loc_03D854
@@ -4584,10 +4584,10 @@ loc_03D8D9:
     lda enemy_flags_2,x
     and #$30
     cmp #$30
-    beq @load_zp_19
+    beq @check_y_reached
     lda zp_0B
     beq loc_03D94D
-@load_zp_19:
+@check_y_reached:
     lda zp_19
     sec
     sbc obj_y+2,x
@@ -5035,7 +5035,7 @@ set_enemy_attack_box:
 @check_obj_attr:
     lda obj_attr+2,x
     and #$40
-    beq @load_obj_x
+    beq @box_right
     lda obj_x+2,x
     sec
     sbc zp_10
@@ -5045,7 +5045,7 @@ set_enemy_attack_box:
     sbc zp_11
     bne loc_03DE57
     beq loc_03DE40
-@load_obj_x:
+@box_right:
     lda obj_x+2,x
     clc
     adc zp_10
@@ -5307,14 +5307,14 @@ face_enemy_x_velocity:
 ; (not executed in the CDL traces)
     lda enemy_x_vel,x
 ; (not executed in the CDL traces)
-    bpl @load_obj_attr
+    bpl @face_right
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
     and #$BF
 ; (not executed in the CDL traces)
     jmp @set_facing
-@load_obj_attr:
+@face_right:
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
