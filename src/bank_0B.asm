@@ -2886,10 +2886,10 @@ sub_0BCFD2:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ending_index
+    sta sequence_index
 ; (not executed in the CDL traces)
     jmp loc_0BCFB3
-; step 4, once per cast member (ending_index): the member's area and camera
+; step 4, once per cast member (sequence_index): the member's area and camera
 ; (setup_area), CHR banks, palettes and the sprites of the character and a
 ; turtle (data_0BD32A ..., 8 bytes per member)
 ending_setup_cast_member:
@@ -2900,7 +2900,7 @@ ending_setup_cast_member:
 ; (not executed in the CDL traces)
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
-    lda ending_index
+    lda sequence_index
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3141,11 +3141,11 @@ loc_0BD0F5:
     lda #$18
 ; (not executed in the CDL traces)
     jmp loc_0BCFAE
-; step 6: writes the cast member's name (ptrs_cast_names by ending_index) one
+; step 6: writes the cast member's name (ptrs_cast_names by sequence_index) one
 ; letter per call
 ending_type_cast_name:
 ; (not executed in the CDL traces)
-    lda ending_index
+    lda sequence_index
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3219,7 +3219,7 @@ loc_0BD159:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    ldy ending_index
+    ldy sequence_index
 ; (not executed in the CDL traces)
     cpy #$04
 ; (not executed in the CDL traces)
@@ -3298,9 +3298,9 @@ sub_0BD176:
     rts
 loc_0BD1BC:
 ; (not executed in the CDL traces)
-    inc ending_index
+    inc sequence_index
 ; (not executed in the CDL traces)
-    lda ending_index
+    lda sequence_index
 ; (not executed in the CDL traces)
     cmp #$12
 ; (not executed in the CDL traces)
@@ -3397,12 +3397,12 @@ loc_0BD219:
     ldy #$01
 ; (not executed in the CDL traces)
     jmp set_mode_timer
-; step 9: the staff credits from line 0 (ending_index)
+; step 9: the staff credits from line 0 (sequence_index)
 ending_start_staff:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ending_index
+    sta sequence_index
 ; (not executed in the CDL traces)
     sta ram_0384
 ; (not executed in the CDL traces)
@@ -3498,7 +3498,7 @@ loc_0BD260:
 ; (not executed in the CDL traces)
     stx ppu_queue_end
 ; (not executed in the CDL traces)
-    lda ending_index
+    lda sequence_index
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -3547,9 +3547,9 @@ loc_0BD2A3:
     bne @loop
 @done:
 ; (not executed in the CDL traces)
-    inc ending_index
+    inc sequence_index
 ; (not executed in the CDL traces)
-    lda ending_index
+    lda sequence_index
 ; (not executed in the CDL traces)
     cmp #$7C
 ; (not executed in the CDL traces)

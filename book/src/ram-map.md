@@ -188,7 +188,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `sound_echo_hi` | `$01A6` | Tournament Fighters: sndEchoHi (by the matched code) |
 | `oam_buffer` | `$0200` |  |
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue, which documents the entry types 1-5: strings until $FF across or down, counted strings, runs of one byte); a 0 type ends it |
-| `ending_index` | `$0380` | the ending's counter (update_ending): the cast member shown (18 of them, ending_setup_cast_member), then the staff line (ptrs_staff_texts); init_title_menu keeps the music when it is not 0 (coming from the ending) |
+| `sequence_index` | `$0380` | the ending's counter (update_ending): the cast member shown (18 of them, ending_setup_cast_member), then the staff line (ptrs_staff_texts); init_title_menu keeps the music when it is not 0 (coming from the ending) |
 | `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
 | `debug_chr_bank` | `$03CA` | the CHR bank number the debug CHR viewer shows (debug_chr_viewer) |

@@ -57,7 +57,7 @@ loc_0CA04D:
 init_title_menu:
     lda #$A8
     sta ppu_ctrl_copy
-    lda ending_index
+    lda sequence_index
     beq loc_0CA06E
     lda #$85
     sta ram_03D0
@@ -72,7 +72,7 @@ loc_0CA06E:
 loc_0CA074:
     lda #$00
     sta demo_active
-    sta ending_index
+    sta sequence_index
     jsr stop_irq_splits
     jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
@@ -2302,7 +2302,7 @@ loc_0CB3DF:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ending_index
+    sta sequence_index
 loc_0CB3E4:
     lda #$00
     sta zp_2B
@@ -2348,7 +2348,7 @@ sub_0CB409:
     sta ppu_mask_copy
     lda #$10
     sta area
-    sta ending_index
+    sta sequence_index
     sta zp_2B
     jsr far_load_area_map
     lda #$04
@@ -2370,7 +2370,7 @@ sub_0CB460:
     ldx #$00
     jsr sub_0CB923
     lda #$00
-    sta ending_index
+    sta sequence_index
     sta ram_0381
     jsr sub_0CB80D
     lda #$60
@@ -2435,10 +2435,10 @@ loc_0CB4E6:
     jmp loc_0CB45D
 sub_0CB4EE:
     jsr sub_0CB836
-    lda ending_index
+    lda sequence_index
     clc
     adc #$0C
-    sta ending_index
+    sta sequence_index
     lda ram_0381
     adc #$00
     sta ram_0381
@@ -2488,10 +2488,10 @@ loc_0CB55C:
     jmp loc_0CB458
 sub_0CB561:
     jsr sub_0CB836
-    lda ending_index
+    lda sequence_index
     sec
     sbc #$10
-    sta ending_index
+    sta sequence_index
     lda ram_0381
     sbc #$00
     sta ram_0381
@@ -2558,7 +2558,7 @@ loc_0CB5DF:
     jmp far_load_bg_palettes
 loc_0CB5E2:
     lda #$17
-    sta ending_index
+    sta sequence_index
     lda #$00
     sta ram_0383
     lda #$A0
@@ -2573,7 +2573,7 @@ loc_0CB5E2:
     sta ram_03D4
     jmp loc_0CB45D
 sub_0CB608:
-    dec ending_index
+    dec sequence_index
     bmi loc_0CB65C
     ldx ppu_queue_end
     lda #$04
@@ -2616,10 +2616,10 @@ loc_0CB65C:
     lda #$00
     sta obj_y+4
     lda #$7C
-    sta ending_index
+    sta sequence_index
     jmp loc_0CB45D
 sub_0CB671:
-    lda ending_index
+    lda sequence_index
     lsr a
     and #$03
     tay
@@ -2641,14 +2641,14 @@ sub_0CB671:
 data_0CB695:
     .byte $10,$11,$16,$1A
 sub_0CB699:
-    dec ending_index
+    dec sequence_index
     bmi loc_0CB6A7
     dec obj_y+4
     dec obj_y+4
     jmp sub_0CB671
 loc_0CB6A7:
     lda #$00
-    sta ending_index
+    sta sequence_index
     sta ram_0384
     lda #$01
     jsr sub_0CB81A
@@ -2673,7 +2673,7 @@ sub_0CB6B7:
     jsr sub_0CB923
     lda #$A8
     sta ppu_ctrl_copy
-    ldy ending_index
+    ldy sequence_index
     lda data_0CB70A,y
     sta scroll_x
     sta zp_00
@@ -2716,14 +2716,14 @@ sub_0CB729:
     sta ram_038B
     jsr sub_0CB87C
     jsr sub_0CB871
-    ldy ending_index
+    ldy sequence_index
     cpy #$02
     bcs loc_0CB750
     jsr set_mirroring_horizontal
 loc_0CB750:
     ldx data_0CB785,y
     jsr far_set_palette_set
-    ldy ending_index
+    ldy sequence_index
     lda #$80
     sta scroll_x
     lda data_0CB78D,y
@@ -2794,7 +2794,7 @@ sub_0CB7D4:
     lda ram_0381
     cmp #$1C
     bne loc_0CB806
-    ldy ending_index
+    ldy sequence_index
     lda data_0CB799,y
     clc
     adc #$08
@@ -2805,8 +2805,8 @@ sub_0CB7D4:
 loc_0CB7F3:
     lda #$02
     jsr sub_0CB81A
-    inc ending_index
-    lda ending_index
+    inc sequence_index
+    lda sequence_index
     cmp #$04
     bcs loc_0CB807
     lda #$0B
@@ -2884,7 +2884,7 @@ sub_0CB871:
     bpl @loop
     rts
 sub_0CB87C:
-    lda ending_index
+    lda sequence_index
     asl a
     ora ram_0384
     asl a

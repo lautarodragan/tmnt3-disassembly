@@ -4960,25 +4960,26 @@ loc_09D66A:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda loc_09D682+2,y
+    lda area_exit_velocities-4,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 ; (not executed in the CDL traces)
-    lda loc_09D685,y
+    lda area_exit_velocities-3,y
 ; (not executed in the CDL traces)
     sta player_x_vel_frac,x
 ; (not executed in the CDL traces)
-    lda loc_09D685+1,y
+    lda area_exit_velocities-2,y
 ; (not executed in the CDL traces)
     sta player_y_vel,x
 ; (not executed in the CDL traces)
-    lda loc_09D685+2,y
-loc_09D682:
+    lda area_exit_velocities-1,y
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
-loc_09D685:
 ; (not executed in the CDL traces)
     jmp sub_09CA90
+; by direction 1-3 (read at -4 with Y = 4 x direction): the player's X and Y velocities
+; (integer, fraction) while the game walks the turtles at the end of an area
+area_exit_velocities:
     .byte $01,$00,$00,$00,$00,$00,$FF,$55,$01,$00,$FF,$55
 loc_09D694:
 ; (not executed in the CDL traces)
