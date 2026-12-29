@@ -5,7 +5,7 @@
 
     .byte $3A
 ; starts sound A (from play_sound): $01-$94 an effect (ptrs_sounds,
-; ptrs_sounds_80 from $80), $95-$B2 a song (songs; loc_1AA0F4), $B3-$BB a DPCM
+; ptrs_sounds_80 from $80), $95-$B2 a song (songs; start_song), $B3-$BB a DPCM
 ; sample (play_sample), $BC and up fades the music out (fade_out_music).
 ; Tournament Fighters: SoundStart
 sound_start:
@@ -26,7 +26,7 @@ loc_1AA01C:
     lda sound_new_id
     cmp #$95
     bcc loc_1AA028
-    jmp loc_1AA0F4
+    jmp start_song
 loc_1AA028:
     lda sound_new_id
     asl a
@@ -49,7 +49,7 @@ loc_1AA047:
     lsr a
     lsr a
     lsr a
-    sta ram_011A
+    sta sound_streams_left
 loc_1AA050:
     lda (sound_header_ptr),y
     and #$07
@@ -90,26 +90,26 @@ loc_1AA093:
     cpx #$05
     beq loc_1AA0C9
     lda #$F8
-    sta ram_0123,x
+    sta sound_period_hi_out,x
     lda #$00
-    sta ram_012D,x
+    sta sound_detune,x
     cpx #$02
     beq loc_1AA0B3
-    sta ram_0137,x
+    sta sound_attenuation,x
     lda #$7F
-    sta ram_013C,x
+    sta sound_sweep_reg,x
     cpx #$04
     beq loc_1AA0C9
     lda #$00
 loc_1AA0B3:
-    sta ram_0144,x
-    sta ram_0177,x
+    sta sound_transpose,x
+    sta sound_slide_flags,x
     cpx #$02
     beq loc_1AA0C9
-    sta ram_0194,x
+    sta sound_fade_in,x
     sta sound_duty_flags,x
     sta sound_echo_flags,x
-    sta ram_019A,x
+    sta sound_min_volume,x
 loc_1AA0C9:
     lda sound_new_id
     sta sound_channel_id,x
@@ -122,7 +122,7 @@ loc_1AA0D7:
 loc_1AA0D9:
     sta sound_channel_flags,x
 loc_1AA0DB:
-    dec ram_011A
+    dec sound_streams_left
     bmi loc_1AA0EF
     lda sound_new_id
     cmp #$95
@@ -136,7 +136,10 @@ loc_1AA0EF:
     ldx sound_save_x
     ldy sound_save_y
     rts
-loc_1AA0F4:
+; song id $95-$B2: the 4 music channels from the song's header (song_headers,
+; 8 bytes per song), sound_channel_bank by id ($95-$9A bank $1C, $9B-$A1 $1D,
+; $A2-$A8 $0F, $A9-$AE $1B, $AF-$B2 $1A)
+start_song:
     lda ptr_songs
     sta sound_header_ptr
     lda ptr_songs+1
@@ -186,12 +189,12 @@ loc_1AA13C:
     sta sound_channel_bank+2
     sta sound_channel_bank+3
     lda #$03
-    sta ram_011A
+    sta sound_streams_left
     jmp loc_1AA076
 ; CDL: read by sound_start
 ; address of the song headers (8 bytes per song, from id $95; sound_start)
 ptr_songs:
-    .byte $DA,$B0
+    .addr song_headers
 ; fade_out_steps = 7, fade_out_speed = $18 (sound ids $BC and up)
 fade_out_music:
     lda #$07
@@ -199,7 +202,7 @@ fade_out_music:
     lda #$18
     sta fade_out_speed
     rts
-; clears every channel's sound_channel_id, then silences the APU (loc_1AA16B).
+; clears every channel's sound_channel_id, then silences the APU (silence_apu).
 ; Tournament Fighters: SoundStopAll / SoundStopAllRegs
 sound_stop_all:
     ldx #$00
@@ -209,9 +212,11 @@ sound_stop_all:
     inx
     cpx #$06
     bne @loop
-    jsr sub_1AA191
-loc_1AA16B:
-    jsr sub_1AAE2D
+    jsr reset_fade_and_tempo
+; silence the squares and the noise, sweeps off, restart the triangle and DMC
+; (silence_triangle)
+silence_apu:
+    jsr silence_triangle
     lda #$30
     sta SQ1_VOL
     sta SQ2_VOL
@@ -230,7 +235,8 @@ loc_1AA18C:
     sty SQ2_SWEEP
     txa
     tay
-sub_1AA191:
+; A = 0 into the tempo divider and the fade-out state
+reset_fade_and_tempo:
     sta music_skip_period
     sta music_skip_now
     sta fade_out_timer
@@ -247,9 +253,9 @@ sound_frame:
     sta sound_paused_last
     cmp #$00
     beq loc_1AA1B2
-    jmp loc_1AA16B
+    jmp silence_apu
 loc_1AA1B2:
-    jsr sub_1AAE83
+    jsr restore_music_regs
 loc_1AA1B5:
     lda fade_out_steps
     beq loc_1AA1BD
@@ -282,7 +288,7 @@ loc_1AA1DE:
     sta MMC3_BANK_SELECT
     lda sound_channel_bank,x
     sta MMC3_BANK_DATA
-    jsr sub_1AA238
+    jsr update_channel
 loc_1AA1F9:
     inx
     cpx #$06
@@ -305,7 +311,7 @@ update_fade_out:
 loc_1AA212:
     cmp #$02
     bne loc_1AA221
-    jsr sub_1AAE2D
+    jsr silence_triangle
     lda #$00
     sta sound_channel_id+2
     sta sound_channel_id+3
@@ -320,7 +326,14 @@ loc_1AA221:
     dec fade_out_steps
 @return:
     rts
-sub_1AA238:
+; one channel's frame (sound_frame, X = channel): count the note down and read
+; the stream when it ends (read_stream; effect streams with bit 0 of
+; sound_channel_flags at read_sfx_stream_at_y); otherwise the release cut
+; (sound_release_timer; the triangle's linear counter), the vibrato, the
+; slide, the volume envelope, linear decay or fade-in. While the game is
+; paused only the pause sound ($94) runs; music channels skip the frames of
+; the tempo divider (music_skip_now)
+update_channel:
     lda game_paused
     beq loc_1AA243
     lda sound_channel_id,x
@@ -335,8 +348,8 @@ loc_1AA243:
 loc_1AA24D:
     dec sound_timer,x
     bne loc_1AA259
-    jsr sub_1AAE68
-    jmp loc_1AA5B1
+    jsr load_stream_ptr
+    jmp read_stream
     .byte $60
 loc_1AA259:
     lda sound_channel_flags,x
@@ -349,14 +362,14 @@ loc_1AA259:
     bne loc_1AA283
     cpx #$02
     bne loc_1AA284
-    lda ram_018C,x
+    lda sound_release,x
     cmp #$10
     bcs loc_1AA294
     lda sound_timer,x
-    cmp ram_018F,x
+    cmp sound_release_timer,x
     bne loc_1AA294
     lda #$00
-    sta ram_018F,x
+    sta sound_release_timer,x
     sta TRI_LINEAR
 loc_1AA283:
     rts
@@ -364,7 +377,7 @@ loc_1AA284:
     jsr sub_1AA4D0
     lda sound_echo_flags,x
     bpl loc_1AA294
-    lda ram_018F,x
+    lda sound_release_timer,x
     cmp sound_timer,x
     bcs loc_1AA304
 loc_1AA294:
@@ -385,44 +398,44 @@ loc_1AA2B2:
     and #$BF
     sta sound_vib_flags,x
 loc_1AA2BA:
-    lda ram_0177,x
+    lda sound_slide_flags,x
     bpl loc_1AA2F4
     and #$10
     bne loc_1AA2DC
-    lda ram_0186,x
+    lda sound_slide_count,x
     beq loc_1AA2F4
-    dec ram_0180,x
+    dec sound_slide_timer,x
     bne loc_1AA2F4
-    lda ram_017D,x
-    sta ram_0180,x
-    dec ram_0186,x
+    lda sound_slide_speed,x
+    sta sound_slide_timer,x
+    dec sound_slide_count,x
 loc_1AA2D6:
-    jsr sub_1AA526
+    jsr step_slide
     jmp loc_1AA2FB
 loc_1AA2DC:
     lda sound_timer,x
-    cmp ram_0186,x
+    cmp sound_slide_count,x
     beq loc_1AA2E6
     bcs loc_1AA2F4
 loc_1AA2E6:
-    dec ram_0180,x
+    dec sound_slide_timer,x
     bne loc_1AA2F4
-    lda ram_017D,x
-    sta ram_0180,x
+    lda sound_slide_speed,x
+    sta sound_slide_timer,x
     jmp loc_1AA2D6
 loc_1AA2F4:
     lda sound_vib_flags,x
     and #$40
     beq loc_1AA304
 loc_1AA2FB:
-    jsr sub_1AA7B5
-    jsr sub_1AA912
-    jsr sub_1AACC6
+    jsr apply_pitch_offsets
+    jsr apply_detune
+    jsr write_period_if_changed
 loc_1AA304:
     cpx #$02
     bcs loc_1AA360
     lda sound_timer,x
-    cmp ram_018F,x
+    cmp sound_release_timer,x
     bne loc_1AA313
     jmp loc_1AA361
 loc_1AA313:
@@ -437,8 +450,8 @@ loc_1AA318:
     lda sound_env_timer,x
     cmp #$FF
     beq loc_1AA360
-    jsr sub_1AA56D
-    jmp sub_1AAC86
+    jsr channel_volume
+    jmp write_volume_duty
 loc_1AA332:
     lda sound_channel_flags,x
     bpl loc_1AA339
@@ -455,12 +468,12 @@ loc_1AA339:
     lsr a
     lsr a
     sta sound_env_timer,x
-    lda ram_0192,x
+    lda sound_decay_steps,x
     beq loc_1AA360
     dec sound_volume,x
-    dec ram_0192,x
-    jsr sub_1AA56D
-    jmp sub_1AAC86
+    dec sound_decay_steps,x
+    jsr channel_volume
+    jmp write_volume_duty
 loc_1AA360:
     rts
 loc_1AA361:
@@ -490,39 +503,39 @@ loc_1AA37D:
     bne loc_1AA360
 loc_1AA38E:
     dec sound_volume,x
-    lda ram_018C,x
+    lda sound_release,x
     lsr a
     lsr a
     lsr a
     lsr a
     sta sound_env_timer,x
 loc_1AA39B:
-    jsr sub_1AA56D
+    jsr channel_volume
     lda sound_duty_flags,x
     and #$02
     bne loc_1AA3AA
     lda sound_temp
-    jmp sub_1AAC86
+    jmp write_volume_duty
 loc_1AA3AA:
     lda sound_duty_flags,x
     and #$F0
     ora sound_temp
-    jmp sub_1AAC89
+    jmp write_volume
 loc_1AA3B4:
     dec sound_env_timer,x
     bne loc_1AA360
-    lda ram_0194,x
+    lda sound_fade_in,x
     and #$0F
     sta sound_env_timer,x
     inc sound_volume,x
-    lda ram_0198,x
+    lda sound_base_volume,x
     cmp sound_volume,x
     beq loc_1AA3D2
 loc_1AA3CC:
-    jsr sub_1AA56D
-    jmp sub_1AAC86
+    jsr channel_volume
+    jmp write_volume_duty
 loc_1AA3D2:
-    jsr sub_1AA700
+    jsr start_linear_decay
     lda sound_channel_flags,x
     and #$7F
     sta sound_channel_flags,x
@@ -533,9 +546,9 @@ envelope_next:
     pha
     lda sound_env_id,x
     tay
-    lda data_1AB4BB,y
+    lda ptrs_envelopes,y
     sta sound_temp
-    lda data_1AB4BB+1,y
+    lda ptrs_envelopes+1,y
     sta sound_temp+1
 @loop:
     lda sound_env_pos,x
@@ -604,9 +617,9 @@ vibrato_next:
     pha
     lda sound_vib_id,x
     tay
-    lda data_1AB4C1,y
+    lda ptrs_envelopes+6,y
     sta sound_temp
-    lda data_1AB4C1+1,y
+    lda ptrs_envelopes+6+1,y
     sta sound_temp+1
 @loop:
     lda sound_vib_index,x
@@ -683,7 +696,7 @@ loc_1AA4CC:
 sub_1AA4D0:
     lda sound_echo_flags,x
     bpl loc_1AA4E7
-    lda ram_018F,x
+    lda sound_release_timer,x
     .byte $DD ; cmp (overlapping code)
 sub_1AA4D9:
 ; (not executed in the CDL traces)
@@ -700,7 +713,7 @@ loc_1AA4E8:
     jsr sub_1AA4F1
 loc_1AA4EB:
     jsr echo_period_load
-    jmp sub_1AACBB
+    jmp write_period
 sub_1AA4F1:
     lda sound_timer,x
 @loop:
@@ -734,11 +747,12 @@ loc_1AA518:
     pla
     tay
     rts
-sub_1AA526:
-    lda ram_0177,x
+; move sound_slide_offset by sound_slide_step, up or down by sound_slide_flags
+step_slide:
+    lda sound_slide_flags,x
     and #$10
     bne loc_1AA561
-    lda ram_0177,x
+    lda sound_slide_flags,x
     pha
     and #$0C
     beq loc_1AA53C
@@ -755,38 +769,40 @@ loc_1AA53C:
     and #$01
     bne loc_1AA551
 loc_1AA541:
-    lda ram_016E,x
+    lda sound_slide_offset_lo,x
     sec
-    sbc ram_017A,x
-    sta ram_016E,x
+    sbc sound_slide_step,x
+    sta sound_slide_offset_lo,x
     bcs @return
-    dec ram_0174,x
+    dec sound_slide_offset_hi,x
 @return:
     rts
 loc_1AA551:
-    lda ram_016E,x
+    lda sound_slide_offset_lo,x
     clc
-    adc ram_017A,x
-    sta ram_016E,x
+    adc sound_slide_step,x
+    sta sound_slide_offset_lo,x
     bcc @return
-    inc ram_0174,x
+    inc sound_slide_offset_hi,x
 @return:
     rts
 loc_1AA561:
-    lda ram_0177,x
+    lda sound_slide_flags,x
     lsr a
     bcs loc_1AA56A
 ; (not executed in the CDL traces)
     jmp loc_1AA541
 loc_1AA56A:
     jmp loc_1AA551
-sub_1AA56D:
+; the volume to write: sound_volume - sound_attenuation (at least 1 while the
+; note sounds), not below sound_min_volume, minus fade_out_volume
+channel_volume:
     lda sound_volume,x
     sec
-    sbc ram_0137,x
+    sbc sound_attenuation,x
     sta sound_temp
     bne loc_1AA57F
-    lda ram_0137,x
+    lda sound_attenuation,x
     bne loc_1AA586
     beq loc_1AA58F
 loc_1AA57F:
@@ -802,9 +818,9 @@ loc_1AA588:
     bcs loc_1AA5AE
 loc_1AA58F:
     lda sound_temp
-    cmp ram_019A,x
+    cmp sound_min_volume,x
     bcs loc_1AA59B
-    lda ram_019A,x
+    lda sound_min_volume,x
     sta sound_temp
 loc_1AA59B:
     lda sound_temp
@@ -821,66 +837,73 @@ loc_1AA5AC:
 loc_1AA5AE:
     lda sound_temp
     rts
-loc_1AA5B1:
+; read the channel's music stream from its start (Y = 0): $00-$CF a note or
+; rest (set_note_pitch; drums play_drum), $D0-$DE the attenuation (triangle: the
+; last note an octave up, length in the low nibble), $DF switch to the effect
+; format, $E0-$EF a command (run_stream_command), $F0-$FA the octave, $FB-$FF
+; a control (run_stream_control)
+read_stream:
     ldy #$00
-loc_1AA5B3:
+; read_stream from Y (the commands return here or to read_stream_next)
+read_stream_at_y:
     lda sound_channel_flags,x
     lsr a
     bcc loc_1AA5BC
-    jmp loc_1AAB14
-loc_1AA5BB:
+    jmp read_sfx_stream_at_y
+; read_stream from Y + 1
+read_stream_next:
     iny
 loc_1AA5BC:
     lda (sound_stream),y
     cmp #$FB
     bcc loc_1AA5C5
-    jmp loc_1AAD41
+    jmp run_stream_control
 loc_1AA5C5:
     cmp #$F0
     bcc loc_1AA5D1
     and #$0F
-    sta ram_0141,x
-    jmp loc_1AA5BB
+    sta sound_octave,x
+    jmp read_stream_next
 loc_1AA5D1:
     cmp #$D0
     bcc loc_1AA60B
     cmp #$E0
     bcc loc_1AA5DC
-    jmp loc_1AA9A5
+    jmp run_stream_command
 loc_1AA5DC:
     cmp #$DF
     beq loc_1AA5EC
     cpx #$02
     beq loc_1AA5F9
     and #$0F
-    sta ram_0137,x
-    jmp loc_1AA5BB
+    sta sound_attenuation,x
+    jmp read_stream_next
 loc_1AA5EC:
     cpx #$03
     beq loc_1AA60B
     lda sound_channel_flags,x
     ora #$01
     sta sound_channel_flags,x
-    jmp loc_1AAB13
+    jmp read_sfx_stream_next
 loc_1AA5F9:
-    jsr sub_1AA674
-    jsr sub_1AA935
-    lda ram_0126
+    jsr set_note_length
+    jsr set_triangle_linear
+    lda sound_tri_note
     clc
     adc #$18
-    jsr sub_1AA769
+    jsr note_to_period
     jmp loc_1AA626
 loc_1AA60B:
     cpx #$02
     bcs loc_1AA612
-    jsr sub_1AA6C0
+    jsr start_note_volume
 loc_1AA612:
-    jsr sub_1AA674
+    jsr set_note_length
     cpx #$03
     bne loc_1AA61C
-    jmp loc_1AA949
+    jmp play_drum
 loc_1AA61C:
-    jsr sub_1AA733
+    jsr set_note_pitch
     lda sound_channel_flags,x
     and #$02
     beq loc_1AA626
@@ -893,36 +916,38 @@ loc_1AA626:
     bne loc_1AA636
     jsr vibrato_next
 loc_1AA636:
-    lda ram_0177,x
+    lda sound_slide_flags,x
     bpl loc_1AA63E
-    jsr sub_1AA814
+    jsr start_slide
 loc_1AA63E:
     cpx #$02
     bne loc_1AA648
-    jsr sub_1AA935
+    jsr set_triangle_linear
     jmp loc_1AA66B
 loc_1AA648:
     lda sound_echo_flags,x
     bpl loc_1AA650
     jsr echo_store
 loc_1AA650:
-    jsr sub_1AA56D
+    jsr channel_volume
     lda sound_duty_flags,x
     lsr a
     bcc loc_1AA666
     lda sound_duty_flags,x
     and #$F0
     ora sound_temp
-    jsr sub_1AAC89
+    jsr write_volume
     jmp loc_1AA66B
 loc_1AA666:
     lda sound_temp
-    jsr sub_1AAC86
+    jsr write_volume_duty
 loc_1AA66B:
-    jsr sub_1AA7B5
-    jsr sub_1AACBB
-    jmp loc_1AAE73
-sub_1AA674:
+    jsr apply_pitch_offsets
+    jsr write_period
+    jmp save_stream_ptr
+; sound_timer = (low nibble of the stream byte, 0 = 16) x base length;
+; sound_release_timer from sound_release (n/16 of the length)
+set_note_length:
     lda (sound_stream),y
     and #$0F
     sta sound_temp
@@ -939,12 +964,12 @@ loc_1AA680:
     sta sound_timer,x
     cpx #$03
     bcs loc_1AA69E
-    lda ram_018C,x
+    lda sound_release,x
     and #$0F
     beq loc_1AA69B
     jsr scale_by_timer
 loc_1AA69B:
-    sta ram_018F,x
+    sta sound_release_timer,x
 loc_1AA69E:
     lda (sound_stream),y
     rts
@@ -970,24 +995,26 @@ scale_by_timer:
     lsr sound_save_x
     ror a
     rts
-sub_1AA6C0:
-    lda ram_0198,x
+; at a note: the volume from sound_base_volume, then the channel's envelope
+; (sound_env_id), its fade-in (sound_fade_in) or its linear decay
+start_note_volume:
+    lda sound_base_volume,x
     sta sound_volume,x
     lda sound_env_id,x
     bpl loc_1AA6F8
-    lda ram_0194,x
-    beq sub_1AA700
+    lda sound_fade_in,x
+    beq start_linear_decay
     lsr a
     lsr a
     lsr a
     lsr a
-    cmp ram_0198,x
+    cmp sound_base_volume,x
     bcc loc_1AA6E0
     lda #$00
-    sta ram_0194,x
-    beq sub_1AA700
+    sta sound_fade_in,x
+    beq start_linear_decay
 loc_1AA6E0:
-    lda ram_0194,x
+    lda sound_fade_in,x
     pha
     lsr a
     lsr a
@@ -1005,7 +1032,9 @@ loc_1AA6F8:
     lda #$00
     sta sound_env_pos,x
     jmp envelope_next
-sub_1AA700:
+; envelope id with bit 7 (no table): low nibble the number of decay steps
+; (sound_decay_steps), bits 4-6 the frames per step
+start_linear_decay:
     lda sound_env_id,x
     pha
     lsr a
@@ -1015,12 +1044,13 @@ sub_1AA700:
     sta sound_env_timer,x
     pla
     and #$0F
-    sta ram_0192,x
+    sta sound_decay_steps,x
     lda sound_env_timer,x
     and #$07
     sta sound_env_timer,x
     rts
-loc_1AA71A:
+; a rest: bit 1 of sound_channel_flags, volume 0 (triangle: linear 0)
+start_rest:
     lda sound_channel_flags,x
     ora #$02
     sta sound_channel_flags,x
@@ -1028,28 +1058,30 @@ loc_1AA71A:
     cpx #$02
     beq loc_1AA72D
     lda #$7F
-    jsr sub_1AAC95
+    jsr write_sweep
     lda #$30
 loc_1AA72D:
-    jsr sub_1AAC89
-    jmp loc_1AAE73
-sub_1AA733:
+    jsr write_volume
+    jmp save_stream_ptr
+; A = the stream byte: high nibble the pitch (1-12 C to B; 0 a rest,
+; start_rest), plus sound_transpose and sound_octave x 12 -> note_to_period
+set_note_pitch:
     and #$F0
     lsr a
     lsr a
     lsr a
-    beq loc_1AA71A
+    beq start_rest
     sec
     sbc #$02
     sta sound_temp
     lda sound_channel_flags,x
     and #$FD
     sta sound_channel_flags,x
-    lda ram_0144,x
+    lda sound_transpose,x
     bpl loc_1AA79E
-    jsr sub_1AA7A9
+    jsr transpose_down
 loc_1AA74D:
-    lda ram_0141,x
+    lda sound_octave,x
     beq loc_1AA75D
     tax
     lda sound_temp
@@ -1063,16 +1095,18 @@ loc_1AA75D:
     lda sound_temp
     ldx sound_channel
     cpx #$02
-    bne sub_1AA769
-    sta ram_0126
-sub_1AA769:
+    bne note_to_period
+    sta sound_tri_note
+; sound_period and sound_note_period from note_periods (A = 2 x note; from
+; $E0, note_periods_low: the octave below the table)
+note_to_period:
     cmp #$E0
     bcs loc_1AA784
     tax
-    lda data_1AAF0A,x
+    lda note_periods,x
     sta sound_period
     pha
-    lda data_1AAF0A+1,x
+    lda note_periods+1,x
     sta sound_period+1
     ldx sound_channel
     sta sound_note_period_hi,x
@@ -1087,13 +1121,13 @@ loc_1AA784:
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
-    lda data_1AAEF2,x
+    lda note_periods_low,x
 ; (not executed in the CDL traces)
     sta sound_period
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    lda data_1AAEF2+1,x
+    lda note_periods_low+1,x
 ; (not executed in the CDL traces)
     sta sound_period+1
 ; (not executed in the CDL traces)
@@ -1107,12 +1141,13 @@ loc_1AA784:
 ; (not executed in the CDL traces)
     rts
 loc_1AA79E:
-    lda ram_0144,x
+    lda sound_transpose,x
     clc
     adc sound_temp
     sta sound_temp
     jmp loc_1AA74D
-sub_1AA7A9:
+; sound_temp -= A & $7F (a negative sound_transpose)
+transpose_down:
     and #$7F
     sta sound_temp+1
     lda sound_temp
@@ -1120,25 +1155,28 @@ sub_1AA7A9:
     sbc sound_temp+1
     sta sound_temp
     rts
-sub_1AA7B5:
+; sound_period = the note's period + the vibrato offset (sound_vib_offset)
+; and the slide offset (sound_slide_offset)
+apply_pitch_offsets:
     lda sound_note_period_lo,x
     sta sound_period
     lda sound_note_period_hi,x
     sta sound_period+1
     lda sound_vib_flags,x
     bpl loc_1AA7C7
-    jsr sub_1AA7D6
+    jsr add_pitch_offset
 loc_1AA7C7:
-    lda ram_0177,x
+    lda sound_slide_flags,x
     bpl @return
     inx
     inx
     inx
-    jsr sub_1AA7D6
+    jsr add_pitch_offset
     ldx sound_channel
 @return:
     rts
-sub_1AA7D6:
+; sound_period += sound_vib_offset,X (X + 3: the slide's)
+add_pitch_offset:
     lda sound_period
     clc
     adc sound_vib_offset_lo,x
@@ -1174,40 +1212,41 @@ loc_1AA805:
     sta sound_vib_offset_lo,x
     sta sound_vib_offset_hi,x
     rts
-sub_1AA814:
-    lda ram_017D,x
-    sta ram_0180,x
-    lda ram_0177,x
+; at a note with a slide (cmd_set_slide): its counter and direction
+start_slide:
+    lda sound_slide_speed,x
+    sta sound_slide_timer,x
+    lda sound_slide_flags,x
     and #$10
     beq loc_1AA835
-    lda ram_0183,x
+    lda sound_slide_length,x
     and #$0F
     jsr scale_by_timer
-    sta ram_0186,x
+    sta sound_slide_count,x
     lda #$00
-    sta ram_016E,x
-    sta ram_0174,x
+    sta sound_slide_offset_lo,x
+    sta sound_slide_offset_hi,x
     rts
 loc_1AA835:
-    lda ram_0183,x
-    sta ram_0186,x
+    lda sound_slide_length,x
+    sta sound_slide_count,x
     sta sound_temp
-    lda ram_017A,x
+    lda sound_slide_step,x
     sta sound_temp+1
     lda #$00
-    sta ram_0174,x
+    sta sound_slide_offset_hi,x
 @loop:
     clc
     adc sound_temp+1
-    sta ram_016E,x
+    sta sound_slide_offset_lo,x
     bcc @next
-    inc ram_0174,x
+    inc sound_slide_offset_hi,x
 @next:
     dec sound_temp
     bne @loop
-    lda ram_0177,x
+    lda sound_slide_flags,x
     and #$F3
-    sta ram_0177,x
+    sta sound_slide_flags,x
     and #$03
     beq loc_1AA8C0
 ; (not executed in the CDL traces)
@@ -1215,22 +1254,22 @@ loc_1AA835:
 ; (not executed in the CDL traces)
     beq loc_1AA8A9
 ; (not executed in the CDL traces)
-    lda ram_0177,x
+    lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
     beq loc_1AA878
 ; (not executed in the CDL traces)
-    lda ram_0177,x
+    lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     and #$BF
 ; (not executed in the CDL traces)
-    sta ram_0177,x
+    sta sound_slide_flags,x
 ; (not executed in the CDL traces)
     jmp loc_1AA8A2
 loc_1AA878:
 ; (not executed in the CDL traces)
-    lda ram_0123,x
+    lda sound_period_hi_out,x
 ; (not executed in the CDL traces)
     cmp sound_note_period_hi,x
 ; (not executed in the CDL traces)
@@ -1239,25 +1278,25 @@ loc_1AA878:
     bcc loc_1AA88B
 loc_1AA882:
 ; (not executed in the CDL traces)
-    lda ram_0177,x
+    lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta ram_0177,x
+    sta sound_slide_flags,x
 ; (not executed in the CDL traces)
     rts
 loc_1AA88B:
 ; (not executed in the CDL traces)
-    lda ram_0177,x
+    lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     ora #$0C
 ; (not executed in the CDL traces)
-    sta ram_0177,x
+    sta sound_slide_flags,x
 ; (not executed in the CDL traces)
     jmp loc_1AA8A9
 loc_1AA896:
 ; (not executed in the CDL traces)
-    lda ram_0128,x
+    lda sound_period_lo_out,x
 ; (not executed in the CDL traces)
     cmp sound_note_period_lo,x
 ; (not executed in the CDL traces)
@@ -1268,7 +1307,7 @@ loc_1AA896:
     bcc loc_1AA88B
 loc_1AA8A2:
 ; (not executed in the CDL traces)
-    lda ram_0177,x
+    lda sound_slide_flags,x
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
@@ -1279,22 +1318,22 @@ loc_1AA8A9:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_016E,x
+    sbc sound_slide_offset_lo,x
 ; (not executed in the CDL traces)
-    sta ram_016E,x
+    sta sound_slide_offset_lo,x
 ; (not executed in the CDL traces)
     bne loc_1AA8B7
 ; (not executed in the CDL traces)
-    dec ram_0174,x
+    dec sound_slide_offset_hi,x
 loc_1AA8B7:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_0174,x
+    sbc sound_slide_offset_hi,x
 ; (not executed in the CDL traces)
-    sta ram_0174,x
+    sta sound_slide_offset_hi,x
 loc_1AA8C0:
     rts
 ; Tournament Fighters: EchoStore (0.84)
@@ -1340,19 +1379,22 @@ loc_1AA90F:
     pla
     tay
     rts
-sub_1AA912:
-    lda ram_012D,x
+; sound_period -= sound_detune (bit 7: add_detune adds it). Tournament
+; Fighters: AddDetune
+apply_detune:
+    lda sound_detune,x
     beq loc_1AA934
-    bmi sub_1AA926
+    bmi add_detune
     lda sound_period
     sec
-    sbc ram_012D,x
+    sbc sound_detune,x
     sta sound_period
     bcs loc_1AA934
     dec sound_period+1
     rts
-sub_1AA926:
-    lda ram_012D,x
+; sound_period += sound_detune & $7F
+add_detune:
+    lda sound_detune,x
     and #$7F
     clc
     adc sound_period
@@ -1362,8 +1404,9 @@ sub_1AA926:
     inc sound_period+1
 loc_1AA934:
     rts
-sub_1AA935:
-    lda ram_018C,x
+; TRI_LINEAR = sound_release - $10, or $90 when sound_release < $10
+set_triangle_linear:
+    lda sound_release,x
     beq loc_1AA93E
     cmp #$10
     bcs loc_1AA942
@@ -1378,29 +1421,33 @@ loc_1AA942:
 loc_1AA945:
     sta TRI_LINEAR
     rts
-loc_1AA949:
+; drums: the high nibble n of the byte plays drum_sounds[n - 1] (sound_start
+; or play_sample); 0 is a rest
+play_drum:
     lsr a
     lsr a
     lsr a
     lsr a
     bne loc_1AA952
-    jmp loc_1AAE73
+    jmp save_stream_ptr
 loc_1AA952:
     sec
     sbc #$01
     tax
-    lda data_1AA96F,x
+    lda drum_sounds,x
     cmp #$B3
     bcs loc_1AA966
     jsr sound_start
     ldx sound_channel
-    jmp loc_1AAE73
+    jmp save_stream_ptr
 loc_1AA966:
     jsr play_sample
     ldx sound_channel
-    jmp loc_1AAE73
-; CDL: read by sub_1AA935
-data_1AA96F:
+    jmp save_stream_ptr
+; CDL: read by set_triangle_linear
+; sound id of each drum $1-$D: noise effects $01-$03, $0B and the DPCM
+; samples $B3-$BA
+drum_sounds:
     .byte $01,$01,$02,$03,$B7,$BA,$B3,$B4,$B5,$B6,$B8,$B9,$0B
 ; sound ids $B3-$BB: DMC registers from dmc_samples (4 bytes each). Tournament
 ; Fighters: PlaySample
@@ -1423,30 +1470,35 @@ play_sample:
     lda #$1F
     sta SND_CHN
     rts
-loc_1AA9A5:
+; $E0-$EF: tbl_sound_commands
+run_stream_command:
     sec
     sbc #$E0
     jsr sound_dispatch_jump_table
 ; CDL: read by sound_dispatch_jump_table
-; stream commands $E0-$EE (loc_1AA9A5)
+; stream commands $E0-$EE (run_stream_command)
 tbl_sound_commands:
-    .addr sub_1AA9CB
-    .addr sub_1AAA03
+    .addr cmd_set_voice
+    .addr cmd_set_length
     .addr cmd_set_duty
-    .addr sub_1AAA2C
+    .addr cmd_set_volume
     .addr cmd_set_env
-    .addr sub_1AAA5E
-    .addr sub_1AAA67
+    .addr cmd_set_release
+    .addr cmd_set_fade_in
     .addr cmd_set_vibrato
-    .addr sub_1AAA9A
-    .addr sub_1AAAAB
-    .addr sub_1AAAB5
-    .addr sub_1AAAC7
-    .addr sub_1AAAC7
-    .addr sub_1AAB02
-    .addr sub_1AAB02
-    .addr sub_1AAB02
-sub_1AA9CB:
+    .addr cmd_set_transpose
+    .addr cmd_set_detune
+    .addr cmd_set_echo
+    .addr cmd_set_slide
+    .addr cmd_set_slide
+    .addr cmd_set_tempo_divider
+    .addr cmd_set_tempo_divider
+    .addr cmd_set_tempo_divider
+; $E0 length [vol] [env] release: base length; squares: duty << 4 | volume
+; (sound_duty, sound_base_volume), envelope id (bit 7: linear decay, else 2 x
+; id; sound_attenuation = volume), release; triangle: base length, linear
+; counter / release; drums: base length only
+cmd_set_voice:
     iny
     lda (sound_stream),y
     sta sound_base_len,x
@@ -1458,30 +1510,31 @@ sub_1AA9CB:
     lda (sound_stream),y
     pha
     and #$0F
-    sta ram_0198,x
+    sta sound_base_volume,x
     pla
     and #$F0
-    sta ram_011E,x
+    sta sound_duty,x
     iny
     lda (sound_stream),y
     sta sound_env_id,x
     bmi loc_1AA9FA
     asl a
     sta sound_env_id,x
-    lda ram_0198,x
-    sta ram_0137,x
+    lda sound_base_volume,x
+    sta sound_attenuation,x
 loc_1AA9FA:
     iny
     lda (sound_stream),y
-    sta ram_018C,x
+    sta sound_release,x
 loc_1AAA00:
-    jmp loc_1AA5BB
-sub_1AAA03:
+    jmp read_stream_next
+; $E1 n: base length
+cmd_set_length:
     iny
     lda (sound_stream),y
     sta sound_base_len,x
     iny
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 ; stream command $E2 (tbl_sound_commands). Tournament Fighters: CmdSetDuty
 ; (same code)
 cmd_set_duty:
@@ -1493,19 +1546,22 @@ cmd_set_duty:
     lda (sound_stream),y
 loc_1AAA18:
     sta sound_duty_flags,x
-    jmp loc_1AA5BB
-sub_1AAA1E:
+    jmp read_stream_next
+; $E9 n: sound_duty = n
+sfx_cmd_set_duty:
 ; (not executed in the CDL traces)
     iny
 loc_1AAA1F:
     lda (sound_stream),y
-    sta ram_011E,x
+    sta sound_duty,x
     iny
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 loc_1AAA28:
     lda #$00
     beq loc_1AAA18
-sub_1AAA2C:
+; $E3 n: squares: sound_min_volume = high nibble, sound_base_volume = low
+; nibble; triangle: sound_release = n
+cmd_set_volume:
     iny
     lda (sound_stream),y
     cpx #$02
@@ -1515,14 +1571,14 @@ sub_1AAA2C:
     lsr a
     lsr a
     lsr a
-    sta ram_019A,x
+    sta sound_min_volume,x
     pla
     and #$0F
-    sta ram_0198,x
-    jmp loc_1AA5BB
+    sta sound_base_volume,x
+    jmp read_stream_next
 loc_1AAA44:
-    sta ram_018C,x
-    jmp loc_1AA5BB
+    sta sound_release,x
+    jmp read_stream_next
 ; stream command $E4 (tbl_sound_commands). Tournament Fighters: CmdSetEnv (0.82)
 cmd_set_env:
     iny
@@ -1535,21 +1591,25 @@ cmd_set_env:
     sta sound_env_id,x
 loc_1AAA56:
     lda #$00
-    sta ram_0194,x
-    jmp loc_1AA5BB
-sub_1AAA5E:
+    sta sound_fade_in,x
+    jmp read_stream_next
+; $E5 n: sound_release (cut after n/16 of the note; triangle n >= $10: linear
+; counter n - $10)
+cmd_set_release:
     iny
     lda (sound_stream),y
-    sta ram_018C,x
-    jmp loc_1AA5BB
-sub_1AAA67:
+    sta sound_release,x
+    jmp read_stream_next
+; $E6 n: sound_fade_in (high nibble the starting volume, low nibble frames per
+; step up to sound_base_volume)
+cmd_set_fade_in:
     iny
     lda (sound_stream),y
-    sta ram_0194,x
+    sta sound_fade_in,x
     lda sound_channel_flags,x
     and #$7F
     sta sound_channel_flags,x
-    jmp loc_1AA5BB
+    jmp read_stream_next
 ; stream command $E7. Tournament Fighters: CmdSetVibrato (0.88)
 cmd_set_vibrato:
     iny
@@ -1566,30 +1626,33 @@ cmd_set_vibrato:
     ora #$80
 loc_1AAA8D:
     sta sound_vib_flags,x
-    jmp loc_1AA5BB
+    jmp read_stream_next
 loc_1AAA93:
     lda sound_vib_flags,x
     and #$7F
     bpl loc_1AAA8D
-sub_1AAA9A:
+; $E8 n: sound_transpose = 2 x n (bit 7: down)
+cmd_set_transpose:
     iny
     lda (sound_stream),y
     bmi loc_1AAAA6
     asl a
 loc_1AAAA0:
-    sta ram_0144,x
-    jmp loc_1AA5BB
+    sta sound_transpose,x
+    jmp read_stream_next
 loc_1AAAA6:
     asl a
     ora #$80
     bne loc_1AAAA0
-sub_1AAAAB:
+; $E9 n: sound_detune (subtracted from the period; bit 7: added)
+cmd_set_detune:
     iny
     lda (sound_stream),y
-    sta ram_012D,x
+    sta sound_detune,x
     iny
-    jmp loc_1AA5B3
-sub_1AAAB5:
+    jmp read_stream_at_y
+; $EA n: sound_echo_flags = n | $90 (0: off)
+cmd_set_echo:
     iny
     lda (sound_stream),y
     beq loc_1AAABC
@@ -1598,14 +1661,16 @@ loc_1AAABC:
     sta sound_echo_flags,x
     lda #$00
     sta sound_echo_index,x
-    jmp loc_1AA5BB
-sub_1AAAC7:
+    jmp read_stream_next
+; $EB / $EC step speed|mode length: a pitch slide over the note
+; (sound_slide_*; $EB sets mode bits $C0, $EC $90); step 0 turns it off
+cmd_set_slide:
     lda (sound_stream),y
     sta sound_temp
     iny
     lda (sound_stream),y
     beq loc_1AAAF5
-    sta ram_017A,x
+    sta sound_slide_step,x
     iny
     lda (sound_stream),y
     pha
@@ -1613,40 +1678,49 @@ sub_1AAAC7:
     lsr a
     lsr a
     lsr a
-    sta ram_017D,x
+    sta sound_slide_speed,x
     pla
     and #$0F
-    sta ram_0177,x
+    sta sound_slide_flags,x
     iny
     lda (sound_stream),y
-    sta ram_0183,x
+    sta sound_slide_length,x
     lda sound_temp
     cmp #$EB
     bne loc_1AAAFB
-    lda ram_0177,x
+    lda sound_slide_flags,x
     ora #$C0
 loc_1AAAF5:
-    sta ram_0177,x
-    jmp loc_1AA5BB
+    sta sound_slide_flags,x
+    jmp read_stream_next
 loc_1AAAFB:
-    lda ram_0177,x
+    lda sound_slide_flags,x
     ora #$90
     bne loc_1AAAF5
-sub_1AAB02:
+; $ED-$EF n: music_skip_period = n (every n-th frame the music waits)
+cmd_set_tempo_divider:
     iny
     lda (sound_stream),y
     sta music_skip_period
     lda #$00
     sta music_skip_count
     sta music_skip_now
-    jmp loc_1AA5BB
-loc_1AAB13:
+    jmp read_stream_next
+; read the effect-format stream from Y + 1
+read_sfx_stream_next:
     iny
-loc_1AAB14:
+; effect-format stream (sound effects; a music stream after $DF): $00 a rest
+; of one base length, $01-$0F the base length and the channel setup again
+; (square: volume/duty byte, sweep byte; triangle: linear counter), $E8-$EF a
+; command (run_sfx_command), $F0-$FA ignored, $FB-$FF a control; otherwise a
+; note: square and triangle volume << 4 | period high, then period low; noise
+; volume << 4 | noise period ($10 / $20 prefixes: one more byte / toggle the
+; noise mode)
+read_sfx_stream_at_y:
     lda (sound_stream),y
     cmp #$FB
     bcc loc_1AAB1D
-    jmp loc_1AAD41
+    jmp run_stream_control
 loc_1AAB1D:
     cmp #$E8
     bcc loc_1AAB2C
@@ -1654,7 +1728,7 @@ loc_1AAB1D:
     bcs loc_1AAB71
     cpx #$05
     beq loc_1AAB71
-    jmp loc_1AAC0E
+    jmp run_sfx_command
 loc_1AAB2C:
     and #$F0
     bne loc_1AAB71
@@ -1664,18 +1738,19 @@ loc_1AAB2C:
     sta sound_base_len,x
     iny
     cpx #$05
-    beq loc_1AAB14
+    beq read_sfx_stream_at_y
     cpx #$02
     beq loc_1AAB69
     lda (sound_stream),y
-    sta ram_011E,x
-sub_1AAB47:
+    sta sound_duty,x
+; $EA n: the sweep register value (sound_sweep_reg; $88 only if it was $7F)
+sfx_cmd_set_sweep:
     iny
     lda (sound_stream),y
     cmp #$88
     beq loc_1AAB60
 loc_1AAB4E:
-    sta ram_013C,x
+    sta sound_sweep_reg,x
     lda sound_channel_flags,x
     ora #$20
     sta sound_channel_flags,x
@@ -1683,19 +1758,19 @@ loc_1AAB57:
     lda sound_channel_flags,x
     and #$BF
     sta sound_channel_flags,x
-    jmp loc_1AAB13
+    jmp read_sfx_stream_next
 loc_1AAB60:
     lda #$7F
-    cmp ram_013C,x
+    cmp sound_sweep_reg,x
     beq loc_1AAB57
     bne loc_1AAB4E
 loc_1AAB69:
 ; (not executed in the CDL traces)
     lda (sound_stream),y
 ; (not executed in the CDL traces)
-    sta ram_018C,x
+    sta sound_release,x
 ; (not executed in the CDL traces)
-    jmp loc_1AAB13
+    jmp read_sfx_stream_next
 loc_1AAB71:
     lda (sound_stream),y
     cpx #$05
@@ -1714,7 +1789,7 @@ loc_1AAB83:
     sta sound_timer,x
     lda (sound_stream),y
     bne loc_1AAB90
-    jmp loc_1AA71A
+    jmp start_rest
 loc_1AAB90:
     lsr a
     lsr a
@@ -1726,7 +1801,7 @@ loc_1AAB90:
     bne loc_1AABA3
 loc_1AAB9D:
 ; (not executed in the CDL traces)
-    lda ram_018C,x
+    lda sound_release,x
 ; (not executed in the CDL traces)
     sta TRI_LINEAR
 loc_1AABA3:
@@ -1737,22 +1812,22 @@ loc_1AABA3:
     bne loc_1AABB8
     lda #$30
     ora sound_volume,x
-    jsr sub_1AAC89
+    jsr write_volume
     jmp loc_1AABF1
 loc_1AABB8:
     cpx #$02
     beq loc_1AABD8
-    lda ram_013C,x
-    jsr sub_1AAC95
-    lda ram_011E,x
+    lda sound_sweep_reg,x
+    jsr write_sweep
+    lda sound_duty,x
     and #$10
     bne loc_1AABD2
-    lda ram_011E,x
-    jsr sub_1AAC89
+    lda sound_duty,x
+    jsr write_volume
     jmp loc_1AABD8
 loc_1AABD2:
-    jsr sub_1AA56D
-    jsr sub_1AAC86
+    jsr channel_volume
+    jsr write_volume_duty
 loc_1AABD8:
     lda sound_channel_flags,x
     and #$40
@@ -1760,9 +1835,9 @@ loc_1AABD8:
     lda (sound_stream),y
     and #$0F
     beq loc_1AAC0B
-    lda ram_0128,x
+    lda sound_period_lo_out,x
     sta sound_period
-    lda ram_0123,x
+    lda sound_period_hi_out,x
     sta sound_period+1
     jmp loc_1AAC08
 loc_1AABF1:
@@ -1780,40 +1855,46 @@ loc_1AAC01:
     lda (sound_stream),y
     sta sound_period
 loc_1AAC08:
-    jsr sub_1AACBB
+    jsr write_period
 loc_1AAC0B:
-    jmp loc_1AAE73
-loc_1AAC0E:
+    jmp save_stream_ptr
+; effect format, $E8-$EF: tbl_sfx_commands
+run_sfx_command:
     sec
     sbc #$E8
     jsr sound_dispatch_jump_table
 ; CDL: read by sound_dispatch_jump_table
-tbl_1AAC14:
-    .addr sub_1AAA03
-    .addr sub_1AAA1E
-    .addr sub_1AAB47
-    .addr sub_1AAAAB
-    .addr sub_1AAC24
-    .addr sub_1AAC5B
-    .addr sub_1AAC64
-    .addr sub_1AAC64
-sub_1AAC24:
+; commands of the effect format: $E8 cmd_set_length, $E9 the duty, $EA the
+; sweep, $EB cmd_set_detune, $EC shift the held period, $ED the attenuation,
+; $EE/$EF back to the music format
+tbl_sfx_commands:
+    .addr cmd_set_length
+    .addr sfx_cmd_set_duty
+    .addr sfx_cmd_set_sweep
+    .addr cmd_set_detune
+    .addr sfx_cmd_shift_period
+    .addr sfx_cmd_set_attenuation
+    .addr sfx_cmd_music_format
+    .addr sfx_cmd_music_format
+; $EC: hold the period (bit 6 of sound_channel_flags) and move it by
+; sound_detune
+sfx_cmd_shift_period:
     lda sound_channel_flags,x
     ora #$40
     sta sound_channel_flags,x
-    lda ram_0128,x
+    lda sound_period_lo_out,x
     sta sound_period
-    lda ram_0123,x
+    lda sound_period_hi_out,x
     sta sound_period+1
-    lda ram_012D,x
+    lda sound_detune,x
     bmi loc_1AAC49
-    jsr sub_1AA926
+    jsr add_detune
 loc_1AAC3C:
     lda sound_period
-    sta ram_0128,x
+    sta sound_period_lo_out,x
     lda sound_period+1
-    sta ram_0123,x
-    jmp loc_1AAB13
+    sta sound_period_hi_out,x
+    jmp read_sfx_stream_next
 loc_1AAC49:
 ; (not executed in the CDL traces)
     and #$7F
@@ -1833,16 +1914,18 @@ loc_1AAC49:
     dec sound_period+1
 ; (not executed in the CDL traces)
     jmp loc_1AAC3C
-sub_1AAC5B:
+; $ED n: sound_attenuation = n
+sfx_cmd_set_attenuation:
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda (sound_stream),y
 ; (not executed in the CDL traces)
-    sta ram_0137,x
+    sta sound_attenuation,x
 ; (not executed in the CDL traces)
-    jmp loc_1AAB13
-sub_1AAC64:
+    jmp read_sfx_stream_next
+; $EE/$EF: back to the music format, sweep off
+sfx_cmd_music_format:
 ; (not executed in the CDL traces)
     lda sound_channel_flags,x
 ; (not executed in the CDL traces)
@@ -1852,11 +1935,11 @@ sub_1AAC64:
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
-    jsr sub_1AAC95
+    jsr write_sweep
 ; (not executed in the CDL traces)
-    sta ram_013C,x
+    sta sound_sweep_reg,x
 ; (not executed in the CDL traces)
-    jmp loc_1AA5BB
+    jmp read_stream_next
 loc_1AAC75:
 ; (not executed in the CDL traces)
     lda sound_channel_flags,x
@@ -1868,7 +1951,7 @@ loc_1AAC7B:
 ; (not executed in the CDL traces)
     sta sound_channel_flags,x
 ; (not executed in the CDL traces)
-    jmp loc_1AAB13
+    jmp read_sfx_stream_next
 loc_1AAC80:
 ; (not executed in the CDL traces)
     lda sound_channel_flags,x
@@ -1876,76 +1959,86 @@ loc_1AAC80:
     and #$7F
 ; (not executed in the CDL traces)
     bpl loc_1AAC7B
-sub_1AAC86:
-    ora ram_011E,x
-sub_1AAC89:
-    jsr sub_1AAD2E
+; volume register = A | sound_duty (unless square1_busy)
+write_volume_duty:
+    ora sound_duty,x
+; volume register = A (unless square1_busy)
+write_volume:
+    jsr square1_busy
     bcs loc_1AAC91
     sta SQ1_VOL,x
 loc_1AAC91:
     ldx sound_channel
     rts
-sub_1AAC95:
-    jsr sub_1AAD2E
+; sweep register = A (unless square1_busy)
+write_sweep:
+    jsr square1_busy
     bcs loc_1AAC91
     sta SQ1_SWEEP,x
     ldx sound_channel
     rts
-loc_1AACA1:
-    jsr sub_1AAD2E
+; period low register = A (unless square1_busy)
+write_period_lo:
+    jsr square1_busy
     bcs loc_1AAC91
     sta SQ1_LO,x
     ldx sound_channel
     rts
-sub_1AACAD:
+; period high register = A | 8 (unless square1_busy)
+write_period_hi:
     ora #$08
-    jsr sub_1AAD2E
+    jsr square1_busy
     bcs loc_1AAC91
     sta SQ1_HI,x
     ldx sound_channel
     rts
-sub_1AACBB:
+; write sound_period (detuned) to the channel; the noise channel takes the
+; low nibble and the noise mode
+write_period:
     cpx #$05
     beq loc_1AAD16
-    jsr sub_1AA912
+    jsr apply_detune
     cpx #$02
     beq loc_1AACE9
-sub_1AACC6:
+; the high byte only when it changed (sound_period_hi_out): rewriting it
+; restarts the square's phase
+write_period_if_changed:
     lda sound_channel_flags,x
     and #$40
     bne loc_1AACE9
     lda sound_period+1
-    cmp ram_0123,x
+    cmp sound_period_hi_out,x
     bne loc_1AACF0
     cpx #$02
     beq loc_1AACFC
-    lda ram_013C,x
+    lda sound_sweep_reg,x
     bmi loc_1AACE9
     lda sound_channel_flags,x
     and #$20
     bne loc_1AACE9
-    lda ram_011E,x
+    lda sound_duty,x
     and #$10
     bne loc_1AACFC
 loc_1AACE9:
     lda sound_period+1
-    jsr sub_1AAD09
+    jsr period_held
     bcs loc_1AACF3
 loc_1AACF0:
-    sta ram_0123,x
+    sta sound_period_hi_out,x
 loc_1AACF3:
-    jsr sub_1AACAD
+    jsr write_period_hi
     lda sound_channel_flags,x
     and #$DF
     sta sound_channel_flags,x
 loc_1AACFC:
     lda sound_period
-    jsr sub_1AAD09
+    jsr period_held
     bcs loc_1AAD06
-    sta ram_0128,x
+    sta sound_period_lo_out,x
 loc_1AAD06:
-    jmp loc_1AACA1
-sub_1AAD09:
+    jmp write_period_lo
+; carry = bit 6 of sound_channel_flags (the period is held: not rewritten)
+period_held:
     pha
     lda sound_channel_flags,x
     and #$40
@@ -1976,7 +2069,9 @@ loc_1AAD29:
 loc_1AAD2A:
     sta NOISE_LO
     rts
-sub_1AAD2E:
+; carry set when X is the music's square 1 and an effect plays on square 1
+; (sound_channel_id+4); X = sound_reg_offset. Tournament Fighters: Sq1Busy
+square1_busy:
     pha
     cpx #$00
     bne loc_1AAD3B
@@ -1990,23 +2085,26 @@ loc_1AAD3C:
     pla
     ldx sound_reg_offset
     rts
-loc_1AAD41:
+; $FB-$FF: tbl_stream_controls
+run_stream_control:
     sec
     sbc #$FB
     jsr sound_dispatch_jump_table
 ; CDL: read by sound_dispatch_jump_table
-tbl_1AAD47:
-    .addr sub_1AAD51
-    .addr sub_1AAD70
+; $FB loop start, $FC second loop start, $FD call, $FE repeat / goto, $FF end
+tbl_stream_controls:
+    .addr cmd_loop_start
+    .addr cmd_loop2_start
     .addr cmd_call
     .addr cmd_repeat
-    .addr sub_1AADFA
-sub_1AAD51:
+    .addr cmd_end
+; $FB: save_loop_start (level 1)
+cmd_loop_start:
     jsr save_loop_start
     lda sound_channel_flags,x
     ora #$04
     sta sound_channel_flags,x
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 ; Tournament Fighters: SaveLoopStart (same code)
 save_loop_start:
     iny
@@ -2019,7 +2117,8 @@ save_loop_start:
     adc sound_stream+1
     sta sound_loop_hi,x
     rts
-sub_1AAD70:
+; $FC: the second loop level (sound_loop + 6)
+cmd_loop2_start:
     txa
     clc
     adc #$06
@@ -2029,7 +2128,7 @@ sub_1AAD70:
     lda sound_channel_flags,x
     ora #$08
     sta sound_channel_flags,x
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 ; Tournament Fighters: CmdCall (0.81)
 cmd_call:
     jsr read_jump_target
@@ -2044,8 +2143,8 @@ cmd_call:
     lda sound_channel_flags,x
     ora #$10
     sta sound_channel_flags,x
-    jsr sub_1AAE68
-    jmp loc_1AA5B1
+    jsr load_stream_ptr
+    jmp read_stream
 ; Tournament Fighters: CmdRepeat (0.86)
 cmd_repeat:
     iny
@@ -2053,8 +2152,8 @@ cmd_repeat:
     cmp #$FF
     bne loc_1AADB2
     jsr read_jump_target
-    jsr sub_1AAE68
-    jmp loc_1AA5B1
+    jsr load_stream_ptr
+    jmp read_stream
 loc_1AADB2:
     lda sound_channel_flags,x
     and #$04
@@ -2067,13 +2166,13 @@ loc_1AADB2:
     and #$FB
     sta sound_channel_flags,x
     iny
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 loc_1AADCC:
     lda sound_loop_lo,x
     sta sound_stream
     lda sound_loop_hi,x
     sta sound_stream+1
-    jmp loc_1AA5B1
+    jmp read_stream
 loc_1AADD9:
     inc sound_loop_count+6,x
     lda (sound_stream),y
@@ -2083,14 +2182,16 @@ loc_1AADD9:
     and #$F7
     sta sound_channel_flags,x
     iny
-    jmp loc_1AA5B3
+    jmp read_stream_at_y
 loc_1AADED:
     lda sound_loop_lo+6,x
     sta sound_stream
     lda sound_loop_hi+6,x
     sta sound_stream+1
-    jmp loc_1AA5B1
-sub_1AADFA:
+    jmp read_stream
+; $FF: return from a cmd_call, or stop the channel (sound_channel_id = 0)
+; and run its tbl_channel_end routine
+cmd_end:
     lda sound_channel_flags,x
     and #$10
     beq loc_1AAE13
@@ -2101,30 +2202,35 @@ sub_1AADFA:
     lda sound_channel_flags,x
     and #$EF
     sta sound_channel_flags,x
-    jmp loc_1AA5B1
+    jmp read_stream
 loc_1AAE13:
     lda #$00
     sta sound_channel_id,x
     txa
     jsr sound_dispatch_jump_table
 ; CDL: read by sound_dispatch_jump_table
-tbl_1AAE1C:
-    .addr sub_1AAE28
-    .addr sub_1AAE28
-    .addr sub_1AAE2D
-    .addr sub_1AAE5A
-    .addr sub_1AAE38
-    .addr sub_1AAE28
-sub_1AAE28:
+; what each channel does when its stream ends
+tbl_channel_end:
+    .addr silence_channel
+    .addr silence_channel
+    .addr silence_triangle
+    .addr channel_end_none
+    .addr end_sfx_square
+    .addr silence_channel
+; volume register = $30 (squares, noise)
+silence_channel:
     lda #$30
-    jmp sub_1AAC89
-sub_1AAE2D:
+    jmp write_volume
+; SND_CHN $0B then $0F: stops the triangle
+silence_triangle:
     lda #$0B
     sta SND_CHN
     lda #$0F
     sta SND_CHN
     rts
-sub_1AAE38:
+; the effect on square 1 ended: silence it, then give square 1 back to the
+; music (restore_channel_regs for channel 0)
+end_sfx_square:
     stx sound_save_x
     ldx #$00
     stx sound_channel
@@ -2133,13 +2239,14 @@ sub_1AAE38:
     lda #$7F
     sta SQ1_SWEEP
     lda game_paused
-    bne sub_1AAE5A
+    bne channel_end_none
     lda sound_channel_id
-    beq sub_1AAE5A
-    jsr sub_1AAE9F
+    beq channel_end_none
+    jsr restore_channel_regs
     ldx sound_save_x
     sta sound_channel
-sub_1AAE5A:
+; drums: nothing
+channel_end_none:
     rts
 ; Tournament Fighters: ReadJumpTarget (same code)
 read_jump_target:
@@ -2150,13 +2257,15 @@ read_jump_target:
     lda (sound_stream),y
     sta sound_ptr_hi,x
     rts
-sub_1AAE68:
+; sound_stream = the channel's sound_ptr
+load_stream_ptr:
     lda sound_ptr_lo,x
     sta sound_stream
     lda sound_ptr_hi,x
     sta sound_stream+1
     rts
-loc_1AAE73:
+; sound_ptr = sound_stream + Y + 1 (the next byte to read)
+save_stream_ptr:
     iny
     tya
     clc
@@ -2167,7 +2276,8 @@ loc_1AAE73:
     sta sound_ptr_hi,x
 loc_1AAE82:
     rts
-sub_1AAE83:
+; rewrite the registers of the music channels 0-2 (after the pause)
+restore_music_regs:
     ldx #$00
     txa
 loc_1AAE86:
@@ -2175,34 +2285,35 @@ loc_1AAE86:
     sta sound_reg_offset
     lda sound_channel_id,x
     beq loc_1AAE94
-    jsr sub_1AAE9F
+    jsr restore_channel_regs
 loc_1AAE94:
     inx
     cpx #$03
     beq loc_1AAE82
     lda sound_channel_regs,x
     jmp loc_1AAE86
-sub_1AAE9F:
+; rewrite channel X's volume, sweep and period from what was last written
+restore_channel_regs:
     lda sound_channel_flags,x
     and #$02
     bne loc_1AAEBE
     cpx #$02
     beq loc_1AAECC
-    jsr sub_1AAC86
-    lda ram_013C,x
-    jsr sub_1AAC95
+    jsr write_volume_duty
+    lda sound_sweep_reg,x
+    jsr write_sweep
 loc_1AAEB2:
-    lda ram_0123,x
-    jsr sub_1AACAD
-    lda ram_0128,x
-    jmp loc_1AACA1
+    lda sound_period_hi_out,x
+    jsr write_period_hi
+    lda sound_period_lo_out,x
+    jmp write_period_lo
 loc_1AAEBE:
     lda #$00
     cpx #$02
     beq loc_1AAEC6
     lda #$30
 loc_1AAEC6:
-    jsr sub_1AAC89
+    jsr write_volume
     jmp loc_1AAEB2
 loc_1AAECC:
     lda #$90
@@ -2230,11 +2341,15 @@ sound_dispatch_jump_table:
     ldy sound_save_y
     jmp (sound_temp)
 ; CDL: not read in the traces
-data_1AAEF2:
+; periods of the 12 notes below note_periods (a negative transpose): only the
+; last three are lower than the table's C (the 11-bit period limit); the
+; first nine repeat its first nine
+note_periods_low:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04,$75,$04
     .byte $35,$04,$F2,$07,$80,$07,$14,$07
-; CDL: read by sub_1AA769
-data_1AAF0A:
+; CDL: read by note_to_period
+; APU periods of the notes, C of the lowest octave first, 2 bytes each
+note_periods:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04,$75,$04
     .byte $35,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3A,$02,$1A,$02,$FC,$01,$E0,$01,$C5,$01
@@ -2249,101 +2364,903 @@ data_1AAF0A:
 ; CDL: read by sound_start
 ; stream header of each sound effect $00-$7F (sound_start)
 ptrs_sounds:
-    .byte $0E,$00,$DC,$B1,$DF,$B1,$E2,$B1,$E5,$B1,$E8,$B1,$EB,$B1,$F1,$B1
-    .byte $F7,$B1,$FD,$B1,$03,$B2,$06,$B2,$09,$B2,$0C,$B2,$0F,$B2,$12,$B2
-    .byte $15,$B2,$18,$B2,$1E,$B2,$21,$B2,$24,$B2,$27,$B2,$2A,$B2,$30,$B2
-    .byte $36,$B2,$3C,$B2,$3F,$B2,$45,$B2,$4B,$B2,$4E,$B2,$51,$B2,$54,$B2
-    .byte $57,$B2,$5D,$B2,$63,$B2,$66,$B2,$6C,$B2,$72,$B2,$78,$B2,$7E,$B2
-    .byte $84,$B2,$8A,$B2,$90,$B2,$96,$B2,$9C,$B2,$A2,$B2,$A8,$B2,$AB,$B2
-    .byte $B1,$B2,$B7,$B2,$BD,$B2,$C3,$B2,$C6,$B2,$CC,$B2,$D2,$B2,$D5,$B2
-    .byte $D8,$B2,$DB,$B2,$DE,$B2,$E1,$B2,$E4,$B2,$E7,$B2,$EA,$B2,$F0,$B2
-    .byte $F6,$B2,$F9,$B2,$FC,$B2,$02,$B3,$08,$B3,$0E,$B3,$14,$B3,$1A,$B3
-    .byte $20,$B3,$23,$B3,$29,$B3,$2F,$B3,$35,$B3,$38,$B3,$3B,$B3,$41,$B3
-    .byte $47,$B3,$4D,$B3,$53,$B3,$59,$B3,$62,$B3,$68,$B3,$6E,$B3,$71,$B3
-    .byte $77,$B3,$7D,$B3,$83,$B3,$86,$B3,$89,$B3,$8C,$B3,$8F,$B3,$95,$B3
-    .byte $9B,$B3,$A1,$B3,$A7,$B3,$AD,$B3,$B3,$B3,$B9,$B3,$BF,$B3,$C5,$B3
-    .byte $C8,$B3,$CE,$B3,$D4,$B3,$D7,$B3,$DA,$B3,$DD,$B3,$E0,$B3,$E6,$B3
-    .byte $EC,$B3,$F2,$B3,$F8,$B3,$FE,$B3,$04,$B4,$0A,$B4,$10,$B4,$16,$B4
-    .byte $1F,$B4,$22,$B4,$25,$B4,$28,$B4,$31,$B4,$3A,$B4,$40,$B4,$46,$B4
+    .byte $0E,$00   ; id 0: not a stream header
+    .addr sfx_01
+    .addr sfx_02
+    .addr sfx_03
+    .addr sfx_04
+    .addr sfx_05
+    .addr sfx_06
+    .addr sfx_07
+    .addr sfx_08
+    .addr sfx_09
+    .addr sfx_0A
+    .addr sfx_0B
+    .addr sfx_0C
+    .addr sfx_0D
+    .addr sfx_0E
+    .addr sfx_0F
+    .addr sfx_10
+    .addr sfx_11
+    .addr sfx_12
+    .addr sfx_13
+    .addr sfx_14
+    .addr sfx_15
+    .addr sfx_16
+    .addr sfx_17
+    .addr sfx_18
+    .addr sfx_19
+    .addr sfx_1A
+    .addr sfx_1B
+    .addr sfx_1C
+    .addr sfx_1D
+    .addr sfx_1E
+    .addr sfx_1F
+    .addr sfx_20
+    .addr sfx_21
+    .addr sfx_22
+    .addr sfx_23
+    .addr sfx_24
+    .addr sfx_25
+    .addr sfx_26
+    .addr sfx_27
+    .addr sfx_28
+    .addr sfx_29
+    .addr sfx_2A
+    .addr sfx_2B
+    .addr sfx_2C
+    .addr sfx_2D
+    .addr sfx_2E
+    .addr sfx_2F
+    .addr sfx_30
+    .addr sfx_31
+    .addr sfx_32
+    .addr sfx_33
+    .addr sfx_34
+    .addr sfx_35
+    .addr sfx_36
+    .addr sfx_37
+    .addr sfx_38
+    .addr sfx_39
+    .addr sfx_3A
+    .addr sfx_3B
+    .addr sfx_3C
+    .addr sfx_3D
+    .addr sfx_3E
+    .addr sfx_3F
+    .addr sfx_40
+    .addr sfx_41
+    .addr sfx_42
+    .addr sfx_43
+    .addr sfx_44
+    .addr sfx_45
+    .addr sfx_46
+    .addr sfx_47
+    .addr sfx_48
+    .addr sfx_49
+    .addr sfx_4A
+    .addr sfx_4B
+    .addr sfx_4C
+    .addr sfx_4D
+    .addr sfx_4E
+    .addr sfx_4F
+    .addr sfx_50
+    .addr sfx_51
+    .addr sfx_52
+    .addr sfx_53
+    .addr sfx_54
+    .addr sfx_55
+    .addr sfx_56
+    .addr sfx_57
+    .addr sfx_58
+    .addr sfx_59
+    .addr sfx_5A
+    .addr sfx_5B
+    .addr sfx_5C
+    .addr sfx_5D
+    .addr sfx_5E
+    .addr sfx_5F
+    .addr sfx_60
+    .addr sfx_61
+    .addr sfx_62
+    .addr sfx_63
+    .addr sfx_64
+    .addr sfx_65
+    .addr sfx_66
+    .addr sfx_67
+    .addr sfx_68
+    .addr sfx_69
+    .addr sfx_6A
+    .addr sfx_6B
+    .addr sfx_6C
+    .addr sfx_6D
+    .addr sfx_6E
+    .addr sfx_6F
+    .addr sfx_70
+    .addr sfx_71
+    .addr sfx_72
+    .addr sfx_73
+    .addr sfx_74
+    .addr sfx_75
+    .addr sfx_76
+    .addr sfx_77
+    .addr sfx_78
+    .addr sfx_79
+    .addr sfx_7A
+    .addr sfx_7B
+    .addr sfx_7C
+    .addr sfx_7D
+    .addr sfx_7E
+    .addr sfx_7F
 ; CDL: read by sound_start
 ; the same for $80-$94
 ptrs_sounds_80:
-    .byte $4C,$B4,$52,$B4,$58,$B4,$5B,$B4,$61,$B4,$67,$B4,$6A,$B4,$6D,$B4
-    .byte $70,$B4,$76,$B4,$7F,$B4,$88,$B4,$8E,$B4,$97,$B4,$9D,$B4,$A0,$B4
-    .byte $A3,$B4,$A9,$B4,$AF,$B4,$B2,$B4,$B8,$B4,$E1,$C1,$01,$C0,$BF,$C3
-    .byte $74,$C4,$91,$C7,$00,$C6,$CF,$C8,$3B,$C9,$9C,$CC,$74,$CA,$E0,$CE
-    .byte $C9,$CF,$84,$D2,$F2,$D0,$02,$D4,$AE,$D4,$92,$D7,$08,$D6,$6E,$D9
-    .byte $5C,$DA,$CF,$DC,$96,$DB,$45,$DE,$27,$DF,$94,$C2,$01,$C0,$0E,$C4
-    .byte $E5,$C4,$D7,$C8,$D2,$C6,$BC,$CA,$EC,$CB,$48,$CF,$CC,$CD,$C8,$D0
-    .byte $43,$D1,$71,$D4,$C0,$D2,$9E,$D6,$8A,$D7,$20,$DA,$7B,$D8,$8D,$DB
-    .byte $8B,$DC,$99,$DE,$66,$DE,$BF,$DE,$C2,$DE,$2B,$DF,$C9,$DE,$7D,$DF
-    .byte $A0,$DF,$2E,$D1,$C0,$CF,$86,$D2,$55,$D3,$45,$D4,$E9,$D3,$A4,$D4
-    .byte $0F,$D5,$99,$D7,$62,$D6,$6B,$D8,$17,$D9,$67,$DA,$58,$DA,$6B,$DA
-    .byte $6F,$DA,$C9,$DA,$73,$DA,$28,$DB,$60,$DB,$DA,$DB,$81,$DB,$55,$DC
-    .byte $BE,$DC,$69,$DE,$2D,$DE,$A2,$DE,$BB,$DE,$DE,$DA,$7B,$DA,$47,$DB
-    .byte $9C,$DB,$F5,$DC,$C7,$DC,$2A,$DD,$49,$DD,$8E,$DD,$71,$DD,$AB,$DD
-    .byte $D2,$DD,$3F,$DE,$15,$DE,$6E,$DE,$8E,$DE,$17,$DF,$C4,$DE,$75,$DF
-    .byte $B2,$DF,$35,$DF,$E0,$DE,$8E,$DF,$BD,$DF,$94,$B5,$3B,$B5,$E1,$B5
-    .byte $1B,$B6,$A0,$B6,$51,$B6,$E7,$B6,$FF,$B6,$E1,$B8,$1B,$B7,$EA,$B9
-    .byte $E2,$BA,$EE,$BD,$2E,$BD,$80,$BE,$B4,$BE,$17,$B5,$1B,$B5,$1F,$B5
-    .byte $23,$B5,$27,$B5,$2B,$B5,$2F,$B5,$33,$B5,$37,$B5,$05,$01,$C0,$05
-    .byte $05,$C0,$05,$0E,$C0,$04,$CF,$D5,$05,$44,$C0,$14,$50,$C0,$05,$68
-    .byte $C0,$14,$78,$C0,$05,$93,$C0,$14,$A9,$C0,$05,$BD,$C0,$14,$D1,$C0
-    .byte $05,$E0,$C0,$05,$80,$C2,$05,$B7,$D0,$05,$CC,$CE,$05,$2C,$C1,$05
-    .byte $55,$C1,$05,$07,$C1,$05,$64,$C1,$14,$6D,$D0,$05,$8E,$D0,$04,$D2
-    .byte $C2,$04,$06,$C3,$05,$EF,$C0,$05,$73,$D6,$14,$74,$C4,$05,$81,$C4
-    .byte $14,$4D,$C4,$05,$61,$C4,$14,$D0,$D6,$05,$DD,$D6,$05,$BF,$C2,$14
-    .byte $58,$C8,$05,$62,$C8,$14,$D8,$CE,$05,$ED,$CE,$05,$B4,$C6,$04,$BC
-    .byte $C6,$05,$4F,$D8,$04,$16,$D7,$14,$31,$D7,$05,$42,$D7,$14,$91,$C2
-    .byte $05,$AC,$C2,$05,$1B,$C5,$14,$28,$C3,$05,$45,$C3,$14,$B5,$D6,$05
-    .byte $C3,$D6,$14,$7A,$D9,$05,$85,$D9,$14,$EC,$C3,$05,$0B,$C4,$14,$CA
-    .byte $C3,$05,$DC,$C3,$14,$61,$C3,$05,$71,$C3,$14,$A8,$C3,$05,$B3,$C3
-    .byte $14,$7F,$C3,$05,$9A,$C3,$14,$DA,$C4,$05,$F5,$C4,$14,$1B,$C4,$05
-    .byte $3D,$C4,$14,$A7,$C8,$05,$CF,$C8,$05,$4C,$CE,$14,$2B,$C5,$05,$47
-    .byte $C5,$14,$E8,$CB,$05,$FE,$CB,$14,$0F,$CC,$05,$1C,$CC,$14,$62,$CC
-    .byte $05,$7A,$CC,$05,$5A,$CC,$14,$F4,$D0,$05,$06,$D1,$14,$D2,$D0,$05
-    .byte $E7,$D0,$04,$55,$C5,$04,$13,$C2,$04,$B5,$D7,$05,$9B,$D8,$05,$E6
-    .byte $C8,$04,$18,$C0,$04,$37,$C0,$05,$45,$CE,$14,$4C,$CF,$05,$70,$CF
-    .byte $14,$9E,$C5,$05,$B0,$C5,$05,$40,$D9,$05,$D1,$C5,$14,$DA,$C5,$05
-    .byte $EB,$C5,$14,$03,$C6,$05,$2C,$C6,$14,$44,$C6,$05,$57,$C6,$14,$64
-    .byte $C6,$05,$7F,$C6,$14,$64,$C5,$05,$7B,$C5,$14,$96,$C6,$05,$AA,$C6
-    .byte $04,$89,$C5,$14,$85,$D4,$05,$BF,$D4,$14,$2D,$C2,$05,$6F,$C2,$14
-    .byte $CD,$C6,$05,$E4,$C6,$04,$F6,$CE,$04,$A2,$D1,$14,$78,$C1,$05,$8D
-    .byte $C1,$14,$AB,$C1,$05,$BF,$C1,$14,$D3,$C1,$05,$F8,$C1,$14,$36,$CC
-    .byte $05,$4D,$CC,$14,$6A,$C8,$05,$8D,$C8,$24,$81,$CF,$01,$CD,$CF,$05
-    .byte $D8,$CF,$14,$33,$C7,$05,$45,$C7,$14,$52,$C7,$05,$60,$C7,$05,$82
-    .byte $D4,$14,$DD,$D4,$01,$48,$D5,$14,$03,$D4,$05,$2B,$D4,$14,$61,$CD
-    .byte $05,$B9,$CD,$05,$BA,$D0,$04,$7E,$D6,$04,$A2,$C4,$04,$B3,$C4,$14
-    .byte $3C,$D1,$05,$49,$D1,$14,$37,$CA,$05,$46,$CA,$14,$E7,$D6,$05,$00
-    .byte $D7,$14,$71,$C9,$05,$97,$C9,$14,$A3,$C9,$05,$E0,$C9,$14,$51,$D3
-    .byte $05,$9A,$D3,$14,$AC,$D8,$05,$C0,$D8,$14,$C4,$D1,$05,$DE,$D1,$14
-    .byte $F9,$D1,$05,$09,$D3,$05,$F4,$CF,$14,$12,$D0,$05,$4B,$D0,$14,$9D
-    .byte $D0,$05,$A7,$D0,$04,$BF,$CE,$04,$3C,$C1,$04,$89,$C4,$05,$95,$CA
-    .byte $14,$BC,$CA,$05,$D2,$CA,$14,$12,$D1,$05,$2B,$D1,$14,$57,$CA,$05
-    .byte $7C,$CA,$14,$F8,$CA,$05,$0A,$CB,$14,$EF,$D5,$05,$41,$D6,$14,$E1
-    .byte $D9,$05,$1A,$DA,$14,$79,$C7,$05,$A4,$C7,$14,$B9,$C7,$05,$0A,$C8
-    .byte $14,$2F,$C8,$05,$43,$C8,$24,$FA,$D7,$01,$13,$D8,$05,$31,$D8,$04
-    .byte $FB,$C6,$04,$39,$D8,$04,$DD,$D5,$24,$F7,$C8,$02,$08,$C9,$05,$26
-    .byte $C9,$24,$33,$C9,$02,$41,$C9,$05,$62,$C9,$14,$D3,$D7,$01,$D5,$D7
-    .byte $14,$55,$CE,$05,$78,$CE,$14,$5B,$D1,$05,$84,$D1,$14,$89,$CC,$05
-    .byte $A1,$CC,$14,$0A,$CD,$05,$29,$CD,$05,$45,$CD,$12,$4E,$D7,$05,$63
-    .byte $D7,$14,$6E,$D7,$01,$75,$D7,$04,$92,$D9,$04,$65,$D8,$05,$92,$D7
-    .byte $14,$4C,$D9,$05,$69,$D9,$24,$D2,$D8,$01,$D4,$D8,$05,$36,$D9,$24
-    .byte $F1,$C9,$01,$07,$CA,$05,$1D,$CA,$14,$B1,$D3,$05,$BA,$D3,$24,$C2
-    .byte $D3,$01,$D6,$D3,$05,$EA,$D3,$11,$29,$DA,$02,$44,$DA,$05,$C4,$D0
-    .byte $04,$14,$CB,$04,$D0,$CB,$01,$DC,$CB,$14,$B5,$D5,$01,$C2,$D5,$04
-    .byte $2E,$CB,$14,$88,$CB,$05,$B1,$CB,$04,$5E,$DA
+    .addr sfx_80
+    .addr sfx_81
+    .addr sfx_82
+    .addr sfx_83
+    .addr sfx_84
+    .addr sfx_85
+    .addr sfx_86
+    .addr sfx_87
+    .addr sfx_88
+    .addr sfx_89
+    .addr sfx_8A
+    .addr sfx_8B
+    .addr sfx_8C
+    .addr sfx_8D
+    .addr sfx_8E
+    .addr sfx_8F
+    .addr sfx_90
+    .addr sfx_91
+    .addr sfx_92
+    .addr sfx_93
+    .addr sfx_94
+; 4 stream pointers per song $95-$B2 (SQ1, SQ2, TRI, drums), in the bank sound_start picks by id
+song_headers:
+    .addr song_95_sq1, song_95_sq2, song_95_tri, song_95_drums
+song_96:
+    .addr song_96_sq1, song_96_sq2, song_96_tri, song_96_drums
+song_97:
+    .addr song_97_sq1, song_97_sq2, song_97_tri, song_97_drums
+song_98:
+    .addr song_98_sq1, song_98_sq2, song_98_tri, song_98_drums
+song_99:
+    .addr song_99_sq1, song_99_sq2, song_99_tri, song_99_drums
+song_9A:
+    .addr song_9A_sq1, song_9A_sq2, song_9A_tri, song_9A_drums
+song_9B:
+    .addr song_9B_sq1, song_9B_sq2, song_9B_tri, song_9B_drums
+song_9C:
+    .addr song_9C_sq1, song_9C_sq2, song_9C_tri, song_9C_drums
+song_9D:
+    .addr song_9D_sq1, song_9D_sq2, song_9D_tri, song_9D_drums
+song_9E:
+    .addr song_9E_sq1, song_9E_sq2, song_9E_tri, song_9E_drums
+song_9F:
+    .addr song_9F_sq1, song_9F_sq2, song_9F_tri, song_9F_drums
+song_A0:
+    .addr song_A0_sq1, song_A0_sq2, song_A0_tri, song_A0_drums
+song_A1:
+    .addr song_A1_sq1, song_A1_sq2, song_A1_tri, song_A1_drums
+song_A2:
+    .addr song_A2_sq1, song_A2_sq2, song_A2_tri, song_A2_drums
+song_A3:
+    .addr song_A3_sq1, song_A3_sq2, song_A3_tri, song_A3_drums
+song_A4:
+    .addr song_A4_sq1, song_A4_sq2, song_A4_tri, song_A4_drums
+song_A5:
+    .addr song_A5_sq1, song_A5_sq2, song_A5_tri, song_A5_drums
+song_A6:
+    .addr song_A6_sq1, song_A6_sq2, song_A6_tri, song_A6_drums
+song_A7:
+    .addr song_A7_sq1, song_A7_sq2, song_A7_tri, song_A7_drums
+song_A8:
+    .addr song_A8_sq1, song_A8_sq2, song_A8_tri, song_A8_drums
+song_A9:
+    .addr song_A9_sq1, song_A9_sq2, song_A9_tri, song_A9_drums
+song_AA:
+    .addr song_AA_sq1, song_AA_sq2, song_AA_tri, song_AA_drums
+song_AB:
+    .addr song_AB_sq1, song_AB_sq2, song_AB_tri, song_AB_drums
+song_AC:
+    .addr song_AC_sq1, song_AC_sq2, song_AC_tri, song_AC_drums
+song_AD:
+    .addr song_AD_sq1, song_AD_sq2, song_AD_tri, song_AD_drums
+song_AE:
+    .addr song_AE_sq1, song_AE_sq2, song_AE_tri, song_AE_drums
+song_AF:
+    .addr song_AF_sq1, song_AF_sq2, song_AF_tri, song_AF_drums
+song_B0:
+    .addr song_B0_sq1, song_B0_sq2, song_B0_tri, song_B0_drums
+song_B1:
+    .addr song_B1_sq1, song_B1_sq2, song_B1_tri, song_B1_drums
+song_B2:
+    .addr song_B2_sq1, song_B2_sq2, song_B2_tri, song_B2_drums
+    .byte $17,$B5,$1B,$B5,$1F,$B5
+    .byte $23,$B5,$27,$B5,$2B,$B5,$2F,$B5,$33,$B5,$37,$B5
+sfx_01:
+    .byte $05
+    .addr sfx_01_noise
+sfx_02:
+    .byte $05
+    .addr sfx_02_noise
+sfx_03:
+    .byte $05
+    .addr sfx_03_noise
+sfx_04:
+    .byte $04
+    .addr sfx_04_sfxsq
+sfx_05:
+    .byte $05
+    .addr sfx_05_noise
+sfx_06:
+    .byte $14
+    .addr sfx_06_sfxsq
+    .byte $05
+    .addr sfx_06_noise
+sfx_07:
+    .byte $14
+    .addr sfx_07_sfxsq
+    .byte $05
+    .addr sfx_07_noise
+sfx_08:
+    .byte $14
+    .addr sfx_08_sfxsq
+    .byte $05
+    .addr sfx_08_noise
+sfx_09:
+    .byte $14
+    .addr sfx_09_sfxsq
+    .byte $05
+    .addr sfx_09_noise
+sfx_0A:
+    .byte $05
+    .addr sfx_0A_noise
+sfx_0B:
+    .byte $05
+    .addr sfx_0B_noise
+sfx_0C:
+    .byte $05
+    .addr sfx_0C_noise
+sfx_0D:
+    .byte $05
+    .addr sfx_0D_noise
+sfx_0E:
+    .byte $05
+    .addr sfx_0E_noise
+sfx_0F:
+    .byte $05
+    .addr sfx_0F_noise
+sfx_10:
+    .byte $05
+    .addr sfx_10_noise
+sfx_11:
+    .byte $14
+    .addr sfx_11_sfxsq
+    .byte $05
+    .addr sfx_11_noise
+sfx_12:
+    .byte $04
+    .addr sfx_12_sfxsq
+sfx_13:
+    .byte $04
+    .addr sfx_13_sfxsq
+sfx_14:
+    .byte $05
+    .addr sfx_14_noise
+sfx_15:
+    .byte $05
+    .addr sfx_15_noise
+sfx_16:
+    .byte $14
+    .addr sfx_16_sfxsq
+    .byte $05
+    .addr sfx_16_noise
+sfx_17:
+    .byte $14
+    .addr sfx_17_sfxsq
+    .byte $05
+    .addr sfx_17_noise
+sfx_18:
+    .byte $14
+    .addr sfx_18_sfxsq
+    .byte $05
+    .addr sfx_18_noise
+sfx_19:
+    .byte $05
+    .addr sfx_19_noise
+sfx_1A:
+    .byte $14
+    .addr sfx_1A_sfxsq
+    .byte $05
+    .addr sfx_1A_noise
+sfx_1B:
+    .byte $14
+    .addr sfx_1B_sfxsq
+    .byte $05
+    .addr sfx_1B_noise
+sfx_1C:
+    .byte $05
+    .addr sfx_1C_noise
+sfx_1D:
+    .byte $04
+    .addr sfx_1D_sfxsq
+sfx_1E:
+    .byte $05
+    .addr sfx_1E_noise
+sfx_1F:
+    .byte $04
+    .addr sfx_1F_sfxsq
+sfx_20:
+    .byte $14
+    .addr sfx_20_sfxsq
+    .byte $05
+    .addr sfx_20_noise
+sfx_21:
+    .byte $14
+    .addr sfx_21_sfxsq
+    .byte $05
+    .addr sfx_21_noise
+sfx_22:
+    .byte $05
+    .addr sfx_22_noise
+sfx_23:
+    .byte $14
+    .addr sfx_23_sfxsq
+    .byte $05
+    .addr sfx_23_noise
+sfx_24:
+    .byte $14
+    .addr sfx_24_sfxsq
+    .byte $05
+    .addr sfx_24_noise
+sfx_25:
+    .byte $14
+    .addr sfx_25_sfxsq
+    .byte $05
+    .addr sfx_25_noise
+sfx_26:
+    .byte $14
+    .addr sfx_26_sfxsq
+    .byte $05
+    .addr sfx_26_noise
+sfx_27:
+    .byte $14
+    .addr sfx_27_sfxsq
+    .byte $05
+    .addr sfx_27_noise
+sfx_28:
+    .byte $14
+    .addr sfx_28_sfxsq
+    .byte $05
+    .addr sfx_28_noise
+sfx_29:
+    .byte $14
+    .addr sfx_29_sfxsq
+    .byte $05
+    .addr sfx_29_noise
+sfx_2A:
+    .byte $14
+    .addr sfx_2A_sfxsq
+    .byte $05
+    .addr sfx_2A_noise
+sfx_2B:
+    .byte $14
+    .addr sfx_2B_sfxsq
+    .byte $05
+    .addr sfx_2B_noise
+sfx_2C:
+    .byte $14
+    .addr sfx_2C_sfxsq
+    .byte $05
+    .addr sfx_2C_noise
+sfx_2D:
+    .byte $14
+    .addr sfx_2D_sfxsq
+    .byte $05
+    .addr sfx_2D_noise
+sfx_2E:
+    .byte $05
+    .addr sfx_2E_noise
+sfx_2F:
+    .byte $14
+    .addr sfx_2F_sfxsq
+    .byte $05
+    .addr sfx_2F_noise
+sfx_30:
+    .byte $14
+    .addr sfx_30_sfxsq
+    .byte $05
+    .addr sfx_30_noise
+sfx_31:
+    .byte $14
+    .addr sfx_31_sfxsq
+    .byte $05
+    .addr sfx_31_noise
+sfx_32:
+    .byte $14
+    .addr sfx_32_sfxsq
+    .byte $05
+    .addr sfx_32_noise
+sfx_33:
+    .byte $05
+    .addr sfx_33_noise
+sfx_34:
+    .byte $14
+    .addr sfx_34_sfxsq
+    .byte $05
+    .addr sfx_34_noise
+sfx_35:
+    .byte $14
+    .addr sfx_35_sfxsq
+    .byte $05
+    .addr sfx_35_noise
+sfx_36:
+    .byte $04
+    .addr sfx_36_sfxsq
+sfx_37:
+    .byte $04
+    .addr sfx_37_sfxsq
+sfx_38:
+    .byte $04
+    .addr sfx_38_sfxsq
+sfx_39:
+    .byte $05
+    .addr sfx_39_noise
+sfx_3A:
+    .byte $05
+    .addr sfx_3A_noise
+sfx_3B:
+    .byte $04
+    .addr sfx_3B_sfxsq
+sfx_3C:
+    .byte $04
+    .addr sfx_3C_sfxsq
+sfx_3D:
+    .byte $05
+    .addr sfx_3D_noise
+sfx_3E:
+    .byte $14
+    .addr sfx_3E_sfxsq
+    .byte $05
+    .addr sfx_3E_noise
+sfx_3F:
+    .byte $14
+    .addr sfx_3F_sfxsq
+    .byte $05
+    .addr sfx_3F_noise
+sfx_40:
+    .byte $05
+    .addr sfx_40_noise
+sfx_41:
+    .byte $05
+    .addr sfx_41_noise
+sfx_42:
+    .byte $14
+    .addr sfx_42_sfxsq
+    .byte $05
+    .addr sfx_42_noise
+sfx_43:
+    .byte $14
+    .addr sfx_43_sfxsq
+    .byte $05
+    .addr sfx_43_noise
+sfx_44:
+    .byte $14
+    .addr sfx_44_sfxsq
+    .byte $05
+    .addr sfx_44_noise
+sfx_45:
+    .byte $14
+    .addr sfx_45_sfxsq
+    .byte $05
+    .addr sfx_45_noise
+sfx_46:
+    .byte $14
+    .addr sfx_46_sfxsq
+    .byte $05
+    .addr sfx_46_noise
+sfx_47:
+    .byte $14
+    .addr sfx_47_sfxsq
+    .byte $05
+    .addr sfx_47_noise
+sfx_48:
+    .byte $04
+    .addr sfx_48_sfxsq
+sfx_49:
+    .byte $14
+    .addr sfx_49_sfxsq
+    .byte $05
+    .addr sfx_49_noise
+sfx_4A:
+    .byte $14
+    .addr sfx_4A_sfxsq
+    .byte $05
+    .addr sfx_4A_noise
+sfx_4B:
+    .byte $14
+    .addr sfx_4B_sfxsq
+    .byte $05
+    .addr sfx_4B_noise
+sfx_4C:
+    .byte $04
+    .addr sfx_4C_sfxsq
+sfx_4D:
+    .byte $04
+    .addr sfx_4D_sfxsq
+sfx_4E:
+    .byte $14
+    .addr sfx_4E_sfxsq
+    .byte $05
+    .addr sfx_4E_noise
+sfx_4F:
+    .byte $14
+    .addr sfx_4F_sfxsq
+    .byte $05
+    .addr sfx_4F_noise
+sfx_50:
+    .byte $14
+    .addr sfx_50_sfxsq
+    .byte $05
+    .addr sfx_50_noise
+sfx_51:
+    .byte $14
+    .addr sfx_51_sfxsq
+    .byte $05
+    .addr sfx_51_noise
+sfx_52:
+    .byte $14
+    .addr sfx_52_sfxsq
+    .byte $05
+    .addr sfx_52_noise
+sfx_53:
+    .byte $24
+    .addr sfx_53_sfxsq
+    .byte $01
+    .addr sfx_53_sq2
+    .byte $05
+    .addr sfx_53_noise
+sfx_54:
+    .byte $14
+    .addr sfx_54_sfxsq
+    .byte $05
+    .addr sfx_54_noise
+sfx_55:
+    .byte $14
+    .addr sfx_55_sfxsq
+    .byte $05
+    .addr sfx_55_noise
+sfx_56:
+    .byte $05
+    .addr sfx_56_noise
+sfx_57:
+    .byte $14
+    .addr sfx_57_sfxsq
+    .byte $01
+    .addr sfx_57_sq2
+sfx_58:
+    .byte $14
+    .addr sfx_58_sfxsq
+    .byte $05
+    .addr sfx_58_noise
+sfx_59:
+    .byte $14
+    .addr sfx_59_sfxsq
+    .byte $05
+    .addr sfx_59_noise
+sfx_5A:
+    .byte $05
+    .addr sfx_5A_noise
+sfx_5B:
+    .byte $04
+    .addr sfx_5B_sfxsq
+sfx_5C:
+    .byte $04
+    .addr sfx_5C_sfxsq
+sfx_5D:
+    .byte $04
+    .addr sfx_5D_sfxsq
+sfx_5E:
+    .byte $14
+    .addr sfx_5E_sfxsq
+    .byte $05
+    .addr sfx_5E_noise
+sfx_5F:
+    .byte $14
+    .addr sfx_5F_sfxsq
+    .byte $05
+    .addr sfx_5F_noise
+sfx_60:
+    .byte $14
+    .addr sfx_60_sfxsq
+    .byte $05
+    .addr sfx_60_noise
+sfx_61:
+    .byte $14
+    .addr sfx_61_sfxsq
+    .byte $05
+    .addr sfx_61_noise
+sfx_62:
+    .byte $14
+    .addr sfx_62_sfxsq
+    .byte $05
+    .addr sfx_62_noise
+sfx_63:
+    .byte $14
+    .addr sfx_63_sfxsq
+    .byte $05
+    .addr sfx_63_noise
+sfx_64:
+    .byte $14
+    .addr sfx_64_sfxsq
+    .byte $05
+    .addr sfx_64_noise
+sfx_65:
+    .byte $14
+    .addr sfx_65_sfxsq
+    .byte $05
+    .addr sfx_65_noise
+sfx_66:
+    .byte $14
+    .addr sfx_66_sfxsq
+    .byte $05
+    .addr sfx_66_noise
+sfx_67:
+    .byte $05
+    .addr sfx_67_noise
+sfx_68:
+    .byte $14
+    .addr sfx_68_sfxsq
+    .byte $05
+    .addr sfx_68_noise
+sfx_69:
+    .byte $14
+    .addr sfx_69_sfxsq
+    .byte $05
+    .addr sfx_69_noise
+sfx_6A:
+    .byte $04
+    .addr sfx_6A_sfxsq
+sfx_6B:
+    .byte $04
+    .addr sfx_6B_sfxsq
+sfx_6C:
+    .byte $04
+    .addr sfx_6C_sfxsq
+sfx_6D:
+    .byte $05
+    .addr sfx_6D_noise
+sfx_6E:
+    .byte $14
+    .addr sfx_6E_sfxsq
+    .byte $05
+    .addr sfx_6E_noise
+sfx_6F:
+    .byte $14
+    .addr sfx_6F_sfxsq
+    .byte $05
+    .addr sfx_6F_noise
+sfx_70:
+    .byte $14
+    .addr sfx_70_sfxsq
+    .byte $05
+    .addr sfx_70_noise
+sfx_71:
+    .byte $14
+    .addr sfx_71_sfxsq
+    .byte $05
+    .addr sfx_71_noise
+sfx_72:
+    .byte $14
+    .addr sfx_72_sfxsq
+    .byte $05
+    .addr sfx_72_noise
+sfx_73:
+    .byte $14
+    .addr sfx_73_sfxsq
+    .byte $05
+    .addr sfx_73_noise
+sfx_74:
+    .byte $14
+    .addr sfx_74_sfxsq
+    .byte $05
+    .addr sfx_74_noise
+sfx_75:
+    .byte $14
+    .addr sfx_75_sfxsq
+    .byte $05
+    .addr sfx_75_noise
+sfx_76:
+    .byte $14
+    .addr sfx_76_sfxsq
+    .byte $05
+    .addr sfx_76_noise
+sfx_77:
+    .byte $24
+    .addr sfx_77_sfxsq
+    .byte $01
+    .addr sfx_77_sq2
+    .byte $05
+    .addr sfx_77_noise
+sfx_78:
+    .byte $04
+    .addr sfx_78_sfxsq
+sfx_79:
+    .byte $04
+    .addr sfx_79_sfxsq
+sfx_7A:
+    .byte $04
+    .addr sfx_7A_sfxsq
+sfx_7B:
+    .byte $24
+    .addr sfx_7B_sfxsq
+    .byte $02
+    .addr sfx_7B_tri
+    .byte $05
+    .addr sfx_7B_noise
+sfx_7C:
+    .byte $24
+    .addr sfx_7C_sfxsq
+    .byte $02
+    .addr sfx_7C_tri
+    .byte $05
+    .addr sfx_7C_noise
+sfx_7D:
+    .byte $14
+    .addr sfx_7D_sfxsq
+    .byte $01
+    .addr sfx_7D_sq2
+sfx_7E:
+    .byte $14
+    .addr sfx_7E_sfxsq
+    .byte $05
+    .addr sfx_7E_noise
+sfx_7F:
+    .byte $14
+    .addr sfx_7F_sfxsq
+    .byte $05
+    .addr sfx_7F_noise
+sfx_80:
+    .byte $14
+    .addr sfx_80_sfxsq
+    .byte $05
+    .addr sfx_80_noise
+sfx_81:
+    .byte $14
+    .addr sfx_81_sfxsq
+    .byte $05
+    .addr sfx_81_noise
+sfx_82:
+    .byte $05
+    .addr sfx_82_noise
+sfx_83:
+    .byte $12
+    .addr sfx_83_tri
+    .byte $05
+    .addr sfx_83_noise
+sfx_84:
+    .byte $14
+    .addr sfx_84_sfxsq
+    .byte $01
+    .addr sfx_84_sq2
+sfx_85:
+    .byte $04
+    .addr sfx_85_sfxsq
+sfx_86:
+    .byte $04
+    .addr sfx_86_sfxsq
+sfx_87:
+    .byte $05
+    .addr sfx_87_noise
+sfx_88:
+    .byte $14
+    .addr sfx_88_sfxsq
+    .byte $05
+    .addr sfx_88_noise
+sfx_89:
+    .byte $24
+    .addr sfx_89_sfxsq
+    .byte $01
+    .addr sfx_89_sq2
+    .byte $05
+    .addr sfx_89_noise
+sfx_8A:
+    .byte $24
+    .addr sfx_8A_sfxsq
+    .byte $01
+    .addr sfx_8A_sq2
+    .byte $05
+    .addr sfx_8A_noise
+sfx_8B:
+    .byte $14
+    .addr sfx_8B_sfxsq
+    .byte $05
+    .addr sfx_8B_noise
+sfx_8C:
+    .byte $24
+    .addr sfx_8C_sfxsq
+    .byte $01
+    .addr sfx_8C_sq2
+    .byte $05
+    .addr sfx_8C_noise
+sfx_8D:
+    .byte $11
+    .addr sfx_8D_sq2
+    .byte $02
+    .addr sfx_8D_tri
+sfx_8E:
+    .byte $05
+    .addr sfx_8E_noise
+sfx_8F:
+    .byte $04
+    .addr sfx_8F_sfxsq
+sfx_90:
+    .byte $04
+    .addr sfx_90_sfxsq
+    .byte $01,$DC,$CB
+sfx_91:
+    .byte $14
+    .addr sfx_91_sfxsq
+    .byte $01
+    .addr sfx_91_sq2
+sfx_92:
+    .byte $04
+    .addr sfx_92_sfxsq
+sfx_93:
+    .byte $14
+    .addr sfx_93_sfxsq
+    .byte $05
+    .addr sfx_93_noise
+sfx_94:
+    .byte $04
+    .addr sfx_94_sfxsq
 ; CDL: read by envelope_next
-data_1AB4BB:
-    .byte $D3,$B4,$D3,$B4,$D7,$B4
-; CDL: read by vibrato_next
-data_1AB4C1:
-    .byte $DB,$B4,$E5,$B4,$E9,$B4,$F0,$B4,$F5,$B4,$04,$B5,$09,$B5,$10,$B5
-    .byte $12,$B5,$14,$15,$14,$FF,$16,$15,$14,$FF,$FB,$11,$12,$10,$1F,$1E
-    .byte $1F,$10,$FE,$FF,$60,$11,$12,$FF,$10,$11,$23,$12,$11,$10,$FF,$10
-    .byte $11,$12,$13,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F
-    .byte $10,$FE,$FF,$11,$22,$11,$10,$FF,$FB,$21,$20,$2F,$20,$FE,$FF,$16
-    .byte $FF,$FB,$41,$4F,$FE,$FF
+; volume envelopes (envelope_next: cmd_set_env and cmd_set_voice keep 2 x id
+; in sound_env_id) and, from the fourth entry, the vibrato pitch steps
+; (vibrato_next reads ptrs_envelopes+6: cmd_set_vibrato's id - $50). Steps:
+; time << 4 | value; $FB loop start, $FE n repeat n times, $FF hold
+ptrs_envelopes:
+    .addr envelope_0
+    .addr envelope_0
+    .addr envelope_2
+; CDL: read by vibrato_next (ptrs_envelopes+6)
+    .addr envelope_3
+    .addr envelope_4
+    .addr envelope_5
+    .addr envelope_6
+    .addr envelope_7
+    .addr envelope_8
+    .addr envelope_9
+    .addr envelope_10
+    .addr envelope_11
+envelope_0:
+    .byte $14,$15,$14,$FF
+envelope_2:
+    .byte $16,$15,$14,$FF
+envelope_3:
+    .byte $FB,$11,$12,$10,$1F,$1E
+    .byte $1F,$10,$FE,$FF
+envelope_4:
+    .byte $60,$11,$12,$FF
+envelope_5:
+    .byte $10,$11,$23,$12,$11,$10,$FF
+envelope_6:
+    .byte $10
+    .byte $11,$12,$13,$FF
+envelope_7:
+    .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F
+    .byte $10,$FE,$FF
+envelope_8:
+    .byte $11,$22,$11,$10,$FF
+envelope_9:
+    .byte $FB,$21,$20,$2F,$20,$FE,$FF
+envelope_10:
+    .byte $16
+    .byte $FF
+envelope_11:
+    .byte $FB,$41,$4F,$FE,$FF
 ; CDL: read by play_sample
 ; DMC frequency, raw level, start and length per sample, sound ids $B3-$BB
 ; (play_sample)
@@ -2360,12 +3277,15 @@ dmc_samples:
     .byte $0C, $00, <((dpcm_1FE2C0 - $C000) >> 6), $04
     .byte $0F, $00, <((dpcm_1FE300 - $C000) >> 6), $40
     .byte $0E, $00, <((dpcm_0FC000 - $C000) >> 6), $FC
+song_AF_sq2:
     .byte $E0,$07,$37,$83,$15,$08,$E2,$77,$F1,$81,$81,$E5,$1E,$F0,$81,$81
     .byte $E7,$50,$28,$E5,$11,$EB,$20,$10,$05,$F2,$34,$EB,$00,$E2,$71,$E5
     .byte $26,$21,$E2,$00,$D2,$E4,$80,$11,$F1,$B1,$81,$D0,$E2,$37,$E4,$83
     .byte $F2,$11,$E5,$11,$E2,$71,$F1,$B1,$E2,$00,$E6,$36,$E4,$80,$BF,$E6
     .byte $00,$E4,$84,$E3,$0B,$EA,$02,$E2,$7B,$E5,$15,$B1,$D3,$F2,$11,$F1
-    .byte $B1,$81,$31,$61,$71,$D1,$81,$81,$FF,$E0,$07,$76,$84,$36,$08,$F1
+    .byte $B1,$81,$31,$61,$71,$D1,$81,$81,$FF
+song_AF_sq1:
+    .byte $E0,$07,$76,$84,$36,$08,$F1
     .byte $31,$31,$E5,$1E,$F1,$31,$31,$E5,$16,$F2,$D3,$E2,$30,$E4,$80,$F1
     .byte $E5,$00,$E7,$50,$27,$EB,$40,$10,$05,$84,$EB,$00,$E4,$84,$E5,$16
     .byte $E2,$70,$F1,$D0,$81,$81,$81,$31,$81,$E5,$12,$60,$E2,$30,$E2,$7B
@@ -2377,27 +3297,41 @@ sub_1AB5CE:
     sty irq_trampoline
 ; (not executed in the CDL traces)
     ora #$61
-    .byte $D3,$81,$61,$31,$F0,$A1,$F1,$11,$21,$D1,$31,$31,$FF,$E0,$01,$01
+    .byte $D3,$81,$61,$31,$F0,$A1,$F1,$11,$21,$D1,$31,$31,$FF
+song_AF_tri:
+    .byte $E0,$01,$01
     .byte $EC,$10,$11,$0F,$F3,$A3,$A4,$A7,$A7,$33,$34,$37,$37,$F2,$C7,$C7
     .byte $EC,$00,$E0,$07,$06,$F1,$81,$81,$02,$E3,$00,$B4,$E3,$06,$81,$B1
     .byte $F2,$11,$F1,$81,$F2,$11,$E3,$00,$30,$E3,$06,$F1,$81,$81,$61,$61
-    .byte $61,$71,$71,$F1,$81,$81,$FF,$E0,$01,$A3,$A4,$A7,$A7,$93,$94,$97
+    .byte $61,$71,$71,$F1,$81,$81,$FF
+song_AF_drums:
+    .byte $E0,$01,$A3,$A4,$A7,$A7,$93,$94,$97
     .byte $97,$E1,$07,$81,$81,$C1,$C1,$11,$C1,$B1,$31,$11,$11,$E1,$03,$91
     .byte $E1,$04,$91,$E1,$07,$81,$81,$71,$B1,$B3,$04,$11,$81,$71,$11,$82
-    .byte $81,$71,$11,$91,$81,$71,$81,$81,$71,$71,$B1,$B1,$FF,$EF,$08,$E0
+    .byte $81,$71,$11,$91,$81,$71,$81,$81,$71,$71,$B1,$B1,$FF
+song_B0_sq2:
+    .byte $EF,$08,$E0
     .byte $05,$37,$82,$16,$E2,$B7,$EB,$0A,$10,$03,$F3,$13,$EB,$00,$41,$93
     .byte $F2,$93,$F3,$73,$F2,$73,$F3,$63,$F2,$62,$F3,$14,$43,$E5,$13,$22
     .byte $E5,$16,$11,$E5,$13,$22,$E5,$16,$41,$E2,$B1,$E1,$01,$13,$E2,$00
     .byte $23,$E2,$B6,$14,$E2,$B7,$E1,$05,$F2,$92,$E5,$1B,$73,$E5,$16,$74
-    .byte $93,$E7,$56,$0A,$E2,$00,$E2,$30,$D2,$F2,$93,$FF,$E0,$05,$B5,$82
+    .byte $93,$E7,$56,$0A,$E2,$00,$E2,$30,$D2,$F2,$93,$FF
+song_B0_sq1:
+    .byte $E0,$05,$B5,$82
     .byte $14,$D1,$E2,$37,$04,$E7,$50,$14,$F2,$92,$91,$93,$72,$71,$73,$62
     .byte $61,$62,$54,$13,$E5,$13,$D0,$F4,$22,$11,$22,$41,$E1,$01,$13,$23
     .byte $14,$E1,$05,$F3,$92,$73,$E2,$B7,$E2,$30,$E7,$00,$D0,$F2,$24,$43
     .byte $E2,$00,$E2,$30,$E1,$01,$02,$E1,$05,$E9,$81,$EC,$0A,$11,$00,$D4
-    .byte $F1,$93,$FF,$E0,$05,$05,$04,$F2,$92,$D1,$93,$72,$D1,$73,$62,$D1
-    .byte $62,$54,$D3,$F1,$42,$01,$0A,$F2,$74,$93,$FF,$E0,$05,$04,$FB,$11
+    .byte $F1,$93,$FF
+song_B0_tri:
+    .byte $E0,$05,$05,$04,$F2,$92,$D1,$93,$72,$D1,$73,$62,$D1
+    .byte $62,$54,$D3,$F1,$42,$01,$0A,$F2,$74,$93,$FF
+song_B0_drums:
+    .byte $E0,$05,$04,$FB,$11
     .byte $11,$11,$33,$FE,$02,$11,$11,$11,$32,$12,$11,$11,$33,$C1,$0C,$E0
-    .byte $01,$B1,$30,$03,$B1,$30,$FF,$FD,$6E,$BB,$FD,$C3,$BB,$FD,$6E,$BB
+    .byte $01,$B1,$30,$03,$B1,$30,$FF
+song_B1_sq2:
+    .byte $FD,$6E,$BB,$FD,$C3,$BB,$FD,$6E,$BB
     .byte $FD,$E1,$BB,$E5,$00,$E2,$31,$83,$E2,$00,$D3,$E1,$02,$61,$51,$D4
     .byte $31,$11,$D5,$F2,$C1,$A1,$81,$E1,$07,$03,$D0,$FD,$00,$BC,$12,$F2
     .byte $C2,$F3,$12,$F2,$E5,$12,$C2,$E5,$16,$A1,$83,$A4,$E5,$12,$E7,$50
@@ -2431,7 +3365,9 @@ sub_1AB790:
 sub_1AB8D5:
 ; (not executed in the CDL traces)
     nop
-    .byte $00,$E2,$31,$E5,$28,$EC,$10,$11,$07,$84,$FF,$E8,$04,$FD,$54,$BC
+    .byte $00,$E2,$31,$E5,$28,$EC,$10,$11,$07,$84,$FF
+song_B1_sq1:
+    .byte $E8,$04,$FD,$54,$BC
     .byte $FD,$A8,$BC,$FD,$54,$BC,$FD,$CA,$BC,$E5,$00,$E2,$31,$33,$E2,$00
     .byte $D3,$E1,$02,$11,$F2,$C1,$D4,$A1,$81,$D5,$61,$51,$31,$E1,$07,$03
     .byte $D0,$E0,$07,$74,$82,$11,$E2,$76,$F2,$38,$F1,$83,$A3,$C2,$F2,$18
@@ -2460,7 +3396,9 @@ sub_1AB9B6:
     .byte $EB,$00,$63,$E5,$00,$81,$FD,$02,$BD,$82,$82,$82,$EB,$05,$10,$05
     .byte $83,$EB,$00,$63,$FD,$02,$BD,$01,$32,$32,$32,$32,$FD,$54,$BC,$FD
     .byte $A8,$BC,$FD,$54,$BC,$FD,$CA,$BC,$EA,$00,$E2,$31,$E5,$28,$EC,$13
-    .byte $11,$07,$34,$FF,$E8,$04,$E0,$07,$05,$F2,$31,$01,$61,$82,$F1,$85
+    .byte $11,$07,$34,$FF
+song_B1_tri:
+    .byte $E8,$04,$E0,$07,$05,$F2,$31,$01,$61,$82,$F1,$85
     .byte $84,$34,$34,$54,$54,$64,$64,$14,$14,$34,$34,$54,$54,$62,$31,$01
     .byte $61,$82,$85,$84,$34,$34,$54,$54,$64,$64,$F0,$A4,$A4,$C4,$E3,$00
     .byte $C3,$E1,$01,$B1,$A1,$91,$81,$71,$61,$51,$E0,$07,$05,$F1,$81,$81
@@ -2475,7 +3413,9 @@ sub_1AB9B6:
     .byte $82,$F1,$85,$84,$34,$34,$54,$54,$64,$64,$14,$14,$34,$34,$54,$54
     .byte $62,$F2,$31,$01,$61,$82,$F1,$85,$84,$34,$34,$54,$54,$64,$64,$F0
     .byte $A4,$A4,$C4,$E3,$00,$C3,$E1,$01,$B1,$A1,$91,$81,$71,$61,$51,$E0
-    .byte $07,$05,$F1,$81,$81,$F2,$82,$01,$62,$01,$84,$FF,$E0,$01,$BE,$B7
+    .byte $07,$05,$F1,$81,$81,$F2,$82,$01,$62,$01,$84,$FF
+song_B1_drums:
+    .byte $E0,$01,$BE,$B7
     .byte $BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$07,$CE,$BE,$B7,$BE,$B1
     .byte $36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$06,$FB,$17,$17,$B7,$FE,$03,$0E
     .byte $B7,$BE,$71,$3D,$E0,$07,$FB,$C2,$11,$11,$B2,$11,$11,$FE,$10,$E0
@@ -2512,7 +3452,9 @@ sub_1AB9B6:
     .byte $18,$38,$78,$E5,$13,$83,$83,$82,$A3,$A3,$A2,$FF,$E0,$07,$76,$83
     .byte $00,$EB,$01,$10,$02,$E2,$37,$EA,$02,$F3,$12,$E2,$00,$E4,$80,$D4
     .byte $E1,$01,$F2,$C1,$A1,$D5,$81,$61,$D6,$51,$31,$11,$D0,$E0,$07,$37
-    .byte $83,$16,$E2,$77,$EA,$00,$F0,$FF,$E0,$07,$B1,$80,$00,$E7,$59,$02
+    .byte $83,$16,$E2,$77,$EA,$00,$F0,$FF
+song_B2_sq2:
+    .byte $E0,$07,$B1,$80,$00,$E7,$59,$02
     .byte $03,$F1,$44,$43,$65,$F0,$B3,$B3,$F1,$14,$F0,$92,$93,$65,$F1,$44
     .byte $43,$65,$F0,$B3,$B3,$F1,$1B,$FD,$D3,$BE,$E9,$01,$E0,$07,$34,$82
     .byte $16,$EA,$02,$E2,$35,$FB,$F2,$41,$61,$F3,$61,$F2,$61,$91,$F3,$41
@@ -2524,7 +3466,9 @@ sub_1AB9B6:
     .byte $BE,$E8,$0C,$E9,$01,$E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FB,$FD
     .byte $FD,$BE,$D0,$F2,$42,$D2,$F4,$41,$D0,$F2,$91,$81,$D2,$F4,$41,$41
     .byte $D0,$F3,$21,$11,$FE,$04,$E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FD
-    .byte $FD,$BE,$EA,$00,$D0,$F2,$42,$FF,$E0,$07,$B5,$82,$A6,$E2,$71,$E6
+    .byte $FD,$BE,$EA,$00,$D0,$F2,$42,$FF
+song_B2_sq1:
+    .byte $E0,$07,$B5,$82,$A6,$E2,$71,$E6
     .byte $41,$F1,$42,$02,$43,$62,$03,$F0,$B2,$01,$B3,$F1,$12,$02,$F0,$92
     .byte $93,$65,$F1,$42,$02,$43,$62,$03,$F0,$B2,$01,$B3,$F1,$1E,$F1,$42
     .byte $D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$12
@@ -2533,10 +3477,14 @@ sub_1AB9B6:
     .byte $EA,$00,$00,$04,$E0,$07,$B5,$82,$A6,$E6,$41,$F1,$42,$D4,$42,$D0
     .byte $43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$12,$D4,$12,$D0
     .byte $F0,$92,$93,$65,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2
-    .byte $D4,$B1,$D0,$B3,$F1,$1E,$FD,$2E,$BF,$FF,$E0,$07,$03,$E7,$50,$31
+    .byte $D4,$B1,$D0,$B3,$F1,$1E,$FD,$2E,$BF,$FF
+song_B2_tri:
+    .byte $E0,$07,$03,$E7,$50,$31
     .byte $FB,$FD,$6A,$BF,$FE,$04,$E0,$07,$08,$EC,$30,$12,$0F,$FB,$F3,$81
     .byte $81,$01,$81,$02,$FE,$02,$08,$E0,$07,$03,$FB,$FD,$6A,$BF,$FE,$03
-    .byte $E0,$07,$08,$EC,$30,$12,$0F,$F3,$81,$81,$01,$81,$02,$FF,$E0,$07
+    .byte $E0,$07,$08,$EC,$30,$12,$0F,$F3,$81,$81,$01,$81,$02,$FF
+song_B2_drums:
+    .byte $E0,$07
     .byte $C0,$00,$00,$08,$E1,$01,$53,$54,$E1,$07,$52,$51,$51,$C1,$C1,$C1
     .byte $FD,$93,$BF,$FD,$A3,$BF,$FD,$93,$BF,$FD,$A3,$BF,$FF,$E9,$01,$E0
     .byte $07,$34,$85,$00,$E7,$00,$FB,$F4,$61,$F5,$61,$F4,$61,$F5,$61,$F4

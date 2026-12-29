@@ -77,11 +77,11 @@ in this game (book: Contributing, the evidence rule).
 | `setup_area` | HighlightOptionRow | 0C_option.asm |
 | `sub_0CA135` | DrawText | 08_ppu_text.asm |
 | `envelope_control` | EnvelopeControl | 00_sound_frame.asm |
-| `sub_1AA7A9` | TempSubMasked | 00_sound_music.asm |
-| `sub_1AA912` | AddDetune | 00_sound_music.asm |
+| `transpose_down` | TempSubMasked | 00_sound_music.asm |
+| `apply_detune` | AddDetune | 00_sound_music.asm |
 | `cmd_set_duty` | CmdSetDuty | 00_sound_music.asm |
 | `cmd_set_vibrato` | CmdSetVibrato | 00_sound_music.asm |
-| `sub_1AAB02` | CmdEStep9 | 00_sound_music.asm |
+| `cmd_set_tempo_divider` | CmdEStep9 | 00_sound_music.asm |
 | `save_loop_start` | SaveLoopStart | 00_sound_stream.asm |
 | `cmd_call` | CmdCall | 00_sound_stream.asm |
 | `read_jump_target` | ReadJumpTarget | 00_sound_stream.asm |

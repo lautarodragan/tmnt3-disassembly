@@ -81,7 +81,7 @@ stack), per run, all runs, 2 players:
 | 3 | `update_enemies` | 1316 | 5.0% | the loop over the 8 enemy slots itself (timers, flags), before each enemy's handler |
 | 4 | `sub_1E94B2` | 1206 | 4.6% | the metasprite of one particular slot (`draw_objects` calls it for slot 1; the same loop as `draw_metasprite` with a different attribute rule) |
 | 5 | `draw_objects` | 1066 | 4.0% | per object and per pass (it draws the sorted list in two passes for flicker), seven fields copied to zero page |
-| 6 | `sub_1AA238` | 1038 | 3.9% | the sound driver, per channel (6.7 per run) |
+| 6 | `update_channel` | 1038 | 3.9% | the sound driver, per channel (6.7 per run) |
 | 7 | `read_joypad_bits` | 760 | 2.9% | both pads read twice (the usual DPCM-safe double read), 8 bits x 2 reads, 45 cycles a bit for both pads |
 | 8 | `nmi_handler` | 694 | 2.6% | 513-514 of them are the OAM DMA |
 | 9 | `sort_draw_order` | 677 | 2.6% | a bubble sort of the drawn slots by Y, every pair every time (n(n-1)/2 compares, no early exit): 529 on time, 1087 lagged |

@@ -62,9 +62,9 @@ more ids, banks). The RAM names come from pairing the operands of the
 matched routines instruction by instruction (`sound_base_len` …
 `sound_return_hi`, `sound_env_*`, `sound_vib_*`, `sound_echo_*`); the
 layout in RAM is not the same as Tournament Fighters', so only what the
-matched code uses is named. Left: `sub_1AA7A9` (TempSubMasked),
-`sub_1AAA9A` (CmdEStep8), `sub_1AAD2E` (Sq1Busy, 0.80) match too but
-their reference names say little; the routines below 0.8 (`sub_1AA238`, the
+matched code uses is named. Left: `transpose_down` (TempSubMasked),
+`cmd_set_transpose` (CmdEStep8), `square1_busy` (Sq1Busy, 0.80) match too but
+their reference names say little; the routines below 0.8 (`update_channel`, the
 channel update, 0.54 with UpdateChannel: the drivers differ most there)
 need reading.
 
