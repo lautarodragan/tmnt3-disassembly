@@ -5,6 +5,7 @@
 .setcpu "6502"
 
 .include "nes.inc"
+.include "hw.inc"
 .include "ram.inc"
 
 .include "header.asm"

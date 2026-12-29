@@ -325,12 +325,12 @@ flush_ppu_queue:
     lda ppu_ctrl_copy
     and #$7B
     ora ppu_queue_increments-1,x
-    sta PPUCTRL
+    ppu_sta PPUCTRL
     iny
     lda ppu_queue+1,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda ppu_queue,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     iny
     iny
     cpx #$03
@@ -343,7 +343,7 @@ flush_ppu_queue:
     sta ppu_queue_end
     rts
 @write_string:
-    sta PPUDATA
+    ppu_sta PPUDATA
 @string:
     lda ppu_queue,y
     iny
@@ -356,7 +356,7 @@ flush_ppu_queue:
     lda ppu_queue,y
     iny
 @run_loop:
-    sta PPUDATA
+    ppu_sta PPUDATA
     dex
     bne @run_loop
     beq @entry
@@ -366,16 +366,16 @@ flush_ppu_queue:
 @counted_loop:
     lda ppu_queue,y
     iny
-    sta PPUDATA
+    ppu_sta PPUDATA
     dex
     bne @counted_loop
     iny
     lda ppu_queue-1,y
     bmi @entry
     lda ppu_queue+1,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda ppu_queue,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     iny
     iny
     bne @counted
@@ -1324,14 +1324,14 @@ push_bank_pair:
 map_bank_pair:
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
     adc #$01
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; pop bank_stack and map that bank at $A000 and the next at $C000.
 pop_bank_pair:
@@ -1340,14 +1340,14 @@ pop_bank_pair:
     lda a:bank_stack,y
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
     adc #$01
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; push the bank mapped at $A000 on bank_stack, then map_bank_a000.
 push_bank_a000:
@@ -1361,8 +1361,8 @@ push_bank_a000:
 map_bank_a000:
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; pop bank_stack and map that bank at $A000 only.
 pop_bank_a000:
@@ -1371,20 +1371,20 @@ pop_bank_a000:
     lda a:bank_stack,y
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; R7 = A ($A000), R6 = bank $0F ($C000)
 map_bank_a000_and_0f:
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$46
     lda #$2F
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; VRAM address (zp_04/zp_05) of the screen point (zp_00, zp_02) relative to
 ; the camera (X kept)
@@ -3098,8 +3098,8 @@ update_sound:
     ldx #$3A
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    stx MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_DATA
     inc sound_call_busy
     jsr sound_frame
     dec sound_call_busy
@@ -3117,19 +3117,19 @@ update_sound_lagged:
     ldx #$3A
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    stx MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_DATA
     jsr sound_frame
     ldx zp_F0
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    stx MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_DATA
     inx
     dey
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    stx MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_DATA
     pla
     sta bank_select_copy
     rts
@@ -3147,15 +3147,15 @@ play_sound:
     lda #$3A
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     pla
     jsr sound_start
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda zp_F0
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy zp_F1
     dec sound_call_busy
     rts
@@ -3172,14 +3172,14 @@ stop_all_sounds:
     lda #$3A
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     jsr sound_stop_all
     lda zp_F0
     ldy #$47
     sty bank_select_copy
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     ldx zp_F1
     dec sound_call_busy
     rts
@@ -3210,13 +3210,13 @@ draw_vram_screen:
     lda vram_screen_banks,y
     jsr push_bank_pair
 @address:
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     ldy #$01
     lda (zp_08),y
-    sta PPUADDR
+    ppu_sta PPUADDR
     dey
     lda (zp_08),y
-    sta PPUADDR
+    ppu_sta PPUADDR
     ldx #$08
     lda #$02
     jsr add_to_zp_word
@@ -3236,7 +3236,7 @@ draw_vram_screen:
     bne @sequence
 @loop:
     lda (zp_08),y
-    sta PPUDATA
+    ppu_sta PPUDATA
     cpy zp_0A
     beq @done
     iny
@@ -3254,7 +3254,7 @@ draw_vram_screen:
     lda (zp_08),y
     ldy zp_0A
 @run_loop:
-    sta PPUDATA
+    ppu_sta PPUDATA
     dey
     bne @run_loop
 @advance_2:
@@ -3275,7 +3275,7 @@ draw_vram_screen:
     tay
 @sequence_loop:
     lda zp_0B
-    sta PPUDATA
+    ppu_sta PPUDATA
     inc zp_0B
     dey
     bne @sequence_loop

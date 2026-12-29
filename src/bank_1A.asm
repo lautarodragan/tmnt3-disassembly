@@ -218,21 +218,21 @@ sound_stop_all:
 silence_apu:
     jsr silence_triangle
     lda #$30
-    sta SQ1_VOL
-    sta SQ2_VOL
-    sta NOISE_VOL
+    apu_sta SQ1_VOL
+    apu_sta SQ2_VOL
+    apu_sta NOISE_VOL
     lda #$7F
-    sta SQ1_SWEEP
-    sta SQ2_SWEEP
+    apu_sta SQ1_SWEEP
+    apu_sta SQ2_SWEEP
     rts
 ; Tournament Fighters: InitSweepAndFade (same code)
 init_sweep_and_fade:
     ldy #$7F
     lda sound_channel_id+4
     bne @effect_on_square1
-    sty SQ1_SWEEP
+    apu_sty SQ1_SWEEP
 @effect_on_square1:
-    sty SQ2_SWEEP
+    apu_sty SQ2_SWEEP
     txa
     tay
 ; A = 0 into the tempo divider and the fade-out state
@@ -285,9 +285,9 @@ sound_frame:
     beq @next_channel
     lda #$46
     sta bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda sound_channel_bank,x
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     jsr update_channel
 @next_channel:
     inx
@@ -370,7 +370,7 @@ update_channel:
     bne @vibrato
     lda #$00
     sta sound_release_timer,x
-    sta TRI_LINEAR
+    apu_sta TRI_LINEAR
 @return:
     rts
 @square:
@@ -1419,7 +1419,7 @@ set_triangle_linear:
 ; (not executed in the CDL traces)
     sbc #$10
 @write:
-    sta TRI_LINEAR
+    apu_sta TRI_LINEAR
     rts
 ; drums: the high nibble n of the byte plays drum_sounds[n - 1] (sound_start
 ; or play_sample); 0 is a rest
@@ -1458,17 +1458,17 @@ play_sample:
     asl a
     tax
     lda #$0F
-    sta SND_CHN
+    apu_sta SND_CHN
     lda dmc_samples,x
-    sta DMC_FREQ
+    apu_sta DMC_FREQ
     lda dmc_samples+1,x
-    sta DMC_RAW
+    apu_sta DMC_RAW
     lda dmc_samples+2,x
-    sta DMC_START
+    apu_sta DMC_START
     lda dmc_samples+3,x
-    sta DMC_LEN
+    apu_sta DMC_LEN
     lda #$1F
-    sta SND_CHN
+    apu_sta SND_CHN
     rts
 ; $E0-$EF: tbl_sound_commands
 run_stream_command:
@@ -1805,7 +1805,7 @@ sfx_note:
 ; (not executed in the CDL traces)
     lda sound_release,x
 ; (not executed in the CDL traces)
-    sta TRI_LINEAR
+    apu_sta TRI_LINEAR
 @sounding:
     lda sound_channel_flags,x
     and #$FD
@@ -1970,7 +1970,7 @@ write_volume_duty:
 write_volume:
     jsr square1_busy
     bcs loc_1AAC91
-    sta SQ1_VOL,x
+    apu_sta SQ1_VOL, x
 loc_1AAC91:
     ldx sound_channel
     rts
@@ -1978,14 +1978,14 @@ loc_1AAC91:
 write_sweep:
     jsr square1_busy
     bcs loc_1AAC91
-    sta SQ1_SWEEP,x
+    apu_sta SQ1_SWEEP, x
     ldx sound_channel
     rts
 ; period low register = A (unless square1_busy)
 write_period_lo:
     jsr square1_busy
     bcs loc_1AAC91
-    sta SQ1_LO,x
+    apu_sta SQ1_LO, x
     ldx sound_channel
     rts
 ; period high register = A | 8 (unless square1_busy)
@@ -1993,7 +1993,7 @@ write_period_hi:
     ora #$08
     jsr square1_busy
     bcs loc_1AAC91
-    sta SQ1_HI,x
+    apu_sta SQ1_HI, x
     ldx sound_channel
     rts
 ; write sound_period (detuned) to the channel; the noise channel takes the
@@ -2059,7 +2059,7 @@ period_held:
 write_noise_period:
     lda sound_period+1
     ora #$08
-    sta NOISE_HI
+    apu_sta NOISE_HI
     lda sound_period
     pha
     lda sound_channel_flags,x
@@ -2073,7 +2073,7 @@ write_noise_period:
 @mode_off:
     pla
 @write:
-    sta NOISE_LO
+    apu_sta NOISE_LO
     rts
 ; carry set when X is the music's square 1 and an effect plays on square 1
 ; (sound_channel_id+4); X = sound_reg_offset. Tournament Fighters: Sq1Busy
@@ -2230,9 +2230,9 @@ silence_channel:
 ; SND_CHN $0B then $0F: stops the triangle
 silence_triangle:
     lda #$0B
-    sta SND_CHN
+    apu_sta SND_CHN
     lda #$0F
-    sta SND_CHN
+    apu_sta SND_CHN
     rts
 ; the effect on square 1 ended: silence it, then give square 1 back to the
 ; music (restore_channel_regs for channel 0)
@@ -2241,9 +2241,9 @@ end_sfx_square:
     ldx #$00
     stx sound_channel
     lda #$30
-    sta SQ1_VOL
+    apu_sta SQ1_VOL
     lda #$7F
-    sta SQ1_SWEEP
+    apu_sta SQ1_SWEEP
     lda game_paused
     bne channel_end_none
     lda sound_channel_id
@@ -2323,7 +2323,7 @@ restore_channel_regs:
     jmp @period
 @triangle:
     lda #$90
-    sta TRI_LINEAR
+    apu_sta TRI_LINEAR
     jmp @period
 ; the sound driver's inline jump table: jsr, then .addr entries, A = index.
 ; Tournament Fighters: SndJumpTable (same code)

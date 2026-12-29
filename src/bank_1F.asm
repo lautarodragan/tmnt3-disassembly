@@ -156,47 +156,47 @@ irq_status_bar:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     bne loc_1FE871
     lda #$05
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda #$01
-    sta MMC3_MIRRORING
+    mmc3_mirroring_sta MMC3_MIRRORING
     inc irq_count
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda hud_vram_addr+1
     ldx #$40
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
     inx
     ldy #$04
     jsr delay_y
     ldy #$FE
-    sty MMC3_BANK_DATA
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
-    sta PPUADDR
+    mmc3_bank_sty MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
+    ppu_sta PPUADDR
     lda hud_vram_addr
-    sta PPUADDR
+    ppu_sta PPUADDR
     inx
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
     inx
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
     inx
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
     inx
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
-    lda PPUSTATUS
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
+    ppu_lda PPUSTATUS
     lda #$00
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 loc_1FE866:
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
@@ -207,30 +207,30 @@ loc_1FE871:
     dey
     bne @third_split
     lda #$1F
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     ldx #$40
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
     inx
     lda #$F0
     ldy #$05
     jsr delay_y
-    sta MMC3_BANK_DATA
-    stx MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
     lda #$F2
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     bne loc_1FE866
 @third_split:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     lda #$FE
     ldx #$40
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
     inx
     ldy #$06
     jsr delay_y
-    sta MMC3_BANK_DATA
-    stx MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda hud_draw_step
     bpl loc_1FE8BF
 loc_1FE8B2:
@@ -247,7 +247,7 @@ loc_1FE8BF:
     ror a
     sta zp_EB
     lda #$00
-    sta PPUMASK
+    ppu_sta PPUMASK
     lda hud_draw_step
     asl a
     tay
@@ -258,26 +258,26 @@ loc_1FE8BF:
     and #$60
     ora zp_EB
     tax
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda hud_row_vram+1,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda hud_row_vram,y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$A8
-    sta PPUCTRL
+    ppu_sta PPUCTRL
     lda hud_draw_step
     and #$07
     cmp #$04
     bcc @draw_row
     lda #$00
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
-    sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_draw_step
     lsr a
     lsr a
@@ -293,70 +293,70 @@ loc_1FE8BF:
     bne loc_1FE8B2
 @draw_row:
     lda hud_tiles,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+1,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+2,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+3,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+4,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+5,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+6,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+7,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+8,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+9,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+10,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+11,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+12,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+13,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+14,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+15,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+16,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+17,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+18,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+19,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+20,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+21,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+22,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+23,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+24,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+25,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+26,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+27,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+28,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+29,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     lda hud_tiles+30,x
-    sta PPUDATA
+    ppu_sta PPUDATA
 loc_1FE9DF:
     lda hud_tiles+31,x
-    sta PPUDATA
+    ppu_sta PPUDATA
     inc hud_draw_step
     jmp loc_1FE8B2
 ; irq_split_mode = A; the first scanline from irq_first_lines;
@@ -417,7 +417,7 @@ tbl_irq_handlers:
 ; handlers 0 and 7: acknowledge and disable the MMC3 IRQ (no split)
 irq_off:
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
     rti
 ; handler 2 (irq_split_mode 2: area 3, the road with the truck; emulator): from the first split (line $3F) a band with its own X scroll and
@@ -432,9 +432,9 @@ irq_top_band_scroll:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
@@ -442,13 +442,13 @@ irq_top_band_scroll:
 ; (not executed in the CDL traces)
     lda #$61
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
     jsr delay_y
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
@@ -456,13 +456,13 @@ irq_top_band_scroll:
 ; (not executed in the CDL traces)
     ora ram_03A2
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     lda ram_03A4
 ; (not executed in the CDL traces)
@@ -486,23 +486,23 @@ irq_top_band_scroll:
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
     jsr delay_y
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda scroll_x
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     dec irq_count
 ; (not executed in the CDL traces)
@@ -552,22 +552,22 @@ irq_scroll_bands:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     beq @first_split
     lda scroll_band_lines,y
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     cpy #$0D
     lda ram_03AC,y
-    sta PPUCTRL
-    lda PPUSTATUS
+    ppu_sta PPUCTRL
+    ppu_lda PPUSTATUS
     lda ram_039E,y
     ldy #$07
     jsr delay_y
-    sta PPUSCROLL
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
+    ppu_sta PPUSCROLL
     bcs @last_band
 @exit:
     pla
@@ -583,9 +583,9 @@ irq_scroll_bands:
     jsr install_irq_handler
     jmp @exit
 @first_split:
-    sty MMC3_MIRRORING
+    mmc3_mirroring_sty MMC3_MIRRORING
     lda scroll_band_lines
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda game_paused
     bne @set_top_band
     dec ram_03BA
@@ -605,10 +605,10 @@ irq_scroll_bands:
     bpl @move_band
 @set_top_band:
     lda ram_03AC
-    sta PPUCTRL
-    lda PPUSTATUS
+    ppu_sta PPUCTRL
+    ppu_lda PPUSTATUS
     lda ram_039E
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
     inc irq_count
     jmp @exit
 @flip_nametable:
@@ -639,11 +639,11 @@ irq_line_wave:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda #$01
-    sta MMC3_IRQ_LATCH
-    lda PPUSTATUS
+    mmc3_irq_sta MMC3_IRQ_LATCH
+    ppu_lda PPUSTATUS
     lda irq_count
     cmp #$59
     bcs @wave_done
@@ -653,7 +653,7 @@ irq_line_wave:
     jsr delay_y
     tay
     lda ram_0390,y
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 @exit:
     pla
     tay
@@ -670,9 +670,9 @@ irq_line_wave:
     jsr install_irq_handler
     jmp @exit
 @rest_of_screen:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     lda ram_0399
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
     bcs @exit
 ; handler 5 (irq_split_mode 5: area 2, the ship on the sea; emulator): up to
 ; seven splits; the upper bands scroll at their own speeds (ram_0396,x +=
@@ -686,8 +686,8 @@ irq_parallax_bands:
     pha
     txa
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda ram_078C
     bne @split
     lda #$FF
@@ -730,7 +730,7 @@ irq_parallax_bands:
     jmp @check_height
 @first_split:
     lda #$2F
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda ram_0397
     beq @move
     inc ram_0397
@@ -765,11 +765,11 @@ irq_parallax_bands:
     lda ram_03A6
     bne @chr_back
     lda ram_0399
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
 @exit:
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tax
     pla
@@ -778,21 +778,21 @@ irq_parallax_bands:
     rti
 @chr_fe:
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$44
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
@@ -803,23 +803,23 @@ irq_parallax_bands:
 ; (not executed in the CDL traces)
     sbc ram_03A6
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$44
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     ldy chr_banks_1000+2
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     ldy chr_banks_1000+3
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     jmp @skip_to_3
 @check_height:
@@ -835,7 +835,7 @@ irq_parallax_bands:
 ; (not executed in the CDL traces)
     lda #$AA
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 @skip_to_3:
 ; (not executed in the CDL traces)
     lda #$00
@@ -853,24 +853,24 @@ irq_parallax_bands:
     lda #$79
     sec
     sbc ram_0399
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$14
     jsr delay_y
     ldx #$C0
     ldy #$20
-    lda PPUSTATUS
-    sty PPUADDR
-    stx PPUADDR
+    ppu_lda PPUSTATUS
+    ppu_sty PPUADDR
+    ppu_stx PPUADDR
     lda scroll_x
-    sta PPUSCROLL
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
+    ppu_sta PPUSCROLL
     inc irq_count
     jmp @exit
 @split_4:
     cpx #$04
     bcs @split_5
     lda ram_0398
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     jmp @exit
 @split_5:
@@ -878,37 +878,37 @@ irq_parallax_bands:
     bcs @split_6
     ldy ram_0398
     lda data_1FEE7F,y
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$03
     jsr delay_y
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$28
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$00
-    sta PPUADDR
+    ppu_sta PPUADDR
     ldx #$42
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
     inx
     ldy #$04
     jsr delay_y
     ldy #$FE
-    sty MMC3_BANK_DATA
-    stx MMC3_BANK_SELECT
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
+    mmc3_bank_stx MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_DATA
     jmp @band_scroll
 @split_6:
     cpx #$06
     bcs @split_7
     ldy ram_0398
     lda data_1FEE7F,y
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$14
     jsr delay_y
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$28
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$20
-    sta PPUADDR
+    ppu_sta PPUADDR
     bne @band_scroll
 @split_7:
     lda #$0F
@@ -918,19 +918,19 @@ irq_parallax_bands:
     sbc data_1FEE7F,y
     sec
     sbc data_1FEE7F,y
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$11
     jsr delay_y
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$28
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$40
-    sta PPUADDR
+    ppu_sta PPUADDR
 @band_scroll:
     ldx irq_count
     lda ram_0399,x
-    sta PPUSCROLL
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
+    ppu_sta PPUSCROLL
     lda game_paused
     bne @next_split
     lda ram_0396,x
@@ -1036,9 +1036,9 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
@@ -1046,7 +1046,7 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     lda #$5D
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
@@ -1054,13 +1054,13 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     jsr delay_y
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 @exit:
 ; (not executed in the CDL traces)
     pla
@@ -1074,7 +1074,7 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     lda #$5F
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -1096,11 +1096,11 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda data_1FEEE9,y
 ; (not executed in the CDL traces)
@@ -1108,9 +1108,9 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     adc scroll_x
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -1137,9 +1137,9 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
@@ -1147,11 +1147,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$40
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1161,18 +1161,18 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 @exit:
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -1199,7 +1199,7 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     adc ram_0391
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx ram_0392
 ; (not executed in the CDL traces)
@@ -1209,21 +1209,21 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     jsr delay_y
 ; (not executed in the CDL traces)
-    ldy PPUSTATUS
+    ppu_ldy PPUSTATUS
 ; (not executed in the CDL traces)
-    stx PPUADDR
+    ppu_stx PPUADDR
 ; (not executed in the CDL traces)
-    sta PPUADDR
+    ppu_sta PPUADDR
 ; (not executed in the CDL traces)
     lda ram_0394
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     ldx #$40
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1235,11 +1235,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     lda #$F2
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
@@ -1254,11 +1254,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     beq @split_4
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$40
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1268,11 +1268,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
@@ -1289,11 +1289,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$40
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1303,18 +1303,18 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     jmp @exit
 @last_split:
 ; (not executed in the CDL traces)
     lda #$65
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldx #$21
 ; (not executed in the CDL traces)
@@ -1324,21 +1324,21 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     jsr delay_y
 ; (not executed in the CDL traces)
-    ldy PPUSTATUS
+    ppu_ldy PPUSTATUS
 ; (not executed in the CDL traces)
-    stx PPUADDR
+    ppu_stx PPUADDR
 ; (not executed in the CDL traces)
-    sta PPUADDR
+    ppu_sta PPUADDR
 ; (not executed in the CDL traces)
     lda scroll_x
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     ldx #$40
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1350,11 +1350,11 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy chr_bank_0800
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    stx MMC3_BANK_SELECT
+    mmc3_bank_stx MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1531,23 +1531,23 @@ irq_nametable_bands:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     bne @split_2
     lda ram_0395
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$28
     ldy #$07
     jsr delay_y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$00
-    sta PPUADDR
+    ppu_sta PPUADDR
 @exit:
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
@@ -1556,19 +1556,19 @@ irq_nametable_bands:
     dey
     bne @split_3
     lda ram_0396
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$21
     ldy #$06
     jsr delay_y
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$40
-    sta PPUADDR
+    ppu_sta PPUADDR
     bne @exit
 @split_3:
     lda ram_0397
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda ram_0390
     sta irq_first_line
     lda ram_0391
@@ -1579,16 +1579,16 @@ irq_nametable_bands:
     sta ram_0397
     ldy #$42
     lda #$FE
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
-    lda PPUSTATUS
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
+    ppu_lda PPUSTATUS
     lda #$28
     ldy #$00
-    sta PPUADDR
-    sty PPUADDR
+    ppu_sta PPUADDR
+    ppu_sty PPUADDR
     lda #$00
     sta irq_count
     lda #$12
@@ -1600,23 +1600,23 @@ irq_nametable_bands:
 ; scroll 0, no other split
 sub_1FF151:
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda #$41
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda #$F2
-    sta MMC3_BANK_DATA
-    sta MMC3_IRQ_DISABLE
+    mmc3_bank_sta MMC3_BANK_DATA
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     lda #$22
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$A2
-    sta PPUADDR
-    lda PPUSTATUS
+    ppu_sta PPUADDR
+    ppu_lda PPUSTATUS
     lda #$00
-    sta PPUSCROLL
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
+    ppu_sta PPUSCROLL
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     rti
 ; handler $0B (never ran in the traces): an IRQ every line for $2F lines that
@@ -1631,9 +1631,9 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     lda irq_count
 ; (not executed in the CDL traces)
@@ -1643,7 +1643,7 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    sty MMC3_IRQ_LATCH
+    mmc3_irq_sty MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     eor ram_0390
 ; (not executed in the CDL traces)
@@ -1659,22 +1659,22 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     ldy #$44
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 @exit:
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -1693,17 +1693,17 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     lda chr_banks_1000+2
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda chr_banks_1000+3
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
@@ -1712,7 +1712,7 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     lda #$5F
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     lda game_paused
 ; (not executed in the CDL traces)
@@ -1741,66 +1741,66 @@ irq_story_chr:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda irq_count
     bne @text_split
     lda #$AB
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$07
     jsr delay_y
     inc irq_count
     lda #$40
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda ram_0388
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     lda #$41
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda ram_0389
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$42
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda ram_038A
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda ram_038B
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda ram_038C
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
     lda ram_038D
 @write_last:
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
     rti
 @text_split:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     ldy #$09
     jsr delay_y
     lda #$FE
     ldy #$40
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$41
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$42
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
     bne @write_last
 ; handler $0D (irq_split_mode $0D: area 5, the subway station, where the train
@@ -1815,13 +1815,13 @@ irq_fix_scroll_below:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
@@ -1831,15 +1831,15 @@ irq_fix_scroll_below:
 ; (not executed in the CDL traces)
     and #$FE
 ; (not executed in the CDL traces)
-    ldy PPUSTATUS
+    ppu_ldy PPUSTATUS
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
@@ -1863,24 +1863,24 @@ sub_1FF2BA:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy #$09
     jsr delay_y
     lda #$40
     sec
     sbc ram_0391
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda #$1C
     sta irq_handler_chain
     lda #$28
     ldy #$00
-    sta PPUADDR
-    sty PPUADDR
-    lda PPUSTATUS
+    ppu_sta PPUADDR
+    ppu_sty PPUADDR
+    ppu_lda PPUSTATUS
     lda ram_0390
-    sta PPUSCROLL
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
+    ppu_sta PPUSCROLL
     lda ram_0392
     sta ram_0390
     lda ram_0393
@@ -1902,9 +1902,9 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     lda irq_count
 ; (not executed in the CDL traces)
@@ -1912,7 +1912,7 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     lda #$38
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
@@ -1922,25 +1922,25 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     ldy #$41
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     lda #$A9
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     inc irq_count
 @exit:
@@ -1956,7 +1956,7 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     lda #$85
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$0A
 ; (not executed in the CDL traces)
@@ -1966,25 +1966,25 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     ldy #$41
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
 ; (not executed in the CDL traces)
     lda scroll_x
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2010,9 +2010,9 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
@@ -2020,7 +2020,7 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     lda #$3E
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2030,31 +2030,31 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     ldy #$42
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
-; (not executed in the CDL traces)
-    iny
-; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
-; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
+; (not executed in the CDL traces)
+    iny
+; (not executed in the CDL traces)
+    mmc3_bank_sty MMC3_BANK_SELECT
+; (not executed in the CDL traces)
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inc irq_count
 @exit:
@@ -2074,7 +2074,7 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     lda #$60
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2084,74 +2084,74 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     lda chr_banks_1000
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda chr_banks_1000+1
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda chr_banks_1000+2
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda chr_banks_1000+3
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
     jmp @exit
 @split_3:
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
     lda #$F2
 ; (not executed in the CDL traces)
     ldy #$41
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda #$FE
 ; (not executed in the CDL traces)
     ldy #$42
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
-; (not executed in the CDL traces)
-    iny
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    iny
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+; (not executed in the CDL traces)
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     jmp @exit
 ; handler $11 (area 0, the beach: irq_split_mode $11 there, emulator): every 32
@@ -2161,10 +2161,10 @@ irq_animated_tiles:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda #$1F
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$02
     jsr install_irq_handler
     lda game_paused
@@ -2181,12 +2181,12 @@ irq_animated_tiles:
     ldy ram_0390
     lda animated_chr_banks,y
     ldy #$41
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda #$22
     sta irq_handler_chain
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
@@ -2200,20 +2200,20 @@ sub_1FF466:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     lda irq_count
     bne @split_2
     lda #$60
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     lda #$04
     jsr delay_y
     ldy #$41
     lda #$F6
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     inc irq_count
 @exit:
     pla
@@ -2221,13 +2221,13 @@ sub_1FF466:
     pla
     rti
 @split_2:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     lda #$F2
     ldy #$41
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     jmp @exit
 ; handler $13 (never ran in the traces): one split that sets R0 = $22
 sub_1FF4A7:
@@ -2238,23 +2238,23 @@ sub_1FF4A7:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
 ; (not executed in the CDL traces)
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
     lda #$22
 ; (not executed in the CDL traces)
     ldy #$40
 ; (not executed in the CDL traces)
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -2269,23 +2269,23 @@ sub_1FF4C6:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     bne @split_2
     lda ram_0390
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     ldy #$07
     jsr delay_y
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$28
     ldy #$60
-    sta PPUADDR
-    sty PPUADDR
+    ppu_sta PPUADDR
+    ppu_sty PPUADDR
 @exit:
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
@@ -2295,22 +2295,22 @@ sub_1FF4C6:
     bne @split_3
     inc irq_count
     lda #$42
-    sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$06
     jsr delay_y
     ldy #$40
     lda #$FC
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     bne @exit
 @split_3:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     ldy #$05
     jsr delay_y
     lda #$22
     ldy #$00
-    sta PPUADDR
-    sty PPUADDR
+    ppu_sta PPUADDR
+    ppu_sty PPUADDR
     beq @exit
 ; handlers $15 and $16 (irq_split_mode $16: the title screen, emulator): one
 ; split that switches R1 (CHR $0800) to $F2, the bank of the menu's letters
@@ -2318,15 +2318,15 @@ irq_font_below:
     pha
     tya
     pha
-    sta MMC3_IRQ_DISABLE
-    sta MMC3_IRQ_ENABLE
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     lda #$F2
     ldy #$41
-    sty MMC3_BANK_SELECT
-    sta MMC3_BANK_DATA
+    mmc3_bank_sty MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_DATA
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     inc irq_count
     pla
     tay
@@ -2339,7 +2339,7 @@ stop_irq_splits:
     sta irq_split_mode
 ; acknowledge and disable the MMC3 IRQ.
 disable_irq:
-    sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_DISABLE
     rts
 loc_1FF550:
     jsr install_irq_handler
@@ -2353,30 +2353,30 @@ start_irq_splits:
     bne loc_1FF550
 loc_1FF55D:
     ldy irq_split_on
-    sta MMC3_IRQ_DISABLE,y
+    mmc3_irq_sta MMC3_IRQ_DISABLE, y
     beq @return
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     ldx #$00
-    stx PPUSCROLL
-    stx PPUSCROLL
-    lda PPUSTATUS
+    ppu_stx PPUSCROLL
+    ppu_stx PPUSCROLL
+    ppu_lda PPUSTATUS
     lda #$FF
-    sta MMC3_IRQ_LATCH
-    sta MMC3_IRQ_RELOAD
-    stx PPUADDR
-    stx PPUADDR
+    mmc3_irq_sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_RELOAD
+    ppu_stx PPUADDR
+    ppu_stx PPUADDR
     ldy #$10
-    sty PPUADDR
-    sty PPUADDR
-    stx PPUADDR
-    stx PPUADDR
-    sty PPUADDR
-    sty PPUADDR
-    stx PPUADDR
-    stx PPUADDR
+    ppu_sty PPUADDR
+    ppu_sty PPUADDR
+    ppu_stx PPUADDR
+    ppu_stx PPUADDR
+    ppu_sty PPUADDR
+    ppu_sty PPUADDR
+    ppu_stx PPUADDR
+    ppu_stx PPUADDR
     lda irq_first_line
-    sta MMC3_IRQ_LATCH
-    sta MMC3_IRQ_RELOAD
+    mmc3_irq_sta MMC3_IRQ_LATCH
+    mmc3_irq_sta MMC3_IRQ_RELOAD
     stx irq_count
     cli
 @return:
@@ -2385,73 +2385,73 @@ loc_1FF55D:
 ; latch R2-R5 into chr_banks_1000_lag.
 set_chr_banks:
     lda #$40
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     lda #$41
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0800
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$42
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000
     sta chr_banks_1000_lag
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000+1
     sta chr_banks_1000_lag+1
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000+2
     sta chr_banks_1000_lag+2
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000+3
     sta chr_banks_1000_lag+3
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; the same with the latched chr_banks_1000_lag (lag frames).
 set_chr_banks_lag:
     lda #$40
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     lda #$41
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0800
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     ldy #$42
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000_lag
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000_lag+1
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000_lag+2
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     iny
-    sty MMC3_BANK_SELECT
+    mmc3_bank_sty MMC3_BANK_SELECT
     lda chr_banks_1000_lag+3
-    sta MMC3_BANK_DATA
+    mmc3_bank_sta MMC3_BANK_DATA
     rts
 ; from reset_handler: select R0, disable the IRQ, then 16 PPUADDR writes that
 ; toggle A12 ($1010 / $0000) to clock the MMC3 scanline counter
 clock_mmc3_a12:
     lda #$40
-    sta MMC3_BANK_SELECT
-    sta MMC3_IRQ_DISABLE
-    lda PPUSTATUS
+    mmc3_bank_sta MMC3_BANK_SELECT
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    ppu_lda PPUSTATUS
     lda #$10
     tax
 loc_1FF630:
-    sta PPUADDR
-    sta PPUADDR
+    ppu_sta PPUADDR
+    ppu_sta PPUADDR
     eor #$10
     dex
     bne loc_1FF630
@@ -2465,11 +2465,11 @@ set_mirroring_horizontal:
     lda #$01
 loc_1FF642:
     sta mirroring_copy
-    sta MMC3_MIRRORING
+    mmc3_mirroring_sta MMC3_MIRRORING
     rts
 ; unreferenced (never executed): write mirroring_copy back to the MMC3
     lda mirroring_copy
-    sta MMC3_MIRRORING
+    mmc3_mirroring_sta MMC3_MIRRORING
     rts
 ; CDL: read by irq_status_bar
 ; VRAM address of each row that irq_status_bar redraws, by location (16
@@ -2521,14 +2521,14 @@ reset_handler:
     ldx #$FF
     txs
     lda #$00
-    sta PPUCTRL
-    sta PPUMASK
+    ppu_sta PPUCTRL
+    ppu_sta PPUMASK
     ldx #$02
 @loop:
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     bpl @loop
 @loop2:
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     bmi @loop2
     dex
     bne @loop
@@ -2582,16 +2582,16 @@ nmi_handler:
     pha
     tya
     pha
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     ldy nmi_busy
     bne nmi_lagged
     inc nmi_busy
     jsr disable_nmi_and_rendering
-    sty OAMADDR
+    ppu_sty OAMADDR
     ldy #$02
-    sty OAMDMA
+    oamdma_sty OAMDMA
     lda mirroring_copy
-    sta MMC3_MIRRORING
+    mmc3_mirroring_sta MMC3_MIRRORING
     jsr flush_ppu_queue
     lda ppu_mask_copy
     ldx render_off_frames
@@ -2600,7 +2600,7 @@ nmi_handler:
     beq @set_mask
     and #$E7
 @set_mask:
-    sta PPUMASK
+    ppu_sta PPUMASK
     jsr start_irq_splits
     jsr set_scroll
     jsr set_chr_banks
@@ -2622,15 +2622,15 @@ nmi_handler:
 ; sound; the game logic doesn't advance.
 nmi_lagged:
     lda mirroring_copy
-    sta MMC3_MIRRORING
+    mmc3_mirroring_sta MMC3_MIRRORING
     lda ppu_mask_copy
-    sta PPUMASK
+    ppu_sta PPUMASK
     jsr start_irq_splits
     jsr set_scroll
     jsr set_chr_banks_lag
     jsr update_sound_lagged
     lda bank_select_copy
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
     pla
     tay
     pla
@@ -2639,19 +2639,19 @@ nmi_lagged:
     rti
 ; PPUSCROLL from scroll_x/scroll_y, then PPUCTRL from ppu_ctrl_copy.
 set_scroll:
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$20
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$00
-    sta PPUADDR
-    lda PPUSTATUS
+    ppu_sta PPUADDR
+    ppu_lda PPUSTATUS
     lda scroll_x
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
     lda scroll_y
-    sta PPUSCROLL
+    ppu_sta PPUSCROLL
 loc_1FF8A3:
     lda ppu_ctrl_copy
-    sta PPUCTRL
+    ppu_sta PPUCTRL
     rts
 ; (unreferenced: found by the scan after a routine end)
 ; clear the NMI bit of PPUCTRL (ppu_ctrl_copy is not changed)
@@ -2661,25 +2661,25 @@ disable_nmi:
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     rts
 ; enable the four tone channels, DMC rate 0, frame IRQ off (JOY2 = APU frame
 ; counter).
 init_apu:
     lda #$0F
-    sta SND_CHN
+    apu_sta SND_CHN
     lda #$00
-    sta DMC_FREQ
+    apu_sta DMC_FREQ
     lda #$40
-    sta JOY2
+    joy_sta JOY2
     rts
 ; ppu_ctrl_copy = $A8 (NMI on, 8x16 sprites), ppu_mask_copy = $18,
 ; render_off_frames = 3.
 init_ppu:
     lda #$A8
     sta ppu_ctrl_copy
-    sta PPUCTRL
+    ppu_sta PPUCTRL
     lda #$18
     sta ppu_mask_copy
 ; render_off_frames = 3: nmi_handler then keeps the background and sprites off
@@ -2693,13 +2693,13 @@ blank_next_frames:
 disable_nmi_and_rendering:
     lda ppu_ctrl_copy
     and #$7F
-    sta PPUCTRL
+    ppu_sta PPUCTRL
     ldy #$00
-    sty PPUADDR
-    sty PPUADDR
+    ppu_sty PPUADDR
+    ppu_sty PPUADDR
     lda ppu_mask_copy
     and #$E7
-    sta PPUMASK
+    ppu_sta PPUMASK
     rts
 ; read both pads twice (read_joypad_bits); if the reads agree, update the held
 ; and newly pressed buttons (update_pad_buttons), else report no new presses
@@ -2741,18 +2741,18 @@ loc_1FF914:
 ; each read are ORed (Famicom expansion pads).
 read_joypad_bits:
     ldy #$01
-    sty JOY1
+    joy_sty JOY1
     dey
-    sty JOY1
+    joy_sty JOY1
     ldy #$08
 loc_1FF92A:
-    lda JOY1
+    joy_lda JOY1
     sta zp_0C
     lsr a
     ora zp_0C
     lsr a
     rol zp_08,x
-    lda JOY2
+    joy_lda JOY2
     sta zp_0D
     lsr a
     ora zp_0D

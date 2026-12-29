@@ -5985,7 +5985,7 @@ sub_09DB20:
 ; (not executed in the CDL traces)
     sta ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)

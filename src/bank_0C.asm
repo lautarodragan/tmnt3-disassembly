@@ -578,7 +578,7 @@ loc_0CA433:
 ; (not executed in the CDL traces)
     lda ram_03C3
 ; (not executed in the CDL traces)
-    sta MMC3_BANK_SELECT
+    mmc3_bank_sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -2233,28 +2233,28 @@ map_tile_collision_area16:
 ; (stored backwards); a difference sets tamper_vram (book: Curiosities)
 check_tamper_vram:
     ldy #$01
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$22
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$6A
-    sta PPUADDR
+    ppu_sta PPUADDR
     ldx #$07
-    lda PPUDATA
+    ppu_lda PPUDATA
 @loop:
-    lda PPUDATA
+    ppu_lda PPUDATA
     cmp tamper_vram_tiles,x
     bne @store_tamper_vram
     dex
     bpl @loop
-    lda PPUSTATUS
+    ppu_lda PPUSTATUS
     lda #$0B
-    sta PPUADDR
+    ppu_sta PPUADDR
     lda #$70
-    sta PPUADDR
+    ppu_sta PPUADDR
     ldx #$07
-    lda PPUDATA
+    ppu_lda PPUDATA
 @loop2:
-    lda PPUDATA
+    ppu_lda PPUDATA
     cmp tamper_vram_chr,x
     bne @store_tamper_vram
     dex

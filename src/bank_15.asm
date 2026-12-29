@@ -838,7 +838,7 @@ loc_15D613:
 ; (not executed in the CDL traces)
     sta ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    sta PPUCTRL
+    ppu_sta PPUCTRL
 ; (not executed in the CDL traces)
     lda #$F0
 ; (not executed in the CDL traces)
