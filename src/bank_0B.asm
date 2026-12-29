@@ -342,7 +342,7 @@ sub_0BC1C5:
 ; (not executed in the CDL traces)
     ldy #$3C
 ; (not executed in the CDL traces)
-    jmp sub_0BCEDA
+    jmp set_object_chr
 sub_0BC1D7:
 ; (not executed in the CDL traces)
     lda frame_counter
@@ -568,7 +568,7 @@ loc_0BC2C6:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jmp sub_0BCEDA
+    jmp set_object_chr
 sub_0BC2CE:
 ; (not executed in the CDL traces)
     jsr sub_0BC303
@@ -704,9 +704,9 @@ sub_0BC3AE:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     bne loc_0BC415
 ; (not executed in the CDL traces)
@@ -758,7 +758,7 @@ sub_0BC3DB:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     lda data_0BC416,y
 loc_0BC412:
@@ -789,7 +789,7 @@ sub_0BC41A:
     bne loc_0BC412
 sub_0BC42D:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     bne loc_0BC43F
 ; (not executed in the CDL traces)
@@ -819,7 +819,7 @@ sub_0BC447:
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1075,7 +1075,7 @@ sub_0BC5B3:
 sub_0BC5D2:
     lda enemy_timer,x
     bne loc_0BC582
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     asl a
     tay
     lda data_0BC60B,y
@@ -1138,7 +1138,7 @@ sub_0BC747:
     lda #$06
     jsr set_sprite_palette_3
     ldy #$20
-    jmp sub_0BCEDA
+    jmp set_object_chr
 sub_0BC75E:
     lda enemy_timer,x
     bne loc_0BC7C8
@@ -1734,7 +1734,7 @@ sub_0BCA60:
 ; (not executed in the CDL traces)
     ldy #$3D
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -1934,7 +1934,7 @@ sub_0BCB29:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2136,7 +2136,7 @@ sub_0BCBE5:
     sta ram_07A7
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -2308,7 +2308,7 @@ tbl_enemy_EC_states:
     .addr sub_0BCD30
 sub_0BCCDF:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -2424,7 +2424,7 @@ sub_0BCD56:
 ; (not executed in the CDL traces)
     ldy #$33
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
@@ -2691,14 +2691,15 @@ data_0BCE9C:
     .byte $0C,$00
 loc_0BCECE:
     lda #$3E
-    bne loc_0BCEDC
+    bne set_object_chr_a
     .byte $A9,$41,$D0,$06
 sub_0BCED6:
     lda #$40
-    bne loc_0BCEDC
-sub_0BCEDA:
+    bne set_object_chr_a
+; CHR banks of the enemy sprites: chr_banks_1000+2 = Y, +3 = $28 (set_object_chr_a: = A)
+set_object_chr:
     lda #$28
-loc_0BCEDC:
+set_object_chr_a:
     sta chr_banks_1000+3
     sty chr_banks_1000+2
     rts

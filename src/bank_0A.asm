@@ -3054,7 +3054,7 @@ sub_0AB20F:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     lda data_0AB225,y
 ; (not executed in the CDL traces)
@@ -3087,7 +3087,7 @@ sub_0AB230:
 ; (not executed in the CDL traces)
     bne loc_0AB22F
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -3189,7 +3189,7 @@ sub_0AB2A4:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     lda data_0AB2F6,y
 ; (not executed in the CDL traces)
@@ -3199,7 +3199,7 @@ sub_0AB2A4:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$37
 ; (not executed in the CDL traces)
@@ -3422,7 +3422,7 @@ sub_0AB3B5:
 ; (not executed in the CDL traces)
     bne loc_0AB3B4
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -3519,7 +3519,7 @@ sub_0AB41E:
 ; (not executed in the CDL traces)
     bpl loc_0AB44E
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -3651,7 +3651,7 @@ sub_0AB4E3:
     sta enemy_var_3,x
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -3785,7 +3785,7 @@ sub_0AB585:
     sta enemy_var_3,x
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -4083,7 +4083,7 @@ sub_0AB72C:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -4381,28 +4381,32 @@ enemy_pair_0F:
     .byte $7F,$40,$00,$55,$81,$20,$00,$55
 ; CDL: not read in the traces
 tbl_enemy_DD_states:
-    .addr sub_0AB8E7
-    .addr sub_0AB8FD
-sub_0AB8E7:
+    .addr squad_spawner_start
+    .addr squad_spawner_spawn
+; type $DD (areas 4 and 6, emulator), state 1: set_object_chr with $3B, enemy_var_3 = 2, palette by its variant (squad_spawner_palettes); state 2
+squad_spawner_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
-    lda data_0AB958,y
+    lda squad_spawner_palettes,y
 ; (not executed in the CDL traces)
     jmp set_sprite_palette_3
-sub_0AB8FD:
+; state 2: (with variant 2, enemy_var_3 = 2, or CHR $29 in slot 2) spawns the
+; next enemy of its group (squad_groups by variant), one a frame; after the
+; third, removed
+squad_spawner_spawn:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     cpy #$02
 ; (not executed in the CDL traces)
@@ -4427,11 +4431,11 @@ loc_0AB911:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0AB95C,y
+    lda squad_groups,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_0AB95C+1,y
+    lda squad_groups+1,y
 ; (not executed in the CDL traces)
     sta zp_01
     lda enemy_var_3,x
@@ -4496,18 +4500,33 @@ loc_0AB957:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0AB958:
+squad_spawner_palettes:
     .byte $06,$06,$06,$06
 ; CDL: not read in the traces
-data_0AB95C:
-    .byte $64,$B9,$76,$B9,$88,$B9,$9A,$B9,$81,$00,$60,$10,$00,$19,$80,$00
-    .byte $9C,$20,$00,$2B,$80,$01,$00,$00,$50,$2A,$03,$01,$51,$F0,$00,$DB
+; the groups type $DD spawns, by its variant (enemy_flags & 3): three records
+; of 6 bytes each, spawned last to first: zp_17 (flags of the new enemy), its
+; enemy_flags_3, X offset, Y offset, Z, type
+squad_groups:
+    .addr squad_group_0
+    .addr squad_group_1
+    .addr squad_group_2
+    .addr squad_group_3
+squad_group_0:
+    .byte $81,$00,$60,$10,$00,$19
+    .byte $80,$00,$9C,$20,$00,$2B
+    .byte $80,$01,$00,$00,$50,$2A
+squad_group_1:
+    .byte $03,$01,$51,$F0,$00,$DB
     .byte $80,$00,$B0,$20,$00,$2B
-; CDL: not read in the traces
-sub_0AB982:
-    .byte $80,$02,$00,$00,$50,$2A,$80,$03,$00,$00,$50,$2A,$80,$03,$40,$00
-    .byte $50,$2A,$80,$03,$7F,$00,$50,$2A,$00,$01,$50,$F0,$00,$27,$81,$01
-    .byte $90,$10,$20,$2C,$80,$03,$00,$00,$50,$2A
+    .byte $80,$02,$00,$00,$50,$2A
+squad_group_2:
+    .byte $80,$03,$00,$00,$50,$2A
+    .byte $80,$03,$40,$00,$50,$2A
+    .byte $80,$03,$7F,$00,$50,$2A
+squad_group_3:
+    .byte $00,$01,$50,$F0,$00,$27
+    .byte $81,$01,$90,$10,$20,$2C
+    .byte $80,$03,$00,$00,$50,$2A
 ; CDL: not read in the traces
 tbl_enemy_DC_states:
     .addr sub_0AB9B0
@@ -4520,7 +4539,7 @@ sub_0AB9B0:
     sta enemy_var_3,x
     ldy #$38
 ; (not executed in the CDL traces)
-    jmp sub_0BCEDA
+    jmp set_object_chr
 sub_0AB9BD:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
@@ -4564,7 +4583,7 @@ sub_0AB9EC:
     inc enemy_state,x
     lda #$03
     sta enemy_var_3,x
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     lda data_0ABA07,y
     sta enemy_var_1,x
     sta enemy_var_2,x
@@ -4591,7 +4610,7 @@ sub_0ABA0F:
     jsr far_spawn_enemy_from_enemy
     dec enemy_var_3,x
     bne loc_0ABA06
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     cmp #$03
     bne loc_0ABA4E
     inc enemy_state,x
@@ -4706,7 +4725,7 @@ tbl_enemy_DA_states:
     .addr sub_0ABB1A
 sub_0ABB10:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4723,7 +4742,7 @@ sub_0ABB1A:
 ; (not executed in the CDL traces)
     bne loc_0ABB43
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4742,7 +4761,7 @@ tbl_enemy_D9_states:
     .addr sub_0ABB44
 sub_0ABB2F:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4769,7 +4788,7 @@ sub_0ABB44:
 ; (not executed in the CDL traces)
     bne loc_0ABB43
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     ldy #$8A
 ; (not executed in the CDL traces)
@@ -4960,7 +4979,7 @@ sub_0ABC5C:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -5119,7 +5138,7 @@ sub_0ABD1D:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5152,7 +5171,7 @@ sub_0ABD48:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_0BCEDA
+    jsr set_object_chr
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5538,7 +5557,7 @@ sub_0ABF22:
     sta enemy_flags_2,x
 loc_0ABF73:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta ram_0776
 ; (not executed in the CDL traces)

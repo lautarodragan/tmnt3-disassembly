@@ -4900,7 +4900,8 @@ sub_1E9C81:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_1E9C8C:
+; Y = enemy_flags & 3: the variant a spawn gave the enemy (zp_17 bits 0-1 of spawn_enemy_from_enemy, or the spawn list)
+get_enemy_variant:
     lda enemy_flags,x
     and #$03
     tay

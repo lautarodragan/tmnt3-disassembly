@@ -189,12 +189,12 @@ sub_03C12A:
     jmp resume_enemy
 sub_03C13E:
     jsr sub_02B8F3
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     lda data_02BD28,y
     jsr set_sprite_palette_3
     lda data_02BD38,y
     jsr set_enemy_resume
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     lda data_02BD48,y
     tay
     jmp set_enemy_chr
@@ -202,7 +202,7 @@ sub_03C15A:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -1659,7 +1659,7 @@ sub_03C7FD:
     jsr set_sprite_palette_3
     ldy #$31
     jsr set_enemy_chr
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     lda data_03C816,y
     sta enemy_timer,x
     jmp sub_1E9BC7
@@ -3217,7 +3217,7 @@ sub_03CF9A:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)

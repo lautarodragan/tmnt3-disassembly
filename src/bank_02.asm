@@ -3585,7 +3585,7 @@ sub_02B47C:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -3659,7 +3659,7 @@ sub_02B4DE:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -3677,7 +3677,7 @@ sub_02B4DE:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -3737,7 +3737,7 @@ sub_02B543:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -3755,7 +3755,7 @@ sub_02B543:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     adc #$25
 ; (not executed in the CDL traces)
@@ -3884,7 +3884,7 @@ leap_in:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4691,7 +4691,7 @@ sub_02BA83:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -4869,7 +4869,7 @@ sub_02BB43:
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -5149,7 +5149,7 @@ sub_02BCCB:
     jsr sub_02BA39
     lda #$80
     sta obj_flags+2,x
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
     sta zp_00
     lda enemy_flags,x
     and #$FC
@@ -5368,7 +5368,7 @@ sub_02BE06:
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5609,7 +5609,7 @@ sub_02BF07:
     jmp lock_enemy_facing
 sub_02BF1E:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C8C
+    jsr get_enemy_variant
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
