@@ -353,7 +353,7 @@ turtle_select_step_6:
     sty play_state
     rts
 ; pressing Down at the turtle select counts scene_vars down (from 4 with one
-; player, 9 with two); at the end AUTO MODE: auto_mode = 1, the text
+; player, 9 with two); below 0 (emulator: the fifth press) AUTO MODE: auto_mode = 1, the text
 ; "AUTO MODE" (draw_text $14), sound $3C
 select_check_auto_mode:
     lda auto_mode

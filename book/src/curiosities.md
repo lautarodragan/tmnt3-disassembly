@@ -189,9 +189,12 @@ clears bit 7 of one of the bytes after `scroll_mode` instead (`scroll_dx`, `scro
 
 ## AUTO MODE
 
-At the turtle select, pressing Down four times (eight more with two
-players: the count starts at 9) shows "AUTO MODE" (`select_check_auto_mode`,
-text `$14`, sound `$3C`) and sets `auto_mode`. With it, each lost life comes
-back as a turtle picked at random (`pick_random_turtle`) instead of asking,
-and the waits before coming back are shorter. Read from the code; not tried
-in the emulator yet.
+At the turtle select, pressing Down five times (ten with two players: the
+count starts at 4, or 9) shows "AUTO MODE" (`select_check_auto_mode`, text
+`$14`, sound `$3C`) and sets `auto_mode` (emulator: with one player, the text
+appears at the fifth press and `auto_mode` becomes 1). With it, each lost
+life comes back as a turtle picked at random (`pick_random_turtle`) instead
+of asking, and the waits before coming back are shorter (read from the
+code).
+
+![AUTO MODE at the turtle select](img/curiosities/auto_mode.png)
