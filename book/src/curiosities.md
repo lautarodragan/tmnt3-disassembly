@@ -178,3 +178,11 @@ Data:
 - Free space: 32 to 81 bytes at the end of each sound bank; the 4 KB DPCM
   sample in bank 15 ([The cartridge](cartridge.md)) is the one the title
   plays when a game starts.
+
+## A slip in scroll_unlock
+
+Stage object type `$CB` (`scroll_unlock`, not placed in any area the plays
+reach) is meant to open the scroll lock, bit 7 of `scroll_mode`, like the
+other objects that do (`hole_trap`, the end of a wave). It reads and writes
+`scroll_mode,x`, though, and X holds the object's enemy slot (0-7): it
+clears bit 7 of one of the bytes after `scroll_mode` instead (`scroll_dx`, `scroll_dy` …), except in slot 0.

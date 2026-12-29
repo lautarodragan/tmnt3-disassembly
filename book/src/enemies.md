@@ -147,6 +147,37 @@ emulator census of the plays) and screenshots of it at work:
 | `shutter_*` | `$EB` | 4 | a doorway's shutter opens row by row, three type `$31` enemies come out, it closes |
 | `camera_trigger` | `$F1` | 5 | invisible: when it is the last of the wave, sets `camera_x` |
 | `dropper_*` | `$F6` | 7 | every `$80` frames an aux object of type `$23` from above |
+| `opening_*` | `$C5` | 0 | draws a set of blocks, then two type `$85` enemies |
+| `scroll_unlock` | `$CB` | | clears bit 7 of `scroll_mode,x`: indexed by its slot, so it clears a bit of the wrong byte (see Curiosities) |
+| `flyer_spawner_*` | `$CD` | 6 | from the round pipes, eight pairs of flyers (type `$75`) |
+| `type_CE_*` | `$CE` | 2 | counts `ram_078F` up, waits for `sprite_wave_y` 1 |
+| `split_scroller_*` | `$CF` | 2 | moves the three IRQ-split scroll values in four steps |
+| `d0_spawner_*` | `$D0` | | opens (map blocks), four steering flyers (type `$76`), closes when the wave is gone |
+| `scroll_seq_*` | `$D2` | | redraws the screen row by row while scrolling it vertically, then ends the area |
+| `truck_*` | `$D3` | 3 | the truck Slash rides in on: drawn as background through IRQ split mode 2, driving in moves |
+| `split_rush_*` | `$D4` | | an IRQ split (mode 8) speeds up, type `$78` enemies come in from the right, it slows down |
+| `shock_floor`, `shock_zone` | `$D5`, `$E2` | | a zone that shocks a player in it (8 damage, hit kind `$0A`) |
+| `area_clear_trigger` | `$D7` | | ends the area |
+| `carrier_*` | `$D8` | | a large thing drawn as background (IRQ split mode 6) moving in legs, dropping type `$8C` enemies |
+| `formation_spawner_*` | `$D9`, `$DA` | 3 | enemies of type `$8A` / `$8B` in formations |
+| `arch_spawner_*` | `$DB` | 6 | three enemies from an arch (type by variant); variant 3 then removes the arch's bars |
+| `type_28_spawner_*` | `$DC` | 6 | three enemies of type `$28` |
+| `wall_bomb_*` | `$DF` | 6 | a bomb on a pipe: armed when a player comes near, explodes three times |
+| `swinger_*` | `$E0` | | swings an enemy of type `$30` side to side, then lets it go; or spawns an enemy pair |
+| `shutter_b_*` | `$E1` | | a shutter opens, three type `$31` enemies come out |
+| `train_*` | `$E3`, `$E7` | 5 | the subway train: background through IRQ split mode `$0D`, it brakes into the station, opens its doors, the riders get off, it leaves; `$E7` is a sprite of it |
+| `e5_spawner_*` | `$E5` | | enemies of types `$1C` / `$38` at the edges |
+| `faller_spawner_*` | `$E8` | | rounds of falling objects (type `$7B`) |
+| `opening_b_*` | `$EA` | | an opening (map blocks), three type `$85` enemies |
+| `ec_spawner_*` | `$EC` | 4 | an enemy of type `$3C` / `$3F`, then blocks and an aux object |
+| `manhole_cover_*` | `$ED` | 4 | a manhole cover flies up and leaves an open manhole (a `$C7` hole) |
+| `tech_door_*` | `$EE` | 8 | a door opens in five frames, three type `$31` enemies come out, it closes |
+| `gate_*`, `gate_maker_*` | `$EF`, `$F2` | | a gate opens, an enemy of type `$41`, three times |
+| `hatch_b_*` | `$F0` | | a hatch opens, three type `$87` enemies, it closes |
+| `type_42_spawner_*` | `$F3` | | enemies of type `$42` on a player's row |
+| `ball_spawner_*` | `$F5` | | rolling balls (type `$77`) by a table |
+| `sound_trigger` | `$F7` | | plays sound `$50` |
+| `pizza_*` | `$FC`, `$FD` | 3, 7 | a pizza: the player who touches it gets full health |
 
 They share `check_stage_object_hit`, `stage_object_explode`,
 `stage_object_defeated`, `remove_stage_object`, `set_stage_object_velocity`
