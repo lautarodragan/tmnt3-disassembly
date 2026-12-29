@@ -209,16 +209,18 @@ than the one its operand names). CI runs the scan, builds a shifted ROM with
 
 The default shift (every bank by 1-14 bytes, banks 4/5 by the rotation,
 bank 31 by 64) passes `tests/test_shift.py`: the attract mode, the eight
-stage starts and the twelve plays (6000 game frames each). So do (each a
-full run of the 21 tests, plays of 4000 game frames):
+stage starts and the twelve plays, also at their full length
+(`SHIFT_PLAY_FRAMES=60000`: about 430,000 game frames, through every stage,
+its bosses and the stage clears). So do (each a full run of the 21 tests,
+plays of 4000 game frames):
 
 ```sh
 make shift-test SHIFT=alt SHIFT_FLAGS="--labels 0.3 --seed 2"    # 508 data labels moved
 make shift-test SHIFT=max SHIFT_FLAGS="--labels 0.5 --seed 3"    # up to 256 bytes per pair, 508 labels
 ```
 
-and the attract mode and stage starts with `--labels 0.6 --seed 4` (892
-labels). Each `--labels` seed passed when last run; adding a `LAYOUT:`
+and the attract mode and stage starts with `--labels 0.6` and seeds 4, 5
+and 6 (about 880 labels each) and `--labels 0.9 --seed 7` (1,245). Each `--labels` seed passed when last run; adding a `LAYOUT:`
 comment changes which labels a seed picks, and a seed may still find a
 block read past its end on a path the traces never took (an alt seed found
 `map_tile_collision_area16`, which lies inside an OAM metasprite).
