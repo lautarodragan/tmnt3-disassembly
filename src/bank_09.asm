@@ -3295,14 +3295,14 @@ sub_09CDE0:
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    bpl @store_02
+    bpl @store_zp_02
 ; (not executed in the CDL traces)
     eor #$FF
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$01
-@store_02:
+@store_zp_02:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -4936,14 +4936,14 @@ sub_09D643:
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
-    bcc @check_00
+    bcc @check_zp_00
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
     ora #$02
 ; (not executed in the CDL traces)
     sta zp_00
-@check_00:
+@check_zp_00:
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
@@ -6486,14 +6486,14 @@ sub_09DD6A:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    bpl @store_02
+    bpl @store_zp_02
 ; (not executed in the CDL traces)
     eor #$FF
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$01
-@store_02:
+@store_zp_02:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -6507,7 +6507,7 @@ sub_09DD6A:
 ; (not executed in the CDL traces)
     cmp zp_02
 ; (not executed in the CDL traces)
-    bcc @check_00
+    bcc @check_zp_00
 ; (not executed in the CDL traces)
     lda #$CD
 ; (not executed in the CDL traces)
@@ -6529,7 +6529,7 @@ sub_09DD6A:
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
     rts
-@check_00:
+@check_zp_00:
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)

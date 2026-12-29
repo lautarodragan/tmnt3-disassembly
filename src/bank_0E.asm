@@ -139,13 +139,13 @@ loc_0EA0DA:
     jsr sub_0EA265
     lda palette_buffer,x
     cmp #$0F
-    bne loc_0EA0EF
+    bne @check_palette_buffer
     lda backdrop_color
     and #$F0
     cmp zp_14
     bne loc_0EA10B
-    beq loc_0EA103
-loc_0EA0EF:
+    beq @check_backdrop_color
+@check_palette_buffer:
 ; (not executed in the CDL traces)
     lda palette_buffer,x
 ; (not executed in the CDL traces)
@@ -163,11 +163,11 @@ loc_0EA0EF:
 ; (not executed in the CDL traces)
     ora zp_13
 ; (not executed in the CDL traces)
-    jmp loc_0EA108
-loc_0EA103:
+    jmp @store_palette_buffer
+@check_backdrop_color:
     lda backdrop_color
     and #$0F
-loc_0EA108:
+@store_palette_buffer:
     sta palette_buffer,x
 loc_0EA10B:
     inx
@@ -175,13 +175,13 @@ loc_0EA10B:
 loc_0EA10E:
     lda palette_buffer,x
     cmp #$0F
-    bne loc_0EA11F
+    bne @check_palette_buffer
     lda (zp_08),y
     and #$F0
     cmp zp_14
     bne loc_0EA13C
-    beq loc_0EA135
-loc_0EA11F:
+    beq @check_zp_08
+@check_palette_buffer:
     lda palette_buffer,x
     and #$F0
     clc
@@ -192,7 +192,7 @@ loc_0EA11F:
     ora zp_13
     sta palette_buffer,x
     jmp loc_0EA13C
-loc_0EA135:
+@check_zp_08:
     lda (zp_08),y
     and #$0F
     sta palette_buffer,x
@@ -225,9 +225,9 @@ loc_0EA15C:
     lda palette_buffer,x
     and #$F0
     cmp zp_14
-    beq loc_0EA167
+    beq @check_palette_buffer
     bcs loc_0EA185
-loc_0EA167:
+@check_palette_buffer:
     lda palette_buffer,x
     cmp #$0F
     beq loc_0EA17C
@@ -388,10 +388,10 @@ sub_0EA202:
 ; (not executed in the CDL traces)
     sbc #$10
 ; (not executed in the CDL traces)
-    bpl loc_0EA20D
+    bpl @store_palette_buffer
 ; (not executed in the CDL traces)
     lda #$0F
-loc_0EA20D:
+@store_palette_buffer:
 ; (not executed in the CDL traces)
     sta palette_buffer,x
 ; (not executed in the CDL traces)
@@ -415,7 +415,7 @@ sub_0EA21C:
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
-    bne loc_0EA22E
+    bne @check_palette_buffer
 ; (not executed in the CDL traces)
     lda backdrop_color
 ; (not executed in the CDL traces)
@@ -426,7 +426,7 @@ sub_0EA21C:
     bne loc_0EA263
 ; (not executed in the CDL traces)
     beq loc_0EA24F
-loc_0EA22E:
+@check_palette_buffer:
 ; (not executed in the CDL traces)
     lda palette_buffer,x
 ; (not executed in the CDL traces)
@@ -633,7 +633,7 @@ loc_0EA32C:
 build_palettes:
     lda #$04
     sta zp_00
-loc_0EA37E:
+@set_zp_05:
     lda #$00
     sta zp_05
     lda ptr_palette_colors
@@ -648,9 +648,9 @@ loc_0EA37E:
     rol zp_05
     clc
     adc zp_03
-    bcc loc_0EA39F
+    bcc @add_zp_06
     inc zp_05
-loc_0EA39F:
+@add_zp_06:
     clc
     adc zp_06
     sta zp_06
@@ -669,7 +669,7 @@ loc_0EA39F:
     cpy #$03
     bcc @loop
     dec zp_00
-    bne loc_0EA37E
+    bne @set_zp_05
     rts
 ; every colour of palette_buffer and backdrop_color = $0F (black)
 clear_palettes:

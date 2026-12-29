@@ -2591,7 +2591,7 @@ sub_08B18E:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @check_0b
+    bne @check_zp_0b
 ; (not executed in the CDL traces)
     lda p1_lives
 ; (not executed in the CDL traces)
@@ -2600,7 +2600,7 @@ sub_08B18E:
     beq @set_07b6
 ; (not executed in the CDL traces)
     bne @flag
-@check_0b:
+@check_zp_0b:
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)
@@ -2620,7 +2620,7 @@ sub_08B18E:
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
-    bne @check_0b_2
+    bne @check_zp_0b_2
 ; (not executed in the CDL traces)
     lda p2_lives
 ; (not executed in the CDL traces)
@@ -2629,7 +2629,7 @@ sub_08B18E:
     beq @clear
 ; (not executed in the CDL traces)
     bne @shift
-@check_0b_2:
+@check_zp_0b_2:
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)

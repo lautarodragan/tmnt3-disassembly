@@ -823,9 +823,9 @@ metasprite_2_CE:
 ; goes on at once (leave_option_menu)
 update_option_menu:
     ldy option_code_entered
-    bne loc_13D7CC
+    bne @load_option_menu
     jmp leave_option_menu
-loc_13D7CC:
+@load_option_menu:
 ; (not executed in the CDL traces)
     lda option_menu
 ; (not executed in the CDL traces)
@@ -1077,13 +1077,13 @@ leave_option_menu:
     sta play_substate
     inc play_state
     lda demo_active
-    bne loc_13D918
+    bne @inc_play_state
     lda area
     sta scene_vars+$22
-    beq loc_13D91A
-loc_13D918:
+    beq @return
+@inc_play_state:
     inc play_state
-loc_13D91A:
+@return:
     rts
 ; clears the menu state and goes back to the title (game_mode 2)
 leave_option_menu_to_title:
@@ -1126,7 +1126,7 @@ leave_option_menu_to_scene:
 ; (not executed in the CDL traces)
     lda demo_active
 ; (not executed in the CDL traces)
-    bne loc_13D94D
+    bne @inc_play_state
 ; (not executed in the CDL traces)
     lda game_options
 ; (not executed in the CDL traces)
@@ -1136,11 +1136,11 @@ leave_option_menu_to_scene:
 ; (not executed in the CDL traces)
     sta scene_vars+$22
 ; (not executed in the CDL traces)
-    beq loc_13D94F
-loc_13D94D:
+    beq @return
+@inc_play_state:
 ; (not executed in the CDL traces)
     inc play_state
-loc_13D94F:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_13D950:
@@ -1211,11 +1211,11 @@ move_option_cursor:
 ; (not executed in the CDL traces)
     and #$2C
 ; (not executed in the CDL traces)
-    beq loc_13D9C3
+    beq @return
 ; (not executed in the CDL traces)
     and #$24
 ; (not executed in the CDL traces)
-    beq loc_13D9B6
+    beq @dec_option_code_entered
 ; (not executed in the CDL traces)
     inc option_code_entered
 ; (not executed in the CDL traces)
@@ -1223,27 +1223,27 @@ move_option_cursor:
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
-    bne loc_13D9C0
+    bne @to_place_option_cursor
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    bne loc_13D9BE
-loc_13D9B6:
+    bne @store_option_code_entered
+@dec_option_code_entered:
 ; (not executed in the CDL traces)
     dec option_code_entered
 ; (not executed in the CDL traces)
     lda option_code_entered
 ; (not executed in the CDL traces)
-    bne loc_13D9C0
+    bne @to_place_option_cursor
 ; (not executed in the CDL traces)
     lda #$05
-loc_13D9BE:
+@store_option_code_entered:
 ; (not executed in the CDL traces)
     sta option_code_entered
-loc_13D9C0:
+@to_place_option_cursor:
 ; (not executed in the CDL traces)
     jmp place_option_cursor
-loc_13D9C3:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_13D9C4:
@@ -1390,10 +1390,10 @@ option_row_difficulty:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_13DA56
+    bne @load_game_options
 ; (not executed in the CDL traces)
     rts
-loc_13DA56:
+@load_game_options:
 ; (not executed in the CDL traces)
     lda game_options
 ; (not executed in the CDL traces)
@@ -1408,10 +1408,10 @@ sub_13DA5C:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    bcc loc_13DA65
+    bcc @load_ppu_queue_end
 ; (not executed in the CDL traces)
     ldy #$06
-loc_13DA65:
+@load_ppu_queue_end:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -1593,25 +1593,25 @@ option_row_sound:
 ; (not executed in the CDL traces)
     and #$C3
 ; (not executed in the CDL traces)
-    beq loc_13DB26
+    beq @return
 ; (not executed in the CDL traces)
     and #$C0
 ; (not executed in the CDL traces)
-    beq loc_13DB43
+    beq @check_p1_buttons_new
 ; (not executed in the CDL traces)
-    bmi loc_13DB27
+    bmi @check_player_x_frac
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    bne loc_13DB40
-loc_13DB26:
+    bne @to_stop_all_sounds
+@return:
 ; (not executed in the CDL traces)
     rts
-loc_13DB27:
+@check_player_x_frac:
 ; (not executed in the CDL traces)
     ldy player_x_frac+1
 ; (not executed in the CDL traces)
-    bmi loc_13DB26
+    bmi @return
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
@@ -1632,10 +1632,10 @@ loc_13DB27:
     lda (zp_00),y
 ; (not executed in the CDL traces)
     jmp play_sound
-loc_13DB40:
+@to_stop_all_sounds:
 ; (not executed in the CDL traces)
     jmp stop_all_sounds
-loc_13DB43:
+@check_p1_buttons_new:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -1651,10 +1651,10 @@ loc_13DB43:
 ; (not executed in the CDL traces)
     cmp #$0D
 ; (not executed in the CDL traces)
-    bne loc_13DB54
+    bne @store_player_x_frac
 ; (not executed in the CDL traces)
     lda #$00
-loc_13DB54:
+@store_player_x_frac:
 ; (not executed in the CDL traces)
     sta player_x_frac+1
 ; (not executed in the CDL traces)
@@ -1665,10 +1665,10 @@ loc_13DB5A:
 ; (not executed in the CDL traces)
     sbc #$01
 ; (not executed in the CDL traces)
-    bpl loc_13DB61
+    bpl @store_player_x_frac
 ; (not executed in the CDL traces)
     lda #$0C
-loc_13DB61:
+@store_player_x_frac:
 ; (not executed in the CDL traces)
     sta player_x_frac+1
 loc_13DB64:
@@ -1729,17 +1729,17 @@ sub_13DB9B:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
-    bmi loc_13DBB8
+    bmi @load_player_y_frac
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_13DBC1
+    bne @set_player_y_frac
 ; (not executed in the CDL traces)
     lda p1_buttons
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    beq loc_13DBB4
+    beq @store_player_y_frac
 ; (not executed in the CDL traces)
     inc player_y_frac+1
 ; (not executed in the CDL traces)
@@ -1747,22 +1747,22 @@ sub_13DB9B:
 ; (not executed in the CDL traces)
     cpy #$0A
 ; (not executed in the CDL traces)
-    bcs loc_13DBC1
+    bcs @set_player_y_frac
 ; (not executed in the CDL traces)
     rts
-loc_13DBB4:
+@store_player_y_frac:
 ; (not executed in the CDL traces)
     sta player_y_frac+1
 ; (not executed in the CDL traces)
     rts
-loc_13DBB8:
+@load_player_y_frac:
 ; (not executed in the CDL traces)
     ldy player_y_frac
 ; (not executed in the CDL traces)
     lda data_13DEA6,y
 ; (not executed in the CDL traces)
     jmp play_sound
-loc_13DBC1:
+@set_player_y_frac:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -1831,7 +1831,7 @@ loc_13DBE2:
 ; (not executed in the CDL traces)
     cmp #$0A
 ; (not executed in the CDL traces)
-    bcc loc_13DC09
+    bcc @load_ppu_queue_end
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -1840,7 +1840,7 @@ loc_13DBE2:
     sta zp_01
 ; (not executed in the CDL traces)
     inc zp_00
-loc_13DC09:
+@load_ppu_queue_end:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -1928,10 +1928,10 @@ sub_13DC5F:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_13DC66
+    bne @load_game_options
 ; (not executed in the CDL traces)
     rts
-loc_13DC66:
+@load_game_options:
 ; (not executed in the CDL traces)
     lda game_options
 ; (not executed in the CDL traces)
@@ -1948,10 +1948,10 @@ sub_13DC6C:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    bcc loc_13DC75
+    bcc @store_friendly_fire
 ; (not executed in the CDL traces)
     iny
-loc_13DC75:
+@store_friendly_fire:
 ; (not executed in the CDL traces)
     sty friendly_fire
 ; (not executed in the CDL traces)
@@ -1995,10 +1995,10 @@ sub_13DC9C:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_13DCA3
+    bne @load_player_z_frac
 ; (not executed in the CDL traces)
     rts
-loc_13DCA3:
+@load_player_z_frac:
 ; (not executed in the CDL traces)
     lda player_z_frac
 ; (not executed in the CDL traces)
@@ -2081,10 +2081,10 @@ sub_13DCF7:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
-    beq loc_13DCFF
+    beq @check_p1_buttons_new
 ; (not executed in the CDL traces)
     dec scene_vars
-loc_13DCFF:
+@check_p1_buttons_new:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
