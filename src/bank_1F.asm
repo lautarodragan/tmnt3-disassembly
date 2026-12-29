@@ -214,14 +214,10 @@ hw_map_pair:
     sta a:rt_prg
     lda a:rt_views_on
     beq @end                    ; (no views yet: the boot)
-    phx
-    lda 2,s
+    lda 1,s
     and #$1F
-    tax
-    lda f:rt_pair_view,x        ; (the view of the pair)
-    plx
-    and #$7F
-    ora #$80
+    tay
+    lda a:rt_pair_bank,y        ; (the view of the pair, as its bank)
     cmp a:rt_view_bank
     beq @same
     sta a:rt_view_bank
@@ -2623,6 +2619,21 @@ loc_1FF55D:
 ; write the CHR banks R0-R5 (chr_bank_0000, chr_bank_0800, chr_banks_1000) and
 ; latch R2-R5 into chr_banks_1000_lag.
 set_chr_banks:
+.ifdef SNES
+    lda chr_banks_1000          ; (the SNES build: the six writes in one runtime call)
+    sta chr_banks_1000_lag
+    lda chr_banks_1000+1
+    sta chr_banks_1000_lag+1
+    lda chr_banks_1000+2
+    sta chr_banks_1000_lag+2
+    lda #0
+    jsl rt_set_chr
+    ldy #$45
+    lda chr_banks_1000+3
+    sta chr_banks_1000_lag+3
+    rts
+    .res 66 - (* - set_chr_banks), $FF    ; (the NES size)
+.else
     lda #$40
     mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
@@ -2652,8 +2663,17 @@ set_chr_banks:
     sta chr_banks_1000_lag+3
     mmc3_bank_sta MMC3_BANK_DATA
     rts
+.endif
 ; the same with the latched chr_banks_1000_lag (lag frames).
 set_chr_banks_lag:
+.ifdef SNES
+    lda #1                      ; (the SNES build: the six writes in one runtime call)
+    jsl rt_set_chr
+    ldy #$45
+    lda chr_banks_1000_lag+3
+    rts
+    .res 58 - (* - set_chr_banks_lag), $FF    ; (the NES size)
+.else
     lda #$40
     mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
@@ -2679,6 +2699,7 @@ set_chr_banks_lag:
     lda chr_banks_1000_lag+3
     mmc3_bank_sta MMC3_BANK_DATA
     rts
+.endif
 ; from reset_handler: select R0, disable the IRQ, then 16 PPUADDR writes that
 ; toggle A12 ($1010 / $0000) to clock the MMC3 scanline counter
 clock_mmc3_a12:
