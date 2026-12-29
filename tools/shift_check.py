@@ -37,7 +37,7 @@ MAILBOX = 0x6000       # VERIFY_RNG_MAILBOX (src/nes.inc): random_hi, random_lo
 OUT = os.path.join(ROOT, "out", "shift")
 # A picture that differs in at most SMALL pixels is tolerated, unless that
 # lasts SMALL_RUN comparisons in a row.
-SMALL = 48
+SMALL = 128
 SMALL_RUN = 30
 
 

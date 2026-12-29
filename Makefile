@@ -7,6 +7,7 @@
 #   make clean
 #   make book       the mdBook in book/ (needs mdbook), after book-check
 #   make snes       the SNES port, build/tmnt3-snes.sfc (docs/snes-port.md)
+#   make shift-test the emulator check of a shifted build (book: Shiftability)
 #
 # The build doesn't need the original ROM: everything is in src/ and assets/.
 
@@ -56,7 +57,7 @@ compare: $(rom)
 
 clean:
 	rm -f build/main.o $(rom) build/tmnt3.map build/tmnt3.lbl
-	rm -rf build/disasm build/snes
+	rm -rf build/disasm build/snes build/shift build/dbg
 	rm -f $(snes_rom) build/tmnt3-snes.views build/tmnt3-snes.map build/tmnt3-snes.lbl
 
 # Rerun the generator (tools/disasm.py) into build/disasm/{src,assets} and
@@ -128,6 +129,30 @@ lag: cores
 #   make profile [PROFILE="stage2_2p --frames 3000"]
 profile: cores
 	$(PYTHON) -m tools.profile $(PROFILE)
+
+
+# --- Shiftability (milestone 3; book: Shiftability) -----------------------
+# shift-build: build/shift/tmnt3.nes, the source with filler bytes in every
+# bank (tools/shift.py), and build/shift/base/tmnt3.nes, the same source
+# unshifted; both with -D VERIFY (random numbers from a mailbox: see
+# tools/shift_check.py). shift-test runs both side by side through the
+# attract mode, every stage start and the plays (tests/test_shift.py).
+#   make shift-test [SHIFT=default|alt|N|BB=N,...] [SHIFT_FLAGS="--labels 0.3 --seed 2"]
+#   make shift-scan    hardcoded ROM references left in the source
+SHIFT       ?= default
+SHIFT_FLAGS ?=
+
+.PHONY: shift-build shift-test shift-scan
+
+shift-build:
+	$(PYTHON) tools/shift.py build --amounts $(SHIFT) $(SHIFT_FLAGS)
+	$(PYTHON) tools/shift.py diff
+
+shift-test: shift-build compare cores
+	$(PYTHON) -m pytest -ra tests/test_shift.py
+
+shift-scan:
+	$(PYTHON) tools/shift.py scan
 
 
 # --- SNES port (docs/snes-port.md; snes/, tools/snes/) ----------------------
