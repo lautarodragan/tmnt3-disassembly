@@ -1710,7 +1710,7 @@ tbl_boss_11_states:
     .addr krang_dive_attack
     .addr krang_rise_again
     .addr krang_to_centre
-    .addr loc_05CF55
+    .addr boss_11_state_30
     .addr $0000
     .addr krang_knocked_land
     .addr boss_state_thrown_back
@@ -3319,7 +3319,7 @@ krang_dive_attack:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
-    beq loc_05CF55
+    beq boss_11_state_30
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3354,7 +3354,7 @@ krang_rise_again:
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
-    bcc loc_05CF55
+    bcc boss_11_state_30
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -3365,7 +3365,7 @@ krang_rise_again:
     jsr resume_enemy
 ; (not executed in the CDL traces)
     jmp loc_05CD69
-loc_05CF55:
+boss_11_state_30:
 ; (not executed in the CDL traces)
     rts
 ; every ram_07A1 frames alternates the jump in enemy_var_3: the hovering up and down
@@ -3373,7 +3373,7 @@ krang_hover:
 ; (not executed in the CDL traces)
     dec ram_07A0
 ; (not executed in the CDL traces)
-    bne loc_05CF55
+    bne boss_11_state_30
 ; (not executed in the CDL traces)
     lda ram_07A1
 ; (not executed in the CDL traces)
@@ -3396,7 +3396,7 @@ krang_knocked_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
-    bcc loc_05CF55
+    bcc boss_11_state_30
 ; (not executed in the CDL traces)
     jsr clear_enemy_hit
 ; (not executed in the CDL traces)
@@ -3415,7 +3415,7 @@ krang_explode:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bne loc_05CF55
+    bne boss_11_state_30
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -3454,7 +3454,7 @@ loc_05CF93:
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
-    bpl loc_05CF55
+    bpl boss_11_state_30
 ; (not executed in the CDL traces)
     lda #$8C
 ; (not executed in the CDL traces)

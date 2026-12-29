@@ -5026,20 +5026,20 @@ tbl_enemy_D8_states:
     .addr carrier_pause
     .addr carrier_wave_end
     .addr carrier_wait
-    .addr sub_0ABD04
-    .addr sub_0ABD0C
-    .addr sub_0ABD1D
-    .addr sub_0ABD38
+    .addr enemy_D8_state_7
+    .addr enemy_D8_state_8
+    .addr enemy_D8_state_9
+    .addr enemy_D8_state_10
     .addr carrier_pause
     .addr carrier_wave_end
     .addr carrier_wait
-    .addr sub_0ABD40
-    .addr sub_0ABD48
-    .addr sub_0ABD63
-    .addr sub_0ABD48
-    .addr sub_0ABD6B
-    .addr sub_0ABD48
-    .addr sub_0ABD73
+    .addr enemy_D8_state_14
+    .addr enemy_D8_state_15
+    .addr enemy_D8_state_16
+    .addr enemy_D8_state_15
+    .addr enemy_D8_state_18
+    .addr enemy_D8_state_15
+    .addr enemy_D8_state_20
     .addr carrier_pause
     .addr carrier_end
 carrier_engine_sound:
@@ -5263,14 +5263,14 @@ carrier_wave_end:
     jsr carrier_next_leg
 ; (not executed in the CDL traces)
     jmp set_carrier_split
-sub_0ABD04:
+enemy_D8_state_7:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD0C:
+enemy_D8_state_8:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
@@ -5283,7 +5283,7 @@ sub_0ABD0C:
     jsr carrier_next_leg
 ; (not executed in the CDL traces)
     jmp set_carrier_split
-sub_0ABD1D:
+enemy_D8_state_9:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
@@ -5304,21 +5304,21 @@ sub_0ABD1D:
     jsr carrier_next_leg
 ; (not executed in the CDL traces)
     jmp set_carrier_split
-sub_0ABD38:
+enemy_D8_state_10:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD40:
+enemy_D8_state_14:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD48:
+enemy_D8_state_15:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
@@ -5339,21 +5339,21 @@ sub_0ABD48:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp loc_0ABCD5
-sub_0ABD63:
+enemy_D8_state_16:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD6B:
+enemy_D8_state_18:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD73:
+enemy_D8_state_20:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
 ; (not executed in the CDL traces)

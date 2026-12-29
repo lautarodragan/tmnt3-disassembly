@@ -360,12 +360,12 @@ soldier_3E_appear:
     lda #$2A
 ; (not executed in the CDL traces)
     jmp loc_02BCC1
-sub_03C1FE:
+enemy_46_state_1:
 ; (not executed in the CDL traces)
     jsr sub_02AC72
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_03C204:
+enemy_46_state_2:
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -1970,7 +1970,7 @@ bouncing_ball_45_roll_off:
     bcc loc_03C970
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03C98D:
+enemy_82_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1997,7 +1997,7 @@ sub_03C98D:
     jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_03C9B0:
+enemy_82_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2053,7 +2053,7 @@ loc_03C9C3:
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_03C9ED:
+enemy_82_state_3:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -2065,7 +2065,7 @@ sub_03C9ED:
 loc_03C9F7:
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-sub_03C9FA:
+enemy_83_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2092,7 +2092,7 @@ sub_03C9FA:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_03CA1B:
+enemy_83_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2118,7 +2118,7 @@ sub_03CA1B:
 loc_03CA38:
 ; (not executed in the CDL traces)
     rts
-sub_03CA39:
+enemy_83_state_3:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2389,7 +2389,7 @@ loc_03CB93:
     clc
 ; (not executed in the CDL traces)
     rts
-sub_03CBBC:
+enemy_89_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2458,7 +2458,7 @@ loc_03CBF0:
     jsr sub_1E9789
 ; (not executed in the CDL traces)
     jmp show_enemy_shadow
-sub_03CC0F:
+enemy_89_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2708,7 +2708,7 @@ loc_03CCC1:
 loc_03CD28:
 ; (not executed in the CDL traces)
     rts
-sub_03CD29:
+enemy_8D_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2723,7 +2723,7 @@ sub_03CD29:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_03CD3C:
+enemy_8D_state_2:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -2739,7 +2739,7 @@ sub_03CD3C:
     beq loc_03CD28
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03CD4C:
+enemy_8E_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2770,7 +2770,7 @@ sub_03CD4C:
     lda #$0D
 ; (not executed in the CDL traces)
     jmp set_enemy_hit_kind
-sub_03CD73:
+enemy_8E_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2797,7 +2797,7 @@ sub_03CD73:
 loc_03CD8E:
 ; (not executed in the CDL traces)
     rts
-sub_03CD8F:
+enemy_8F_state_1:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -2821,7 +2821,7 @@ sub_03CDA1:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03CDAC:
+enemy_8F_state_2:
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2832,7 +2832,7 @@ sub_03CDAC:
     bcs loc_03CD8E
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03CDB8:
+enemy_90_state_1:
 ; (not executed in the CDL traces)
     jsr sub_03CDA1
 ; (not executed in the CDL traces)
@@ -2845,7 +2845,7 @@ sub_03CDB8:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_03CDC8:
+enemy_90_state_2:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -2944,7 +2944,7 @@ loc_03CE2A:
     sta enemy_var_2,x
 ; (not executed in the CDL traces)
     jmp loc_03D615
-sub_03CE31:
+enemy_90_state_3:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -3040,7 +3040,7 @@ loc_03CE8C:
     lda enemy_var_2,x
 ; (not executed in the CDL traces)
     jmp loc_03D615
-sub_03CE97:
+enemy_91_state_1:
 ; (not executed in the CDL traces)
     jsr sub_03CDA1
 ; (not executed in the CDL traces)
@@ -3051,7 +3051,7 @@ sub_03CE97:
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_03CEA5:
+enemy_91_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3080,7 +3080,7 @@ sub_03CEA5:
 loc_03CEC6:
 ; (not executed in the CDL traces)
     rts
-sub_03CEC7:
+enemy_92_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3111,7 +3111,7 @@ sub_03CEC7:
     lda #$06
 ; (not executed in the CDL traces)
     jmp set_enemy_hit_kind
-sub_03CEEE:
+enemy_92_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3124,7 +3124,7 @@ sub_03CEEE:
     beq loc_03CEC6
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03CEFE:
+enemy_93_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3169,7 +3169,7 @@ sub_03CEFE:
     ldy #$32
 ; (not executed in the CDL traces)
     jmp set_enemy_leap_facing
-sub_03CF38:
+enemy_93_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3196,7 +3196,7 @@ sub_03CF38:
     ldy #$36
 ; (not executed in the CDL traces)
     jmp set_enemy_leap_facing
-sub_03CF5A:
+enemy_93_state_3:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3237,7 +3237,7 @@ sub_03CF5A:
 loc_03CF89:
 ; (not executed in the CDL traces)
     rts
-sub_03CF8A:
+enemy_93_state_4:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3250,7 +3250,7 @@ sub_03CF8A:
     beq loc_03CF89
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03CF9A:
+enemy_94_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3295,7 +3295,7 @@ sub_03CF9A:
     lda #$05
 ; (not executed in the CDL traces)
     jmp set_enemy_hit_kind
-sub_03CFCF:
+enemy_94_state_2:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3312,7 +3312,7 @@ sub_03CFCF:
     lda #$69
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_03CFE4:
+enemy_94_state_3:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3321,7 +3321,7 @@ sub_03CFE4:
     beq loc_03CF89
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03CFEF:
+enemy_95_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3338,7 +3338,7 @@ sub_03CFEF:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03D003:
+enemy_95_state_2:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)

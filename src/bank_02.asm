@@ -103,18 +103,18 @@ tbl_enemy_0E_states:
     .addr soldier_0E_start
     .addr soldier_0E_main
     .addr brawler_leap
-    .addr sub_02B0CC
-    .addr sub_02B0F5
-    .addr sub_02B107
+    .addr enemy_0E_state_4
+    .addr enemy_0E_state_5
+    .addr enemy_0E_state_6
 ; CDL: not read in the traces
 tbl_enemy_0F_states:
     .addr soldier_0F_start
     .addr soldier_0F_main
     .addr brawler_leap
-    .addr sub_02B1A8
-    .addr sub_02B1AD
-    .addr sub_02B1BA
-    .addr sub_02B1C9
+    .addr enemy_0F_state_4
+    .addr enemy_0F_state_5
+    .addr enemy_0F_state_6
+    .addr enemy_0F_state_7
 ; CDL: not read in the traces
 tbl_enemy_10_states:
     .addr spear_soldier_start
@@ -174,7 +174,7 @@ tbl_enemy_18_states:
     .addr brawler_leap
 ; CDL: not read in the traces
 tbl_enemy_1B_1C_states:
-    .addr sub_02A810
+    .addr enemy_1B_1C_state_1
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_20_states:
     .addr black_ball_start
@@ -352,8 +352,8 @@ tbl_enemy_45_states:
     .addr bouncing_ball_45_roll_off
 ; CDL: not read in the traces
 tbl_enemy_46_states:
-    .addr sub_03C1FE
-    .addr sub_03C204
+    .addr enemy_46_state_1
+    .addr enemy_46_state_2
 ; CDL: not read in the traces
 tbl_enemy_50_states:
     .addr enemy_50_start
@@ -410,97 +410,97 @@ tbl_enemy_81_states:
     .addr black_ball_bounce
 ; CDL: not read in the traces
 tbl_enemy_82_states:
-    .addr sub_03C98D
-    .addr sub_03C9B0
-    .addr sub_03C9ED
+    .addr enemy_82_state_1
+    .addr enemy_82_state_2
+    .addr enemy_82_state_3
 ; CDL: not read in the traces
 tbl_enemy_83_states:
-    .addr sub_03C9FA
-    .addr sub_03CA1B
-    .addr sub_03CA39
+    .addr enemy_83_state_1
+    .addr enemy_83_state_2
+    .addr enemy_83_state_3
 ; CDL: not read in the traces
 tbl_enemy_84_states:
-    .addr sub_02B455
-    .addr sub_02B471
+    .addr enemy_84_state_1
+    .addr enemy_84_state_2
 ; CDL: not read in the traces
 tbl_enemy_85_states:
     .addr leap_in
     .addr land_from_leap
-    .addr sub_02B6B3
+    .addr enemy_85_state_3
 ; CDL: not read in the traces
 tbl_enemy_86_states:
     .addr leap_in
-    .addr sub_02B7D1
-    .addr sub_02B7DF
+    .addr enemy_86_state_2
+    .addr enemy_86_state_3
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_87_states:
-    .addr sub_02B8EE
+    .addr enemy_87_state_1
     .addr leap_attack_land
 ; CDL: not read in the traces
 tbl_enemy_88_states:
-    .addr sub_02B5B7
-    .addr sub_02B5C5
+    .addr enemy_88_state_1
+    .addr enemy_88_state_2
     .addr land_from_leap
-    .addr sub_02B5DF
+    .addr enemy_88_state_4
 ; CDL: not read in the traces
 tbl_enemy_89_states:
-    .addr sub_03CBBC
-    .addr sub_03CC0F
+    .addr enemy_89_state_1
+    .addr enemy_89_state_2
 ; CDL: not read in the traces
 tbl_enemy_8A_states:
-    .addr sub_02B543
+    .addr enemy_8A_state_1
     .addr land_from_leap
     .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8B_states:
-    .addr sub_02B4DE
+    .addr enemy_8B_state_1
     .addr land_from_leap
     .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8C_states:
-    .addr sub_02B47C
+    .addr enemy_8C_state_1
     .addr land_from_leap
     .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8D_states:
-    .addr sub_03CD29
-    .addr sub_03CD3C
+    .addr enemy_8D_state_1
+    .addr enemy_8D_state_2
 ; CDL: not read in the traces
 tbl_enemy_8E_states:
-    .addr sub_03CD4C
-    .addr sub_03CD73
+    .addr enemy_8E_state_1
+    .addr enemy_8E_state_2
 ; CDL: not read in the traces
 tbl_enemy_8F_states:
-    .addr sub_03CD8F
-    .addr sub_03CDAC
+    .addr enemy_8F_state_1
+    .addr enemy_8F_state_2
 ; CDL: not read in the traces
 tbl_enemy_90_states:
-    .addr sub_03CDB8
-    .addr sub_03CDC8
-    .addr sub_03CE31
+    .addr enemy_90_state_1
+    .addr enemy_90_state_2
+    .addr enemy_90_state_3
 ; CDL: not read in the traces
 tbl_enemy_91_states:
-    .addr sub_03CE97
-    .addr sub_03CEA5
+    .addr enemy_91_state_1
+    .addr enemy_91_state_2
 ; CDL: not read in the traces
 tbl_enemy_92_states:
-    .addr sub_03CEC7
-    .addr sub_03CEEE
+    .addr enemy_92_state_1
+    .addr enemy_92_state_2
 ; CDL: not read in the traces
 tbl_enemy_93_states:
-    .addr sub_03CEFE
-    .addr sub_03CF38
-    .addr sub_03CF5A
-    .addr sub_03CF8A
+    .addr enemy_93_state_1
+    .addr enemy_93_state_2
+    .addr enemy_93_state_3
+    .addr enemy_93_state_4
 ; CDL: not read in the traces
 tbl_enemy_94_states:
-    .addr sub_03CF9A
-    .addr sub_03CFCF
-    .addr sub_03CFE4
+    .addr enemy_94_state_1
+    .addr enemy_94_state_2
+    .addr enemy_94_state_3
 ; CDL: not read in the traces
 tbl_enemy_95_states:
-    .addr sub_03CFEF
-    .addr sub_03D003
+    .addr enemy_95_state_1
+    .addr enemy_95_state_2
 ; state 1 of types 1 / 2 (type 2: the purple Foot soldier leaping): stopped, a leap by enemy_var_1 (data_02A2C2 ...); state 2
 leaper_start:
     inc enemy_state,x
@@ -1356,7 +1356,7 @@ brawler_start_19:
 brawler_start_1A:
     inc enemy_state,x
     bne loc_02A7E9
-sub_02A810:
+enemy_1B_1C_state_1:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2910,7 +2910,7 @@ loc_02B0C6:
 loc_02B0CB:
 ; (not executed in the CDL traces)
     rts
-sub_02B0CC:
+enemy_0E_state_4:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2945,7 +2945,7 @@ sub_02B0CC:
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_02B0F5:
+enemy_0E_state_5:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -2960,7 +2960,7 @@ sub_02B0F5:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B107:
+enemy_0E_state_6:
 ; (not executed in the CDL traces)
     jsr sub_02A9DE
 ; (not executed in the CDL traces)
@@ -3095,12 +3095,12 @@ soldier_0F_main:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
-sub_02B1A8:
+enemy_0F_state_4:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
     jmp run_enemy_attack
-sub_02B1AD:
+enemy_0F_state_5:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -3111,7 +3111,7 @@ sub_02B1AD:
     lda #$28
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02B1BA:
+enemy_0F_state_6:
 ; (not executed in the CDL traces)
     jsr sub_02B1DC
 ; (not executed in the CDL traces)
@@ -3125,7 +3125,7 @@ sub_02B1BA:
 loc_02B1C8:
 ; (not executed in the CDL traces)
     rts
-sub_02B1C9:
+enemy_0F_state_7:
 ; (not executed in the CDL traces)
     jsr check_only_its_kind
 ; (not executed in the CDL traces)
@@ -3598,7 +3598,7 @@ water_jumper_fall:
     jmp far_remove_enemy
 loc_02B454:
     rts
-sub_02B455:
+enemy_84_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3621,7 +3621,7 @@ sub_02B455:
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_02B471:
+enemy_84_state_2:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -3630,7 +3630,7 @@ sub_02B471:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B47C:
+enemy_8C_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3704,7 +3704,7 @@ data_02B4D2:
 ; CDL: not read in the traces
 data_02B4D6:
     .byte $80,$00,$00,$01,$20,$01,$00,$01
-sub_02B4DE:
+enemy_8B_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3782,7 +3782,7 @@ data_02B537:
 ; CDL: not read in the traces
 data_02B53B:
     .byte $80,$00,$00,$01,$20,$01,$00,$01
-sub_02B543:
+enemy_8A_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3875,7 +3875,7 @@ wait_then_resume:
 loc_02B5B6:
 ; (not executed in the CDL traces)
     rts
-sub_02B5B7:
+enemy_88_state_1:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3886,7 +3886,7 @@ sub_02B5B7:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_02B5C5:
+enemy_88_state_2:
 ; (not executed in the CDL traces)
     lda #$C0
 ; (not executed in the CDL traces)
@@ -3908,7 +3908,7 @@ sub_02B5CE:
     jsr leap_in
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_02B5DF:
+enemy_88_state_4:
 ; (not executed in the CDL traces)
     lda #$C0
 ; (not executed in the CDL traces)
@@ -4073,7 +4073,7 @@ land_from_leap:
 loc_02B6B2:
 ; (not executed in the CDL traces)
     rts
-sub_02B6B3:
+enemy_85_state_3:
 ; (not executed in the CDL traces)
     lda #$C5
 ; (not executed in the CDL traces)
@@ -4327,7 +4327,7 @@ soldier_16_slide:
 ; CDL: not read in the traces
 data_02B7CD:
     .byte $06,$00,$FA,$FF
-sub_02B7D1:
+enemy_86_state_2:
 ; (not executed in the CDL traces)
     jsr land_from_leap
 ; (not executed in the CDL traces)
@@ -4341,7 +4341,7 @@ sub_02B7D1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02B7DF:
+enemy_86_state_3:
 ; (not executed in the CDL traces)
     lda #$C6
 ; (not executed in the CDL traces)
@@ -4485,7 +4485,7 @@ surf_soldier_attack:
     sta obj_attr+18,x
     jsr end_enemy_attack
     jmp resume_enemy
-sub_02B8EE:
+enemy_87_state_1:
     lda #$0F
     jsr set_enemy_resume
 sub_02B8F3:

@@ -24,7 +24,7 @@
     lda #$0E
 ; (not executed in the CDL traces)
     jmp set_aux_x_velocity
-sub_01C01A:
+aux_20_state_2:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
@@ -58,7 +58,7 @@ sub_01C01A:
     inc aux_state,x
 loc_01C03E:
     rts
-sub_01C03F:
+aux_20_state_3:
 ; (not executed in the CDL traces)
     jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
@@ -66,7 +66,7 @@ sub_01C03F:
 loc_01C044:
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
-sub_01C047:
+aux_23_state_1:
     inc aux_state,x
     lda #$40
     sta aux_hit_box,x
@@ -80,7 +80,7 @@ sub_01C047:
     ldy #$0A
     jsr set_aux_velocity_facing
     jmp set_aux_ground_0
-sub_01C068:
+aux_23_state_2:
     lda aux_hits,x
     bne @landed
     jsr check_aux_landed
@@ -97,7 +97,7 @@ sub_01C068:
     jsr clear_aux_velocity
     lda #$2B
     jmp set_aux_anim
-sub_01C08F:
+aux_23_state_3:
     jsr check_aux_anim_ended
     beq loc_01C03E
     jmp far_free_aux_slot

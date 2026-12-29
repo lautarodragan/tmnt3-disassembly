@@ -1736,7 +1736,7 @@ tbl_boss_02_states:
     .addr groundchuck_to_center
     .addr groundchuck_smash
     .addr groundchuck_main_2
-    .addr sub_04AD07
+    .addr boss_02_state_10
     .addr boss_state_hurt
     .addr boss_state_thrown_back
     .addr boss_state_defeated
@@ -2483,7 +2483,7 @@ loc_04ACFF:
     sta enemy_state,x
 ; (not executed in the CDL traces)
     jmp loc_04AAE6
-sub_04AD07:
+boss_02_state_10:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
@@ -2790,11 +2790,11 @@ tbl_boss_03_states:
     .addr slash_roll_start
     .addr slash_roll_attack
     .addr slash_roll
-    .addr sub_04B126
-    .addr sub_04B142
-    .addr sub_04B153
+    .addr boss_03_state_11
+    .addr boss_03_state_12
+    .addr boss_03_state_13
     .addr boss_state_thrown_back
-    .addr sub_04B15E
+    .addr boss_03_state_15
 ; state 0: palette $33, spawns the truck (enemy type $D3) beside it, sound $BC; state 1 (emulator: the truck drives in first)
 slash_start:
 ; (not executed in the CDL traces)
@@ -3412,7 +3412,7 @@ loc_04B11A:
     lda #$15
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_04B126:
+boss_03_state_11:
 ; (not executed in the CDL traces)
     jsr sub_04B177
 ; (not executed in the CDL traces)
@@ -3435,7 +3435,7 @@ sub_04B126:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B142:
+boss_03_state_12:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3451,7 +3451,7 @@ loc_04B14C:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp loc_04A900
-sub_04B153:
+boss_03_state_13:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3463,7 +3463,7 @@ sub_04B153:
 loc_04B15D:
 ; (not executed in the CDL traces)
     rts
-sub_04B15E:
+boss_03_state_15:
 ; (not executed in the CDL traces)
     jsr sub_04A65E
 ; (not executed in the CDL traces)

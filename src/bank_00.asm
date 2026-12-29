@@ -2146,14 +2146,14 @@ tbl_aux_21_states:
 ; aux type 20: shots of type $7D (surfing stage) (census of the plays, book: Enemies)
 tbl_aux_20_states:
     .addr aux_20_state_1
-    .addr sub_01C01A
-    .addr sub_01C03F
+    .addr aux_20_state_2
+    .addr aux_20_state_3
 ; CDL: read by dispatch_aux
 ; aux type 23: made by type $F6 (census of the plays, book: Enemies)
 tbl_aux_23_states:
-    .addr sub_01C047
-    .addr sub_01C068
-    .addr sub_01C08F
+    .addr aux_23_state_1
+    .addr aux_23_state_2
+    .addr aux_23_state_3
 aux_01_state_1:
     inc aux_state,x
     lda #$01
