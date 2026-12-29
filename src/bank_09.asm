@@ -160,7 +160,7 @@ data_09C0AF:
 ; CDL: not read in the traces
 data_09C0B4:
     .byte $10,$10,$10,$10,$FF
-sub_09C0B9:
+area_exit_01_step_4:
 ; (not executed in the CDL traces)
     lda enemy_x_frac
 ; (not executed in the CDL traces)
@@ -202,21 +202,21 @@ area_exit_02:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_02_steps:
-    .addr sub_09C100
-    .addr sub_09C124
-    .addr sub_09CC91
-    .addr sub_09C16E
-    .addr sub_09C155
-    .addr sub_09C124
-    .addr sub_09C166
-    .addr sub_09C2EB
-    .addr sub_09C2FC
-    .addr sub_09C315
-    .addr sub_09C33B
-    .addr sub_09C354
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09C100:
+    .addr area_exit_02_step_0
+    .addr area_exit_02_step_1
+    .addr area_exit_02_step_2
+    .addr area_exit_02_step_3
+    .addr area_exit_02_step_4
+    .addr area_exit_02_step_1
+    .addr area_exit_02_step_6
+    .addr area_exit_02_step_7
+    .addr area_exit_02_step_8
+    .addr area_exit_02_step_9
+    .addr area_exit_02_step_10
+    .addr area_exit_02_step_11
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_02_step_0:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -248,7 +248,7 @@ loc_09C111:
     sta player_action+1
 ; (not executed in the CDL traces)
     rts
-sub_09C124:
+area_exit_02_step_1:
 ; (not executed in the CDL traces)
     dec scene_vars+$04
 ; (not executed in the CDL traces)
@@ -293,7 +293,7 @@ loc_09C151:
 loc_09C154:
 ; (not executed in the CDL traces)
     rts
-sub_09C155:
+area_exit_02_step_4:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -308,7 +308,7 @@ sub_09C155:
     lda #$0F
 ; (not executed in the CDL traces)
     bne loc_09C111
-sub_09C166:
+area_exit_02_step_6:
 ; (not executed in the CDL traces)
     lda ram_07B3
 ; (not executed in the CDL traces)
@@ -318,7 +318,7 @@ sub_09C166:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C16E:
+area_exit_02_step_3:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -677,7 +677,7 @@ loc_09C2B5:
 @return_4:
 ; (not executed in the CDL traces)
     rts
-sub_09C2EB:
+area_exit_02_step_7:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -693,7 +693,7 @@ sub_09C2EB:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C2FC:
+area_exit_02_step_8:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -714,7 +714,7 @@ sub_09C2FC:
     sta player_anim_timer
 ; (not executed in the CDL traces)
     jmp loc_09D0C0
-sub_09C315:
+area_exit_02_step_9:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -750,7 +750,7 @@ sub_09C315:
 loc_09C338:
 ; (not executed in the CDL traces)
     jmp sub_08BB35
-sub_09C33B:
+area_exit_02_step_10:
 ; (not executed in the CDL traces)
     ldx #$04
 ; (not executed in the CDL traces)
@@ -773,7 +773,7 @@ sub_09C33B:
     sta fade_delay
 ; (not executed in the CDL traces)
     rts
-sub_09C354:
+area_exit_02_step_11:
 ; (not executed in the CDL traces)
     ldx #$00
 @loop:
@@ -978,19 +978,19 @@ area_exit_03:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_03_steps:
-    .addr sub_09C450
-    .addr sub_09C48C
-    .addr sub_09C4CE
-    .addr sub_09C500
-    .addr sub_09C6F6
-    .addr sub_09C6FC
-    .addr sub_09C709
-    .addr sub_09C734
-    .addr sub_09C74A
-    .addr sub_09C776
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09C450:
+    .addr area_exit_03_step_0
+    .addr area_exit_03_step_1
+    .addr area_exit_03_step_2
+    .addr area_exit_03_step_3
+    .addr area_exit_03_step_4
+    .addr area_exit_03_step_5
+    .addr area_exit_03_step_6
+    .addr area_exit_03_step_7
+    .addr area_exit_03_step_8
+    .addr area_exit_03_step_9
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_03_step_0:
 ; (not executed in the CDL traces)
     lda scene_players
 ; (not executed in the CDL traces)
@@ -1046,7 +1046,7 @@ sub_09C46F:
 loc_09C48B:
 ; (not executed in the CDL traces)
     rts
-sub_09C48C:
+area_exit_03_step_1:
 ; (not executed in the CDL traces)
     lda camera_x
 ; (not executed in the CDL traces)
@@ -1104,8 +1104,8 @@ loc_09C4BE:
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
-    jmp sub_09C500
-sub_09C4CE:
+    jmp area_exit_03_step_3
+area_exit_03_step_2:
 ; (not executed in the CDL traces)
     lda ram_0394
 ; (not executed in the CDL traces)
@@ -1147,10 +1147,10 @@ loc_09C4F4:
 ; (not executed in the CDL traces)
     cmp #$38
 ; (not executed in the CDL traces)
-    bcs sub_09C500
+    bcs area_exit_03_step_3
 ; (not executed in the CDL traces)
     inc play_substate
-sub_09C500:
+area_exit_03_step_3:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -1629,14 +1629,14 @@ loc_09C6BA:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C6F6:
+area_exit_03_step_4:
 ; (not executed in the CDL traces)
     jsr sub_08B4D9
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09C6FC:
+area_exit_03_step_5:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1649,7 +1649,7 @@ sub_09C6FC:
     sta fade_delay
 ; (not executed in the CDL traces)
     rts
-sub_09C709:
+area_exit_03_step_6:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -1686,7 +1686,7 @@ sub_09C709:
     sta enemy_var_1
 ; (not executed in the CDL traces)
     jmp loc_09D0C0
-sub_09C734:
+area_exit_03_step_7:
 ; (not executed in the CDL traces)
     lda obj_x+2
 ; (not executed in the CDL traces)
@@ -1708,7 +1708,7 @@ sub_09C734:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C74A:
+area_exit_03_step_8:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1752,7 +1752,7 @@ loc_09C76E:
 loc_09C775:
 ; (not executed in the CDL traces)
     rts
-sub_09C776:
+area_exit_03_step_9:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1837,14 +1837,14 @@ area_exit_04:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_04_steps:
-    .addr sub_09C7E2
-    .addr sub_09C817
-    .addr sub_09C831
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09C7E2:
+    .addr area_exit_04_step_0
+    .addr area_exit_04_step_1
+    .addr area_exit_04_step_2
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_04_step_0:
 ; (not executed in the CDL traces)
-    jsr sub_09CC89
+    jsr area_exit_01_step_0
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -1888,7 +1888,7 @@ loc_09C802:
 ; CDL: not read in the traces
 data_09C80F:
     .byte $00,$80,$00,$00,$FF,$80,$FF,$40
-sub_09C817:
+area_exit_04_step_1:
 ; (not executed in the CDL traces)
     lda camera_x
 ; (not executed in the CDL traces)
@@ -1914,7 +1914,7 @@ sub_09C817:
     jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
-sub_09C831:
+area_exit_04_step_2:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -2220,11 +2220,11 @@ area_exit_05:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_05_steps:
-    .addr sub_09CC89
-    .addr sub_09C97D
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09C97D:
+    .addr area_exit_01_step_0
+    .addr area_exit_05_step_1
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_05_step_1:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -2532,13 +2532,13 @@ area_exit_06:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_06_steps:
-    .addr sub_09CAD0
-    .addr sub_09CAED
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09CAD0:
+    .addr area_exit_06_step_0
+    .addr area_exit_06_step_1
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_06_step_0:
 ; (not executed in the CDL traces)
-    jsr sub_09CC91
+    jsr area_exit_02_step_2
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -2566,7 +2566,7 @@ loc_09CAE9:
     sta obj_attr,x
 ; (not executed in the CDL traces)
     rts
-sub_09CAED:
+area_exit_06_step_1:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -2947,18 +2947,18 @@ area_exit_07:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_07_steps:
-    .addr sub_09CC89
-    .addr sub_09CCCA
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09CC89:
+    .addr area_exit_01_step_0
+    .addr area_exit_07_step_1
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_01_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta obj_attr
 ; (not executed in the CDL traces)
     sta obj_attr+1
-sub_09CC91:
+area_exit_02_step_2:
 ; (not executed in the CDL traces)
     ldy #$80
 ; (not executed in the CDL traces)
@@ -3013,7 +3013,7 @@ loc_09CCAB:
     lda #$84
 ; (not executed in the CDL traces)
     jmp far_set_player_anim
-sub_09CCCA:
+area_exit_07_step_1:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -3184,13 +3184,13 @@ area_exit_08:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_08_steps:
-    .addr sub_09CD8F
-    .addr sub_09CDA4
-    .addr sub_09CC91
-    .addr sub_09CDBB
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09CD8F:
+    .addr area_exit_08_step_0
+    .addr area_exit_08_step_1
+    .addr area_exit_02_step_2
+    .addr area_exit_08_step_3
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_08_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3210,7 +3210,7 @@ loc_09CDA1:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09CDA4:
+area_exit_08_step_1:
 ; (not executed in the CDL traces)
     jsr sub_1E8529
 ; (not executed in the CDL traces)
@@ -3224,7 +3224,7 @@ sub_09CDA4:
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    bne sub_09CDA4
+    bne area_exit_08_step_1
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3232,7 +3232,7 @@ sub_09CDA4:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09CDBB:
+area_exit_08_step_3:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -3430,28 +3430,28 @@ area_exit_09:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_09_steps:
-    .addr sub_09CC89
-    .addr sub_09CEAE
-    .addr sub_09CEF3
-    .addr sub_09D05C
-    .addr sub_09C2EB
-    .addr sub_09D096
-    .addr sub_09D0D2
-    .addr sub_09D16C
-    .addr sub_09D243
-    .addr sub_09D262
-    .addr sub_09D2EE
-    .addr sub_09D16C
-    .addr sub_09D243
-    .addr sub_09D262
-    .addr sub_09D333
-    .addr sub_09D345
-    .addr sub_09D370
-    .addr sub_09D3C7
-    .addr sub_09D431
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09CEAE:
+    .addr area_exit_01_step_0
+    .addr area_exit_09_step_1
+    .addr area_exit_09_step_2
+    .addr area_exit_09_step_3
+    .addr area_exit_02_step_7
+    .addr area_exit_09_step_5
+    .addr area_exit_09_step_6
+    .addr area_exit_09_step_7
+    .addr area_exit_09_step_8
+    .addr area_exit_09_step_9
+    .addr area_exit_09_step_10
+    .addr area_exit_09_step_7
+    .addr area_exit_09_step_8
+    .addr area_exit_09_step_9
+    .addr area_exit_09_step_14
+    .addr area_exit_09_step_15
+    .addr area_exit_09_step_16
+    .addr area_exit_09_step_17
+    .addr area_exit_09_step_18
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_09_step_1:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -3521,7 +3521,7 @@ loc_09CEE9:
 ; CDL: not read in the traces
 data_09CEF0:
     .byte $6C,$94,$6C
-sub_09CEF3:
+area_exit_09_step_2:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -3856,7 +3856,7 @@ data_09D050:
 ; CDL: not read in the traces
 data_09D052:
     .byte $FF,$33,$FF,$33,$FF,$33,$00,$00,$FF,$55
-sub_09D05C:
+area_exit_09_step_3:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3906,7 +3906,7 @@ data_09D08E:
 ; CDL: not read in the traces
 data_09D092:
     .byte $2F,$30,$2D,$2E
-sub_09D096:
+area_exit_09_step_5:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3957,7 +3957,7 @@ loc_09D0C5:
     sta fade_delay
 ; (not executed in the CDL traces)
     rts
-sub_09D0D2:
+area_exit_09_step_6:
 ; (not executed in the CDL traces)
     jsr sub_09D14E
 ; (not executed in the CDL traces)
@@ -4090,7 +4090,7 @@ sub_09D14E:
     bpl @loop
 ; (not executed in the CDL traces)
     rts
-sub_09D16C:
+area_exit_09_step_7:
 ; (not executed in the CDL traces)
     lda scene_vars+$2B
 ; (not executed in the CDL traces)
@@ -4275,7 +4275,7 @@ data_09D233:
 ; CDL: not read in the traces
 data_09D23B:
     .byte $08,$08,$08,$08,$08,$03,$08,$08
-sub_09D243:
+area_exit_09_step_8:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -4301,7 +4301,7 @@ sub_09D243:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D262:
+area_exit_09_step_9:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -4425,7 +4425,7 @@ sub_09D262:
     lda #$A1
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_09D2EE:
+area_exit_09_step_10:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -4482,7 +4482,7 @@ sub_09D2EE:
 ; CDL: not read in the traces
 data_09D32F:
     .byte $DA,$22,$DF,$22
-sub_09D333:
+area_exit_09_step_14:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -4500,7 +4500,7 @@ sub_09D333:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D345:
+area_exit_09_step_15:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
@@ -4543,7 +4543,7 @@ loc_09D34E:
 ; CDL: not read in the traces
 data_09D36B:
     .byte $58,$28,$20,$18,$10
-sub_09D370:
+area_exit_09_step_16:
 ; (not executed in the CDL traces)
     ldx #$04
 @loop:
@@ -4627,7 +4627,7 @@ sub_09D383:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09D3C7:
+area_exit_09_step_17:
 ; (not executed in the CDL traces)
     lda scene_vars+$31
 ; (not executed in the CDL traces)
@@ -4705,7 +4705,7 @@ data_09D420:
 ; CDL: not read in the traces
 data_09D429:
     .byte $00,$08,$08,$08,$08,$08,$0A,$0A
-sub_09D431:
+area_exit_09_step_18:
 ; (not executed in the CDL traces)
     lda obj_x+7
 ; (not executed in the CDL traces)
@@ -4871,11 +4871,11 @@ area_exit_0A:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_0A_steps:
-    .addr sub_09CC89
-    .addr sub_09D617
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09D617:
+    .addr area_exit_01_step_0
+    .addr area_exit_0A_step_1
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_0A_step_1:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -5066,22 +5066,22 @@ area_exit_0B:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_0B_steps:
-    .addr sub_09D705
-    .addr sub_09D719
-    .addr sub_09D734
-    .addr sub_09D7C9
-    .addr sub_09D8A3
-    .addr sub_09D8E3
-    .addr sub_09D927
-    .addr sub_09DB01
-    .addr sub_09DB20
-    .addr sub_09DB69
-    .addr sub_09DCD3
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09D705:
+    .addr area_exit_0B_step_0
+    .addr area_exit_0B_step_1
+    .addr area_exit_0B_step_2
+    .addr area_exit_0B_step_3
+    .addr area_exit_0B_step_4
+    .addr area_exit_0B_step_5
+    .addr area_exit_0B_step_6
+    .addr area_exit_0B_step_7
+    .addr area_exit_0B_step_8
+    .addr area_exit_0B_step_9
+    .addr area_exit_0B_step_10
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_0B_step_0:
 ; (not executed in the CDL traces)
-    jsr sub_09CC89
+    jsr area_exit_01_step_0
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -5100,7 +5100,7 @@ sub_09D705:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     rts
-sub_09D719:
+area_exit_0B_step_1:
 ; (not executed in the CDL traces)
     lda camera_x
 ; (not executed in the CDL traces)
@@ -5123,7 +5123,7 @@ sub_09D719:
     sta player_x_vel
 ; (not executed in the CDL traces)
     sta player_x_vel+1
-sub_09D734:
+area_exit_0B_step_2:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -5271,7 +5271,7 @@ loc_09D7A2:
     sta player_x_vel,x
 ; (not executed in the CDL traces)
     jmp loc_09CC63
-sub_09D7C9:
+area_exit_0B_step_3:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
@@ -5468,7 +5468,7 @@ sub_09D818:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D8A3:
+area_exit_0B_step_4:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -5519,7 +5519,7 @@ sub_09D8A3:
     sta palette_numbers+7
 ; (not executed in the CDL traces)
     jmp far_load_palettes
-sub_09D8E3:
+area_exit_0B_step_5:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
 ; (not executed in the CDL traces)
@@ -5580,7 +5580,7 @@ sub_09D8E3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D927:
+area_exit_0B_step_6:
 ; (not executed in the CDL traces)
     lda enemy_state
 ; (not executed in the CDL traces)
@@ -5954,7 +5954,7 @@ loc_09DAFE:
 ; CDL: not read in the traces
 data_09DAFF:
     .byte $2E,$6F
-sub_09DB01:
+area_exit_0B_step_7:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -5980,7 +5980,7 @@ sub_09DB01:
 loc_09DB1D:
 ; (not executed in the CDL traces)
     jmp sub_09DAED
-sub_09DB20:
+area_exit_0B_step_8:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -6039,7 +6039,7 @@ sub_09DB20:
     sty scene_vars+$09
 ; (not executed in the CDL traces)
     jmp loc_09D0C5
-sub_09DB69:
+area_exit_0B_step_9:
 ; (not executed in the CDL traces)
     jsr sub_09DB6F
 ; (not executed in the CDL traces)
@@ -6335,7 +6335,7 @@ data_09DCCB:
 ; CDL: not read in the traces
 data_09DCCF:
     .byte $20,$A0,$60,$E8
-sub_09DCD3:
+area_exit_0B_step_10:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -6381,13 +6381,13 @@ area_exit_0C_0D:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_0C_0D_steps:
-    .addr sub_09DD0F
-    .addr sub_09DD32
-    .addr sub_09CC91
-    .addr sub_09DD4B
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_09DD0F:
+    .addr area_exit_0C_0D_step_0
+    .addr area_exit_0C_0D_step_1
+    .addr area_exit_02_step_2
+    .addr area_exit_0C_0D_step_3
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_0C_0D_step_0:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -6421,7 +6421,7 @@ sub_09DD0F:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09DD32:
+area_exit_0C_0D_step_1:
 ; (not executed in the CDL traces)
     dec scene_vars+$03
 ; (not executed in the CDL traces)
@@ -6446,7 +6446,7 @@ sub_09DD32:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09DD4B:
+area_exit_0C_0D_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)

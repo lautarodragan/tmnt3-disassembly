@@ -24,46 +24,46 @@ update_intro_story:
     lda #$BC
     jsr play_sound
 @skip:
-    jmp sub_08A24A
+    jmp intro_story_step_32
 @step:
     lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_intro_story_steps:
-    .addr sub_08A06E
+    .addr intro_story_step_0
     .addr update_story_text
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A25C
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_4
     .addr update_story_text
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A25C
-    .addr sub_08A094
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A25C
-    .addr sub_08A0FB
-    .addr sub_08A11E
-    .addr sub_08A232
-    .addr sub_08A254
-    .addr sub_08A132
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A15E
-    .addr sub_08A17D
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A245
-    .addr sub_08A25C
-    .addr sub_08A132
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A267
-    .addr sub_08A089
-    .addr sub_08A232
-    .addr sub_08A24A
-sub_08A06E:
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_4
+    .addr intro_story_step_9
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_4
+    .addr intro_story_step_13
+    .addr intro_story_step_14
+    .addr intro_story_step_3
+    .addr intro_story_step_16
+    .addr intro_story_step_17
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_20
+    .addr intro_story_step_21
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_24
+    .addr intro_story_step_4
+    .addr intro_story_step_17
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_29
+    .addr intro_story_step_2
+    .addr intro_story_step_3
+    .addr intro_story_step_32
+intro_story_step_0:
     jsr stop_irq_splits
     jsr stop_all_sounds
     lda #$A6
@@ -74,14 +74,14 @@ sub_08A06E:
     jsr sub_08A26A
     lda #$0A
     jmp set_irq_split_mode
-sub_08A089:
+intro_story_step_2:
     dec scene_vars+$20
     bne @return
     inc play_substate
 @return:
     rts
     .byte $4C,$D0,$A2
-sub_08A094:
+intro_story_step_9:
     jsr update_story_text
     lda scene_vars+$2A
     beq @return
@@ -118,25 +118,25 @@ sub_08A094:
     sta enemy_var_1+1
 @return:
     rts
-; CDL: read by sub_08A094
+; CDL: read by intro_story_step_9
 data_08A0E3:
     .byte $BA,$BB,$BA,$BB
-; CDL: read by sub_08A094
+; CDL: read by intro_story_step_9
 data_08A0E7:
     .byte $50,$04,$08,$04
-; CDL: read by sub_08A094
+; CDL: read by intro_story_step_9
 data_08A0EB:
     .byte $B8,$B9,$B8,$B9
-; CDL: read by sub_08A094
+; CDL: read by intro_story_step_9
 data_08A0EF:
     .byte $09,$09,$09,$09
-; CDL: read by sub_08A132
+; CDL: read by intro_story_step_17
 data_08A0F3:
     .byte $C7,$C8,$C7,$C8
-; CDL: read by sub_08A132
+; CDL: read by intro_story_step_17
 data_08A0F7:
     .byte $09,$09,$09,$09
-sub_08A0FB:
+intro_story_step_13:
     jsr update_story_text
     jsr stop_all_sounds
     lda play_substate
@@ -155,7 +155,7 @@ sub_08A10C:
 @set_attr:
     sta obj_attr+2
     rts
-sub_08A11E:
+intro_story_step_14:
     jsr sub_08A10C
     dec scene_vars+$20
     bne @return
@@ -166,7 +166,7 @@ sub_08A11E:
     inc play_substate
 @return:
     rts
-sub_08A132:
+intro_story_step_17:
     jsr update_story_text
     lda scene_vars+$2A
     beq @return
@@ -187,7 +187,7 @@ sub_08A132:
     sta enemy_var_1
 @return:
     rts
-sub_08A15E:
+intro_story_step_20:
     jsr stop_irq_splits
     jsr sub_08A26A
     lda #$87
@@ -200,7 +200,7 @@ sub_08A15E:
     sta ram_0391
     lda #$14
     jmp set_irq_split_mode
-sub_08A17D:
+intro_story_step_21:
     ldx #$0D
 @loop:
     ldy #$00
@@ -284,17 +284,17 @@ sub_08A17D:
 @next_1:
     inc play_substate
     rts
-; CDL: read by sub_08A17D
+; CDL: read by intro_story_step_21
 data_08A21B:
     .byte $00,$01,$00,$FF
-; CDL: read by sub_08A17D
+; CDL: read by intro_story_step_21
 data_08A21F:
     .byte $AE,$78
-; CDL: read by sub_08A17D
+; CDL: read by intro_story_step_21
 data_08A221:
     .byte $7F,$00,$AF,$84,$7B,$00,$AE,$58,$77,$00,$AF,$98,$6F,$00,$4C,$D0
     .byte $A2
-sub_08A232:
+intro_story_step_3:
     inc scene_vars+$22
     inc play_substate
     lda #$01
@@ -303,25 +303,25 @@ sub_08A232:
     sta fade_delay
     dec scene_vars+$21
     rts
-sub_08A245:
+intro_story_step_24:
     inc play_substate
     jmp draw_vram_screen_0
-sub_08A24A:
+intro_story_step_32:
     lda #$00
     sta play_substate
     sta ram_07BB
     inc play_state
     rts
-sub_08A254:
+intro_story_step_16:
     jsr stop_all_sounds
     lda #$A7
     jsr play_sound
-sub_08A25C:
+intro_story_step_4:
     jsr stop_irq_splits
     jsr sub_08A26A
     lda #$0A
     jmp set_irq_split_mode
-sub_08A267:
+intro_story_step_29:
     jsr stop_irq_splits
 sub_08A26A:
     jsr sub_08B4D9
@@ -372,14 +372,14 @@ update_story_text:
 tbl_story_text_steps:
     .addr start_story_page
     .addr type_story_text
-    .addr sub_08A3B3
+    .addr story_text_step_2
     .addr start_story_page
-    .addr sub_08A3BC
+    .addr story_text_step_4
     .addr start_story_page
     .addr type_story_text
-    .addr sub_08A3B3
+    .addr story_text_step_2
     .addr start_story_page
-    .addr sub_08A3BC
+    .addr story_text_step_4
 ; picks the page (scene_vars+$22 with the version) and its VRAM address; next step
 start_story_page:
     lda data_1FFFEF
@@ -473,13 +473,13 @@ type_story_text:
 loc_08A3AF:
     dec scene_vars+$24
     rts
-sub_08A3B3:
+story_text_step_2:
     dec scene_vars+$20
     bne @return
     inc scene_vars+$29
 @return:
     rts
-sub_08A3BC:
+story_text_step_4:
     ldx ppu_queue_end
     lda #$01
     sta ppu_queue,x
@@ -549,7 +549,7 @@ sub_08A3BC:
     sta scene_vars+$28
     inc play_substate
     rts
-; CDL: read by sub_08A3BC
+; CDL: read by story_text_step_4
 data_08A44E:
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10
 ; CDL: read by sub_08A26A
@@ -751,7 +751,7 @@ area_cutscene_08:
     bne @end
 @skip:
 ; (not executed in the CDL traces)
-    jmp sub_08A8F6
+    jmp area_cutscene_08_step_4
 @end:
 ; (not executed in the CDL traces)
     jmp loc_08A8E7
@@ -762,12 +762,12 @@ area_cutscene_08:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_cutscene_08_steps:
-    .addr sub_08A763
-    .addr sub_08A79D
-    .addr sub_08A877
-    .addr sub_08A8E2
-    .addr sub_08A8F6
-sub_08A763:
+    .addr area_cutscene_08_step_0
+    .addr area_cutscene_08_step_1
+    .addr area_cutscene_08_step_2
+    .addr area_cutscene_08_step_3
+    .addr area_cutscene_08_step_4
+area_cutscene_08_step_0:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -818,7 +818,7 @@ sub_08A763:
 ; CDL: not read in the traces
 data_08A799:
     .byte $20,$60,$A0,$E0
-sub_08A79D:
+area_cutscene_08_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 @loop:
@@ -1006,7 +1006,7 @@ data_08A86C:
 ; CDL: not read in the traces
 data_08A873:
     .byte $00,$01,$02,$03
-sub_08A877:
+area_cutscene_08_step_2:
 ; (not executed in the CDL traces)
     dec scene_vars+$20
 ; (not executed in the CDL traces)
@@ -1066,7 +1066,7 @@ data_08A8B8:
     .byte $01,$0F,$21,$07,$26,$27,$FF,$01,$2F,$21,$0B,$2A,$FF,$00,$01,$0F
     .byte $21,$8C,$8D,$8E,$FF,$01,$2F,$21,$0B,$2A,$FF,$00,$01,$0F,$21,$8F
     .byte $90,$91,$FF,$01,$2F,$21,$92,$93,$FF,$00
-sub_08A8E2:
+area_cutscene_08_step_3:
 ; (not executed in the CDL traces)
     dec scene_vars+$20
 ; (not executed in the CDL traces)
@@ -1087,7 +1087,7 @@ loc_08A8E7:
 loc_08A8F5:
 ; (not executed in the CDL traces)
     rts
-sub_08A8F6:
+area_cutscene_08_step_4:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1154,11 +1154,11 @@ area_cutscene_0B:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_cutscene_0B_steps:
-    .addr sub_08A94E
-    .addr sub_08A9A4
-    .addr sub_08AA3B
-    .addr sub_08AA78
-sub_08A94E:
+    .addr area_cutscene_0B_step_0
+    .addr area_cutscene_0B_step_1
+    .addr area_cutscene_0B_step_2
+    .addr area_cutscene_0B_step_3
+area_cutscene_0B_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1244,7 +1244,7 @@ data_08A9A0:
 ; CDL: not read in the traces
 data_08A9A2:
     .byte $80,$C0
-sub_08A9A4:
+area_cutscene_0B_step_1:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -1382,7 +1382,7 @@ sub_08A9D6:
 loc_08AA3A:
 ; (not executed in the CDL traces)
     rts
-sub_08AA3B:
+area_cutscene_0B_step_2:
 ; (not executed in the CDL traces)
     lda camera_x
 ; (not executed in the CDL traces)
@@ -1438,7 +1438,7 @@ sub_08AA6B:
     lda #$80
 ; (not executed in the CDL traces)
     jmp far_set_player_anim
-sub_08AA78:
+area_cutscene_0B_step_3:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -1452,13 +1452,13 @@ area_cutscene_04:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_area_cutscene_04_steps:
-    .addr sub_08AA92
-    .addr sub_08AABD
-    .addr sub_08AB09
-    .addr sub_08AB6E
-    .addr sub_08ABAF
-    .addr sub_08AC03
-sub_08AA92:
+    .addr area_cutscene_04_step_0
+    .addr area_cutscene_04_step_1
+    .addr area_cutscene_04_step_2
+    .addr area_cutscene_04_step_3
+    .addr area_cutscene_04_step_4
+    .addr area_cutscene_04_step_5
+area_cutscene_04_step_0:
     ldx #$00
     stx ram_0390
     stx ram_0391
@@ -1477,7 +1477,7 @@ loc_08AAB7:
     sta ram_0397
     inc play_substate
     rts
-sub_08AABD:
+area_cutscene_04_step_1:
     dec ram_0397
     lda ram_0397
     bmi loc_08AAFA
@@ -1519,7 +1519,7 @@ loc_08AAFA:
 ; CDL: read by sub_08AAD4
 data_08AB01:
     .byte $02,$FE,$FE,$02,$01,$FF,$FF,$01
-sub_08AB09:
+area_cutscene_04_step_2:
     dec ram_0397
     lda ram_0397
     and #$03
@@ -1575,7 +1575,7 @@ sub_08AB3F:
 ; CDL: read by sub_08AB3F
 data_08AB66:
     .byte $02,$00,$28,$1C,$FF,$00,$00,$00
-sub_08AB6E:
+area_cutscene_04_step_3:
     lda ram_0397
     and #$03
     tay
@@ -1603,10 +1603,10 @@ sub_08AB6E:
     sta ram_0395
     lda #$00
     jmp loc_08AAB7
-; CDL: read by sub_08AB6E
+; CDL: read by area_cutscene_04_step_3
 data_08ABA7:
     .byte $FF,$FF,$01,$02,$01,$01,$FF,$FF
-sub_08ABAF:
+area_cutscene_04_step_4:
     lda #$BA
     ldy data_1FFFEF
     beq @set_line
@@ -1648,7 +1648,7 @@ sub_08ABAF:
     jsr set_irq_split_mode
     lda #$28
     jmp loc_08AAB7
-sub_08AC03:
+area_cutscene_04_step_5:
     dec ram_0397
     lda ram_0397
     bmi @reset_scroll
@@ -1811,19 +1811,19 @@ init_area_state:
     jsr sub_08B223
     jsr sub_08B250
     jmp sub_08B275
-; CDL: read by sub_08AC03
+; CDL: read by area_cutscene_04_step_5
 data_08AD18:
     .byte $00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_08AC03
+; CDL: read by area_cutscene_04_step_5
 data_08AD28:
     .byte $00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_08AC03
+; CDL: read by area_cutscene_04_step_5
 data_08AD38:
     .byte $00,$00,$00,$20,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_08AC03
+; CDL: read by area_cutscene_04_step_5
 data_08AD48:
     .byte $40,$40,$40,$5A,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
-; CDL: read by sub_08AC03
+; CDL: read by area_cutscene_04_step_5
 data_08AD58:
     .byte $BE,$BE,$A0,$BE,$BE,$BE,$BE,$90,$BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE
 ; part of play_state 8: the camera and stage_pos at the area's start
@@ -2039,13 +2039,13 @@ update_area_clear:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_clear_steps:
-    .addr sub_08AF5F
-    .addr sub_08AFA0
-    .addr sub_08AFB8
-    .addr sub_08B111
-    .addr sub_08B134
-    .addr sub_08B18E
-sub_08AF5F:
+    .addr area_clear_step_0
+    .addr area_clear_step_1
+    .addr area_clear_step_2
+    .addr area_clear_step_3
+    .addr area_clear_step_4
+    .addr area_clear_step_5
+area_clear_step_0:
 ; (not executed in the CDL traces)
     ldy area
 ; (not executed in the CDL traces)
@@ -2093,7 +2093,7 @@ sub_08AF5F:
 ; CDL: not read in the traces
 data_08AF91:
     .byte $01,$5A,$01,$01,$5A,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
-sub_08AFA0:
+area_clear_step_1:
 ; (not executed in the CDL traces)
     jsr sub_1FFAF4
 ; (not executed in the CDL traces)
@@ -2117,7 +2117,7 @@ sub_08AFA0:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08AFB8:
+area_clear_step_2:
 ; (not executed in the CDL traces)
     jsr sub_1FFAF4
 ; (not executed in the CDL traces)
@@ -2452,7 +2452,7 @@ loc_08B0F8:
     inx
 ; (not executed in the CDL traces)
     jmp far_animate_player
-sub_08B111:
+area_clear_step_3:
 ; (not executed in the CDL traces)
     lda player_state
 ; (not executed in the CDL traces)
@@ -2487,7 +2487,7 @@ sub_08B111:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08B134:
+area_clear_step_4:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -2566,7 +2566,7 @@ data_08B17D:
 ; CDL: not read in the traces
 data_08B18C:
     .byte $AB,$AC
-sub_08B18E:
+area_clear_step_5:
 ; (not executed in the CDL traces)
     dec pause_step
 ; (not executed in the CDL traces)
@@ -3009,27 +3009,27 @@ area_exit_0E:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_0E_steps:
-    .addr sub_08B575
-    .addr sub_08B5CF
-    .addr sub_08B67A
-    .addr sub_08B6B6
-    .addr sub_08B6E2
-    .addr sub_08B72E
-    .addr sub_08B81A
-    .addr sub_08B837
-    .addr sub_08B83F
-    .addr sub_08B87F
-    .addr sub_08B882
-    .addr sub_08B8F5
-    .addr sub_08B8FD
-    .addr sub_08BA23
-    .addr sub_08BA3A
-    .addr sub_08B92E
-    .addr sub_08B963
-    .addr sub_08B9F5
-    .addr sub_08BB30
-    .addr sub_08BB48
-sub_08B575:
+    .addr area_exit_0E_step_0
+    .addr area_exit_0E_step_1
+    .addr area_exit_0E_step_2
+    .addr area_exit_0E_step_3
+    .addr area_exit_0E_step_4
+    .addr area_exit_0E_step_5
+    .addr area_exit_0E_step_6
+    .addr area_exit_0E_step_7
+    .addr area_exit_0E_step_8
+    .addr area_exit_0E_step_9
+    .addr area_exit_0E_step_10
+    .addr area_exit_0E_step_11
+    .addr area_exit_0E_step_12
+    .addr area_exit_0E_step_13
+    .addr area_exit_0E_step_14
+    .addr area_exit_0E_step_15
+    .addr area_exit_0E_step_16
+    .addr area_exit_0E_step_17
+    .addr area_exit_0E_step_18
+    .addr area_exit_0E_step_19
+area_exit_0E_step_0:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -3107,7 +3107,7 @@ sub_08B5AC:
 ; CDL: not read in the traces
 data_08B5C3:
     .byte $06,$16,$26,$16,$26,$36,$26,$36,$20,$36,$20,$20
-sub_08B5CF:
+area_exit_0E_step_1:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
@@ -3272,7 +3272,7 @@ sub_08B660:
 ; CDL: not read in the traces
 data_08B672:
     .byte $01,$FF,$FF,$01,$02,$FE,$FE,$02
-sub_08B67A:
+area_exit_0E_step_2:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3327,7 +3327,7 @@ sub_08B67A:
     sta fade_mode
 ; (not executed in the CDL traces)
     jmp sub_08B4D9
-sub_08B6B6:
+area_exit_0E_step_3:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3365,7 +3365,7 @@ sub_08B6B6:
 loc_08B6E1:
 ; (not executed in the CDL traces)
     rts
-sub_08B6E2:
+area_exit_0E_step_4:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -3438,7 +3438,7 @@ loc_08B70A:
     inc play_substate
 ; (not executed in the CDL traces)
     jmp far_load_sprite_palettes
-sub_08B72E:
+area_exit_0E_step_5:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3640,7 +3640,7 @@ sub_08B72E:
 data_08B801:
     .byte $04,$6A,$21,$0C,$01,$04,$8A,$21,$0C,$01,$04,$AA,$21,$0C,$01,$04
     .byte $CA,$21,$0C,$01,$04,$EA,$21,$0C,$01
-sub_08B81A:
+area_exit_0E_step_6:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
@@ -3670,14 +3670,14 @@ sub_08B81A:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08B837:
+area_exit_0E_step_7:
 ; (not executed in the CDL traces)
     lda #$30
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
     jmp sub_08BB35
-sub_08B83F:
+area_exit_0E_step_8:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3734,12 +3734,12 @@ sub_08B83F:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08B87F:
+area_exit_0E_step_9:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08B882:
+area_exit_0E_step_10:
 ; (not executed in the CDL traces)
     ldx #$0D
 @loop:
@@ -3845,14 +3845,14 @@ data_08B8ED:
 ; CDL: not read in the traces
 data_08B8F1:
     .byte $21,$01,$01,$11
-sub_08B8F5:
+area_exit_0E_step_11:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_08B8E4
 ; (not executed in the CDL traces)
     jmp sub_08BB35
-sub_08B8FD:
+area_exit_0E_step_12:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -3894,7 +3894,7 @@ sub_08B8FD:
     lda #$10
 ; (not executed in the CDL traces)
     jmp set_irq_split_mode
-sub_08B92E:
+area_exit_0E_step_15:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -3937,7 +3937,7 @@ data_08B95B:
 ; CDL: not read in the traces
 data_08B95F:
     .byte $16,$26,$36,$00
-sub_08B963:
+area_exit_0E_step_16:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -4010,7 +4010,7 @@ data_08B9AC:
     .byte $41,$41,$41,$FF,$01,$8B,$21,$41,$41,$48,$49,$4A,$C4,$C5,$41,$41
     .byte $41,$FF,$01,$AC,$21,$41,$4B,$4C,$4D,$C6,$C7,$C8,$C9,$FF,$01,$CC
     .byte $21,$4E,$4F,$50,$51,$CB,$CC,$CD,$FF,$01,$F1,$21,$D2,$FF,$00
-sub_08B9F5:
+area_exit_0E_step_17:
 ; (not executed in the CDL traces)
     jsr sub_08BAEA
 ; (not executed in the CDL traces)
@@ -4049,7 +4049,7 @@ data_08BA1A:
 ; CDL: not read in the traces
 data_08BA1E:
     .byte $00,$04,$04,$04,$FF
-sub_08BA23:
+area_exit_0E_step_13:
 ; (not executed in the CDL traces)
     lda #$23
 ; (not executed in the CDL traces)
@@ -4070,7 +4070,7 @@ sub_08BA23:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08BA3A:
+area_exit_0E_step_14:
 ; (not executed in the CDL traces)
     dec scene_vars+$2B
 ; (not executed in the CDL traces)
@@ -4266,7 +4266,7 @@ data_08BB29:
 ; CDL: not read in the traces
 data_08BB2D:
     .byte $04,$04,$04
-sub_08BB30:
+area_exit_0E_step_18:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -4285,14 +4285,14 @@ sub_08BB35:
 loc_08BB41:
 ; (not executed in the CDL traces)
     rts
-sub_08BB42:
+area_exit_00_step_9:
 ; (not executed in the CDL traces)
     lda ppu_mask_copy
 ; (not executed in the CDL traces)
     and #$FD
 ; (not executed in the CDL traces)
     sta ppu_mask_copy
-sub_08BB48:
+area_exit_0E_step_19:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -4336,17 +4336,17 @@ area_exit_00:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_00_steps:
-    .addr sub_08BB96
-    .addr sub_08BC0B
-    .addr sub_08BC70
-    .addr sub_08BCD6
-    .addr sub_08BD56
-    .addr sub_08BD84
-    .addr sub_08BE4B
-    .addr sub_08BE68
-    .addr sub_08BB30
-    .addr sub_08BB42
-sub_08BB96:
+    .addr area_exit_00_step_0
+    .addr area_exit_00_step_1
+    .addr area_exit_00_step_2
+    .addr area_exit_00_step_3
+    .addr area_exit_00_step_4
+    .addr area_exit_00_step_5
+    .addr area_exit_00_step_6
+    .addr area_exit_00_step_7
+    .addr area_exit_0E_step_18
+    .addr area_exit_00_step_9
+area_exit_00_step_0:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -4463,7 +4463,7 @@ data_08BC05:
 ; CDL: not read in the traces
 data_08BC08:
     .byte $88,$B0,$88
-sub_08BC0B:
+area_exit_00_step_1:
 ; (not executed in the CDL traces)
     lda scene_players
 ; (not executed in the CDL traces)
@@ -4553,7 +4553,7 @@ data_08BC6C:
 ; CDL: not read in the traces
 data_08BC6E:
     .byte $87,$AF
-sub_08BC70:
+area_exit_00_step_2:
 ; (not executed in the CDL traces)
     lda player_action
 ; (not executed in the CDL traces)
@@ -4647,7 +4647,7 @@ sub_08BCBA:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BCD6:
+area_exit_00_step_3:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
 ; (not executed in the CDL traces)
@@ -4763,7 +4763,7 @@ sub_08BCD6:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BD56:
+area_exit_00_step_4:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -4807,7 +4807,7 @@ sub_08BD6A:
 loc_08BD83:
 ; (not executed in the CDL traces)
     rts
-sub_08BD84:
+area_exit_00_step_5:
 ; (not executed in the CDL traces)
     lda scene_players
 ; (not executed in the CDL traces)
@@ -4982,7 +4982,7 @@ sub_08BDFD:
 @animate:
 ; (not executed in the CDL traces)
     jmp far_animate_player
-sub_08BE4B:
+area_exit_00_step_6:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -5012,7 +5012,7 @@ sub_08BE4B:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BE68:
+area_exit_00_step_7:
 ; (not executed in the CDL traces)
     lda players_busy
 ; (not executed in the CDL traces)
@@ -5120,13 +5120,13 @@ area_exit_01:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_area_exit_01_steps:
-    .addr sub_09CC89
-    .addr sub_08BEDD
-    .addr sub_08BEEE
-    .addr sub_08BFDA
-    .addr sub_09C0B9
-    .addr sub_08BB42
-sub_08BEDD:
+    .addr area_exit_01_step_0
+    .addr area_exit_01_step_1
+    .addr area_exit_01_step_2
+    .addr area_exit_01_step_3
+    .addr area_exit_01_step_4
+    .addr area_exit_00_step_9
+area_exit_01_step_1:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -5141,7 +5141,7 @@ sub_08BEDD:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08BEEE:
+area_exit_01_step_2:
 ; (not executed in the CDL traces)
     lda ram_07B7
 ; (not executed in the CDL traces)
@@ -5338,7 +5338,7 @@ sub_08BF4B:
 ; CDL: not read in the traces
 data_08BFD8:
     .byte $20,$30
-sub_08BFDA:
+area_exit_01_step_3:
 ; (not executed in the CDL traces)
     lda ram_07B7
 ; (not executed in the CDL traces)
