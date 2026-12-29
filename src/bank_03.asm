@@ -70,7 +70,8 @@ leap_down_start:
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
 ; state 2: drifting left and down until it lands; then it becomes the enemy of
-; resume entry $0F ($22 with bit 0 of enemy_flags: type $7C's rider)
+; resume entry $0F: type 5, the Foot soldier (entry $22, type $38, with bit 0 of
+; enemy_flags)
 leap_down:
 ; (not executed in the CDL traces)
     lda #$80
