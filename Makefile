@@ -71,11 +71,13 @@ disasm:
 	    --out build/disasm --report build/disasm/disasm_report.md
 
 # The book (book/, published to GitHub Pages by .github/workflows/book.yml).
-# book-check: every label, constant and path the book names must exist.
+# book-check: every label, constant and path the book names must exist, and
+# the RAM map's table must match src/ram.inc (tools/ram_map.py writes it).
 MDBOOK ?= mdbook
 
 book-check:
 	$(PYTHON) tools/check_book_names.py
+	$(PYTHON) tools/ram_map.py --check
 
 book: book-check
 	$(MDBOOK) build book

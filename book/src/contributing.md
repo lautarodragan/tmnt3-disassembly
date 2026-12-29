@@ -117,7 +117,9 @@ A rename that keeps `make` matching changes nothing in the ROM. When you
 rename something the book names, `tools/rename.py` fixes the code spans in
 the book and in `docs/`; check the prose around them still reads right.
 Document what you name in [Objects](objects.md) or [RAM map](ram-map.md)
-(the named-variables table there mirrors the comments of `src/ram.inc`).
+(the named-variables table there is written from the comments of
+`src/ram.inc` by `python3 tools/ram_map.py`; `make book-check` fails when
+it is stale).
 Commit in small steps (one subsystem or one batch of names at a time),
 `git fetch && git rebase origin/main` before pushing, and rerun `make`
 after the rebase.

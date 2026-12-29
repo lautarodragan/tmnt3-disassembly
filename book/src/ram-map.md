@@ -34,6 +34,10 @@ enemy's X, since enemy *i* is slot *i* + 2 (`SLOT_ENEMIES`).
 
 ## Named variables
 
+The table is written by `python3 tools/ram_map.py` from the comments of
+`src/ram.inc` (`make book-check` fails when it is out of date).
+
+<!-- ram-map:begin -->
 | name | address | meaning |
 |---|---|---|
 | `game_mode` | `$20` | top-level mode, dispatched by run_game_frame (tbl_game_modes): 2 title, 3 attract demo, 6 game (emulator: tools/emu/game.py) |
@@ -122,3 +126,4 @@ enemy's X, since enemy *i* is slot *i* + 2 (`SLOT_ENEMIES`).
 | `stage_pos_y` | `$0763` | the same vertically (16 bits; area $0A scrolls it by itself); copied from zp_7D/zp_7E |
 | `spawn_index` | `$0766` | index of the next entry of the area's spawn list (spawn_stage_objects): grows as the stage advances |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
+<!-- ram-map:end -->

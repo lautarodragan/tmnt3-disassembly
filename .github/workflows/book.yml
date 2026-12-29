@@ -12,6 +12,7 @@ on:
       - 'docs/disasm_report.md'
       - 'src/**'
       - 'tools/check_book_names.py'
+      - 'tools/ram_map.py'
       - '.github/workflows/book.yml'
   workflow_dispatch:
 
@@ -45,7 +46,9 @@ jobs:
 
       - name: Check names
         # every label, constant and path the book names must exist
-        run: python3 tools/check_book_names.py
+        run: |
+          python3 tools/check_book_names.py
+          python3 tools/ram_map.py --check
 
       - name: Build
         run: mdbook build book
