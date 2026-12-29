@@ -33,7 +33,12 @@ A code address is analysed once per distinct mapping (R6, R7, stack) it is
 reached with — up to 12 per address, past which it is analysed once more with
 everything unknown. Code running in a switchable bank fixes its own window to
 itself, and for the 16 KB pairs assumes the partner in the other window if
-the state doesn't know it.
+the state doesn't know it. With `strict_pairs` (set in the hints) it assumes
+the partner even when the state says otherwise: the game only ever maps the
+two banks of a pair together, so a different bank there is a stale state from
+the caller. Without it, code in bank 2 called from code that had bank `$0D`
+at `$C000` sent its calls into bank `$0D`, and the false entry points it made
+there came out as 56 bytes of "overlapping code" in eleven banks.
 
 An absolute operand of `$8000` or more becomes a **label** when every
 mapping the instruction was analysed with puts the same bank there;
@@ -76,7 +81,9 @@ decoded code stop changing (usually 3 passes).
   word that isn't a plausible code pointer into the same bank pair.
 - **Hinted tables** (`code_tables`): `words`, `rts` or `ptrs` (a table of
   pointers to tables of code pointers), with the mapping their targets run
-  with.
+  with. A `ptrs` hint's inner tables run up to the next one, unless
+  `inner_counts` gives their lengths (`{"BB:AAAA": n}`): the tables of enemy
+  types `$70`-`$7E` lie far apart, with their handlers between them.
 
 Lengths of unhinted tables are guesses: they stop at the first entry that
 isn't a plausible code pointer, at code or labels already known, and at the
