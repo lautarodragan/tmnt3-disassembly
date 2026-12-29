@@ -5129,14 +5129,28 @@ loc_04B8AA:
 ; CDL: not read in the traces
 ; boss 8: Rahzer (the ending's cast roll; book: Enemies)
 tbl_boss_08_states:
-    .addr sub_04B8DD
-    .addr sub_04B8FC
-    .addr sub_04B91C
-    .addr sub_04B97E
-    .addr sub_04B99B
-    .byte $00,$00,$CA,$B9,$6B,$BA,$80,$BA,$AF,$BA,$C2,$BA,$E4,$BA,$FD,$BA
-    .byte $66,$BB,$C2,$BA,$76,$BB,$8E,$BB,$EC,$BB,$09,$A9,$52,$A9
-sub_04B8DD:
+    .addr rahzer_start
+    .addr rahzer_intro
+    .addr rahzer_appear
+    .addr rahzer_whirl_in
+    .addr rahzer_whirl_out
+    .byte $00,$00
+    .addr rahzer_main
+    .addr rahzer_attack
+    .addr rahzer_dash
+    .addr rahzer_dash_attack
+    .addr rahzer_to_edge
+    .addr rahzer_turn
+    .addr rahzer_shoot
+    .addr rahzer_shoot_move
+    .addr rahzer_to_edge
+    .addr rahzer_fan_start
+    .addr rahzer_fan
+    .addr rahzer_hurt
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
+; boss 8, state 0: music $7D, ram_07A0 = 7, a contact attack; state 1
+rahzer_start:
 ; (not executed in the CDL traces)
     jsr stop_all_sounds
 ; (not executed in the CDL traces)
@@ -5162,7 +5176,8 @@ loc_04B8E7:
     jsr set_boss_attack
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_04B8FC:
+; state 1: the intro's background steps (sub_04B94A) down to ram_07A0 = 3; then state 2
+rahzer_intro:
 ; (not executed in the CDL traces)
     jsr sub_04B94A
 ; (not executed in the CDL traces)
@@ -5176,7 +5191,7 @@ sub_04B8FC:
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    bne sub_04B8FC
+    bne rahzer_intro
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -5193,7 +5208,8 @@ loc_04B913:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     rts
-sub_04B91C:
+; state 2: after enemy_timer: palette $E0, animation $45, moving left (X velocity -2), sound $99; state 3
+rahzer_appear:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5270,7 +5286,8 @@ data_04B96E:
 ; CDL: not read in the traces
 data_04B972:
     .byte $D8,$D9,$DC,$DD,$D7,$DB,$DE,$DA,$B0,$AF,$AE,$B1
-sub_04B97E:
+; state 3: moves in with attack box $1F (the whirlwind of the census) until enemy_timer; then the intro steps again (state 4)
+rahzer_whirl_in:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5293,7 +5310,8 @@ sub_04B97E:
     sta ram_07A0
 ; (not executed in the CDL traces)
     jmp loc_04B8E7
-sub_04B99B:
+; state 4: attack box $1F while the steps run up to ram_07A0 = $0C, then state 6 (state 5 has no handler)
+rahzer_whirl_out:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -5336,7 +5354,10 @@ loc_04B9BF:
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
 ; (unreferenced: found by the scan after a routine end)
-sub_04B9CA:
+; state 6: walks at the target; close up it attacks (state 7); near an
+; edge or every so often it dashes (state 8) or runs to the edge to shoot
+; (state 10)
+rahzer_main:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
@@ -5350,7 +5371,7 @@ sub_04B9CA:
 ; (not executed in the CDL traces)
     jsr set_enemy_speed_class
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     bcs loc_04B9BE
 ; (not executed in the CDL traces)
@@ -5476,9 +5497,10 @@ loc_04BA6A:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_04BA6B:
+; state 7: attack box $14 until the animation ends
+rahzer_attack:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     bcs loc_04BA6A
 ; (not executed in the CDL traces)
@@ -5494,9 +5516,10 @@ sub_04BA6B:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; (unreferenced: found by the scan after a routine end)
-sub_04BA80:
+; state 8: runs at the player (speed class 3) until close or enemy_timer, then attacks (state 9)
+rahzer_dash:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5535,9 +5558,10 @@ sub_04BA80:
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 ; (unreferenced: found by the scan after a routine end)
-sub_04BAAF:
+; state 9: attack box $14 until the animation ends
+rahzer_dash_attack:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
@@ -5551,9 +5575,10 @@ sub_04BAAF:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; (unreferenced: found by the scan after a routine end)
-sub_04BAC2:
+; states 10 and 14: moves (sub_04A123) to the left edge (X below $18), turns around (animation $4B); next state
+rahzer_to_edge:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     jsr sub_04A123
 ; (not executed in the CDL traces)
@@ -5579,9 +5604,10 @@ sub_04BAC2:
 ; (not executed in the CDL traces)
     jmp set_boss_resume
 ; (unreferenced: found by the scan after a routine end)
-sub_04BAE4:
+; state 11: when the animation ends, enemy_var_3 = 2 shots, animation $4C; state 12
+rahzer_turn:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 sub_04BAE7:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
@@ -5603,9 +5629,10 @@ loc_04BAF8:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
 ; (unreferenced: found by the scan after a routine end)
-sub_04BAFD:
+; state 12: shoots aux type $1C at animation frame 2, enemy_var_3 + 1 times, then moves up or down toward the target (state 13)
+rahzer_shoot:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5695,9 +5722,10 @@ loc_04BB4D:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; (unreferenced: found by the scan after a routine end)
-sub_04BB66:
+; state 13: moves for enemy_timer frames, then back to state 12
+rahzer_shoot_move:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     jsr sub_04A123
 ; (not executed in the CDL traces)
@@ -5709,7 +5737,9 @@ sub_04BB66:
 ; (not executed in the CDL traces)
     bne loc_04BAF8
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+; state 15: enemy_var_3 = 5, animation $4D; then state 16
+rahzer_fan_start:
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     jsr sub_04BAE7
 ; (not executed in the CDL traces)
@@ -5730,9 +5760,10 @@ loc_04BB8D:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_04BB8E:
+; state 16: a fan of six aux type $1C, one every 16 frames, each with its Y velocity (rahzer_fan_y_vel)
+rahzer_fan:
 ; (not executed in the CDL traces)
-    jsr sub_04BC04
+    jsr check_rahzer_hit
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5783,11 +5814,11 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_04BBE0,y
+    lda rahzer_fan_y_vel,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_04BBE0+1,y
+    lda rahzer_fan_y_vel+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -5805,11 +5836,23 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_04BBE0:
-    .byte $00,$FE,$80,$FE,$00,$FF,$00,$01,$80,$01,$00,$02,$A9,$10,$9D,$29
-    .byte $06,$20,$A2,$9A,$F0,$47,$20,$B1,$A5,$20,$8A,$A4,$A9,$0A,$20,$CC
-    .byte $A3,$4C,$B1,$9A
-sub_04BC04:
+; per shot of rahzer_fan (enemy_var_3 5 down to 0): the shot's Y velocity
+rahzer_fan_y_vel:
+    .byte $00,$FE,$80,$FE,$00,$FF,$00,$01,$80,$01,$00,$02
+; state 17 (decoded by hand: it was bytes): 16 frames unhittable; when the
+; hurt animation ends, back to its CHR and resume_enemy
+rahzer_hurt:
+    lda #$10
+    sta enemy_invuln_timer,x
+    jsr check_enemy_anim_ended
+    beq loc_04BC3C+1
+    jsr clear_enemy_hit
+    jsr release_face_lock
+    lda #$0A
+    jsr set_boss_chr
+    jmp resume_enemy
+; as check_boss_hit for boss 8: a strong hit puts it in state $11 (rahzer_hurt, animation $49)
+check_rahzer_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
