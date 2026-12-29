@@ -251,7 +251,7 @@ spawn_stage_objects:
     jsr spawn_enemy
     lda boss_number
     tay
-    lda loc_00A211+1,y
+    lda boss_intro_times-1,y
     sta boss_intro_timer
     pla
     tay
@@ -332,6 +332,9 @@ spawn_stage_objects:
     inc spawn_index
 loc_00A211:
     bne loc_00A22C
+; per boss_number 1-12 (read as boss_intro_times-1,y): boss_intro_timer at the
+; boss's appearance
+boss_intro_times:
     .byte $3C,$5A,$00,$5A,$C0,$98,$60,$90,$01,$5A,$5A,$00
 loc_00A21F:
     sta spawn_wave
@@ -546,7 +549,7 @@ init_enemy_type:
     tay
     lda difficulty
     lsr a
-    lda loc_00A492+2,y
+    lda enemy_hp_table-$4C,y
     bcc @set_hp_c0
 ; (not executed in the CDL traces)
     lsr a
@@ -561,7 +564,7 @@ init_enemy_type:
     tay
     lda difficulty
     lsr a
-    lda loc_00A4BC+2,y
+    lda enemy_hp_table-$22,y
     bcc @set_hp_80
 ; (not executed in the CDL traces)
     lsr a
@@ -584,7 +587,7 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    lda loc_00A4BC+2,y
+    lda enemy_hp_table-$22,y
 ; (not executed in the CDL traces)
     bcc @set_hp_70
 ; (not executed in the CDL traces)
@@ -608,7 +611,7 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    lda loc_00A4D4+2,y
+    lda enemy_hp_table-$0A,y
 ; (not executed in the CDL traces)
     bcc @set_hp_50
 ; (not executed in the CDL traces)
@@ -632,7 +635,7 @@ init_enemy_type:
     tay
     lda difficulty
     lsr a
-    lda loc_00A4DF,y
+    lda enemy_hp_table-1,y
     bcc @set_hp
 ; (not executed in the CDL traces)
     lsr a
@@ -662,18 +665,18 @@ init_enemy_type:
     lda p1_lives
     ora p2_lives
     bpl @boss_two_players
-    lda data_00A590+1,y
+    lda boss_hp_1p+1,y
     sta enemy_hp,x
-    lda data_00A590,y
+    lda boss_hp_1p,y
     sta ram_05C9,x
     jmp @stir_random
 @boss_two_players:
 ; (not executed in the CDL traces)
-    lda data_00A5A8+1,y
+    lda boss_hp_2p+1,y
 ; (not executed in the CDL traces)
     sta enemy_hp,x
 ; (not executed in the CDL traces)
-    lda data_00A5A8,y
+    lda boss_hp_2p,y
 ; (not executed in the CDL traces)
     sta ram_05C9,x
 ; (not executed in the CDL traces)
@@ -686,22 +689,22 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     bpl @boss_easy_two_players
 ; (not executed in the CDL traces)
-    lda data_00A5C0+1,y
+    lda boss_hp_easy_1p+1,y
 ; (not executed in the CDL traces)
     sta enemy_hp,x
 ; (not executed in the CDL traces)
-    lda data_00A5C0,y
+    lda boss_hp_easy_1p,y
 ; (not executed in the CDL traces)
     sta ram_05C9,x
 ; (not executed in the CDL traces)
     jmp @stir_random
 @boss_easy_two_players:
 ; (not executed in the CDL traces)
-    lda data_00A5D8+1,y
+    lda boss_hp_easy_2p+1,y
 ; (not executed in the CDL traces)
     sta enemy_hp,x
 ; (not executed in the CDL traces)
-    lda data_00A5D8,y
+    lda boss_hp_easy_2p,y
 ; (not executed in the CDL traces)
     sta ram_05C9,x
 @stir_random:
@@ -753,6 +756,11 @@ loc_00A4D4:
     inc wave_enemy_count
 loc_00A4DF:
     rts
+; enemy health by type (init_enemy_type; halved on EASY): four overlapping
+; tables read at different offsets: types $01-$4F from enemy_hp_table-1,
+; $50-$6F from -$0A, $70-$BF from -$22, $C0-$FF from -$4C (the last one runs on
+; into boss_hp_1p)
+enemy_hp_table:
     .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04
     .byte $04,$04,$04,$04,$01,$04,$04,$04,$04,$04,$01,$04,$04,$04,$04,$01
     .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04
@@ -765,19 +773,22 @@ loc_00A4DF:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; CDL: read by init_enemy_type
-data_00A590:
+; per boss_number (2 bytes, from entry 1): the boss's first ram_05C9 and its
+; enemy_hp; four tables: one player / two players (neither p1_lives nor
+; p2_lives with bit 7), normal / EASY (init_enemy_type)
+boss_hp_1p:
     .byte $00,$00,$00,$40,$00,$80,$00,$40,$00,$A0,$00,$A0,$00,$50,$00,$C0
     .byte $00,$C0,$01,$00,$00,$D0,$01,$80
 ; CDL: not read in the traces
-data_00A5A8:
+boss_hp_2p:
     .byte $01,$C0,$00,$60,$00,$B0,$00,$60,$00,$E0,$00,$E0,$00,$70,$00,$FF
     .byte $01,$00,$01,$40,$01,$00,$01,$C0
 ; CDL: not read in the traces
-data_00A5C0:
+boss_hp_easy_1p:
     .byte $01,$F0,$00,$30,$00,$60,$00,$28,$00,$80,$00,$80,$00,$30,$00,$90
     .byte $00,$90,$00,$C0,$00,$B0,$01,$20
 ; CDL: not read in the traces
-data_00A5D8:
+boss_hp_easy_2p:
     .byte $01,$40,$00,$40,$00,$80,$00,$40,$00,$A0,$00,$A0,$00,$50,$00,$C0
     .byte $00,$C0,$01,$00,$00,$D0,$01,$80,$01,$C0
 ; X = the highest free enemy slot (enemy_type 0), carry clear; carry set when
