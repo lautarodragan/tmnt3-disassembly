@@ -19,8 +19,9 @@ passes and what is still fixed by the hardware or the layout.
   - **sound streams**: the `$FD` (call) and `$FE $FF` (goto) commands of
     every music and effect stream ([Sound driver](sound.md)) take an
     address; all 404 are `.addr` now, their targets named after the stream
-    (`song_A2_sq2_loop`, `song_A3_drums_sub`); a call from bank 27-29 or 15
-    may go to a block of bank 26 (`$A000`);
+    (`song_A2_sq2_loop`, `song_A3_drums_sub`); the driver reads an address
+    below `$C000` from bank 26, at or above from the stream's own bank, so a
+    stream's calls and gotos must stay in its bank (none crosses);
   - **code compared with code**: `check_tamper_prg` compares the operands of
     the two `jsr` in `start_from_title` with `tamper_expected_target_1` and
     `tamper_expected_target_2`, which were the numbers `$86ED` and `$B35D`
@@ -242,9 +243,10 @@ These are fixed on purpose, or by the hardware:
   before it costs 64 bytes.
 - **Pairs.** Code and tables that cross `$C000` tie the two banks of a pair
   together; most of the game's data is reached through the pair mapped by
-  `map_bank_pair`, so a table can move inside its pair, not to another pair,
-  and the sound streams of banks 15 and 27-29 can call blocks of bank 26
-  only because bank 26 is at `$A000` whenever the driver runs.
+  `map_bank_pair`, so a table can move inside its pair, not to another pair;
+  a sound stream and its call and goto targets share a bank (banks 15, 26,
+  27-29: the driver maps the stream's bank at `$C000`, bank 26 is at
+  `$A000`).
 - **Free space** is small: 0 bytes in banks 4/5 (the rotation), 4 in banks
   24/25, 33 in banks 2/3; the `--labels` runs move only as many labels per
   unit as there are free bytes.
