@@ -3978,32 +3978,33 @@ loc_04B386:
 ; CDL: not read in the traces
 ; boss 10: Tokka (the ending's cast roll; book: Enemies)
 tbl_boss_10_states:
-    .addr sub_04B3C7
-    .addr sub_04B40D
-    .addr sub_04B41A
-    .addr sub_04B435
-    .addr sub_04B50C
-    .addr sub_04B521
-    .addr sub_04B597
-    .addr sub_04B5AE
-    .addr sub_04B60D
-    .addr sub_04B641
-    .addr sub_04B68E
-    .addr sub_04B6A8
-    .addr sub_04B6B1
-    .addr sub_04B6E2
-    .addr sub_04B6FE
-    .addr sub_04B726
-    .addr sub_04B7AF
-    .addr sub_04B7C2
-    .addr sub_04B80A
+    .addr tokka_start
+    .addr tokka_land_in
+    .addr tokka_ready
+    .addr tokka_main
+    .addr tokka_attack
+    .addr tokka_block
+    .addr tokka_attack_2
+    .addr tokka_main_2
+    .addr tokka_charge
+    .addr tokka_bite
+    .addr tokka_hop
+    .addr tokka_hop_land
+    .addr tokka_bite_end
+    .addr tokka_rest
+    .addr tokka_pounce
+    .addr tokka_pounce_air
+    .addr tokka_pounce_miss
+    .addr tokka_pin
+    .addr tokka_hold
     .addr $0000
     .addr boss_state_hurt
-    .addr loc_04B831+4
+    .addr tokka_landing
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-    .addr sub_04B3DC
-sub_04B3C7:
+    .addr tokka_jump_in
+; boss 10 (Tokka), state 0: music $73, enemy_timer $50, state 24
+tokka_start:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
@@ -4021,7 +4022,8 @@ sub_04B3C7:
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 ; (unreferenced: found by the scan after a routine end)
-sub_04B3DC:
+; state 24: after enemy_timer jumps in (set_enemy_jump_facing), palette $43, CHR 9, animation $39; state 1
+tokka_jump_in:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4060,7 +4062,8 @@ sub_04B3DC:
     jsr set_boss_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_04B40D:
+; state 1: until it lands (animation $3B); state 2
+tokka_land_in:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4071,7 +4074,8 @@ sub_04B40D:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp loc_04A775
-sub_04B41A:
+; state 2: then the walking animation ($3A), body box, sound $99; state 3
+tokka_ready:
 ; (not executed in the CDL traces)
     jsr sub_05D1DE
 ; (not executed in the CDL traces)
@@ -4095,7 +4099,8 @@ sub_04B41A:
 loc_04B434:
 ; (not executed in the CDL traces)
     rts
-sub_04B435:
+; state 3: walks at the target (speed class 4); attacks close up, charges, hops or pounces by chance and enemy_timer2
+tokka_main:
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
@@ -4109,7 +4114,7 @@ sub_04B435:
 ; (not executed in the CDL traces)
     jsr set_enemy_speed_class
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B434
 ; (not executed in the CDL traces)
@@ -4280,9 +4285,10 @@ loc_04B4CC:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_04B50C:
+; state 4: attack box $0E from animation frame 2
+tokka_attack:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B520
 ; (not executed in the CDL traces)
@@ -4302,9 +4308,10 @@ sub_04B50C:
 loc_04B520:
 ; (not executed in the CDL traces)
     rts
-sub_04B521:
+; state 5: when hit by a jump kick from the front (player_attack $x2, facing each other) it reacts instead of taking it
+tokka_block:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda enemy_flags_3,x
 ; (not executed in the CDL traces)
@@ -4411,9 +4418,10 @@ loc_04B587:
     jsr set_boss_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B597:
+; state 6: attack box $10 until frame 2
+tokka_attack_2:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B5A7
 ; (not executed in the CDL traces)
@@ -4434,13 +4442,14 @@ loc_04B5A8:
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)
     jmp loc_04B587
-sub_04B5AE:
+; state 7: as tokka_main with CHR $74
+tokka_main_2:
 ; (not executed in the CDL traces)
     lda #$74
 ; (not executed in the CDL traces)
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B5A7
 ; (not executed in the CDL traces)
@@ -4517,9 +4526,10 @@ loc_04B5F0:
     lda #$01
 ; (not executed in the CDL traces)
     jmp set_enemy_speed_class
-sub_04B60D:
+; state 8: moves at the target with attack box $11 until close or enemy_timer, then bites (state 9; hit kind 6, 8 damage)
+tokka_charge:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B5A7
 ; (not executed in the CDL traces)
@@ -4564,9 +4574,10 @@ sub_04B60D:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_04B641:
+; state 9: attack box $12 (sound $33 on odd frames), enemy_var_3 bites
+tokka_bite:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -4631,9 +4642,10 @@ loc_04B689:
     lda #$3B
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_04B68E:
+; state 10: when the animation ends, a hop (animation $39); state 11
+tokka_hop:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4652,9 +4664,10 @@ sub_04B68E:
     lda #$39
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_04B6A8:
+; state 11: until it lands
+tokka_hop_land:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4662,9 +4675,10 @@ sub_04B6A8:
 loc_04B6B0:
 ; (not executed in the CDL traces)
     rts
-sub_04B6B1:
+; state 12: when the animation ends, again (enemy_var_3) or a rest (animation $44, $50 frames)
+tokka_bite_end:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4702,9 +4716,10 @@ sub_04B6B1:
     lda #$0B
 ; (not executed in the CDL traces)
     jmp set_boss_resume
-sub_04B6E2:
+; state 13: rests for enemy_timer, then resume entry 8
+tokka_rest:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     bcs loc_04B6B0
 ; (not executed in the CDL traces)
@@ -4725,9 +4740,10 @@ sub_04B6E2:
     jsr set_boss_resume
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B6FE:
+; state 14: after enemy_timer pounces (a jump, hit kind 3, $10 damage)
+tokka_pounce:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4758,9 +4774,10 @@ sub_04B6FE:
     ldy #$10
 ; (not executed in the CDL traces)
     jmp set_boss_attack
-sub_04B726:
+; state 15: in the air with attack box $13; when it lands on a player (bit 7 of enemy_flags_3, sound $69) state 17
+tokka_pounce_air:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
@@ -4886,9 +4903,10 @@ loc_04B797:
     jsr clear_enemy_attack_box
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_04B7AF:
+; state 16: after enemy_timer back to resume_enemy
+tokka_pounce_miss:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4902,9 +4920,10 @@ loc_04B7B7:
     jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B7C2:
+; state 17: keeps the player under it (sub_04B7EA) until it lands, then the player unhittable for $40 frames, animation $4E; state 18
+tokka_pin:
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4966,7 +4985,8 @@ loc_04B804:
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
     jmp loc_04B75C
-sub_04B80A:
+; state 18: holds the player down: the player's obj_z from the bytes after loc_04B831 by animation frame, player_substate 3
+tokka_hold:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -4974,7 +4994,7 @@ sub_04B80A:
 ; (not executed in the CDL traces)
     jsr sub_04B7EA
 ; (not executed in the CDL traces)
-    jsr sub_04B840
+    jsr check_tokka_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -5005,7 +5025,9 @@ loc_04B831:
     bne loc_04B7B7
 ; (not executed in the CDL traces)
     ora #$06
-@loop:
+; state 21 (tbl_boss_10_states points here): unhittable until it lands (a second
+; check_enemy_landed returns carry clear)
+tokka_landing:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -5013,11 +5035,12 @@ loc_04B831:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
-    bcs @loop
+    bcs tokka_landing
 loc_04B83F:
 ; (not executed in the CDL traces)
     rts
-sub_04B840:
+; as check_boss_hit for boss 10
+check_tokka_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
