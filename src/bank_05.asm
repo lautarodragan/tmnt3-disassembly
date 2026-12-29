@@ -4072,26 +4072,27 @@ sub_05D2FC:
 ; CDL: not read in the traces
 ; boss 5: Dirtbag (the ending's cast roll; book: Enemies)
 tbl_boss_05_states:
-    .addr sub_05D32B
-    .addr sub_05D361
-    .addr sub_05D380
-    .addr sub_05D3C1
-    .addr sub_05D3F0
-    .addr sub_05D43D
-    .addr sub_05D44B
-    .addr sub_05D46C
-    .addr sub_05D4A7
-    .addr sub_05D51D
-    .addr sub_05D547
-    .addr sub_05D562
-    .addr sub_05D5AC
-    .addr sub_05D5B5
-    .addr sub_05D5D7
-    .addr sub_05D618
+    .addr dirtbag_start
+    .addr dirtbag_cart_start
+    .addr dirtbag_cart_in
+    .addr dirtbag_cart_wait
+    .addr dirtbag_cart_ride
+    .addr dirtbag_jump_out
+    .addr dirtbag_ready
+    .addr dirtbag_walk
+    .addr dirtbag_main
+    .addr dirtbag_throw
+    .addr dirtbag_swing_start
+    .addr dirtbag_swing
+    .addr dirtbag_pause
+    .addr dirtbag_swing_last
+    .addr dirtbag_leap
+    .addr dirtbag_leap_land
     .addr boss_state_hurt
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-sub_05D32B:
+; boss 5 (Dirtbag), state 0: hidden, palette $34, CHR 5, contact hit kind 6, enemy_timer $80, sound $59; state 1
+dirtbag_start:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -4133,7 +4134,8 @@ sub_05D357:
     ldy #$08
     sty boss_attack_damage
     jmp lock_enemy_facing
-sub_05D361:
+; state 1: after enemy_timer visible, moving left (X velocity -2), sound $99; state 2
+dirtbag_cart_start:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4157,7 +4159,8 @@ sub_05D361:
 loc_05D37A:
     inc enemy_state,x
     jmp play_sound
-sub_05D380:
+; state 2: the mine cart (attack box $0A, unhittable) slows down until the left edge (X below 6), then stops
+dirtbag_cart_in:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4214,7 +4217,8 @@ sub_05D380:
 loc_05D3C0:
 ; (not executed in the CDL traces)
     rts
-sub_05D3C1:
+; state 3: waits (enemy_var_3, every other frame; sound $59 at $40), then rolls right (X velocity +1.75); state 4
+dirtbag_cart_wait:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -4256,7 +4260,8 @@ sub_05D3C1:
     ldy #$00
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-sub_05D3F0:
+; state 4: the cart with attack box $0A until mid-screen (X $80), then jumps out of it (animation $22, set_enemy_jump); state 5
+dirtbag_cart_ride:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4319,7 +4324,8 @@ sub_05D3F0:
     lda #$99
 ; (not executed in the CDL traces)
     jmp loc_05D37A
-sub_05D43D:
+; state 5: until it lands; enemy_var_3 = $0C; state 6
+dirtbag_jump_out:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4333,7 +4339,8 @@ sub_05D43D:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_05D44B:
+; state 6: animation $25, body box, $20 frames; state 7
+dirtbag_ready:
 ; (not executed in the CDL traces)
     lda #$66
 ; (not executed in the CDL traces)
@@ -4355,9 +4362,10 @@ loc_05D45B:
     inc enemy_state,x
     jsr sub_1E9BD0
     jmp release_face_lock
-sub_05D46C:
+; state 7: moves to the target's ground height and line (sub_05D48D); below $30 health straight to dirtbag_main; state 8 after enemy_timer
+dirtbag_walk:
 ; (not executed in the CDL traces)
-    jsr sub_05D62F
+    jsr check_dirtbag_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4410,9 +4418,12 @@ sub_05D48D:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_05D4A7:
+; state 8: on the target's line: against a player jumping $40 above it, the
+; leap (state 12 via loc_05D511); else throws (state 9, animation $26), every
+; eighth time the pickaxe swings (states 10-11)
+dirtbag_main:
 ; (not executed in the CDL traces)
-    jsr sub_05D62F
+    jsr check_dirtbag_hit
 loc_05D4AA:
 ; (not executed in the CDL traces)
     jsr sub_05D48D
@@ -4517,9 +4528,10 @@ loc_05D511:
     sta enemy_state,x
 ; (not executed in the CDL traces)
     bne loc_05D4F2
-sub_05D51D:
+; state 9: every 8 frames throws aux type $17 (sound $29) until enemy_timer; state 6
+dirtbag_throw:
 ; (not executed in the CDL traces)
-    jsr sub_05D62F
+    jsr check_dirtbag_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4558,7 +4570,8 @@ loc_05D541:
 loc_05D546:
 ; (not executed in the CDL traces)
     rts
-sub_05D547:
+; state 10: when the animation ends, state 11; stops near the edges
+dirtbag_swing_start:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4588,7 +4601,8 @@ loc_05D55D:
 loc_05D561:
 ; (not executed in the CDL traces)
     rts
-sub_05D562:
+; state 11: attack box $0B (sound $32), swinging three times (enemy_var_2), moving at 3 pixels a frame
+dirtbag_swing:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4653,9 +4667,10 @@ sub_05D5A1:
     sta enemy_hit,x
 ; (not executed in the CDL traces)
     jmp clear_enemy_attack_box
-sub_05D5AC:
+; state 12: after enemy_timer state 6
+dirtbag_pause:
 ; (not executed in the CDL traces)
-    jsr sub_05D62F
+    jsr check_dirtbag_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4663,7 +4678,8 @@ sub_05D5AC:
 loc_05D5B4:
 ; (not executed in the CDL traces)
     rts
-sub_05D5B5:
+; state 13: attack box $0B until the animation ends; state 6
+dirtbag_swing_last:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4691,7 +4707,8 @@ loc_05D5CF:
     jsr sub_05D5A1
 ; (not executed in the CDL traces)
     jmp loc_05D541
-sub_05D5D7:
+; state 14: jumps at the target (animation $22), the hit delay kept in enemy_delay; state 15
+dirtbag_leap:
 ; (not executed in the CDL traces)
     lda enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -4748,9 +4765,10 @@ loc_05D5F7:
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_05D618:
+; state 15: until it lands; state 6
+dirtbag_leap_land:
 ; (not executed in the CDL traces)
-    jsr sub_05D62F
+    jsr check_dirtbag_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4765,7 +4783,8 @@ sub_05D618:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp loc_05D541
-sub_05D62F:
+; as check_boss_hit for boss 5
+check_dirtbag_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
