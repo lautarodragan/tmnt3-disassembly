@@ -1774,8 +1774,8 @@ apply_game_options:
 init_area_state:
     jsr stop_irq_splits
     lda #$00
-    sta zp_66
-    sta zp_67
+    sta bg_pal_anim_step
+    sta bg_pal_anim_delay
     sta sprite_wave_y
     sta zp_A4
     sta zp_2B
@@ -2443,7 +2443,7 @@ loc_08B0F8:
 ; (not executed in the CDL traces)
     sta ram_0508
 ; (not executed in the CDL traces)
-    sta zp_65
+    sta bg_pal_anim
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)

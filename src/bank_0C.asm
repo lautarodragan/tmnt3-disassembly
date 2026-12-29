@@ -1728,27 +1728,31 @@ data_0CABFF:
     .byte $AE,$9D,$04,$03,$A9,$8D,$A4,$28,$F0,$0F,$A5,$6B,$30,$0B,$AD,$C5
     .byte $04,$4A,$4A,$4A,$4A,$A8,$B9,$42,$AD,$9D,$05,$03,$A9,$FF,$9D,$06
     .byte $03,$8A,$18,$69,$07,$85,$26,$60
-sub_0CADA7:
-    ldy zp_65
+; once a frame (update_stage): the background palette animation bg_pal_anim
+; (set by a camera event of type 3; 0 none): every bg_pal_anim_delay frames
+; the next step's colour into palette 1, 2 or 3 (bg_pal_anim_N_colors, waits
+; from bg_pal_anim_N_delays)
+animate_bg_palettes:
+    ldy bg_pal_anim
     beq @return
     ldx ppu_queue_end
     cpx #$40
     bcs @return
-    lda zp_67
+    lda bg_pal_anim_delay
     bne @dec_67
     cpy #$06
     bcc loc_0CADBF
 ; (not executed in the CDL traces)
     jmp loc_0CAE4B
 @dec_67:
-    dec zp_67
+    dec bg_pal_anim_delay
 @return:
     rts
 loc_0CADBF:
     dey
     bne loc_0CADDA
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1756,32 +1760,32 @@ loc_0CADBF:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAEFB,y
+    lda bg_pal_anim_1_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAEFF,y
+    lda bg_pal_anim_1_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CADDA:
     dey
     bne loc_0CADF5
-    lda zp_66
+    lda bg_pal_anim_step
     clc
     adc #$01
     and #$01
-    sta zp_66
+    sta bg_pal_anim_step
     tay
-    lda data_0CAF27,y
+    lda bg_pal_anim_2_colors,y
     sta palette_numbers+2
-    lda data_0CAF2D,y
-    sta zp_67
+    lda bg_pal_anim_2_delays,y
+    sta bg_pal_anim_delay
     jmp far_load_bg_palettes
 loc_0CADF5:
 ; (not executed in the CDL traces)
@@ -1789,7 +1793,7 @@ loc_0CADF5:
 ; (not executed in the CDL traces)
     bne loc_0CAE10
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1797,17 +1801,17 @@ loc_0CADF5:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAEF3,y
+    lda bg_pal_anim_3_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAEF7,y
+    lda bg_pal_anim_3_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CAE10:
@@ -1816,7 +1820,7 @@ loc_0CAE10:
 ; (not executed in the CDL traces)
     bne @load_66
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1829,22 +1833,22 @@ loc_0CAE10:
     lda #$00
 @store_66:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF31,y
+    lda bg_pal_anim_4_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAF38,y
+    lda bg_pal_anim_4_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 @load_66:
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1857,17 +1861,17 @@ loc_0CAE10:
     lda #$00
 @store_66_2:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF29,y
+    lda bg_pal_anim_5_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
-    lda data_0CAF2D,y
+    lda bg_pal_anim_2_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CAE4B:
@@ -1880,7 +1884,7 @@ loc_0CAE4B:
 ; (not executed in the CDL traces)
     bne loc_0CAE73
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1893,21 +1897,21 @@ loc_0CAE4B:
     lda #$00
 @store_66:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF0F,y
+    lda bg_pal_anim_6_colors_1,y
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
-    lda data_0CAF17,y
+    lda bg_pal_anim_6_colors_3,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAF1F,y
+    lda bg_pal_anim_6_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CAE73:
@@ -1918,7 +1922,7 @@ loc_0CAE73:
 ; (not executed in the CDL traces)
     bne loc_0CAE93
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1931,17 +1935,17 @@ loc_0CAE73:
     lda #$00
 @store_66:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF03,y
+    lda bg_pal_anim_7_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAF09,y
+    lda bg_pal_anim_7_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CAE93:
@@ -1950,7 +1954,7 @@ loc_0CAE93:
 ; (not executed in the CDL traces)
     bne loc_0CAEB2
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1963,17 +1967,17 @@ loc_0CAE93:
     lda #$00
 @store_66:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF34,y
+    lda bg_pal_anim_8_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
-    lda data_0CAF38,y
+    lda bg_pal_anim_4_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 loc_0CAEB2:
@@ -1982,7 +1986,7 @@ loc_0CAEB2:
 ; (not executed in the CDL traces)
     bne @load_66
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1995,22 +1999,22 @@ loc_0CAEB2:
     lda #$00
 @store_66:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF40,y
+    lda bg_pal_anim_9_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
-    lda data_0CAF46,y
+    lda bg_pal_anim_9_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 @load_66:
 ; (not executed in the CDL traces)
-    lda zp_66
+    lda bg_pal_anim_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -2023,76 +2027,76 @@ loc_0CAEB2:
     lda #$00
 @store_66_3:
 ; (not executed in the CDL traces)
-    sta zp_66
+    sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CAF3C,y
+    lda bg_pal_anim_9_colors_1,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
-    lda data_0CAF46,y
+    lda bg_pal_anim_9_delays,y
 ; (not executed in the CDL traces)
-    sta zp_67
+    sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
-    lda data_0CAF34,y
+    lda bg_pal_anim_8_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+1
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
 ; CDL: not read in the traces
-data_0CAEF3:
+bg_pal_anim_3_colors:
     .byte $34,$04,$2C,$04
 ; CDL: not read in the traces
-data_0CAEF7:
+bg_pal_anim_3_delays:
     .byte $0C,$08,$14,$08
 ; CDL: not read in the traces
-data_0CAEFB:
+bg_pal_anim_1_colors:
     .byte $9B,$9C,$9D,$9C
 ; CDL: not read in the traces
-data_0CAEFF:
+bg_pal_anim_1_delays:
     .byte $04,$08,$10,$08
 ; CDL: not read in the traces
-data_0CAF03:
+bg_pal_anim_7_colors:
     .byte $4E,$24,$4F,$50,$4F,$24
 ; CDL: not read in the traces
-data_0CAF09:
+bg_pal_anim_7_delays:
     .byte $20,$20,$20,$20,$20,$20
 ; CDL: not read in the traces
-data_0CAF0F:
+bg_pal_anim_6_colors_1:
     .byte $44,$44,$45,$45,$46,$46,$45,$45
 ; CDL: not read in the traces
-data_0CAF17:
+bg_pal_anim_6_colors_3:
     .byte $48,$49,$4A,$49,$48,$49,$4A,$49
 ; CDL: not read in the traces
-data_0CAF1F:
+bg_pal_anim_6_delays:
     .byte $08,$08,$08,$08,$08,$08,$08,$08
-; CDL: read by sub_0CADA7
-data_0CAF27:
+; CDL: read by animate_bg_palettes
+bg_pal_anim_2_colors:
     .byte $36,$37
 ; CDL: not read in the traces
-data_0CAF29:
+bg_pal_anim_5_colors:
     .byte $44,$45,$46,$45
-; CDL: read by sub_0CADA7
-data_0CAF2D:
+; CDL: read by animate_bg_palettes
+bg_pal_anim_2_delays:
     .byte $10,$10,$10,$10
 ; CDL: not read in the traces
-data_0CAF31:
+bg_pal_anim_4_colors:
     .byte $98,$99,$9A
 ; CDL: not read in the traces
-data_0CAF34:
+bg_pal_anim_8_colors:
     .byte $80,$81,$82,$81
 ; CDL: not read in the traces
-data_0CAF38:
+bg_pal_anim_4_delays:
     .byte $02,$02,$02,$02
 ; CDL: not read in the traces
-data_0CAF3C:
+bg_pal_anim_9_colors_1:
     .byte $98,$99,$9A,$99
 ; CDL: not read in the traces
-data_0CAF40:
+bg_pal_anim_9_colors:
     .byte $20,$A4,$A5,$A6,$A5,$A4
 ; CDL: not read in the traces
-data_0CAF46:
+bg_pal_anim_9_delays:
     .byte $04,$04,$04,$04,$04,$04
 loc_0CAF4C:
     lda #$00

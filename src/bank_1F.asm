@@ -3028,7 +3028,7 @@ update_stage:
     jsr far_update_hud
     lda #$2C
     jsr map_bank_pair
-    jsr sub_0CADA7
+    jsr animate_bg_palettes
     jsr animate_bg_chr
     rts
 loc_1FFAE4:
@@ -3052,7 +3052,7 @@ sub_1FFAFA:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
-    jsr sub_0CADA7
+    jsr animate_bg_palettes
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
@@ -3068,7 +3068,7 @@ sub_1FFB06:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
-    jsr sub_0CADA7
+    jsr animate_bg_palettes
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
@@ -3148,7 +3148,7 @@ check_camera_event:
 ; 4 bytes, X high, X low (the next event's camera_event_x), type, argument.
 ; Type 0: scroll_mode = argument (zp_A0 = 0); 1: chr_bank_0000/chr_bank_0800
 ; from camera_event_chr; 2: palette_numbers+1-palette_numbers+3 from data_1FFD51 (then
-; load_bg_palettes); 3: zp_65 = argument; 4: map_tile_collision from
+; load_bg_palettes); 3: bg_pal_anim = argument; 4: map_tile_collision from
 ; camera_event_collision; 5: bg_chr_anim = $FF (stops animate_bg_chr); 6: in
 ; a one-player game, zp_A8-zp_AA from data_1FFD94 and zp_AB = scroll_mode
 next_camera_event:
@@ -3234,9 +3234,9 @@ loc_1FFB8E:
 @type_3:
     dex
     bne @type_4
-    stx zp_66
+    stx bg_pal_anim_step
     stx zp_5F
-    sta zp_65
+    sta bg_pal_anim
     rts
 @type_4:
 ; (not executed in the CDL traces)

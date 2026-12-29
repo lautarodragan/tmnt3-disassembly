@@ -2009,7 +2009,7 @@ game_over_step_0:
 ; (not executed in the CDL traces)
     sta title_cursor
 ; (not executed in the CDL traces)
-    sta zp_65
+    sta bg_pal_anim
 ; (not executed in the CDL traces)
     sta sprite_wave_y
 ; (not executed in the CDL traces)

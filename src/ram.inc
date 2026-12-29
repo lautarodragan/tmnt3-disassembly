@@ -91,9 +91,9 @@ zp_61        = $61
 bg_chr_anim = $62   ; background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from setup_area_bg_chr_anim_table by area; bit 7: none (camera event type 5 sets $FF)
 zp_63        = $63
 zp_64        = $64
-zp_65        = $65
-zp_66        = $66
-zp_67        = $67
+bg_pal_anim = $65   ; the background palette animation of the area part (animate_bg_palettes; 1-9, 0 none), set by a camera event of type 3
+bg_pal_anim_step = $66   ; its step
+bg_pal_anim_delay = $67   ; frames to its next step
 p1_turtle = $68   ; turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim)
 p2_turtle = $69   ; turtle of player 2, $FF (negative) without one (select_place_cursors)
 p1_lives = $6A   ; player 1's lives (the R= counter, 3 at start; $9F for the absent player)
