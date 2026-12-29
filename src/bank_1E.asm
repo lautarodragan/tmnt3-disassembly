@@ -194,12 +194,12 @@ sub_1E8104:
     lda #$2C
     jsr map_bank_a000
     jmp loc_0CA101
-; title step 5: the VRAM tamper check (sub_0CB35D), game_mode 4, and
+; title step 5: the VRAM tamper check (check_tamper_vram), game_mode 4, and
 ; friendly_fire from the menu choice (2 TURTLES B becomes title_cursor 1)
 start_from_title:
     jsr map_bank_pair_0C
 loc_1E810F:
-    jsr sub_0CB35D
+    jsr check_tamper_vram
     lda #$04
     jsr set_game_mode
     lda data_1FFFEF
@@ -3006,11 +3006,7 @@ map_header_area12:
     .addr map_screens_area12, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area12
     .byte $06,$01,$34,$00
 map_header_area13:
-    .byte <map_screens_area12
-; (bank 05 loads #<data_1E9058 / #>data_1E9058: probably a number, not this pointer)
-data_1E9058:
-    .byte >map_screens_area12
-    .addr map_blocks_area12, map_block_attrs_area12, map_tile_collision_area13
+    .addr map_screens_area12, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area13
     .byte $06,$01,$34,$00
 map_header_area14:
     .addr map_screens_area14, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area14

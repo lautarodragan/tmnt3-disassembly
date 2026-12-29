@@ -2226,7 +2226,11 @@ map_tile_collision_area16:
     .byte $00,$08,$00,$B1,$01,$00,$00,$B3,$01,$08,$00,$B5,$01,$10,$00,$B7
     .byte $01,$18,$10,$B9,$01,$00,$10,$BB,$01,$08,$10,$BD,$01,$10,$10,$BF
     .byte $01,$18
-sub_0CB35D:
+; title step 5 (Start on the title): reads back the 8 tiles at $226A (the
+; "(C) KONAMI" of the title) and 8 bytes of CHR at $0B70 (the first bit plane
+; of the (C) glyph) and compares them with tamper_vram_tiles / tamper_vram_chr
+; (stored backwards); a difference sets tamper_vram (book: Curiosities)
+check_tamper_vram:
     ldy #$01
     lda PPUSTATUS
     lda #$22
@@ -2237,7 +2241,7 @@ sub_0CB35D:
     lda PPUDATA
 @loop:
     lda PPUDATA
-    cmp data_0CB39D,x
+    cmp tamper_vram_tiles,x
     bne loc_0CB39A
     dex
     bpl @loop
@@ -2250,7 +2254,7 @@ sub_0CB35D:
     lda PPUDATA
 @loop2:
     lda PPUDATA
-    cmp data_0CB3A5,x
+    cmp tamper_vram_chr,x
     bne loc_0CB39A
     dex
     bpl @loop2
@@ -2258,11 +2262,11 @@ sub_0CB35D:
 loc_0CB39A:
     sty tamper_vram
     rts
-; CDL: read by sub_0CB35D
-data_0CB39D:
+; CDL: read by check_tamper_vram
+tamper_vram_tiles:
     .byte $98,$9C,$90,$9D,$9E,$9A,$00,$B7
-; CDL: read by sub_0CB35D
-data_0CB3A5:
+; CDL: read by check_tamper_vram
+tamper_vram_chr:
     .byte $3C,$42,$99,$A1,$A1,$99,$42,$3C
 ; game_mode 1: the animated intro before the title (emulator: the city at
 ; night, a sewer tunnel, the turtles' close-ups), by game_submode

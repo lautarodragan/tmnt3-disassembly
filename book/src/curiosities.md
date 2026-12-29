@@ -9,17 +9,17 @@ development, code and data nothing uses. Each item says how it was found
 The game checks twice that nobody has changed the copyright notice, and
 punishes a change quietly instead of refusing to run.
 
-- **`tamper_vram`**, set by `sub_0CB35D` when Start is pressed on the title
+- **`tamper_vram`**, set by `check_tamper_vram` when Start is pressed on the title
   screen (title step 5, `start_from_title`). It reads back from the PPU the 8 tiles
   at nametable address `$226A` — the "© KONAMI" of the title screen — and the
   8 bytes of CHR at `$0B70`, the first bit plane of the "©" glyph, and
-  compares them with `data_0CB39D` and `data_0CB3A5` (both stored backwards).
+  compares them with `tamper_vram_tiles` and `tamper_vram_chr` (both stored backwards).
   Any difference sets the flag.
 - **`tamper_prg`**, set by `check_tamper_prg` at `play_state` 13, before
   each area is played. It adds up the 32 bytes of the two copyright strings
   `text_konami_1992` and `text_konami_1991` ("© KONAMI 1992" and
   "© KONAMI 1991" at `$226A`) and wants `$DF`; then it checks that the code
-  of title step 5 is still `jsr map_bank_pair_0C` / `jsr sub_0CB35D`: the
+  of title step 5 is still `jsr map_bank_pair_0C` / `jsr check_tamper_vram`: the
   opcodes (`$20`) and both operands. So patching out the VRAM check is
   caught by the second one.
 

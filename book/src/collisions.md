@@ -87,7 +87,7 @@ What happens next:
 ### The tamper flags
 
 `tamper_prg` (`queue_ppu_byte`: a checksum of a block of bank 12 and four
-bytes of `start_from_title`) and `tamper_vram` (`sub_0CB35D`: 8 bytes of a
+bytes of `start_from_title`) and `tamper_vram` (`check_tamper_vram`: 8 bytes of a
 nametable text and 8 bytes of CHR read back from the PPU) are 1 when the
 check fails, 0 in the original game (emulator). When either is set,
 `hit_player_by_enemy` doubles the damage to the players and

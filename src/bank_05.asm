@@ -3412,11 +3412,11 @@ loc_05D02E:
     bcc loc_05D04F
 loc_05D044:
 ; (not executed in the CDL traces)
-    lda #<data_1E9058
+    lda #$58                             ; the point X $58, Y $90 (zp_18 / zp_19)
 ; (not executed in the CDL traces)
     sta zp_18
 ; (not executed in the CDL traces)
-    lda #>data_1E9058
+    lda #$90
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
