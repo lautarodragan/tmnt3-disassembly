@@ -1,5 +1,5 @@
 diff --git a/Core/NesCdl.cpp b/Core/NesCdl.cpp
-index da06d62..c9406cb 100644
+index da06d62..a48f504 100644
 --- a/Core/NesCdl.cpp
 +++ b/Core/NesCdl.cpp
 @@ -51,6 +51,11 @@ struct FlowHash {
@@ -37,7 +37,19 @@ index da06d62..c9406cb 100644
  }
  
  static void add_flow(uint32_t kind, uint32_t src, uint32_t dst, uint32_t ptr)
-@@ -250,6 +264,7 @@ void Read(uint16_t addr, int type, bool indirect)
+@@ -244,12 +258,19 @@ void ExecEnd(uint16_t pc, uint8_t op, uint16_t operand, uint16_t newPc, uint8_t
+ 
+ void Read(uint16_t addr, int type, bool indirect)
+ {
++	/* read watch (mesen-windows.patch): CPU data reads of watched addresses
++	   (PPUSTATUS, PPUDATA ...), logged with bit 17 of the address; the value
++	   is not known here */
++	if(watch_on && type == 0 && (watch_map[addr] & 2) && watch_log.size() < WATCH_MAX) {
++		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc), (uint32_t)addr | 0x20000u, 0, frame_no});
++	}
+ 	if(!cdl_on) return;
+ 	/* MemoryOperationType: Read 0, ExecOpCode 2, ExecOperand 3 */
+ 	int32_t off = rom_off(addr);
  	uint8_t window = (uint8_t)(1 << ((addr >> 13) & 3));
  	if(type == 2) {
  		if(off >= 0) {
@@ -45,7 +57,7 @@ index da06d62..c9406cb 100644
  			prg_a[off] |= A_OPCODE;
  			prg_b[off] |= window;
  		} else if(uint8_t *p = ram_flag(addr)) {
-@@ -259,6 +274,7 @@ void Read(uint16_t addr, int type, bool indirect)
+@@ -259,6 +280,7 @@ void Read(uint16_t addr, int type, bool indirect)
  	}
  	if(type == 3) {
  		if(off >= 0) {
@@ -53,7 +65,7 @@ index da06d62..c9406cb 100644
  			prg_a[off] |= A_OPERAND;
  			prg_b[off] |= window;
  		} else if(uint8_t *p = ram_flag(addr)) {
-@@ -269,6 +285,7 @@ void Read(uint16_t addr, int type, bool indirect)
+@@ -269,6 +291,7 @@ void Read(uint16_t addr, int type, bool indirect)
  	if(type != 0 || off < 0) {
  		return;
  	}
@@ -61,7 +73,16 @@ index da06d62..c9406cb 100644
  	if(in_interrupt) {
  		/* vector fetch */
  		prg_a[off] |= A_DATA;
-@@ -304,6 +321,7 @@ void DmaRead(uint16_t addr, bool dmc)
+@@ -292,7 +315,7 @@ void SetOpcode(uint8_t op) { cur_op = op; }
+ void Write(uint16_t addr, uint8_t value, bool dummy)
+ {
+ 	if(addr >= 0x8000) ctx_dirty = true;
+-	if(watch_on && watch_map[addr] && watch_log.size() < WATCH_MAX) {
++	if(watch_on && (watch_map[addr] & 1) && watch_log.size() < WATCH_MAX) {
+ 		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc),
+ 			(uint32_t)addr | (dummy ? 0x10000u : 0), value, frame_no});
+ 	}
+@@ -304,6 +327,7 @@ void DmaRead(uint16_t addr, bool dmc)
  	if(!cdl_on) return;
  	int32_t off = rom_off(addr);
  	if(off < 0) return;
@@ -69,7 +90,7 @@ index da06d62..c9406cb 100644
  	if(dmc) {
  		prg_a[off] |= A_DMC;
  	} else {
-@@ -391,6 +409,20 @@ size_t ExportXdata(uint32_t *out, size_t max)
+@@ -391,6 +415,20 @@ size_t ExportXdata(uint32_t *out, size_t max)
  	return xdata.size();
  }
  
@@ -90,7 +111,7 @@ index da06d62..c9406cb 100644
  size_t ExportContexts(uint32_t *out, size_t max)
  {
  	size_t i = 0;
-@@ -410,6 +442,9 @@ void ClearMaps()
+@@ -410,6 +448,9 @@ void ClearMaps()
  	flows.clear();
  	xdata.clear();
  	contexts.clear();
@@ -113,10 +134,10 @@ index e9f89bb..3b0bf13 100644
  	void FrameBegin(uint64_t cycleCount);
  }
 diff --git a/Libretro/nescdl_api.inc b/Libretro/nescdl_api.inc
-index 7b7a911..2734a9c 100644
+index 7b7a911..ceec552 100644
 --- a/Libretro/nescdl_api.inc
 +++ b/Libretro/nescdl_api.inc
-@@ -23,6 +23,10 @@
+@@ -23,12 +23,18 @@
                records of 4 u32 {reader_loc, data_bank8k, count_lo, count_hi}
       size_t   retro_cdl_contexts(uint32_t *out, size_t max)
                records of 3 u32 {banks (8 bits per window, $8000 low), count_lo, count_hi}
@@ -127,7 +148,16 @@ index 7b7a911..2734a9c 100644
       uint64_t retro_cdl_stat(int which)     instructions run from 0 PRG ROM,
                                              1 internal RAM, 2 PRG RAM, 3 other
     Write watch (CPU address space, also mapper registers)
-@@ -147,6 +151,7 @@ RETRO_API uint32_t *retro_cdl_readers(void) { return NesCdl::readers; }
+      void     retro_cdl_watch(uint32_t addr, uint32_t len, int on)
+      size_t   retro_cdl_watch_log(uint32_t *out, size_t max)
+-              records of 5 u32 {pc, pc_loc, addr | dummy << 16, value, frame}
++              records of 5 u32 {pc, pc_loc, addr | dummy << 16 | read << 17, value, frame}
++     void     retro_cdl_watch_reads(uint32_t addr, uint32_t len, int on)
++              also log CPU data reads there (value 0; mesen-windows.patch)
+      void     retro_cdl_watch_clear(void)
+    Frame timing
+      void     retro_cdl_timing(int on)
+@@ -147,11 +153,13 @@ RETRO_API uint32_t *retro_cdl_readers(void) { return NesCdl::readers; }
  RETRO_API size_t retro_cdl_flows(uint32_t *out, size_t max) { return NesCdl::ExportFlows(out, max); }
  RETRO_API size_t retro_cdl_xdata(uint32_t *out, size_t max) { return NesCdl::ExportXdata(out, max); }
  RETRO_API size_t retro_cdl_contexts(uint32_t *out, size_t max) { return NesCdl::ExportContexts(out, max); }
@@ -135,3 +165,29 @@ index 7b7a911..2734a9c 100644
  RETRO_API uint64_t retro_cdl_stat(int which) { return (which >= 0 && which < 4) ? NesCdl::stats[which] : 0; }
  
  RETRO_API void retro_cdl_watch(uint32_t addr, uint32_t len, int on)
+ {
+-	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++) NesCdl::watch_map[a] = on ? 1 : 0;
++	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++)
++		NesCdl::watch_map[a] = (NesCdl::watch_map[a] & ~1) | (on ? 1 : 0);
+ 	bool any = false;
+ 	for(uint32_t a = 0; a < 0x10000 && !any; a++) any = NesCdl::watch_map[a] != 0;
+ 	NesCdl::watch_on = any;
+@@ -173,6 +181,18 @@ RETRO_API size_t retro_cdl_watch_log(uint32_t *out, size_t max)
+ }
+ 
+ RETRO_API void retro_cdl_watch_clear(void) { NesCdl::watch_log.clear(); }
++/* mesen-windows.patch: log CPU data reads of [addr, addr+len) too (bit 17
++   of the record's address) */
++RETRO_API void retro_cdl_watch_reads(uint32_t addr, uint32_t len, int on)
++{
++	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++)
++		NesCdl::watch_map[a] = (NesCdl::watch_map[a] & ~2) | (on ? 2 : 0);
++	bool any = false;
++	for(uint32_t a = 0; a < 0x10000 && !any; a++) any = NesCdl::watch_map[a] != 0;
++	NesCdl::watch_on = any;
++	if(_console && _console->GetMapper()) NesCdl::SetMapper(_console->GetMapper());
++	nescdl_update_active();
++}
+ 
+ RETRO_API void retro_cdl_timing(int on)
+ {

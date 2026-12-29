@@ -519,16 +519,30 @@ class Console:
         self._need_patch()
         self.lib.retro_cdl_watch(address, length, 1 if on else 0)
 
-    def watch_log(self, clear=True):
-        """[(pc, pc_loc, address, value, frame, dummy)] since the last call.
-        pc_loc is the PRG ROM offset of the writing instruction (see
-        docs/cdl-format.md, "locations")."""
+    def watch_reads(self, address, length=1, on=True):
+        """Log CPU data reads of [address, address+length) too (PPUSTATUS,
+        PPUDATA ...; cores/patches/mesen-windows.patch). watch_log(reads=True)
+        returns them."""
+        self._need_patch()
+        L = self.lib
+        L.retro_cdl_watch_reads.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int]
+        L.retro_cdl_watch_reads(address, length, 1 if on else 0)
+
+    def watch_log(self, clear=True, reads=False):
+        """[(pc, pc_loc, address, value, frame, dummy)] of the writes since
+        the last call. pc_loc is the PRG ROM offset of the writing
+        instruction (see docs/cdl-format.md, "locations"). With reads=True,
+        the reads (watch_reads) too, in order, and each record has a 7th
+        field: True for a read (its value is 0, unknown)."""
         L = self.lib
         recs = self._records(L.retro_cdl_watch_log, 5)
         if clear:
             L.retro_cdl_watch_clear()
-        return [(pc, loc, addr & 0xFFFF, value, frame, bool(addr >> 16))
-                for pc, loc, addr, value, frame in recs]
+        if reads:
+            return [(pc, loc, addr & 0xFFFF, value, frame, bool(addr >> 16 & 1), bool(addr >> 17 & 1))
+                    for pc, loc, addr, value, frame in recs]
+        return [(pc, loc, addr & 0xFFFF, value, frame, bool(addr >> 16 & 1))
+                for pc, loc, addr, value, frame in recs if not addr >> 17 & 1]
 
     # -- frame timing -----------------------------------------------------------------
 
