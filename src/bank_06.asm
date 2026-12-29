@@ -1648,7 +1648,7 @@ loc_06AA97:
     rts
 loc_06AA9B:
 ; (not executed in the CDL traces)
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
@@ -2424,7 +2424,7 @@ sub_06AE94:
 ; (not executed in the CDL traces)
     sta player_anim_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_07DDEC
+    jmp clear_player_velocity
 sub_06AEAE:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
@@ -2592,7 +2592,7 @@ loc_06AF44:
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
-    jmp sub_07DDEC
+    jmp clear_player_velocity
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -2925,7 +2925,7 @@ sub_06B0F5:
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
@@ -3458,7 +3458,7 @@ loc_06B37C:
     bcs loc_06B37B
 loc_06B382:
 ; (not executed in the CDL traces)
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -3512,7 +3512,7 @@ loc_06B3C3:
     rts
 loc_06B3C4:
 ; (not executed in the CDL traces)
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -4041,7 +4041,7 @@ loc_06B5DA:
     sta player_gravity,x
     lda #$80
     sta player_hurt_timer,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     inc player_substate,x
     lda player_ledge_side,x
     beq loc_06B632
@@ -5514,7 +5514,7 @@ loc_06BE7F:
 ; (not executed in the CDL traces)
     sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    jsr sub_07DE49
+    jsr move_player_by_step
 ; (not executed in the CDL traces)
     jmp loc_06BB63
 loc_06BE88:
@@ -5660,7 +5660,7 @@ loc_06BF17:
     adc obj_z+SLOT_SHADOWS,x
     bmi loc_06BF4A
     sta obj_z+SLOT_SHADOWS,x
-    jsr sub_07DE49
+    jsr move_player_by_step
     lda #$01
     ldy bg_collision
     cpy #$80
@@ -5776,7 +5776,7 @@ start_player_hanging:
     lda #$02
 loc_06BFE2:
     sta player_ledge_side,x
-    jmp sub_07DDEC
+    jmp clear_player_velocity
 loc_06BFE8:
     lda player_action,x
     and #$02

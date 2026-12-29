@@ -396,7 +396,7 @@ loc_07C1F1:
 ; (not executed in the CDL traces)
     rts
 ; player_state 11: in a stage, player_hurt_timer counts down every 8 frames (the
-; countdown on the HUD, sub_07C22F); a direction picks the next or previous
+; countdown on the HUD, draw_select_countdown); a direction picks the next or previous
 ; turtle the other player does not have (sound $3B), A or B or the end of the
 ; countdown respawns (respawn_player)
 update_player_select_turtle:
@@ -451,7 +451,8 @@ loc_07C22E:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_07C22F:
+; queues the countdown digit of player_state 11 (player_hurt_timer / 16: data_07C275) on the HUD, by zp_94
+draw_select_countdown:
 ; (not executed in the CDL traces)
     lda zp_94
 ; (not executed in the CDL traces)
@@ -979,7 +980,7 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     sty obj_attr+17
 ; (not executed in the CDL traces)
-    jsr sub_07CB07
+    jsr reset_player_action
 ; (not executed in the CDL traces)
     asl player_body_box,x
 ; (not executed in the CDL traces)
@@ -1408,7 +1409,8 @@ loc_07CAF5:
     lda data_07CB9B+1,y
     sta obj_y,x
     sta obj_y+SLOT_SHADOWS,x
-sub_07CB07:
+; standing animation ($80), no action, no attack, the state's counters cleared
+reset_player_action:
     lda #$80
     jsr set_player_anim
     lda #$16
@@ -1451,7 +1453,7 @@ loc_07CB3F:
     lda #$A0
 loc_07CB65:
     sta player_hurt_timer,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda #$80
     sta player_attack_box,x
     cpx #$00
@@ -1665,7 +1667,7 @@ player_state_fallen:
 ; player_state 8: letting go of the ledge (start_player_ledge_fall: the hanging
 ; time ran out or health below 0); falls until player_fell_off_screen (state 7)
 player_state_ledge_fall:
-    jsr sub_07CE1F
+    jsr update_player_control_or_hit
     ldy zp_10
     jsr animate_player
     jsr sub_06B8D5
@@ -1711,7 +1713,7 @@ loc_07CD2F:
     bne loc_07CD52
     sta obj_flags+SLOT_SHADOWS,x
 loc_07CD52:
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda #$80
     jsr set_player_anim
 loc_07CD5A:
@@ -1803,7 +1805,7 @@ loc_07CDD9:
     lda player_invuln_timer,x
     bne update_player_invuln
 loc_07CDDE:
-    jsr sub_07CE1F
+    jsr update_player_control_or_hit
 loc_07CDE1:
     ldy zp_10
     jsr animate_player
@@ -1816,7 +1818,7 @@ loc_07CDE1:
     clc
     adc player_attack_dz,x
     sta player_attack_z,x
-    jsr sub_07DE03
+    jsr animate_player_splash
 loc_07CE00:
     lda zp_A2
     beq loc_07CE12
@@ -1832,7 +1834,8 @@ loc_07CE12:
     lda obj_y,x
     sta obj_y+SLOT_SHADOWS,x
     rts
-sub_07CE1F:
+; the hurt reaction when the player took damage this frame, else update_player_control
+update_player_control_or_hit:
     lda player_damage,x
     beq update_player_control
     jmp $A4D9                            ; bank depends on the caller
@@ -1927,7 +1930,7 @@ loc_07CE9F:
     sta player_action,x
     lda #$12
     sta player_attack_depth,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda player_input,x
     and #$04
     bne loc_07CEC9
@@ -2225,7 +2228,7 @@ loc_07D121:
 ; push forward, Michelangelo checks the wall ahead first; then
 ; pay_special_health
 start_special:
-    jsr sub_07DDF4
+    jsr clear_player_xy_velocity
     lda p1_turtle,x
     cmp #$01
     beq loc_07D161
@@ -2517,7 +2520,7 @@ loc_07D350:
 ; (not executed in the CDL traces)
     sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    jsr sub_07DE49
+    jsr move_player_by_step
 loc_07D35C:
     lda #$09
     sta player_state,x
@@ -2629,7 +2632,7 @@ loc_07D3E4:
 ; (not executed in the CDL traces)
     sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 loc_07D3F6:
 ; (not executed in the CDL traces)
     jmp loc_07D543
@@ -2807,7 +2810,7 @@ loc_07D4E1:
     tay
     jmp loc_07D537
 loc_07D503:
-    jsr sub_07DDF4
+    jsr clear_player_xy_velocity
     beq loc_07D543
 loc_07D508:
     lda ram_07BC,x
@@ -2998,7 +3001,7 @@ loc_07D644:
     lda #$44
     sta obj_sprite+SLOT_SHADOWS,x
 loc_07D649:
-    jsr sub_07DE49
+    jsr move_player_by_step
     jmp loc_07D705
     .byte $4C,$05,$D7
 loc_07D652:
@@ -3110,7 +3113,7 @@ loc_07D6EF:
     sta obj_x,x
 loc_07D6F6:
 ; (not executed in the CDL traces)
-    jsr sub_07DE49
+    jsr move_player_by_step
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -3259,7 +3262,7 @@ loc_07D7FD:
     lda #$00
     sta ram_07BE,x
 loc_07D81F:
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     sta player_state,x
     rts
 loc_07D826:
@@ -3272,7 +3275,7 @@ loc_07D826:
 ; p1_lives set, 16 health less (below 0: dying), the fall sound ($5E in the
 ; water areas, else $78), player_state 7 for $80 frames
 player_fell_off_screen:
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     sta player_substate,x
     sta player_action,x
     sta ram_0519,x
@@ -3397,7 +3400,7 @@ loc_07D940:
     inc player_substate,x
     lda #$00
     sta player_gravity,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
 loc_07D956:
     dec ram_0527,x
     lda ram_0527,x
@@ -3458,7 +3461,7 @@ loc_07D9BB:
     lda player_action,x
     and #$F9
     sta player_action,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda zp_A2
     bne loc_07D9D7
     lda #$80
@@ -3569,7 +3572,7 @@ loc_07DA87:
     sta player_action,x
     lda #$40
     sta player_gravity,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     sta ram_0527,x
     lda #$FE
     sta player_attack_box,x
@@ -3612,7 +3615,7 @@ loc_07DAD3:
     lda player_action,x
     and #$F9
     sta player_action,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda zp_A2
     bne loc_07DAF5
 ; (not executed in the CDL traces)
@@ -3765,7 +3768,7 @@ loc_07DBF5:
     lda player_action,x
     and #$F9
     sta player_action,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda zp_A2
     bne loc_07DC14
     lda #$80
@@ -3886,7 +3889,7 @@ loc_07DCDE:
     lda player_action,x
     and #$F8
     sta player_action,x
-    jsr sub_07DDEC
+    jsr clear_player_velocity
     lda zp_A2
     bne loc_07DCFD
     lda #$80
@@ -4075,18 +4078,23 @@ loc_07DDE1:
 loc_07DDE7:
     lda #$80
     jsr set_player_anim
-sub_07DDEC:
+; the player's X, Y and Z velocities = 0
+clear_player_velocity:
     lda #$00
     sta player_z_vel,x
     sta player_z_vel_frac,x
-sub_07DDF4:
+; the player's X and Y velocities = 0
+clear_player_xy_velocity:
     lda #$00
     sta player_x_vel,x
     sta player_x_vel_frac,x
     sta player_y_vel,x
     sta player_y_vel_frac,x
     rts
-sub_07DE03:
+; slot 26 + X: the splash of a jump in the water areas (update_player_control:
+; sound $10, ram_0759 = 4 frames of data_07CBF3 / data_07CBF8), kept in place
+; while the screen scrolls
+animate_player_splash:
     lda ram_0759,x
     beq loc_07DE48
 ; (not executed in the CDL traces)
@@ -4148,7 +4156,8 @@ loc_07DE43:
     sta obj_flags+26,x
 loc_07DE48:
     rts
-sub_07DE49:
+; adds this frame's step (zp_08 X, zp_09 Y) to the player's position, the Y kept below the floor line zp_AF
+move_player_by_step:
     lda bg_collision
     beq loc_07DE66
     asl a
