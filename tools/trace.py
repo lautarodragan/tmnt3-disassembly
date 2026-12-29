@@ -87,7 +87,8 @@ def _play(play):
         p = play
         if os.environ.get("TMNT3_TRACE_QUICK"):
             p = plays.Play(play.name, play.stage, min(play.frames, QUICK_FRAMES), play.seed,
-                           players=play.players, menu=play.menu, stop_at_stage=play.stop_at_stage)
+                           players=play.players, menu=play.menu, stop_at_stage=play.stop_at_stage,
+                           aim=play.aim, scroll=play.scroll)
         for _ in plays.run(c, p, every=1000):
             pass
         return "stage %d at the end" % (c.peek(game.STAGE) + 1)

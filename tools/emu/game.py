@@ -46,6 +46,8 @@ PROGRESS_SUB = 0x006D   # position within the section (grows, back to 0 at a new
 RNG = 0x0043            # 2 bytes, stirred by the idle loop
 
 SPAWN_INDEX = PROGRESS
+STAGE_POS_X = 0x0761    # 16 bits: how far the stage has scrolled (stage_pos_x in src/ram.inc)
+STAGE_POS_Y = 0x0763    # 16 bits, vertically (stage 7 scrolls up and right as you walk up)
 
 # --- object slots (src/ram.inc "Object slots", book: Objects) --------------
 # Structure of arrays: each OBJ_ field is an array of OBJ_SLOTS bytes, one per

@@ -6,7 +6,8 @@ A play starts from power-on, picks 1 TURTLE or 2 TURTLES A on the title,
 chooses the turtles, skips the intro story with Start while poking the stage
 index (game.STAGE), then plays with seeded random input: mostly walking
 right and attacking (B) and jumping (A), with more varied moves when the
-stage stops progressing. It cheats, so that the run does not depend on
+stage stops progressing; in the plays with aim=True the players go for the
+enemies on screen (aim_move, reading the object slots with game.enemies). It cheats, so that the run does not depend on
 dying: every few frames it writes full health (game.HP_P1/HP_P2) and 3 lives
 (game.LIVES_P1/LIVES_P2) for the players in the game. Start is only pressed
 where the game is not playing (game.PLAY_STATE != 14: the story between
@@ -41,8 +42,27 @@ RANDOM_SHARE = 5
 START_EVERY = 30        # game frames between Start presses outside the stages
 
 
+# Aiming (plays with aim=True): while an enemy is on screen
+# (game.enemies), each player walks to the nearest one, lines up with its Y,
+# keeps AIM_RANGE pixels of X distance facing it and attacks (B); one chunk
+# in RANDOM_SHARE is still random, so that a stuck player gets loose. The
+# stages that wait for their enemies to be beaten (1, 4, 5, 7) need it:
+# in 40000 game frames, stage 1 ends (after about 35000) instead of stalling at
+# spawn_index 16; stage 4 reaches spawn_index 47 instead of 15, stage 5 46
+# instead of 38 (the plays without aim are unchanged).
+# Plays with scroll=True measure progress by the scrolling instead
+# (scroll_progress): any change of stage_pos_x/stage_pos_y or a new
+# spawn_index, since stage 7 scrolls diagonally (up and right when the
+# player walks up) and PROGRESS_SUB also moves when the player only walks
+# down. With seed 71, it takes stage 7 to spawn_index 39 in 40000 frames
+# instead of 28; on stages 1 and 4 it did worse than the default.
+AIM_RANGE = (14, 26)
+AIM_Y = 4
+
+
 class Play:
-    def __init__(self, name, stage, frames, seed, players=1, menu=None, stop_at_stage=None):
+    def __init__(self, name, stage, frames, seed, players=1, menu=None, stop_at_stage=None,
+                 aim=False, scroll=False):
         self.name = name
         self.stage = stage            # 1-based
         self.frames = frames          # game frames of play (after the stage is reached)
@@ -50,21 +70,23 @@ class Play:
         self.players = players
         self.menu = menu              # title entry; default 0 (1P) or 1 (2 TURTLES A)
         self.stop_at_stage = stop_at_stage   # stop when this stage (1-based) is playing
+        self.aim = aim                # go for the enemies on screen (see AIM_RANGE)
+        self.scroll = scroll          # progress = scrolling (scroll_progress)
 
     def __repr__(self):
         return "Play(%s)" % self.name
 
 
 PLAYS = {p.name: p for p in [
-    Play("stage1", 1, 40000, 11, stop_at_stage=2),
+    Play("stage1", 1, 40000, 11, stop_at_stage=2, aim=True),
     Play("stage2", 2, 40000, 21, stop_at_stage=3),
     Play("stage3", 3, 40000, 31, stop_at_stage=4),
-    Play("stage4", 4, 40000, 41, stop_at_stage=5),
-    Play("stage5", 5, 40000, 51, stop_at_stage=6),
+    Play("stage4", 4, 40000, 41, stop_at_stage=5, aim=True),
+    Play("stage5", 5, 40000, 51, stop_at_stage=6, aim=True),
     Play("stage6", 6, 40000, 61, stop_at_stage=7),
-    Play("stage7", 7, 40000, 71, stop_at_stage=8),
+    Play("stage7", 7, 40000, 71, stop_at_stage=8, aim=True, scroll=True),
     Play("stage8", 8, 60000, 81),
-    Play("stage1_2p", 1, 40000, 12, players=2, stop_at_stage=2),
+    Play("stage1_2p", 1, 40000, 12, players=2, stop_at_stage=2, aim=True),
     Play("stage2_2p", 2, 40000, 22, players=2, stop_at_stage=3),
     Play("stage3_2p", 3, 30000, 32, players=2, stop_at_stage=4),
     Play("stage2_2pb", 2, 12000, 23, players=2, menu=2),
@@ -82,6 +104,37 @@ def cheat(c, players):
 def _hold(c, move, port, frame):
     # A and B are tapped (4 frames on, 4 off): holding them attacks/jumps once
     c.hold(*[b for b in move if not (b in ("a", "b") and frame % 8 >= 4)], port=port)
+
+
+def aim_move(c, port, rng):
+    """The move for player `port` toward the nearest enemy on screen, or
+    None if there is none."""
+    es = game.enemies(c)
+    if not es:
+        return None
+    p = game.objects(c, [port])[0]
+    e = min(es, key=lambda e: abs(e.x - p.x) + 2 * abs(e.y - p.y))
+    dx, dy = e.x - p.x, e.y - p.y
+    toward, away = ("right", "left") if dx > 0 else ("left", "right")
+    move = ()
+    if dy > AIM_Y:
+        move += ("down",)
+    elif dy < -AIM_Y:
+        move += ("up",)
+    if abs(dx) > AIM_RANGE[1]:
+        move += (toward,)
+    elif abs(dx) < AIM_RANGE[0]:
+        move += (away,)
+    else:
+        # in range: turn toward it (a short press) and attack
+        move += (toward, "b") if rng.randrange(3) == 0 else ("b",)
+    return move
+
+
+def scroll_progress(c):
+    """(spawn_index, stage_pos_x, stage_pos_y): the stage advanced if any
+    of them changed (the stages never scroll back)."""
+    return (c.peek(game.SPAWN_INDEX), c.peek16(game.STAGE_POS_X), c.peek16(game.STAGE_POS_Y))
 
 
 def progress(c):
@@ -117,12 +170,17 @@ def run(c, play, every=600, on_frame=None):
             moves, left = {}, 0
         elif left == 0:
             moves = {}
+            aiming = False
             for port in ports:
+                aimed = aim_move(c, port, rng) if play.aim else None
                 if rng.randrange(RANDOM_SHARE) == 0:
                     moves[port] = rng.choice(MOVES)
+                elif aimed is not None:
+                    moves[port] = aimed
+                    aiming = True
                 else:
                     moves[port] = DIRS[direction] + rng.choice(ACTIONS)
-            left = rng.randint(4, 24)
+            left = rng.randint(4, 8) if aiming else rng.randint(4, 24)
             chunk = 0
             cheat(c, play.players)
         for port, mv in moves.items():
@@ -141,8 +199,8 @@ def run(c, play, every=600, on_frame=None):
             else:
                 idle += 1
             if playing and played % CHECK_EVERY == 0:
-                cur = progress(c)
-                if cur > best:
+                cur = scroll_progress(c) if play.scroll else progress(c)
+                if (cur != best) if play.scroll else (cur > best):
                     best, fails = cur, 0
                 else:
                     fails += 1
