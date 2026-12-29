@@ -61,6 +61,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `random_lo` | `$44` | random number, low byte (see random_hi) |
 | `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
 | `pause_step` | `$48` | routine of tbl_pause_steps run while paused (update_game); 0 when the pause starts |
+| `player_input_new` | `$0054` | 2 bytes, per player: the game's copy of p1_buttons_new / p2_buttons_new (update_pad_buttons), which the player code reads and update_players clears while zp_A4 is set; bit 7 (A) climbs up from a ledge (update_player_hanging), A on pad 2 makes player 2 join (check_player2_join) |
+| `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (sub_06B920) |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when a checksum of data_0CA1A8 or the bytes of sub_1E810C do not match (sub_0CA177): the same effects as tamper_vram |
@@ -181,9 +183,13 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_06A50D ...) |
 | `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, sub_06A88D) |
 | `player_hurt_timer` | `$050B` | frames left of the hurt reaction (sub_06A766: then sub_06A728 ends it) |
+| `player_ledge_side` | `$0511` | which edge the player hangs from (start_player_hanging, from bg_collision): 0 the bottom edge (climbing back moves up: emulator, stage 3), 1 / 2 a side (facing, animation $13 instead of $12) |
+| `player_return_z` | `$0513` | the ground height to come back to: the shadow's obj_z when the player grabs a ledge (start_player_hanging); update_player_hanging and update_player_fallen land on it |
 | `player_attack` | `$051B` | attack number of the animation (player_anim - $20 when its low nibble is below 5, else $FF; set_player_anim) |
 | `player_attack_dx` | `$051D` | X offset of the attack box from the player (data_07CA46, mirrored with the facing) |
 | `player_attack_dz` | `$051F` | Z offset of the attack box |
+| `player_pit_x` | `$0523` | X where the player fell (start_player_ledge_fall, stepping into a pit at bg_collision $80): update_player_fallen drops the player back in there |
+| `player_pit_y` | `$0525` | Y where the player fell (see player_pit_x) |
 | `enemy_type` | `$0529` | type: 0 free; 1-$4F handlers from tbl_enemy_types, $50-$6F tbl_enemy_types_50, $70-$7F ptrs_enemy_types_70, $80-$FF tbl_enemy_types_80 (dispatch_enemy); types >= $80 include objects that are not enemies (a type $E9 stays in a slot all through stage 1) |
 | `enemy_state` | `$0531` | state: 0 enters with the entrance chosen by start_enemy_entrance; then picks the handler in the type's table (dispatch_enemy) |
 | `enemy_x_hi` | `$0539` | high byte of the X position (0 on screen; the enemy is hidden otherwise, update_enemies) |

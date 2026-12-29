@@ -589,7 +589,7 @@ loc_06A454:
     lda #$00
     sta player_damage,x
     sta ram_050D,x
-    sta ram_0511,x
+    sta player_ledge_side,x
     lda #$80
     sta player_attack_box,x
     sta obj_flags+26,x
@@ -646,11 +646,11 @@ loc_06A487:
     bne loc_06A4C1
 loc_06A4AE:
 ; (not executed in the CDL traces)
-    lda ram_0523,x
+    lda player_pit_x,x
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    lda ram_0525,x
+    lda player_pit_y,x
 ; (not executed in the CDL traces)
     sta obj_y,x
 ; (not executed in the CDL traces)
@@ -1192,7 +1192,7 @@ sub_06A805:
 ; (not executed in the CDL traces)
     sta player_substate,x
 ; (not executed in the CDL traces)
-    lda ram_0513,x
+    lda player_return_z,x
 ; (not executed in the CDL traces)
     beq loc_06A838
 ; (not executed in the CDL traces)
@@ -1200,7 +1200,7 @@ sub_06A805:
 ; (not executed in the CDL traces)
     beq loc_06A833
 ; (not executed in the CDL traces)
-    cmp ram_0513,y
+    cmp player_return_z,y
 ; (not executed in the CDL traces)
     bcc loc_06A838
 ; (not executed in the CDL traces)
@@ -1209,7 +1209,7 @@ loc_06A833:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0513,y
+    sta player_return_z,y
 loc_06A838:
 ; (not executed in the CDL traces)
     rts
@@ -2071,7 +2071,7 @@ loc_06AD17:
     sta zp_76,x
 loc_06AD29:
 ; (not executed in the CDL traces)
-    lda zp_54,x
+    lda player_input_new,x
 ; (not executed in the CDL traces)
     and #$CF
 ; (not executed in the CDL traces)
@@ -2515,7 +2515,7 @@ loc_06AF0F:
     rts
 sub_06AF10:
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
@@ -2538,7 +2538,7 @@ loc_06AF22:
     sta obj_attr,x
 loc_06AF25:
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$0C
 ; (not executed in the CDL traces)
@@ -2554,7 +2554,7 @@ loc_06AF25:
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
@@ -3180,7 +3180,7 @@ sub_06B21C:
 ; (not executed in the CDL traces)
     bne loc_06B24C
 loc_06B23B:
-    lda zp_54,x
+    lda player_input_new,x
     and #$CF
     beq loc_06B249
     dec player_invuln_timer,x
@@ -3734,7 +3734,11 @@ loc_06B49D:
 loc_06B4A2:
 ; (not executed in the CDL traces)
     rts
-loc_06B4A3:
+; player_state 12. Y = the other player: without lives it is game over for
+; both (state 2 again); else, when A is pressed (or ram_07B1 asks for this
+; player), it takes one of the other player's lives, moves to the other
+; player's position and goes on as after a death (loc_06B417)
+update_player_out_of_lives:
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
@@ -3776,7 +3780,7 @@ loc_06B4BD:
     beq loc_06B4CE
 loc_06B4CA:
 ; (not executed in the CDL traces)
-    lda zp_54,x
+    lda player_input_new,x
 ; (not executed in the CDL traces)
     bpl loc_06B496
 loc_06B4CE:
@@ -3919,7 +3923,9 @@ loc_06B54D:
     sta player_substate,x
 ; (not executed in the CDL traces)
     jmp loc_06B417
-sub_06B571:
+; player_state 4 (player_state_respawn): falls with player_gravity until obj_z
+; reaches the shadow's, then state 0 with player_invuln_timer $20
+update_player_respawn:
 ; (not executed in the CDL traces)
     lda player_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -3994,7 +4000,13 @@ loc_06B595:
 loc_06B5CD:
 ; (not executed in the CDL traces)
     rts
-sub_06B5CE:
+; player_state 5 (player_state_hanging). Substate 0: sinks to the ledge's height
+; (data_06B638 + player_return_z), animation $12 (bottom edge) or $13 (a side),
+; player_hurt_timer $80. Substate 1: hangs; A (bit 7 of player_input_new)
+; jumps back up (substate 2, velocity 7), the end of the timer or health below
+; 0 lets go (start_player_ledge_fall). Substate 2: lands on player_return_z,
+; state 0 (emulator: A climbs back in stage 3)
+update_player_hanging:
     lda player_substate,x
     cmp #$01
     beq loc_06B63B
@@ -4008,11 +4020,11 @@ loc_06B5DA:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    lda ram_0511,x
+    lda player_ledge_side,x
     tay
     lda data_06B638,y
     clc
-    adc ram_0513,x
+    adc player_return_z,x
     sta zp_00
     clc
     adc #$04
@@ -4030,7 +4042,7 @@ loc_06B5DA:
     sta player_hurt_timer,x
     jsr sub_07DDEC
     inc player_substate,x
-    lda ram_0511,x
+    lda player_ledge_side,x
     beq loc_06B632
     lsr a
     lda #$00
@@ -4047,7 +4059,7 @@ loc_06B634:
     jmp set_player_anim
 loc_06B637:
     rts
-; CDL: read by sub_06B5CE
+; CDL: read by update_player_hanging
 data_06B638:
     .byte $D0,$CC,$CC
 loc_06B63B:
@@ -4055,15 +4067,15 @@ loc_06B63B:
     cmp #$0E
     bne loc_06B652
     lda player_hp,x
-    bmi loc_06B6C3
-    lda zp_54,x
+    bmi start_player_ledge_fall
+    lda player_input_new,x
     and #$80
     bne loc_06B652
     dec player_hurt_timer,x
-    beq loc_06B6C3
+    beq start_player_ledge_fall
     rts
 loc_06B652:
-    lda ram_0511,x
+    lda player_ledge_side,x
     bne loc_06B66F
     lda obj_x,x
     cmp #$E4
@@ -4127,7 +4139,7 @@ loc_06B695:
     sta player_z_vel_frac,x
     sta ram_04E9,x
     sta player_hurt_timer,x
-    lda ram_0513,x
+    lda player_return_z,x
     sta obj_z+SLOT_SHADOWS,x
     lda #$80
     sta player_body_box,x
@@ -4135,19 +4147,21 @@ loc_06B695:
     lda #$04
     jmp set_player_anim
     .byte $60
-loc_06B6C3:
+; player_state 8: the turtle lets go of the ledge; the fall sound ($5E in the
+; water areas 2 and 7, else $78)
+start_player_ledge_fall:
     lda #$08
     sta player_state,x
     sta ram_07BE,x
     lda #$00
     sta player_substate,x
-    sta ram_0511,x
+    sta player_ledge_side,x
     lda #$40
     sta player_gravity,x
     lda obj_x,x
-    sta ram_0523,x
+    sta player_pit_x,x
     lda obj_y,x
-    sta ram_0525,x
+    sta player_pit_y,x
     lda obj_flags+SLOT_SHADOWS,x
     ora #$80
     sta obj_flags+SLOT_SHADOWS,x
@@ -4207,13 +4221,13 @@ loc_06B736:
 loc_06B73B:
     lda player_z_vel,x
     bpl loc_06B78F
-    lda ram_0513,x
+    lda player_return_z,x
     beq loc_06B754
     lda obj_z,x
     bmi loc_06B78F
-    cmp ram_0513,x
+    cmp player_return_z,x
     bcs loc_06B78F
-    lda ram_0513,x
+    lda player_return_z,x
     bcc loc_06B75D
 loc_06B754:
     lda obj_z,x
@@ -4231,7 +4245,7 @@ loc_06B75D:
     sta player_z_vel,x
     sta player_substate,x
     sta player_gravity,x
-    sta ram_0511,x
+    sta player_ledge_side,x
     sta ram_0519,x
     sta player_hit_kind,x
     sta player_damage,x
@@ -4241,14 +4255,17 @@ loc_06B75D:
     lsr player_body_box,x
 loc_06B78F:
     rts
-sub_06B790:
+; player_state 7 (player_state_fallen). Substate 0: hidden, waits for
+; player_hurt_timer (or A); substate 1: back at player_pit_x/_y on
+; player_return_z, jump velocity 7; substate 2: lands, state 0
+update_player_fallen:
     lda player_substate,x
     cmp #$01
     beq loc_06B7C5
     bcc loc_06B79B
     bcs loc_06B810
 loc_06B79B:
-    lda zp_54,x
+    lda player_input_new,x
     bmi loc_06B7A4
     dec player_hurt_timer,x
     bne loc_06B7C4
@@ -4277,9 +4294,9 @@ loc_06B7C4:
 loc_06B7C5:
     lda #$20
     sta player_invuln_timer,x
-    lda ram_0523,x
+    lda player_pit_x,x
     sta obj_x,x
-    lda ram_0525,x
+    lda player_pit_y,x
     sta obj_y,x
     lda #$00
     sta player_x_frac,x
@@ -4288,7 +4305,7 @@ loc_06B7C5:
     sta ram_04E9,x
     sta ram_0519,x
     sta player_anim_timer,x
-    lda ram_0513,x
+    lda player_return_z,x
     sta obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     asl obj_flags,x
@@ -4312,7 +4329,7 @@ loc_06B810:
     sta player_z_vel,x
     lda player_z_vel,x
     bpl loc_06B865
-    lda ram_0513,x
+    lda player_return_z,x
     cmp obj_z,x
     beq loc_06B834
     bcc loc_06B865
@@ -4407,7 +4424,7 @@ loc_06B86C:
 ; (not executed in the CDL traces)
     sta player_body_z,x
 ; (not executed in the CDL traces)
-    sta ram_0513,x
+    sta player_return_z,x
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -4479,19 +4496,19 @@ sub_06B920:
     bmi loc_06B956
     cpy #$E4
     bcc loc_06B97F
-    lda zp_56,x
+    lda player_input,x
     and #$FE
-    sta zp_56,x
+    sta player_input,x
     bcs loc_06B960
 loc_06B956:
     cpy #$18
     bcs loc_06B97F
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$FD
 ; (not executed in the CDL traces)
-    sta zp_56,x
+    sta player_input,x
 loc_06B960:
     lda player_x_frac,x
     sta zp_1C
@@ -4863,7 +4880,7 @@ loc_06BBCB:
     cmp #$18
     bcc loc_06BB84
 loc_06BBD2:
-    lda zp_56,x
+    lda player_input,x
     lsr a
     bcc loc_06BB8E
     cpx #$00
@@ -4995,7 +5012,7 @@ loc_06BC7A:
 ; (not executed in the CDL traces)
     sta obj_attr,x
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$04
 ; (not executed in the CDL traces)
@@ -5207,7 +5224,7 @@ loc_06BD47:
 ; (not executed in the CDL traces)
     sta obj_attr,x
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$08
 ; (not executed in the CDL traces)
@@ -5424,7 +5441,7 @@ loc_06BE23:
     lsr a
     bcc loc_06BE34
 ; (not executed in the CDL traces)
-    lda zp_56,x
+    lda player_input,x
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
@@ -5671,12 +5688,12 @@ loc_06BF3A:
 loc_06BF4A:
     lda bg_collision
     lsr a
-    bcc loc_06BF9C
+    bcc start_player_hanging
 loc_06BF4F:
 ; (not executed in the CDL traces)
     lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    bmi loc_06BF9C
+    bmi start_player_hanging
 loc_06BF54:
     lda #$00
     cpx #$00
@@ -5713,7 +5730,7 @@ loc_06BF84:
     sta player_y_frac,x
 loc_06BF89:
     lda #$00
-    sta ram_0511,x
+    sta player_ledge_side,x
     lda #$40
     sta player_gravity,x
     lda #$A0
@@ -5721,7 +5738,9 @@ loc_06BF89:
     jmp animate_player
 loc_06BF9B:
     rts
-loc_06BF9C:
+; the player stepped off the edge of the floor: player_state 5, the ledge's side
+; in player_ledge_side (from bg_collision), the ground height in player_return_z
+start_player_hanging:
     lda ram_04E9,x
     lsr a
     bcs loc_06BFE8
@@ -5741,7 +5760,7 @@ loc_06BF9C:
     lda #$40
     sta player_gravity,x
     lda obj_z+SLOT_SHADOWS,x
-    sta ram_0513,x
+    sta player_return_z,x
     lda #$00
     sta player_z_frac,x
     lda bg_collision
@@ -5755,7 +5774,7 @@ loc_06BF9C:
 ; (not executed in the CDL traces)
     lda #$02
 loc_06BFE2:
-    sta ram_0511,x
+    sta player_ledge_side,x
     jmp sub_07DDEC
 loc_06BFE8:
     lda ram_04E9,x

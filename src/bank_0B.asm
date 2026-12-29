@@ -3814,10 +3814,10 @@ loc_0BD83A:
     eor p1_buttons
     and (zp_00),y
     sta p1_buttons_new
-    sta zp_54
+    sta player_input_new
     lda (zp_00),y
     sta p1_buttons
-    sta zp_56
+    sta player_input
     iny
     lda (zp_00),y
     cmp #$FF
@@ -3833,15 +3833,15 @@ loc_0BD85A:
     dey
     lda (zp_00),y
     sta p1_buttons
-    sta zp_56
+    sta player_input
     lda #$00
     sta p1_buttons_new
-    sta zp_54
+    sta player_input_new
 loc_0BD86A:
     sta p2_buttons
     sta p2_buttons_new
-    sta zp_55
-    sta zp_57
+    sta player_input_new+1
+    sta player_input+1
 loc_0BD872:
     rts
 loc_0BD873:

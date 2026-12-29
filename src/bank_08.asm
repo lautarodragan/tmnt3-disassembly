@@ -1933,13 +1933,13 @@ loc_08AF41:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_54
+    sta player_input_new
 ; (not executed in the CDL traces)
-    sta zp_55
+    sta player_input_new+1
 ; (not executed in the CDL traces)
-    sta zp_56
+    sta player_input
 ; (not executed in the CDL traces)
-    sta zp_57
+    sta player_input+1
 ; (not executed in the CDL traces)
     jsr sub_08B1F2
 ; (not executed in the CDL traces)

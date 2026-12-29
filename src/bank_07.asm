@@ -20,11 +20,11 @@ loc_07C01C:
     ror obj_flags+16,x
     inc ram_07BE,x
     lda obj_x,x
-    sta ram_0523,x
+    sta player_pit_x,x
     lda obj_y,x
-    sta ram_0525,x
+    sta player_pit_y,x
     lda obj_z+16,x
-    sta ram_0513,x
+    sta player_return_z,x
     jmp loc_07C0CE
 ; CDL: not read in the traces
 data_07C03B:
@@ -73,11 +73,11 @@ loc_07C06C:
     lda obj_x,x
 loc_07C06F:
 ; (not executed in the CDL traces)
-    sta ram_0523,x
+    sta player_pit_x,x
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
-    sta ram_0525,x
+    sta player_pit_y,x
 ; (not executed in the CDL traces)
     asl obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
@@ -107,7 +107,7 @@ loc_07C06F:
 ; (not executed in the CDL traces)
     lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    sta ram_0513,x
+    sta player_return_z,x
 ; (not executed in the CDL traces)
     lda ram_04E9,x
 ; (not executed in the CDL traces)
@@ -395,7 +395,11 @@ loc_07C1F1:
     beq loc_07C266
 ; (not executed in the CDL traces)
     rts
-loc_07C1FF:
+; player_state 11: in a stage, player_hurt_timer counts down every 8 frames (the
+; countdown on the HUD, sub_07C22F); a direction picks the next or previous
+; turtle the other player does not have (sound $3B), A or B or the end of the
+; countdown respawns (respawn_player)
+update_player_select_turtle:
 ; (not executed in the CDL traces)
     lda play_state
 ; (not executed in the CDL traces)
@@ -427,14 +431,14 @@ loc_07C217:
 ; (not executed in the CDL traces)
     bne loc_07C223
 ; (not executed in the CDL traces)
-    lda zp_54,x
+    lda player_input_new,x
 ; (not executed in the CDL traces)
     and zp_00
 ; (not executed in the CDL traces)
     bne loc_07C27F
 loc_07C223:
 ; (not executed in the CDL traces)
-    lda zp_54,x
+    lda player_input_new,x
 ; (not executed in the CDL traces)
     and #$C0
 ; (not executed in the CDL traces)
@@ -507,7 +511,7 @@ loc_07C238:
     rts
 loc_07C266:
 ; (not executed in the CDL traces)
-    jmp loc_07C2CD
+    jmp respawn_player
 ; CDL: not read in the traces
 data_07C269:
     .byte $6D,$22,$ED,$28,$6D,$2B,$7D,$22,$FD,$28,$7D,$2B
@@ -604,7 +608,9 @@ loc_07C2BA:
     lda #$3B
 ; (not executed in the CDL traces)
     jmp play_sound
-loc_07C2CD:
+; end of player_state 11: a life less (unless bit 5 of p1_lives), health $7F, the
+; turtle's jump back in: player_state 4
+respawn_player:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -614,7 +620,7 @@ loc_07C2CD:
 ; (not executed in the CDL traces)
     beq loc_07C2D9
 ; (not executed in the CDL traces)
-    jsr sub_07C380
+    jsr pick_random_turtle
 loc_07C2D9:
 ; (not executed in the CDL traces)
     cpx #$00
@@ -771,7 +777,8 @@ loc_07C35C:
     jsr sub_1E860B
 ; (not executed in the CDL traces)
     jmp loc_07C22E
-sub_07C380:
+; a random turtle (random_hi) that the other player does not have
+pick_random_turtle:
 ; (not executed in the CDL traces)
     ldy random_hi
 loc_07C382:
@@ -816,8 +823,11 @@ loc_07C3A2:
     iny
 ; (not executed in the CDL traces)
     jmp loc_07C382
-sub_07C3A6:
-    lda zp_55
+; in a 1-player game (update_players), A on pad 2 (player_input_new+1) makes player 2
+; join: a life is taken from player 1, p2_turtle = p1_turtle + 1, game_type 1,
+; player 2 at player 1's position in state 10 (emulator: stage 3)
+check_player2_join:
+    lda player_input_new+1
     bpl loc_07C3C9
 ; (not executed in the CDL traces)
     lda zp_A4
@@ -941,9 +951,9 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     sta player_y_frac+1
 ; (not executed in the CDL traces)
-    lda ram_0513
+    lda player_return_z
 ; (not executed in the CDL traces)
-    sta ram_0514
+    sta player_return_z+1
 ; (not executed in the CDL traces)
     lda obj_sprite_set
 ; (not executed in the CDL traces)
@@ -1020,7 +1030,8 @@ loc_07C478:
 ; (not executed in the CDL traces)
     rts
     .byte $60
-loc_07C485:
+; player_state 10: waits for zp_5E to reach $10, then player_state 11
+update_player_joining:
 ; (not executed in the CDL traces)
     lda zp_5E
 ; (not executed in the CDL traces)
@@ -1380,7 +1391,7 @@ loc_07CAD4:
     tay
     lda data_07CB99,y
     sta obj_z,x
-    sta ram_0513,x
+    sta player_return_z,x
     sta obj_z+SLOT_SHADOWS,x
     lda zp_A3
     sta obj_sprite_set,x
@@ -1411,7 +1422,7 @@ sub_07CB07:
     sta player_invuln_timer,x
     sta ram_050D,x
     sta player_gravity,x
-    sta ram_0511,x
+    sta player_ledge_side,x
     sta ram_050F,x
     sta ram_0515,x
     sta ram_0521,x
@@ -1558,19 +1569,19 @@ loc_07CC69:
     ldx #$00
     jmp set_player_shadow
 loc_07CC75:
-    jsr sub_07C3A6
+    jsr check_player2_join
     jmp loc_07CC69
 loc_07CC7B:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_54
+    sta player_input_new
 ; (not executed in the CDL traces)
-    sta zp_55
+    sta player_input_new+1
 ; (not executed in the CDL traces)
-    sta zp_56
+    sta player_input
 ; (not executed in the CDL traces)
-    sta zp_57
+    sta player_input+1
 ; (not executed in the CDL traces)
     beq loc_07CC59
 ; player_state 1: hit (hurt reaction by player_hit_kind, update_player_hurt;
@@ -1598,12 +1609,18 @@ player_state_special:
     ora #$80
     sta obj_flags+26,x
     jmp loc_07CDE1
-sub_07CCAB:
+; player_state 4: dropping back in after a lost life (respawn_player: health
+; $7F, a life less, jump velocity 7); update_player_respawn lands it on the
+; shadow, back to state 0 with player_invuln_timer $20 (emulator, stage 3)
+player_state_respawn:
 ; (not executed in the CDL traces)
-    jsr sub_06B571
+    jsr update_player_respawn
 ; (not executed in the CDL traces)
     jmp loc_07CDE1
-sub_07CCB1:
+; player_state 5: hanging from the edge of the floor (start_player_hanging, after
+; stepping off the edge; emulator: the turtle's hands show at the ship's edge
+; in stage 3); A climbs back up, else after $80 frames state 8
+player_state_hanging:
     jsr $B5CE                            ; bank depends on the caller
     ldy zp_10
     jsr animate_player
@@ -1621,7 +1638,10 @@ loc_07CCCF:
     sta obj_flags+16,x
 loc_07CCD2:
     jmp loc_07CE12
-sub_07CCD5:
+; player_state 6: falling into a pit (set by the movement code when the ground
+; under the player is bg_collision $80, the point saved in player_pit_x/_y);
+; once below the screen, player_fell_off_screen makes it state 7
+player_state_pit_fall:
     asl player_body_box,x
     sec
     ror player_body_box,x
@@ -1630,13 +1650,18 @@ sub_07CCD5:
     jsr animate_player
     jsr sub_06B920
     jmp loc_07CE12
-sub_07CCEA:
+; player_state 7: fallen off the screen (player_fell_off_screen: -16 health); waits
+; $80 frames hidden, then jumps back in at player_pit_x/_y (update_player_fallen;
+; emulator: stage 3, knocked into the water)
+player_state_fallen:
     jsr $B790                            ; bank depends on the caller
     ldy zp_10
     jsr animate_player
     jsr $B920                            ; bank depends on the caller
     jmp loc_07CE00
-sub_07CCF8:
+; player_state 8: letting go of the ledge (start_player_ledge_fall: the hanging
+; time ran out or health below 0); falls until player_fell_off_screen (state 7)
+player_state_ledge_fall:
     jsr sub_07CE1F
     ldy zp_10
     jsr animate_player
@@ -1691,28 +1716,35 @@ loc_07CD5A:
     jsr animate_player
     jsr $B8D5                            ; bank depends on the caller
     jmp loc_07CE12
-sub_07CD65:
+; player_state 10: player 2 has just joined a 1-player game (check_player2_join);
+; update_player_joining waits for zp_5E to reach $10, then state 11
+player_state_joining:
 ; (not executed in the CDL traces)
-    jmp loc_07C485
-sub_07CD68:
+    jmp update_player_joining
+; player_state 11: between lives, choosing the turtle (update_player_select_turtle;
+; emulator: the HUD shows SELECT and a countdown; Right changed Leonardo to
+; Raphael); then respawn_player
+player_state_select_turtle:
 ; (not executed in the CDL traces)
-    jmp loc_07C1FF
-sub_07CD6B:
+    jmp update_player_select_turtle
+; player_state 12: out of lives in a 2-player game (update_player_dying sets it);
+; update_player_out_of_lives can take a life from the other player
+player_state_out_of_lives:
 ; (not executed in the CDL traces)
-    jmp loc_06B4A3
+    jmp update_player_out_of_lives
 loc_07CD6E:
     lda zp_A4
     beq loc_07CD7C
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_54
+    sta player_input_new
 ; (not executed in the CDL traces)
-    sta zp_55
+    sta player_input_new+1
 ; (not executed in the CDL traces)
-    sta zp_56
+    sta player_input
 ; (not executed in the CDL traces)
-    sta zp_57
+    sta player_input+1
 loc_07CD7C:
     lda player_state,x
     jsr dispatch_jump_table
@@ -1723,15 +1755,15 @@ tbl_player_states:
     .addr player_state_hurt
     .addr player_state_dying
     .addr player_state_special
-    .addr sub_07CCAB
-    .addr sub_07CCB1
-    .addr sub_07CCD5
-    .addr sub_07CCEA
-    .addr sub_07CCF8
+    .addr player_state_respawn
+    .addr player_state_hanging
+    .addr player_state_pit_fall
+    .addr player_state_fallen
+    .addr player_state_ledge_fall
     .addr player_state_airborne
-    .addr sub_07CD65
-    .addr sub_07CD68
-    .addr sub_07CD6B
+    .addr player_state_joining
+    .addr player_state_select_turtle
+    .addr player_state_out_of_lives
 ; counts player_invuln_timer down (the player blinks while ram_0517 is set); at
 ; 0 the player can be hit again (bit 7 of player_body_box cleared)
 update_player_invuln:
@@ -1810,10 +1842,10 @@ loc_07CE30:
     lda ram_04E9,x
     and #$02
     bne loc_07CE46
-    lda zp_56,x
+    lda player_input,x
     and #$0F
     bne loc_07CE87
-    lda zp_54,x
+    lda player_input_new,x
     and #$C0
     bne loc_07CE87
     jmp loc_07DD2E
@@ -1865,7 +1897,7 @@ loc_07CE79:
 loc_07CE86:
     rts
 loc_07CE87:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     beq loc_07CE9F
     lsr a
@@ -1879,7 +1911,7 @@ loc_07CE97:
 loc_07CE9C:
     sta obj_attr,x
 loc_07CE9F:
-    lda zp_54,x
+    lda player_input_new,x
     and #$40
     beq loc_07CED7
     lda ram_04E9,x
@@ -1888,7 +1920,7 @@ loc_07CE9F:
     lda #$12
     sta player_attack_depth,x
     jsr sub_07DDEC
-    lda zp_56,x
+    lda player_input,x
     and #$04
     bne loc_07CEC9
     lda #$88
@@ -1906,7 +1938,7 @@ loc_07CEC9:
 data_07CED3:
     .byte $09,$08,$07,$06
 loc_07CED7:
-    lda zp_54,x
+    lda player_input_new,x
 loc_07CED9:
     and #$80
     bne loc_07CEE0
@@ -1941,7 +1973,7 @@ loc_07CEE0:
 loc_07CF20:
     sta obj_flags+SLOT_SHADOWS,x
     lda #$00
-    sta ram_0511,x
+    sta player_ledge_side,x
     sta player_hit_kind,x
     lda #$00
     sta player_z_vel_frac,x
@@ -2000,7 +2032,7 @@ loc_07CF79:
     lda #$98
     jmp set_player_anim
 loc_07CF81:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     beq loc_07CF99
     lsr a
@@ -2032,7 +2064,7 @@ loc_07CFAD:
     sta player_x_vel_frac,x
     sta player_y_vel,x
     sta player_y_vel_frac,x
-    lda zp_56,x
+    lda player_input,x
     and #$0F
     pha
     asl a
@@ -2049,9 +2081,9 @@ loc_07CFAD:
     lda obj_x,x
     cmp #$E4
     bcc loc_07CFF5
-    lda zp_56,x
+    lda player_input,x
     and #$FE
-    sta zp_56,x
+    sta player_input,x
     jmp loc_07CFF5
 loc_07CFE6:
     lda obj_x,x
@@ -2059,11 +2091,11 @@ loc_07CFE6:
     bcc loc_07CFEF
     bcs loc_07CFF5
 loc_07CFEF:
-    lda zp_56,x
+    lda player_input,x
     and #$FD
-    sta zp_56,x
+    sta player_input,x
 loc_07CFF5:
-    lda zp_56,x
+    lda player_input,x
     and #$0C
     beq loc_07D018
     and #$08
@@ -2076,12 +2108,12 @@ loc_07CFF5:
     bcc loc_07D00F
     jmp loc_07D018
 loc_07D00F:
-    lda zp_56,x
+    lda player_input,x
     and #$F7
-    sta zp_56,x
+    sta player_input,x
     jmp loc_07D018
 loc_07D018:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     beq loc_07D03D
     lsr a
@@ -2100,7 +2132,7 @@ loc_07D031:
     lda #$FF
     sta player_x_vel,x
 loc_07D03D:
-    lda zp_56,x
+    lda player_input,x
     and #$0C
     beq loc_07D05D
     and #$04
@@ -2139,13 +2171,13 @@ loc_07D0CE:
 loc_07D0D8:
     lda player_state,x
     bne loc_07D0E3
-    lda zp_54,x
+    lda player_input_new,x
     and #$40
     bne loc_07D0E6
 loc_07D0E3:
     jmp loc_07D419
 loc_07D0E6:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     beq loc_07D0FE
     lsr a
@@ -2379,10 +2411,10 @@ data_07D2A2:
 data_07D2A6:
     .byte $45,$44,$43,$41
 loc_07D2AA:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     bne loc_07D2C4
-    lda ram_0511,x
+    lda player_ledge_side,x
     beq loc_07D2C4
     lsr a
     lda obj_attr,x
@@ -2560,11 +2592,11 @@ loc_07D3D7:
 ; (not executed in the CDL traces)
     adc obj_x,x
 ; (not executed in the CDL traces)
-    sta ram_0523,x
+    sta player_pit_x,x
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
-    sta ram_0525,x
+    sta player_pit_y,x
 loc_07D3E4:
 ; (not executed in the CDL traces)
     lda #$00
@@ -2608,14 +2640,14 @@ loc_07D419:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_56,x
+    sta player_input,x
 loc_07D424:
     lda ram_07BC,x
     and #$C0
     sta ram_07BC,x
     lda #$80
     sta player_attack_box,x
-    lda zp_56,x
+    lda player_input,x
     sta zp_0A
     and #$03
     beq loc_07D463
@@ -2649,7 +2681,7 @@ loc_07D463:
     lda zp_0A
     and #$03
     bne loc_07D475
-    sta ram_0511,x
+    sta player_ledge_side,x
 loc_07D475:
     bcs loc_07D48E
     lda obj_y,x
@@ -2739,10 +2771,10 @@ loc_07D4DD:
 ; (not executed in the CDL traces)
     beq loc_07D52B
 loc_07D4E1:
-    lda zp_56,x
+    lda player_input,x
     and #$03
     bne loc_07D508
-    lda ram_0511,x
+    lda player_ledge_side,x
     asl a
     asl a
     tay
@@ -2768,14 +2800,14 @@ loc_07D508:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0511,x
+    sta player_ledge_side,x
 ; (not executed in the CDL traces)
     beq loc_07D543
 loc_07D51B:
     lda zp_0A
     and #$03
     beq loc_07D524
-    sta ram_0511,x
+    sta player_ledge_side,x
 loc_07D524:
     lda zp_0A
     and #$0F
@@ -2968,9 +3000,9 @@ loc_07D652:
     cmp #$C0
     bcs loc_07D6A5
     lda obj_x,x
-    sta ram_0523,x
+    sta player_pit_x,x
     lda obj_y,x
-    sta ram_0525,x
+    sta player_pit_y,x
     asl player_body_box,x
     sec
     ror player_body_box,x
@@ -3113,7 +3145,7 @@ loc_07D735:
     ldy area
     lda data_07D75F,y
     bpl loc_07D76E
-    jmp loc_07D831
+    jmp player_fell_off_screen
 ; CDL: read by sub_07CE27
 data_07D75F:
     .byte $00,$00,$80,$80,$80,$00,$00,$80,$00,$00,$80,$00,$00,$00,$00
@@ -3126,7 +3158,7 @@ loc_07D76E:
     sta zp_00
     lda #$FF
     sta ram_0519,x
-    lda zp_56,x
+    lda player_input,x
     and #$0F
     cmp zp_00
     beq loc_07D78B
@@ -3218,7 +3250,10 @@ loc_07D826:
     sbc obj_z,x
     cmp #$D6
     bcc loc_07D89D
-loc_07D831:
+; the player is below the screen (obj_y - obj_z >= $D6): hidden, bits 6-7 of
+; p1_lives set, 16 health less (below 0: dying), the fall sound ($5E in the
+; water areas, else $78), player_state 7 for $80 frames
+player_fell_off_screen:
     jsr sub_07DDEC
     sta player_substate,x
     sta ram_04E9,x
@@ -3364,11 +3399,11 @@ loc_07D969:
     lda ram_0519,x
     beq loc_07D992
 ; (not executed in the CDL traces)
-    lda ram_0523,x
+    lda player_pit_x,x
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    lda ram_0525,x
+    lda player_pit_y,x
 ; (not executed in the CDL traces)
     sta obj_y,x
 ; (not executed in the CDL traces)

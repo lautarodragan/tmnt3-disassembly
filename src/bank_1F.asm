@@ -2691,23 +2691,23 @@ read_joypads:
     jsr update_pad_buttons
     inx
 ; for pad X: p1_buttons_new,x = pressed now and not last frame; p1_buttons,x =
-; pressed now; copies in zp_54,x / zp_56,x.
+; pressed now; copies in player_input_new,x / player_input,x.
 update_pad_buttons:
     lda zp_08,x
     tay
     eor p1_buttons,x
     and zp_08,x
     sta p1_buttons_new,x
-    sta zp_54,x
+    sta player_input_new,x
     sty p1_buttons,x
-    sty zp_56,x
+    sty player_input,x
     rts
 loc_1FF914:
     lda #$00
     sta p1_buttons_new
     sta p2_buttons_new
-    sta zp_54
-    sta zp_55
+    sta player_input_new
+    sta player_input_new+1
     rts
 ; 8 bits of each pad into zp_08,x (pad 1) and zp_09,x (pad 2); bits 0 and 1 of
 ; each read are ORed (Famicom expansion pads).

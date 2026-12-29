@@ -27,13 +27,20 @@ it down and makes the turtle blink. Other states go through
 | state | routine | what (how we know) |
 |---|---|---|
 | 1 | `player_state_hurt` → `update_player_hurt` | hit: the reaction of `player_hit_kind` (`tbl_player_hit_kinds`, each a table of steps by `player_substate`); set after `apply_player_damage` |
-| 2 | `player_state_dying` → `update_player_dying` | health below 0 (`loc_06A487`, death sound `$93`) |
+| 2 | `player_state_dying` → `update_player_dying` | health below 0 (`loc_06A487`, death sound `$93`); then state 11 with lives left, 12 without in a 2-player game, else the game over (`play_state` `$12`) |
 | 3 | `player_state_special` → `update_player_special` | the special attack: A and B together (emulator); it costs 8 health (`loc_07D208`) and runs the turtle's own routine (`special_raphael`, `special_michelangelo`, `special_donatello`; Leonardo's is inline) |
-| 4-8, 10-12 | `sub_07CCAB` … | not identified. 5, 6 and 7 appear in stages 3 and 8 when the turtle falls off the bottom of the screen in the plays (5: hanging at the edge, then falling; 6: dropping back in from the top) — probably falling into a pit and coming back, not checked |
+| 4 | `player_state_respawn` → `update_player_respawn` | dropping back in after a lost life (`respawn_player`: health `$7F`, a life less, a jump from below); lands with `player_invuln_timer` `$20` |
+| 5 | `player_state_hanging` → `update_player_hanging` | hanging from the edge of the floor after stepping off it (`start_player_hanging`; the turtle's hands show at the ship's edge in stage 3); A climbs back up, otherwise after `$80` frames state 8 |
+| 6 | `player_state_pit_fall` | falling into a pit: the ground under the player is `bg_collision` `$80` (the point is kept in `player_pit_x` / `player_pit_y`) |
+| 7 | `player_state_fallen` → `update_player_fallen` | fallen below the screen (`player_fell_off_screen`: −16 health, fall sound); hidden for `$80` frames, then jumps back in at `player_pit_x` / `player_pit_y` |
+| 8 | `player_state_ledge_fall` | letting go of the ledge (`start_player_ledge_fall`), until it is below the screen (state 7) |
 | 9 | `player_state_airborne` | in the air without a jump: after the ground under the player changes (`loc_07D350`), until `obj_z` reaches the ground height |
+| 10 | `player_state_joining` → `update_player_joining` | player 2 has just joined a 1-player game: A on pad 2 (`check_player2_join`) takes a life from player 1 and puts player 2 at player 1's position; then state 11 |
+| 11 | `player_state_select_turtle` → `update_player_select_turtle` | between lives: the HUD shows SELECT and a countdown; a direction picks another turtle (one the other player does not have), A, B or the end of the countdown `respawn_player` (state 4) |
+| 12 | `player_state_out_of_lives` → `update_player_out_of_lives` | out of lives in a 2-player game (from `update_player_dying`); A takes a life from the other player |
 
 The plays (`tools/emu/plays.py`, with the cheat that refills health) see
-states 0, 1, 3 and 9 in every stage, 5-7 in stages 3 and 8, and hit kinds
+states 0, 1, 3 and 9 in every stage, 5-8 in stages 3 and 8 (states 2, 4, 10-12 need a death or a second pad: checked with save states, player 1's `player_hp` poked to 1), and hit kinds
 1, 5, 6, 9, 10, 14, 16, `$11` (`$11` only with `friendly_fire`).
 
 ## Movement

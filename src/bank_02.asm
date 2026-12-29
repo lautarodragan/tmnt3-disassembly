@@ -3363,7 +3363,7 @@ sub_02B337:
 sub_02B356:
     lda #$00
     sta enemy_body_box,x
-    lda ram_0525,x
+    lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
     cmp #$14
     bne loc_02B3A9
     jsr $CB3C                            ; bank depends on the caller
@@ -3378,7 +3378,7 @@ sub_02B356:
 loc_02B377:
     rts
 sub_02B378:
-    lda ram_0525,x
+    lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
     cmp #$14
     bne loc_02B3A9
     lda enemy_x_hi,x
