@@ -71,7 +71,7 @@ intro_story_step_0:
     lda #$00
     sta scene_vars+$29
     sta scene_vars+$2A
-    jsr sub_08A26A
+    jsr story_show_page
     lda #$0A
     jmp set_irq_split_mode
 intro_story_step_2:
@@ -141,10 +141,11 @@ intro_story_step_13:
     jsr stop_all_sounds
     lda play_substate
     cmp #$0E
-    beq sub_08A10C
+    beq cycle_slot2_palette
     lda #$56
     jsr play_sound
-sub_08A10C:
+; the sprite palette of object slot 2 (obj_attr bits 0-1) through 0, 1, 2
+cycle_slot2_palette:
     lda obj_attr+2
     clc
     adc #$01
@@ -156,7 +157,7 @@ sub_08A10C:
     sta obj_attr+2
     rts
 intro_story_step_14:
-    jsr sub_08A10C
+    jsr cycle_slot2_palette
     dec scene_vars+$20
     bne @return
     ldy #$00
@@ -189,7 +190,7 @@ intro_story_step_17:
     rts
 intro_story_step_20:
     jsr stop_irq_splits
-    jsr sub_08A26A
+    jsr story_show_page
     lda #$87
     jsr play_sound
     lda #$40
@@ -318,12 +319,13 @@ intro_story_step_16:
     jsr play_sound
 intro_story_step_4:
     jsr stop_irq_splits
-    jsr sub_08A26A
+    jsr story_show_page
     lda #$0A
     jmp set_irq_split_mode
 intro_story_step_29:
     jsr stop_irq_splits
-sub_08A26A:
+; the next page of the intro story: its sprites (data_08A2B8, data_08A2C8), a fade in, the VRAM address of its text (story_text_vram)
+story_show_page:
     jsr sub_08B4D9
     lda scene_vars+$22
     asl a
@@ -357,10 +359,10 @@ sub_08A26A:
     sta scene_vars+$28
     inc play_substate
     rts
-; CDL: read by sub_08A26A
+; CDL: read by story_show_page
 data_08A2B8:
     .byte $00,$01,$00,$19,$01,$03,$00,$1A,$01,$05,$01,$11,$01,$0F,$00,$13
-; CDL: read by sub_08A26A
+; CDL: read by story_show_page
 data_08A2C8:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$A5,$F8,$05,$F9,$30,$05,$CE,$C3
     .byte $06,$D0,$02,$E6,$41,$60
@@ -552,7 +554,7 @@ story_text_step_4:
 ; CDL: read by story_text_step_4
 data_08A44E:
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10
-; CDL: read by sub_08A26A
+; CDL: read by story_show_page
 ; per page (as ptrs_story_texts): the VRAM address of the text's first line
 story_text_vram:
     .byte $C4,$22,$C4,$22,$C4,$22,$C4,$22,$C8,$22,$C4,$22,$C4,$22,$C4,$22
@@ -906,7 +908,7 @@ sub_08A7A8:
 ; (not executed in the CDL traces)
     bne @check_slot
 ; (not executed in the CDL traces)
-    jsr sub_08A908
+    jsr move_scene_object
 ; (not executed in the CDL traces)
     dec enemy_anim_timer,x
 ; (not executed in the CDL traces)
@@ -1095,14 +1097,15 @@ area_cutscene_08_step_4:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
-    jsr sub_08B218
+    jsr clear_ram_0760_07AE
 ; (not executed in the CDL traces)
-    jsr sub_08B223
+    jsr clear_enemy_slots
 ; (not executed in the CDL traces)
-    jsr sub_08B250
+    jsr clear_aux_slots
 ; (not executed in the CDL traces)
-    jmp sub_08B275
-sub_08A908:
+    jmp clear_linked_slots
+; a cutscene object: Z velocity down by its gravity (enemy_flags), X and Z moved by their velocities
+move_scene_object:
 ; (not executed in the CDL traces)
     lda enemy_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -1204,7 +1207,7 @@ area_cutscene_0B_step_0:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08A987
+    jsr scene_player_wait
 @check_07b6:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -1214,7 +1217,8 @@ area_cutscene_0B_step_0:
     bcc loc_08A99F
 ; (not executed in the CDL traces)
     ldx #$01
-sub_08A987:
+; a player in a cutscene: state 0, a delay (data_08A9A0), visible flags (data_08A9A2), animation $98
+scene_player_wait:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1252,7 +1256,7 @@ area_cutscene_0B_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08A9D6
+    jsr scene_player_jump_out
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -1265,7 +1269,7 @@ area_cutscene_0B_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08A9D6
+    jsr scene_player_jump_out
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -1294,7 +1298,8 @@ area_cutscene_0B_step_1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08A9D6:
+; after the delay the player jumps (X velocity 1, Z velocity 6, gravity $40) and moves until landing (sound $0C)
+scene_player_jump_out:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -1807,10 +1812,10 @@ init_area_state:
     sta zp_AD
     sta play_substate
     inc play_state
-    jsr sub_08B218
-    jsr sub_08B223
-    jsr sub_08B250
-    jmp sub_08B275
+    jsr clear_ram_0760_07AE
+    jsr clear_enemy_slots
+    jsr clear_aux_slots
+    jmp clear_linked_slots
 ; CDL: read by area_cutscene_04_step_5
 data_08AD18:
     .byte $00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1922,7 +1927,7 @@ loc_08AE68:
 loc_08AE71:
     lda hud_draw_step
     bpl loc_08AE67
-    jsr sub_08AE87
+    jsr check_hud_idle
     bne @hud
     jsr far_draw_map_rows_to_c0
     bcc loc_08AE67
@@ -1931,7 +1936,8 @@ loc_08AE71:
     rts
 @hud:
     jmp far_update_hud
-sub_08AE87:
+; Z set when neither HUD line needs redrawing (and the camera row allows it)
+check_hud_idle:
     lda hud_redraw
     ora hud_redraw+1
     bne @return
@@ -1947,7 +1953,7 @@ sub_08AE87:
 ; (sub_1FF97E)
 start_area_music:
     jsr far_update_hud
-    jsr sub_08AE87
+    jsr check_hud_idle
     bne @return
     ldx area
     lda data_08AEC0,x
@@ -1964,10 +1970,10 @@ start_area_music:
     jmp play_sound
 @return:
     rts
-; CDL: read by sub_08AE87
+; CDL: read by check_hud_idle
 data_08AEC0:
     .byte $80,$02,$02,$02,$02,$02,$80,$02,$80,$80,$02,$02,$80,$80,$80,$80
-; CDL: read by sub_08AE87
+; CDL: read by check_hud_idle
 ; the sound started with each area (start_area_music), by area; 0 none. The
 ; titles from the sound test (ptrs_sound_test): $95 LET'S GO TURTLES, $96 MOVE
 ; OUT, $97 BRIDGE OF DANGER, $98 CITY OF HALF SHELL, $9B DOUBLE TROUBLE, $9C
@@ -2015,7 +2021,7 @@ loc_08AEE0:
     sta ram_03AD
 @return:
     rts
-; CDL: read by sub_08AE87
+; CDL: read by check_hud_idle
 data_08AF31:
     .byte $11,$03,$05,$80,$0E,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
 ; play_state 15: the area is cleared (emulator: the turtle stops on the pier at
@@ -2659,11 +2665,11 @@ area_clear_step_5:
 ; (not executed in the CDL traces)
     jsr sub_08B4C2
 ; (not executed in the CDL traces)
-    jsr sub_08B223
+    jsr clear_enemy_slots
 ; (not executed in the CDL traces)
-    jsr sub_08B250
+    jsr clear_aux_slots
 ; (not executed in the CDL traces)
-    jmp sub_08B275
+    jmp clear_linked_slots
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -2698,12 +2704,13 @@ sub_08B1F2:
 ; empties the enemy and aux slots and the stage variables $0760-$07AE before an area
 clear_area_objects:
 ; (not executed in the CDL traces)
-    jsr sub_08B223
+    jsr clear_enemy_slots
 ; (not executed in the CDL traces)
-    jsr sub_08B250
+    jsr clear_aux_slots
 ; (not executed in the CDL traces)
-    jsr sub_08B275
-sub_08B218:
+    jsr clear_linked_slots
+; zero ram_0760-ram_07AE (scratch of the stage code)
+clear_ram_0760_07AE:
     ldy #$4F
     lda #$00
 @loop:
@@ -2711,7 +2718,8 @@ sub_08B218:
     dey
     bne @loop
     rts
-sub_08B223:
+; the objects of slots 2-9 (enemies) hidden and their fields ($0529-$0607 and more) zeroed
+clear_enemy_slots:
     ldy #$08
     lda #$00
 @loop:
@@ -2735,7 +2743,8 @@ sub_08B223:
     dey
     bne @loop3
     rts
-sub_08B250:
+; the objects of slots 10-15 (aux) hidden and the aux fields zeroed
+clear_aux_slots:
     ldy #$05
     lda #$00
 @loop:
@@ -2754,7 +2763,8 @@ sub_08B250:
     dey
     bne @loop2
     rts
-sub_08B275:
+; the objects of slots 18-25 (shadows) hidden and ram_0735-ram_0754 zeroed
+clear_linked_slots:
     ldy #$07
     lda #$00
 @loop:
