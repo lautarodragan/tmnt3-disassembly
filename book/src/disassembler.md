@@ -38,7 +38,7 @@ the partner even when the state says otherwise: the game only ever maps the
 two banks of a pair together, so a different bank there is a stale state from
 the caller. Without it, code in bank 2 called from code that had bank `$0D`
 at `$C000` sent its calls into bank `$0D`, and the false entry points it made
-there came out as 56 bytes of "overlapping code" in eleven banks.
+there came out as "overlapping code" in a dozen banks.
 
 An absolute operand of `$8000` or more becomes a **label** when every
 mapping the instruction was analysed with puts the same bank there;
