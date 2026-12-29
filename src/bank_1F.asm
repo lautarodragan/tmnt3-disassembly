@@ -190,6 +190,90 @@ scroll_bands_batch:
     pla
     rti
 
+; irq_status_bar's three splits (the HUD) in one IRQ: their writes through
+; the runtime's entry points, tagged with their NES lines (the deltas of
+; snes/irq_sites.inc), the IRQs between them left out (rt_irq_skip); the
+; third split goes on in the handler's own code (the HUD's row drawing, the
+; next handler). Entered by JSR in place of the handler's first IRQ write;
+; a later split (irq_count not 0: the IRQs were not left out) goes on as
+; the handler does.
+status_bar_batch:
+    ldy irq_count
+    beq :+
+    jmp hw_mmc3_irq_E000
+:   pla                         ; (the handler goes on from its splits' ends)
+    pla
+    jsl rt_mmc3_irq_E000
+    jsl rt_mmc3_irq_E001
+    lda #$05                    ; split 1: mirroring, R0/R1 blank, the HUD's
+    jsl rt_mmc3_irq_C000        ; address, R2-R5 blank, X scroll 0
+    lda #2
+    jsl rt_irq_mark
+    lda #$01
+    jsl rt_mmc3_mirror
+    inc irq_count
+    jsl rt_ppu_read_2002
+    lda #$40
+    sta a:rt_bank_select
+    lda #$FE
+    jsl rt_mmc3_data
+    lda #$41
+    sta a:rt_bank_select
+    lda #$FE
+    jsl rt_mmc3_data
+    lda #2
+    jsl rt_irq_mark_late
+    lda hud_vram_addr+1
+    jsl rt_ppu_write_2006
+    lda hud_vram_addr
+    jsl rt_ppu_write_2006
+    lda #3
+    jsl rt_irq_mark
+    ldx #$42
+@chr:
+    stx a:rt_bank_select
+    lda #$FE
+    jsl rt_mmc3_data
+    inx
+    cpx #$46
+    bne @chr
+    jsl rt_ppu_read_2002
+    lda #$00
+    jsl rt_ppu_write_2005
+    jsl rt_irq_skip
+    bcs @end
+    lda #$1F                    ; split 2: the HUD's letters (R0/R1)
+    jsl rt_mmc3_irq_C000
+    inc irq_count
+    lda #2
+    jsl rt_irq_mark
+    lda #$40
+    sta a:rt_bank_select
+    lda #$F0
+    jsl rt_mmc3_data
+    lda #$41
+    sta a:rt_bank_select
+    lda #$F2
+    jsl rt_mmc3_data
+    jsl rt_irq_skip
+    bcs @end
+    jsl rt_mmc3_irq_E000        ; split 3: R0/R1 blank, then the handler's own
+    lda #2
+    jsl rt_irq_mark
+    lda #$FE
+    ldx #$40
+    stx a:rt_bank_select
+    jsl rt_mmc3_data
+    inx
+    stx a:rt_bank_select
+    jsl rt_mmc3_data
+    lda hud_draw_step
+    bpl :+
+    jmp loc_1FE8B2
+:   jmp loc_1FE8BF
+@end:
+    jmp loc_1FE866
+
 ; irq_line_wave's lines (the title logo's wave, one IRQ every 2 lines) in
 ; one IRQ: the runtime does their PPUSCROLL writes, their records at their
 ; NES lines (rt_wave); the next IRQ, the wave's end (irq_count $59), comes
@@ -225,7 +309,11 @@ irq_status_bar:
     pha
     tya
     pha
+.ifdef SNES
+    jsr status_bar_batch        ; (the SNES build: the three splits in one IRQ)
+.else
     mmc3_irq_sta MMC3_IRQ_DISABLE
+.endif
     mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     bne loc_1FE871
