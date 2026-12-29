@@ -295,36 +295,36 @@ tbl_enemy_38_states:
     .addr spear_soldier_38_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_39_states:
-    .addr sub_03C0A3
-    .addr sub_03C0CA
-    .addr sub_03C0DB
-    .addr sub_03C0F5
+    .addr high_jumper_39_start
+    .addr high_jumper_39_rise
+    .addr high_jumper_39_fall
+    .addr high_jumper_39_end
 ; CDL: not read in the traces
 tbl_enemy_3A_states:
-    .addr sub_03C109
-    .addr sub_03C12A
+    .addr leaper_3A_start
+    .addr leaper_3A_land
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_3B_states:
-    .addr sub_03C13E
-    .addr sub_02B917
+    .addr leap_attack_3B_start
+    .addr leap_attack_land
 ; CDL: not read in the traces
 tbl_enemy_3C_states:
-    .addr sub_03C15A
-    .addr sub_03C181
+    .addr climber_3C_start
+    .addr climber_3C_jump
     .addr leap_in_2A_land
-    .addr sub_03C1A5
+    .addr climber_3C_end
 ; CDL: not read in the traces
 tbl_enemy_3D_states:
-    .addr sub_03C1E8
-    .addr sub_03C1EE
+    .addr soldier_3D_start
+    .addr soldier_3D_appear
 ; CDL: not read in the traces
 tbl_enemy_3E_states:
-    .addr sub_03C1F3
-    .addr sub_03C1F9
+    .addr soldier_3E_start
+    .addr soldier_3E_appear
 ; CDL: not read in the traces
 tbl_enemy_3F_states:
-    .addr sub_03C1B5
-    .addr sub_03C1D9
+    .addr leaper_3F_start
+    .addr leaper_3F_land
 ; CDL: not read in the traces
 tbl_enemy_40_states:
     .addr gold_soldier_start
@@ -334,22 +334,22 @@ tbl_enemy_40_states:
     .addr gold_soldier_dash
 ; CDL: not read in the traces
 tbl_enemy_41_states:
-    .addr sub_03C209
+    .addr walker_41_start
     .addr emerger_30_join
 ; CDL: not read in the traces
 tbl_enemy_42_43_states:
-    .addr sub_03C8AD
-    .addr sub_03C8DD
+    .addr ball_rider_42_start
+    .addr ball_rider_42_roll
 ; CDL: not read in the traces
 tbl_enemy_44_states:
-    .addr sub_03C8F7
-    .addr sub_03C914
+    .addr ball_rider_44_start
+    .addr ball_rider_44_fly
 ; CDL: not read in the traces
 tbl_enemy_45_states:
-    .addr sub_03C91C
-    .addr sub_03C937
-    .addr sub_03C95B
-    .addr sub_03C971
+    .addr bouncing_ball_45_start
+    .addr bouncing_ball_45_fall
+    .addr bouncing_ball_45_bounce
+    .addr bouncing_ball_45_roll_off
 ; CDL: not read in the traces
 tbl_enemy_46_states:
     .addr sub_03C1FE
@@ -435,7 +435,7 @@ tbl_enemy_86_states:
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_87_states:
     .addr sub_02B8EE
-    .addr sub_02B917
+    .addr leap_attack_land
 ; CDL: not read in the traces
 tbl_enemy_88_states:
     .addr sub_02B5B7
@@ -4500,7 +4500,8 @@ sub_02B8F3:
     jsr set_enemy_hit_kind
     lda #$14
     jmp play_sound
-sub_02B917:
+; attack box 2 until it lands; resume_enemy
+leap_attack_land:
     lda #$02
     jsr set_enemy_attack_box
     jsr check_enemy_landed
@@ -5371,7 +5372,7 @@ emerger_30_join:
 loc_02BDAF:
 ; (not executed in the CDL traces)
     rts
-; type $31 (made by the doorway objects $E1, $EB, $EE; census: plays 6 and 9): behind the background (facing by bit 1 of enemy_flags_3)
+; type $31 (made by the doorway objects $E1, $EB, $EE; census: plays 5 and 8): behind the background (facing by bit 1 of enemy_flags_3)
 doorway_31_start:
 ; (not executed in the CDL traces)
     lda #$20

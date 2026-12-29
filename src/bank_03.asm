@@ -108,7 +108,8 @@ leap_down:
     jmp resume_enemy
 loc_03C0A2:
     rts
-sub_03C0A3:
+; type $39 (census: play 6): emerger_30_start, then a high leap up ($37, Y velocity -2) behind the background, CHR $3B, animation $2E; state 2
+high_jumper_39_start:
     jsr emerger_30_start
     lda #$FE
     sta enemy_y_vel,x
@@ -124,14 +125,16 @@ sub_03C0A3:
     lda #$2E
     jsr far_set_enemy_anim
     jmp sub_1E9BC7
-sub_03C0CA:
+; state 2: rising until its Z velocity turns; state 3
+high_jumper_39_rise:
     jsr apply_enemy_z_velocity
     jsr sub_03DFD6
     lda enemy_z_vel,x
     bpl loc_03C0A2
     inc enemy_state,x
     jmp sub_1E9BD0
-sub_03C0DB:
+; state 3: in front again below Y $7F; when it lands, as drop_in_29_fall
+high_jumper_39_fall:
     lda obj_y+2,x
     cmp #$7F
     bcs @call_check_enemy_landed
@@ -143,7 +146,8 @@ sub_03C0DB:
     jsr check_enemy_landed
     bcc loc_03C0A2
     jmp loc_02BBC7
-sub_03C0F5:
+; state 4: drop_in_29_end; other types than $39 get their CHR
+high_jumper_39_end:
     jsr drop_in_29_end
     lda enemy_type,x
     cmp #$39
@@ -153,7 +157,8 @@ sub_03C0FF:
     lda data_02BD48,y
     tay
     jmp set_enemy_chr
-sub_03C109:
+; type $3A (census: play 6): emerger_30_start, a leap ($2C / $38) with CHR $29, animation 5, sound $14; state 2
+leaper_3A_start:
 ; (not executed in the CDL traces)
     jsr emerger_30_start
 ; (not executed in the CDL traces)
@@ -180,7 +185,8 @@ sub_03C109:
     lda #$14
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_03C12A:
+; state 2: when it lands, resume_enemy
+leaper_3A_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -195,7 +201,8 @@ sub_03C12A:
     jsr sub_03C0FF
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_03C13E:
+; type $3B (census: play 6): a leap with an attack (sub_02B8F3); palette, resume entry and CHR by variant
+leap_attack_3B_start:
     jsr sub_02B8F3
     jsr get_enemy_variant
     lda data_02BD28,y
@@ -206,7 +213,8 @@ sub_03C13E:
     lda data_02BD48,y
     tay
     jmp set_enemy_chr
-sub_03C15A:
+; type $3C (census: play 6; made by $EC), state 1: palette and resume entry by variant, CHR $4A, animation $70, behind the background; state 2
+climber_3C_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -235,7 +243,8 @@ sub_03C15A:
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03C181:
+; state 2: at animation frame 2 jumps down in front ($3A, Y velocity 1); state 3 (leap_in_2A_land)
+climber_3C_jump:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -267,7 +276,7 @@ sub_03C181:
 loc_03C1A4:
 ; (not executed in the CDL traces)
     rts
-sub_03C1A5:
+climber_3C_end:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -285,7 +294,8 @@ data_03C1B1:
 ; CDL: not read in the traces
 data_03C1B3:
     .byte $2E,$29
-sub_03C1B5:
+; type $3F (census: play 6; made by $EC), state 1: palette $12, resume entry $0E, CHR $3B, animation 5, a leap ($2F / $3B); state 2
+leaper_3F_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -314,7 +324,8 @@ sub_03C1B5:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_03C1D9:
+; state 2: when it lands, CHR $36, resume_enemy
+leaper_3F_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -327,22 +338,24 @@ sub_03C1D9:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_03C1E8:
+; type $3D: soldier_16's init, then sub_1E9BC7
+soldier_3D_start:
 ; (not executed in the CDL traces)
     jsr sub_02B6CF
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_03C1EE:
+soldier_3D_appear:
 ; (not executed in the CDL traces)
     lda #$39
 ; (not executed in the CDL traces)
     jmp loc_02BCC1
-sub_03C1F3:
+; type $3E: soldier_0E's init, then sub_1E9BC7
+soldier_3E_start:
 ; (not executed in the CDL traces)
     jsr sub_02B046
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_03C1F9:
+soldier_3E_appear:
 ; (not executed in the CDL traces)
     lda #$2A
 ; (not executed in the CDL traces)
@@ -357,7 +370,8 @@ sub_03C204:
     lda #$2E
 ; (not executed in the CDL traces)
     jmp loc_02BCC1
-sub_03C209:
+; type $41 (made by the gate $EF), state 1: hidden, $10 frames walking down (Y velocity 1), palette 6, CHR $29, resume entry 6, animation 4; state 2 (emerger_30_join)
+walker_41_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1753,7 +1767,8 @@ loc_03C88D:
 @to_far_free_enemy_slot:
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-sub_03C8AD:
+; types $42 / $43 (the Foot soldier balancing on a black ball, area 4): the ball (black_ball_start) and its rider (enemy type $44) on top; state 2
+ball_rider_42_start:
 ; (not executed in the CDL traces)
     jsr black_ball_start
 ; (not executed in the CDL traces)
@@ -1795,7 +1810,8 @@ sub_03C8AD:
 loc_03C8DC:
 ; (not executed in the CDL traces)
     rts
-sub_03C8DD:
+; state 2: unhittable, attack box $0A, sound $15 every 8 frames
+ball_rider_42_roll:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -1817,7 +1833,8 @@ sub_03C8DD:
 loc_03C8F4:
 ; (not executed in the CDL traces)
     jmp loc_03C88D
-sub_03C8F7:
+; type $44 (the rider on the ball), state 1: animation 4, thrown off ($11 / $3F, shadow kept), no body box or shadow sprite; state 2
+ball_rider_44_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1840,14 +1857,16 @@ sub_03C8F7:
     sta obj_sprite+18,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_03C914:
+; state 2: until off screen (removed)
+ball_rider_44_fly:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
     beq loc_03C8DC
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03C91C:
+; type $45 (not seen in the plays): a black ball dropped from height $20; state 2
+bouncing_ball_45_start:
 ; (not executed in the CDL traces)
     jsr black_ball_start
 ; (not executed in the CDL traces)
@@ -1868,7 +1887,8 @@ sub_03C91C:
     sta obj_z+18,x
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_03C937:
+; state 2: attack box $0A until it lands: sound $16, a bounce ($41, Y velocity 1); state 3
+bouncing_ball_45_fall:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -1897,9 +1917,10 @@ sub_03C937:
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_03C95B:
+; state 3: bouncing; below Y $B8 on, state 4
+bouncing_ball_45_bounce:
 ; (not executed in the CDL traces)
-    jsr sub_03C937
+    jsr bouncing_ball_45_fall
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -1917,11 +1938,12 @@ sub_03C95B:
 loc_03C970:
 ; (not executed in the CDL traces)
     rts
-sub_03C971:
+; state 4: moving down off the screen (removed past Y $F0)
+bouncing_ball_45_roll_off:
 ; (not executed in the CDL traces)
     jsr move_enemy_z
 ; (not executed in the CDL traces)
-    jsr sub_03C937
+    jsr bouncing_ball_45_fall
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
