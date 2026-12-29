@@ -184,7 +184,7 @@ sub_09C0B9:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C0D3:
+area_exit_02:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -201,7 +201,7 @@ sub_09C0D3:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09C0E4:
+tbl_area_exit_02_steps:
     .addr sub_09C100
     .addr sub_09C124
     .addr sub_09CC91
@@ -960,7 +960,7 @@ data_09C421:
 ; CDL: not read in the traces
 data_09C424:
     .byte $B4,$B5,$B6
-sub_09C427:
+area_exit_03:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -977,7 +977,7 @@ sub_09C427:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09C438:
+tbl_area_exit_03_steps:
     .addr sub_09C450
     .addr sub_09C48C
     .addr sub_09C4CE
@@ -1819,7 +1819,7 @@ data_09C7BD:
 ; CDL: not read in the traces
 data_09C7C2:
     .byte $00,$0C,$04,$02,$00
-sub_09C7C7:
+area_exit_04:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -1836,7 +1836,7 @@ sub_09C7C7:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09C7D8:
+tbl_area_exit_04_steps:
     .addr sub_09C7E2
     .addr sub_09C817
     .addr sub_09C831
@@ -2202,7 +2202,7 @@ sub_09C926:
 loc_09C963:
 ; (not executed in the CDL traces)
     rts
-sub_09C964:
+area_exit_05:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -2219,7 +2219,7 @@ sub_09C964:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09C975:
+tbl_area_exit_05_steps:
     .addr sub_09CC89
     .addr sub_09C97D
     .addr sub_08BB30
@@ -2514,7 +2514,7 @@ sub_09CA90:
     sta obj_y,x
 ; (not executed in the CDL traces)
     rts
-sub_09CAB7:
+area_exit_06:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -2531,7 +2531,7 @@ sub_09CAB7:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09CAC8:
+tbl_area_exit_06_steps:
     .addr sub_09CAD0
     .addr sub_09CAED
     .addr sub_08BB30
@@ -2929,7 +2929,7 @@ loc_09CC6B:
     sta players_busy
 ; (not executed in the CDL traces)
     rts
-sub_09CC70:
+area_exit_07:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -2946,7 +2946,7 @@ sub_09CC70:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09CC81:
+tbl_area_exit_07_steps:
     .addr sub_09CC89
     .addr sub_09CCCA
     .addr sub_08BB30
@@ -3166,7 +3166,7 @@ loc_09CD53:
 loc_09CD71:
 ; (not executed in the CDL traces)
     rts
-sub_09CD72:
+area_exit_08:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -3183,7 +3183,7 @@ sub_09CD72:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09CD83:
+tbl_area_exit_08_steps:
     .addr sub_09CD8F
     .addr sub_09CDA4
     .addr sub_09CC91
@@ -3423,13 +3423,13 @@ loc_09CE5C:
     bcc @return
 ; (not executed in the CDL traces)
     jmp loc_09CC59
-sub_09CE7F:
+area_exit_09:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09CE84:
+tbl_area_exit_09_steps:
     .addr sub_09CC89
     .addr sub_09CEAE
     .addr sub_09CEF3
@@ -4853,7 +4853,7 @@ data_09D528:
     .byte $03,$10,$BB,$03,$0D,$24,$06,$8F,$B2,$01,$20,$22,$71,$73,$FF,$72
     .byte $1A,$11,$AA,$AA,$00,$2A,$BE,$3A,$BD,$2C,$8F,$AE,$06,$8F,$14,$08
     .byte $8F,$20,$22,$AA,$73,$FF
-sub_09D5FE:
+area_exit_0A:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -4870,7 +4870,7 @@ sub_09D5FE:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09D60F:
+tbl_area_exit_0A_steps:
     .addr sub_09CC89
     .addr sub_09D617
     .addr sub_08BB30
@@ -5059,13 +5059,13 @@ loc_09D694:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D6E6:
+area_exit_0B:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09D6EB:
+tbl_area_exit_0B_steps:
     .addr sub_09D705
     .addr sub_09D719
     .addr sub_09D734
@@ -6363,7 +6363,7 @@ sub_09DCD3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09DCF2:
+area_exit_0C_0D:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -6380,7 +6380,7 @@ sub_09DCF2:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_09DD03:
+tbl_area_exit_0C_0D_steps:
     .addr sub_09DD0F
     .addr sub_09DD32
     .addr sub_09CC91
