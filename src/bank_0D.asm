@@ -982,7 +982,9 @@ pod_idle:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-; state 8: until enemy_timer: on the target's row it moves at 2 pixels a frame toward its facing (state 9); else back to state 6
+; state 8: once on the target's row (or off screen) it moves toward its
+; facing at 2 pixels a frame (state 9); when enemy_timer runs out first, back
+; to state 6
 pod_walk:
     jsr check_type_70_hit
     lda enemy_timer,x
@@ -1584,17 +1586,18 @@ loc_0DD12E:
     jmp loc_0DD098
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_75_states:
-    .addr sub_0DD155
-    .addr sub_0DD177
-    .addr sub_0DD1FF
-    .addr sub_0DD226
+    .addr flyer_start
+    .addr flyer_patrol
+    .addr flyer_swoop_start
+    .addr flyer_swoop
     .addr $0000
     .addr $0000
     .addr $0000
     .addr type_70_vanish
-    .addr sub_0DD248
+    .addr flyer_defeated
     .addr type_70_defeated
-sub_0DD155:
+; type $75 (a white flying creature, area 7), state 0: animation $50, in the air (shadow kept), body box 1; state 1
+flyer_start:
     lda #$50
     jsr far_set_enemy_anim
     lda #$00
@@ -1608,7 +1611,11 @@ sub_0DD155:
     sta enemy_body_box,x
     inc enemy_state,x
     jmp lock_enemy_facing
-sub_0DD177:
+; state 1: hovers at height $48 (hover_at_height) along a path: enemy_resume_type
+; steps through flyer_path_times with the velocities of flyer_path_x_vel /
+; _y_vel, from step 1 again at the end. With the target on its row, in front
+; of it at $24-$5B pixels: animation $52, stops, $18 frames; state 2
+flyer_patrol:
     jsr check_type_70_hit
     jsr get_target_player
     jsr sub_1E9A7F
@@ -1637,24 +1644,24 @@ sub_0DD177:
 loc_0DD1AA:
     lda #$48
     ldy #$0A
-    jsr sub_0DDB6A
+    jsr hover_at_height
     lda enemy_timer,x
     bne loc_0DD1E7
 loc_0DD1B6:
     ldy enemy_resume_type,x
-    lda data_0DDCE5,y
+    lda flyer_path_times,y
     beq loc_0DD1E0
     sta enemy_timer,x
     tya
     asl a
     tay
-    lda data_0DDD0B,y
+    lda flyer_path_x_vel,y
     sta enemy_x_vel_frac,x
-    lda data_0DDD0B+1,y
+    lda flyer_path_x_vel+1,y
     sta enemy_x_vel,x
-    lda data_0DDCF7,y
+    lda flyer_path_y_vel,y
     sta enemy_y_vel_frac,x
-    lda data_0DDCF7+1,y
+    lda flyer_path_y_vel+1,y
     sta enemy_y_vel,x
     inc enemy_resume_type,x
     rts
@@ -1674,7 +1681,8 @@ loc_0DD1E8:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-sub_0DD1FF:
+; state 2: after enemy_timer swoops down at the target (animation $51, X velocity +-4 by the facing, Z velocity -4); state 3
+flyer_swoop_start:
     jsr check_type_70_hit
     lda enemy_timer,x
     bne loc_0DD225
@@ -1687,14 +1695,15 @@ sub_0DD1FF:
     rol a
     and #$01
     tay
-    lda data_0DDCE3,y
+    lda flyer_swoop_x_vel,y
     sta enemy_x_vel,x
     lda #$FC
     sta enemy_z_vel,x
     inc enemy_state,x
 loc_0DD225:
     rts
-sub_0DD226:
+; state 3: attack box 2 until it lands or the attack connects; then state 8 (type_70_hurt_fall's end: sound, animation 8)
+flyer_swoop:
     lda enemy_flags_3,x
     bmi loc_0DD238
     jsr check_type_70_hit
@@ -1709,7 +1718,8 @@ loc_0DD238:
     lda #$08
     sta enemy_state,x
     jmp loc_0DCA6B
-sub_0DD248:
+; the defeated state of type $75: stops, then as type_70_hurt_fall's landing
+flyer_defeated:
     jsr clear_enemy_velocity
     jmp sub_0DCA5A
 ; CDL: not read in the traces
@@ -1808,7 +1818,7 @@ loc_0DD2BB:
 ; (not executed in the CDL traces)
     ldy #$0C
 ; (not executed in the CDL traces)
-    jmp sub_0DDB6A
+    jmp hover_at_height
 loc_0DD2C2:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
@@ -1883,7 +1893,7 @@ sub_0DD30D:
 ; (not executed in the CDL traces)
     ldy #$0C
 ; (not executed in the CDL traces)
-    jsr sub_0DDB6A
+    jsr hover_at_height
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1909,7 +1919,7 @@ sub_0DD30D:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    jsr sub_0DDB88
+    jsr aim_at_player
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -2116,7 +2126,7 @@ sub_0DD402:
 ; (not executed in the CDL traces)
     ldy #$0A
 ; (not executed in the CDL traces)
-    jsr sub_0DDB6A
+    jsr hover_at_height
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -2128,7 +2138,7 @@ sub_0DD402:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
-    jsr sub_0DDB88
+    jsr aim_at_player
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -3365,7 +3375,8 @@ sub_0DDB62:
     bcc loc_0DDB43
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_0DDB6A:
+; A: a height, Y: a velocity entry: below it a jump up, above it one down (set_type_70_velocity Y / Y+1), each time it crosses; shadow kept
+hover_at_height:
     sty zp_00
     cmp obj_z+2,x
     rol a
@@ -3380,7 +3391,8 @@ sub_0DDB6A:
     lda #$00
     jsr set_type_70_velocity
     jmp enemy_leave_ground_keep_shadow_z
-sub_0DDB88:
+; Y: a player; the direction to that player (sub_1E9D8F with the player's X and Y as the point)
+aim_at_player:
 ; (not executed in the CDL traces)
     lda obj_x,y
 ; (not executed in the CDL traces)
@@ -3523,26 +3535,26 @@ loc_0DDC97:
     .byte $09,$09,$0A,$09,$00,$00,$0C,$00,$0C,$0B,$00,$00,$4D,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$6F,$00,$44,$4E,$00,$00,$00,$00,$00
     .byte $00,$00,$6A,$00,$6A,$6F
-; CDL: read by sub_0DD1FF
-data_0DDCE3:
+; CDL: read by flyer_swoop_start
+flyer_swoop_x_vel:
     .byte $FC,$04
-; CDL: read by sub_0DD177
-data_0DDCE5:
+; CDL: read by flyer_patrol
+flyer_path_times:
     .byte $40,$17,$50,$17,$20,$17,$50,$17,$20,$17,$50,$17,$20,$17,$50,$17
     .byte $20,$00
-; CDL: read by sub_0DD177
-data_0DDCF7:
+; CDL: read by flyer_patrol
+flyer_path_y_vel:
     .byte $00,$01,$B5,$00,$00,$00,$4B,$FF,$00,$FF,$4B,$FF,$00,$00,$B5,$00
     .byte $00,$01,$B5,$00
-; CDL: read by sub_0DD177
-data_0DDD0B:
+; CDL: read by flyer_patrol
+flyer_path_x_vel:
     .byte $00,$00,$4B,$FF,$00,$FF,$4B,$FF,$00,$00,$B5,$00,$00,$01,$B5,$00
     .byte $00,$00,$B5,$00
-; CDL: read by sub_0DD177
+; CDL: read by flyer_patrol
 ; read by set_x_vel_by_row at + row (14-23)
 x_vel_by_row:
     .byte $00,$01,$B5,$00,$00,$00,$4B,$FF,$00,$FF
-; CDL: read by sub_0DD177
+; CDL: read by flyer_patrol
 x_vel_frac_by_row:
     .byte $4B,$FF,$00,$00,$FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83
     .byte $3B,$EF,$A3,$5B,$0F,$C6,$7B,$2F
