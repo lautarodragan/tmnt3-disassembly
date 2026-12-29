@@ -1902,7 +1902,7 @@ setup_area_chr_banks_1000_table:
 setup_area_palette_numbers_table:
     .byte $05,$13,$14,$15,$05,$1B,$1E,$18,$05,$1F,$20,$21,$05,$20,$28,$29
     .byte $05,$20,$68,$69,$05,$74,$75,$76,$05,$35,$36,$38,$05,$35,$36,$38
-    .byte $05,$20,$90,$9B,$05,$20,$90,$7F,$05,$20,$23,$24,$05,$20,$24,$23
+    .byte $05,$20,$90,$9B,$05,$20,$90,$7F,$05,$20,$23,$24,$05,$20,$24,$23    ; [num]
     .byte $05,$44,$20,$FE,$05,$44,$20,$41,$05,$23,$20,$24,$05,$13,$14,$15
 ; CDL: read by setup_area
 setup_area_bg_chr_anim_table:
@@ -2872,7 +2872,7 @@ scene_sprite_palettes_2:
     .byte $00,$00,$02,$01,$56,$00,$5C,$5D,$00,$00,$61,$00,$00,$00,$64,$7E
     .byte $00,$00,$00,$7E,$65,$61,$5C,$5D,$00,$00,$7A,$7B,$7C,$7D,$F6,$7C
     .byte $04,$7D,$87,$EE,$00,$00,$00,$20,$8B,$88,$00,$01,$02,$03,$00,$94
-    .byte $95,$00,$20,$96,$97,$00,$00,$01,$02,$A3,$61,$57,$AC,$AD,$00,$00
+    .byte $95,$00,$20,$96,$97,$00,$00,$01,$02,$A3,$61,$57,$AC,$AD,$00,$00    ; [num]
     .byte $04,$C5,$D9,$DA,$DB,$68
 ; A: a scene screen: its CHR at $0000 (scene_screen_chr), background palettes (scene_screen_palettes), and the compressed screen (scene_screen_numbers, draw_vram_screen)
 draw_scene_screen:

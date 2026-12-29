@@ -4667,7 +4667,7 @@ squad_group_2:
     .byte $80,$03,$7F,$00,$50,$2A
 squad_group_3:
     .byte $00,$01,$50,$F0,$00,$27
-    .byte $81,$01,$90,$10,$20,$2C
+    .byte $81,$01,$90,$10,$20,$2C    ; [num]
     .byte $80,$03,$00,$00,$50,$2A
 ; CDL: not read in the traces
 tbl_enemy_DC_states:
@@ -5567,7 +5567,7 @@ carrier_bob:
 @return:
 ; (not executed in the CDL traces)
     rts
-    .byte $4C,$29,$CF
+    .byte $4C,$29,$CF    ; [unreached]
 set_carrier_velocity:
 ; (not executed in the CDL traces)
     asl a
@@ -5598,7 +5598,7 @@ set_carrier_velocity_enemy_x_vel_frac_table:
     .byte $00,$00
 ; CDL: not read in the traces
 set_carrier_velocity_enemy_resume_type_table:
-    .byte $00,$00,$00,$04,$20,$00,$80,$FF,$00,$00,$00,$03,$10,$00
+    .byte $00,$00,$00,$04,$20,$00,$80,$FF,$00,$00,$00,$03,$10,$00    ; [num]
 set_carrier_split:
 ; (not executed in the CDL traces)
     lda #$00

@@ -52,3 +52,13 @@ MMC3_IRQ_ENABLE      = $E001
 ; Every bank the game maps at $A000 starts with the byte $20 + its number,
 ; which is also the value to write to R7 to map it (book: The cartridge).
 BANK_NUMBER_A000     = $A000
+
+; Bank numbers from labels (the PRG memory areas of src/tmnt3.cfg have bank =
+; attributes; ld65 resolves .bank). BANK_NUMBER(label): $20 + the bank of
+; label, the value of that bank's number byte and what map_bank_a000 takes;
+; PAIR_NUMBER(label): what map_bank_pair / push_bank_pair take for the pair
+; holding label (its even bank at $A000, the odd one at $C000). Only
+; PAIR_NUMBER for a label in the odd bank of a pair (tools/shift.py links a
+; pair as one area, whose bank is the even one).
+.define BANK_NUMBER(label) <($20 + .bank(label))
+.define PAIR_NUMBER(label) <($20 + (.bank(label) & $FE))

@@ -345,13 +345,13 @@ sfx_3A_noise:
 sfx_7B_sfxsq:
     .byte $04,$30,$89,$17,$90,$27,$70,$37,$50
     .byte $47,$30
-sfx_7B_sfxsq_loop:
+sfx_7B_sfxsq_loop:       ; LAYOUT: the stream above runs on into it
     .byte $47,$10,$FE,$FF
     .addr sfx_7B_sfxsq_loop
 sfx_7B_tri:
     .byte $01,$90,$12,$C0,$12,$A0,$12,$80
     .byte $12,$60,$12,$40,$12,$20,$12,$00,$11,$E0,$11,$C0,$E8,$02
-sfx_7B_tri_loop:
+sfx_7B_tri_loop:         ; LAYOUT: the stream above runs on into it
     .byte $11,$A0
     .byte $11,$80,$FE,$FF
     .addr sfx_7B_tri_loop
@@ -486,7 +486,7 @@ sfx_80_sfxsq:
     .addr sfx_80_noise_sub
     .byte $ED,$04,$FD
     .addr sfx_80_noise_sub
-sfx_80_sfxsq_loop:
+sfx_80_sfxsq_loop:       ; LAYOUT: the stream above runs on into it
     .byte $ED,$00,$FD
     .addr sfx_80_noise_sub
     .byte $FE,$FF
@@ -495,7 +495,7 @@ sfx_80_noise:
     .byte $FB,$02,$3A,$2D,$2D,$3A,$0A,$2D,$FE,$02,$02,$FB,$2D,$FE,$0A
     .byte $FB,$02,$6A,$3D,$3D,$6A,$0A,$3D,$FE,$02,$02,$FB,$3D,$FE,$0A,$FB
     .byte $02,$BA,$5D,$5D,$BA,$0A,$5D,$FE,$02,$02,$FB,$5D,$FE,$0A
-sfx_80_noise_loop:
+sfx_80_noise_loop:       ; LAYOUT: the stream above runs on into it
     .byte $FB,$02
     .byte $FA,$7D,$7D,$FA,$0A,$7D,$FE,$02,$02,$FB,$7D,$FE,$0A,$FE,$FF
     .addr sfx_80_noise_loop
@@ -644,7 +644,7 @@ sfx_0B_noise:
     .byte $0F,$35,$FF
 sfx_5A_noise:
     .byte $02,$FB,$35,$FE,$40
-sfx_5A_noise_loop:
+sfx_5A_noise_loop:       ; LAYOUT: the stream above runs on into it
     .byte $45
     .byte $FE,$FF
     .addr sfx_5A_noise_loop
@@ -848,13 +848,13 @@ sfx_20_noise:
 sfx_83_tri:
     .byte $E8,$30
     .byte $00
-sfx_83_tri_loop:
+sfx_83_tri_loop:         ; LAYOUT: the stream above runs on into it
     .byte $01,$90,$13,$A0,$13,$80,$13,$60,$13,$40,$13,$60,$13,$80,$FE
     .byte $FF
     .addr sfx_83_tri_loop
 sfx_83_noise:
     .byte $0E,$3F,$4F,$5F,$6F,$7F
-sfx_83_noise_loop:
+sfx_83_noise_loop:       ; LAYOUT: the stream above runs on into it
     .byte $8F,$FE,$FF
     .addr sfx_83_noise_loop
 sfx_84_sfxsq:
@@ -864,7 +864,7 @@ sfx_84_sfxsq:
     .addr sfx_84_sfxsq
 sfx_84_sq2:
     .byte $E8,$08,$00,$EB,$02,$ED,$04
-sfx_84_sq2_loop:
+sfx_84_sq2_loop:         ; LAYOUT: the stream above runs on into it
     .byte $FD
     .addr sfx_84_sq2_sub
     .byte $FE
@@ -883,7 +883,7 @@ sfx_38_sfxsq:
     .byte $FE,$13,$FF
 sfx_7D_sfxsq:
     .byte $EB,$F0
-sfx_7D_sq2:
+sfx_7D_sq2:              ; LAYOUT: the stream above runs on into it
     .byte $01,$30,$97,$41,$80,$51,$70,$61,$60,$71,$50
     .byte $81,$40,$81,$30,$81,$20,$81,$10,$81,$00,$FB,$80,$F0,$FE,$20,$FB
     .byte $20,$F0,$FE,$10,$FB,$10,$F0,$FE,$10,$FF
@@ -920,7 +920,7 @@ sfx_64_noise:
     .byte $1A,$FF
 sfx_89_sfxsq:
     .byte $EB,$A0
-sfx_89_sq2:
+sfx_89_sq2:              ; LAYOUT: the stream above runs on into it
     .byte $01,$30,$88,$43,$00,$42,$E0,$52,$C0,$52,$A0,$62
     .byte $80,$62,$60,$72,$40,$72,$20,$82,$00,$81,$E0,$91,$C0,$91,$A0,$A1
     .byte $80,$A1,$60,$A1,$40,$A1,$20,$FB,$A1,$00,$FE,$10,$A1,$20,$A1,$40
@@ -1143,7 +1143,7 @@ song_AC_drums_sub:
 song_AD_sq2:
     .byte $E0,$09,$75,$82,$16,$E2,$B6,$F1,$FB,$31,$FE,$07
     .byte $E2,$30,$EB,$0A,$10,$06,$A2,$EB,$00,$A1,$A1,$A1,$A1,$71,$81,$A1
-song_AE_sq2:
+song_AE_sq2:             ; LAYOUT: the stream above runs on into it
     .byte $E0,$09,$76,$82,$1C,$E2,$B6,$F0,$81,$81,$E1,$01,$D2,$F2,$C1,$F3
     .byte $11,$31,$D1,$51,$61,$71,$D0,$8C,$E5,$18,$E1,$09,$62,$52,$62,$51
     .byte $E5,$14,$12,$31,$52,$E5,$16,$81,$81,$81,$81,$62,$72,$D5,$F0,$81
@@ -1152,7 +1152,7 @@ song_AD_sq1:
     .byte $E0,$09,$76,$82,$15,$E2,$B6,$F0,$FB
     .byte $31,$FE,$07,$D1,$EB,$05,$10,$06,$F1,$32,$EB,$00,$31,$31,$31,$31
     .byte $F0,$C1,$F1,$11,$31
-song_AE_sq1:
+song_AE_sq1:             ; LAYOUT: the stream above runs on into it
     .byte $E0,$09,$76,$83,$1C,$E2,$B6,$E9,$02,$F0,$81
     .byte $81,$E9,$00,$E1,$01,$D2,$F1,$C1,$F2,$11,$31,$D1,$51,$61,$71,$D0
     .byte $8C,$E5,$18,$E1,$09,$62,$52,$62,$51,$E5,$14,$12,$31,$52,$E5,$16
@@ -1161,14 +1161,14 @@ song_AE_sq1:
 song_AD_tri:
     .byte $E0,$09,$05,$F1,$FB,$31,$FE,$07,$EB,$05,$10
     .byte $06,$F2,$32,$EB,$00,$31,$31,$31,$31,$F1,$C1,$F2,$11,$31
-song_AE_tri:
+song_AE_tri:             ; LAYOUT: the stream above runs on into it
     .byte $E0,$09
     .byte $05,$F1,$81,$81,$D1,$81,$F2,$61,$F1,$81,$F2,$51,$F1,$81,$F2,$61
     .byte $F1,$81,$F2,$51,$12,$31,$52,$81,$81,$81,$81,$62,$72,$02,$81,$81
     .byte $81,$FF
 song_AD_drums:
     .byte $E0,$09,$FB,$C1,$11,$FE,$06,$C1,$B1,$B1,$B1
-song_AE_drums:
+song_AE_drums:           ; LAYOUT: the stream above runs on into it
     .byte $E0,$09,$C1
     .byte $C1,$B1,$11,$C1,$11,$B1,$11,$C1,$11,$B1,$C1,$11,$C1,$B1,$C1,$B1
     .byte $B1,$B1,$B1,$B2,$B1,$E1,$01,$93,$93,$83,$C9,$C9,$B9,$B9,$B9,$FF

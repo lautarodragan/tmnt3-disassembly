@@ -2978,7 +2978,7 @@ hover_fly_off:
 loc_0DD837:
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-    .byte $4C,$8E,$C9
+    .byte $4C,$8E,$C9    ; [unreached]
 ; state 11 of type $7A: hover_dismount with A = 0
 hover_dropper_defeated:
 ; (not executed in the CDL traces)
@@ -3775,9 +3775,9 @@ data_0DDE58:
     .byte $81,$82,$83,$84,$85,$86,$87,$88,$89,$A5,$28,$F0,$05,$A0,$02,$20
     .byte $8C,$DE,$A0,$00,$A6,$26,$A9,$01,$9D,$00,$03,$B9,$08,$DF,$9D,$01
     .byte $03,$B9,$09,$DF,$9D,$02,$03,$B9,$04,$DF,$9D,$03,$03,$A9,$9F,$9D
-    .byte $04,$03,$A9,$B4,$9D,$05,$03,$A9,$8D,$9D,$06,$03,$B9,$6C,$00,$20
+    .byte $04,$03,$A9,$B4,$9D,$05,$03,$A9,$8D,$9D,$06,$03,$B9,$6C,$00,$20    ; [unreached]
     .byte $8B,$83,$09,$80,$9D,$07,$03,$B9,$6C,$00,$29,$0F,$09,$80,$9D,$08
-    .byte $03,$B9,$6D,$00,$20,$8B,$83,$09,$80,$9D,$09,$03,$B9,$6D,$00,$29
+    .byte $03,$B9,$6D,$00,$20,$8B,$83,$09,$80,$9D,$09,$03,$B9,$6D,$00,$29    ; [unreached]
     .byte $0F,$09,$80,$9D,$0A,$03,$A9,$80,$9D,$0B,$03,$9D,$0C,$03,$A9,$FF
     .byte $9D,$0D,$03,$8A,$18,$69,$0E,$85,$26,$A0,$04,$BD,$07,$03,$C9,$80
     .byte $D0,$09,$A9,$8D,$9D,$07,$03,$E8,$88,$10,$F0,$60,$81,$9F,$82,$9F

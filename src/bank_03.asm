@@ -4874,7 +4874,7 @@ set_enemy_x_vel_by_difficulty:
 set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table:
     .byte $00,$FE,$80,$FE,$00,$FD,$80,$FD,$00,$FE,$80,$FE,$00,$FD,$00,$FE
     .byte $00,$02,$00,$02,$00,$FA,$00,$FC,$00,$FA,$00,$FB,$00,$F9,$00,$FA
-    .byte $00,$03,$00,$03,$20,$C5,$9A,$38,$BD,$39,$05,$D0,$11,$BD,$7A,$04
+    .byte $00,$03,$00,$03,$20,$C5,$9A,$38,$BD,$39,$05,$D0,$11,$BD,$7A,$04    ; [unreached]
     .byte $F9,$78,$04,$10,$04,$49,$FF,$69,$01,$A4,$60,$D9,$8E,$DC,$60,$40
     .byte $30,$20,$10
 ; Z set by chance: the masks of entry A of enemy_chance_masks on enemy_timer2 and random_hi

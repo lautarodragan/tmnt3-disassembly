@@ -34,6 +34,7 @@ import opcodes6502  # noqa: E402
 import srcmap  # noqa: E402
 
 NUM_MARK = "[num]"
+UNREACHED = "[unreached]"     # code no label or pointer reaches, left as bytes (checked)
 ERRORS = {"imm-pointer", "abs-number", "data-number", "table-number"}
 LABEL_RE = re.compile(r"^(@?[A-Za-z_][A-Za-z0-9_]*):")
 MMC3_REGS = {0x8000, 0x8001, 0xA000, 0xA001, 0xC000, 0xC001, 0xE000, 0xE001}
@@ -138,7 +139,46 @@ def scan(src):
     findings += scan_tables(src)
     findings += scan_word_runs(src)
     findings += scan_read_past(src)
+    findings += scan_code_bytes(src)
     return findings
+
+
+def scan_code_bytes(src):
+    """Code left as .byte: a $20 (jsr) or $4C (jmp) followed by the address
+    of a code label that this bank can reach (its own pair, the fixed
+    banks). The generator writes bytes the traces never ran and no path
+    reached as data; if they are code, their operands are hardcoded."""
+    code_labels = {}
+    for p, lines in src.files.items():
+        for k, ln in enumerate(lines):
+            if ln.label and not ln.label.startswith("@"):
+                nxt = next((x for x in lines[k:k + 8] if x.addr is not None), None)
+                a = src.m.labels.get(ln.label)
+                if nxt is not None and nxt.mnem and a is not None:
+                    code_labels[a] = ln.label
+    out = []
+    for p, lines in src.files.items():
+        run = []
+        for ln in lines + [None]:
+            if ln is not None and ln.addr is not None and ln.code.startswith(".byte") and not ln.label:
+                run += [(ln.addr + i, v, ln) for i, v in enumerate(ln.bytes)]
+                continue
+            if ln is not None and ln.addr is None and not ln.label:
+                continue
+            for i in range(len(run) - 2):
+                a, v, l = run[i]
+                if v not in (0x20, 0x4C) or l.marked or UNREACHED in l.comment:
+                    continue
+                w = run[i + 1][1] | run[i + 2][1] << 8
+                b = a >> 16
+                reach = {0x1E, 0x1F, b, b ^ 1}
+                hits = [code_labels[bb << 16 | w] for bb in reach if (bb << 16 | w) in code_labels
+                        and srcmap.HOME[bb] <= w < srcmap.HOME[bb] + 0x2000]
+                if hits:
+                    out.append(("code-bytes", p, l.no, "%s %s at $%04X?" % (
+                        "jsr" if v == 0x20 else "jmp", hits[0], a & 0xFFFF)))
+            run = []
+    return out
 
 
 def has_layout(src, path, label):
@@ -148,6 +188,8 @@ def has_layout(src, path, label):
     k = next((i for i, ln in enumerate(lines) if ln.label == label), None)
     if k is None:
         return False
+    if "LAYOUT:" in lines[k].text:
+        return True
     for j in list(range(k - 1, max(-1, k - 6), -1)) + list(range(k + 1, min(len(lines), k + 4))):
         t = lines[j].text.strip()
         if t.startswith(";"):

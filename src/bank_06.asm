@@ -5688,7 +5688,7 @@ loc_06BEA0:
 @return:
 ; (not executed in the CDL traces)
     rts
-    .byte $4C,$D9,$BD
+    .byte $4C,$D9,$BD    ; [unreached]
 loc_06BF0C:
 ; (not executed in the CDL traces)
     jmp loc_06BF54

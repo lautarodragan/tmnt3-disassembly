@@ -476,7 +476,7 @@ def data_labels(lines):
         if not LABEL_RE.match(line) or line.startswith("dpcm_sample"):
             continue
         j = i + 1
-        fixed = False
+        fixed = "LAYOUT:" in line
         while j < len(lines) and (not lines[j].strip() or lines[j].strip().startswith(";")):
             fixed = fixed or "LAYOUT:" in lines[j]
             j += 1

@@ -1237,7 +1237,7 @@ thrown_enemy_x_vel:
 ; CDL: read by enemy_defeated_thrown
 ; LAYOUT: read through thrown_enemy_x_vel (bank_02.asm:1130)
 thrown_enemy_z_vel:
-    .byte $08,$00,$FC,$FF,$10,$00,$FC,$FF,$20,$00,$E8,$FF,$08,$00,$04,$00
+    .byte $08,$00,$FC,$FF,$10,$00,$FC,$FF,$20,$00,$E8,$FF,$08,$00,$04,$00    ; [num]
     .byte $10,$00,$04,$00,$20,$00
 ; until it lands: turned round, animation $75, sound $40
 enemy_defeated_land:
@@ -1842,8 +1842,8 @@ burrower_main:
     lda #$22
     ldy #$10
     jmp start_enemy_action
-    .byte $20,$F7,$9A,$C9,$08,$B0,$AE,$A9,$00,$20,$92,$DC,$D0,$10,$A9,$01
-    .byte $20,$92,$DC,$D0,$09,$FE,$31,$05,$FE,$31,$05,$20,$7F,$CA
+    .byte $20,$F7,$9A,$C9,$08,$B0,$AE,$A9,$00,$20,$92,$DC,$D0,$10,$A9,$01    ; [unreached]
+    .byte $20,$92,$DC,$D0,$09,$FE,$31,$05,$FE,$31,$05,$20,$7F,$CA    ; [unreached]
 @return:
     rts
 ; state 6: throws aux type 1 at animation frame 2 (sound $0D), enemy_var_3 times; then resume_enemy

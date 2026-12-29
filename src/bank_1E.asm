@@ -1275,19 +1275,29 @@ push_bank_pair_0C:
 push_bank_pair_0E:
     lda #$2E
     bne push_bank_pair
-    .byte $A9,$30,$D0,$30,$A9,$32,$D0,$2C
+; push_bank_pair with banks $10/$11, $12/$13 (nothing calls them)
+    lda #$30
+    bne push_bank_pair
+    lda #$32
+    bne push_bank_pair
 ; push_bank_pair with banks $14/$15
 push_bank_pair_14:
 ; (not executed in the CDL traces)
     lda #$34
 ; (not executed in the CDL traces)
     bne push_bank_pair
-    .byte $A9,$36,$D0,$24
+; push_bank_pair with banks $16/$17 (nothing calls it)
+    lda #$36
+    bne push_bank_pair
 ; push_bank_pair with banks $18/$19
 push_bank_pair_18:
     lda #$38
     bne push_bank_pair
-    .byte $A9,$3A,$D0,$1C,$A9,$3C,$D0,$18
+; push_bank_pair with banks $1A/$1B, $1C/$1D (nothing calls them)
+    lda #$3A
+    bne push_bank_pair
+    lda #$3C
+    bne push_bank_pair
 ; map_bank_pair with banks 6/7
 map_bank_pair_06:
     lda #$26

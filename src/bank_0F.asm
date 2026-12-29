@@ -267,7 +267,7 @@ song_A2_sq2:
     .byte $71,$81,$71,$61,$51,$41,$31,$21,$11,$F2,$C1,$EA,$00,$E0,$03,$79
     .byte $83,$27,$E2,$3B,$D0,$F2,$22,$D2,$F1,$22,$22,$D0,$F2,$22,$D2,$F1
     .byte $22,$22,$D0,$F2,$22,$D2,$F1,$22,$D0,$E2,$00
-song_A2_sq2_loop:
+song_A2_sq2_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$03,$78,$84,$16
     .byte $E2,$3B,$D0,$F2,$12,$12,$D1,$42,$D0,$12,$D1,$62,$D0,$12,$D1,$82
     .byte $D1,$12,$E2,$30,$E2,$77,$82,$D2,$72,$62,$D1,$42,$D2,$12,$E4,$83
@@ -292,7 +292,7 @@ song_A2_sq1:
     .byte $12,$E7,$50,$22,$F3,$50,$60,$80,$F2,$E7,$00,$E6,$00,$E0,$03,$78
     .byte $84,$16,$E2,$3B,$F1,$D0,$82,$D1,$F0,$82,$82,$D0,$F1,$82,$D1,$F0
     .byte $82,$82,$D0,$F1,$82,$D1,$F0,$82,$D0,$E2,$00
-song_A2_sq1_loop:
+song_A2_sq1_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$03,$36,$84,$16
     .byte $E2,$37,$F1,$D0,$82,$D1,$82,$D0,$B2,$D1,$82,$D0,$F2,$12,$F1,$D1
     .byte $82,$D0,$F2,$32,$D1,$F1,$82,$D0,$E2,$30,$E2,$77,$F2,$32,$D1,$22
@@ -317,7 +317,7 @@ song_A2_tri:
     .byte $E0,$04,$00,$F2,$A0,$B0,$F3,$10,$E0,$03,$07,$F2,$22,$F1
     .byte $22,$22,$D2,$22,$22,$D2,$22,$E0,$03,$07,$F2,$12,$12,$42,$12,$62
     .byte $12,$82,$12,$F2,$82,$72,$62,$42,$12,$F1,$B2,$B4
-song_A2_tri_loop:
+song_A2_tri_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$03,$06,$FB
     .byte $F2,$12,$12,$42,$12,$12,$12,$F1,$B2,$F2,$12,$12,$12,$42,$12,$12
     .byte $12,$62,$12,$F2,$12,$12,$42,$12,$12,$12,$F1,$B2,$F2,$12,$12,$12
@@ -333,7 +333,7 @@ song_A2_tri_loop:
 song_A2_drums:
     .byte $E0,$04,$C0,$C0,$C0,$E1,$03,$B2,$C2,$C2,$B2,$C2,$C2,$B2,$C2
     .byte $E1,$03,$00,$82,$92,$B2,$82,$92,$B2,$74
-song_A2_drums_loop:
+song_A2_drums_loop:      ; LAYOUT: the stream above runs on into it
     .byte $C4,$B4,$C4,$B4,$C4,$B2
     .byte $C4,$C2,$B4,$C4,$B4,$C4,$B4,$82,$82,$C4,$B2,$B6,$C4,$B4,$C4,$B4
     .byte $C4,$B2,$C4,$C2,$B4,$C4,$B4,$C4,$B4,$91,$91,$92,$82,$82,$82,$72
@@ -348,7 +348,7 @@ song_A3_sq2:
     .byte $E0,$08,$76,$82,$13,$E2,$3B,$E7,$50,$25,$EB
     .byte $10,$10,$05,$F3,$16,$56,$86,$EB,$00,$FD
     .addr song_A3_drums_sub
-song_A3_sq2_loop:
+song_A3_sq2_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$08,$37,$82
     .byte $16,$E2,$77,$EA,$02,$FD
     .addr song_A3_drums_sub2
@@ -377,7 +377,7 @@ song_A3_sq1:
     .byte $E0,$08,$BB,$83,$17,$E2,$3B,$F0,$FB,$11,$FE,$06,$FB,$51,$FE
     .byte $06,$FB,$81,$FE,$06,$FD
     .addr song_A3_drums_sub4
-song_A3_sq1_loop:
+song_A3_sq1_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$08,$37,$83,$16,$E2,$BB,$EA
     .byte $03,$E8,$8C,$FD
     .addr song_A3_drums_sub2
@@ -406,7 +406,7 @@ song_A3_tri:
     .byte $E0,$08,$05,$F2,$FB,$11,$FE,$06,$FB,$51,$FE,$06,$FB,$81,$FE,$06
     .byte $FD
     .addr song_A3_drums_sub5
-song_A3_tri_loop:
+song_A3_tri_loop:        ; LAYOUT: the stream above runs on into it
     .byte $FD
     .addr song_A3_drums_sub6
     .byte $FD
@@ -450,7 +450,7 @@ song_A3_tri_loop:
 song_A3_drums:
     .byte $E0,$08,$FB,$B1,$C1
     .byte $C1,$FE,$06,$E1,$01,$FB,$A4,$94,$84,$74,$FE,$03
-song_A3_drums_loop:
+song_A3_drums_loop:      ; LAYOUT: the stream above runs on into it
     .byte $E0,$08,$FC,$FB
     .byte $C1,$11,$C1,$B1,$11,$B1,$FE,$06,$FB,$C1,$11,$B1,$FE,$04,$FE,$02
     .byte $FB,$B1,$FE,$18,$E1,$01,$FB,$A4,$A4,$A4,$A4,$94,$94,$94,$94,$84
@@ -501,7 +501,7 @@ song_A4_sq2:
     .byte $03,$F3,$81,$41,$31,$11,$A1,$51,$31,$81,$31,$11,$A1,$81,$51,$41
     .byte $31,$11,$F2,$A1,$E3,$07,$E2,$77,$E2,$30,$E5,$13,$F2,$A1,$F3,$11
     .byte $41
-song_A4_sq2_loop:
+song_A4_sq2_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E0,$06,$38,$83,$00,$E2,$77,$E7,$50,$25,$F3,$8D,$E5,$13,$F2
     .byte $A1,$F3,$11,$41,$E5,$00,$7D,$E5,$13,$F2,$A1,$F3,$11,$41,$E5,$00
     .byte $A8,$E5,$13,$83,$73,$52,$43,$E5,$00,$5A,$E5,$13,$F2,$A1,$F3,$11
@@ -525,7 +525,7 @@ song_A4_sq1:
     .addr song_A4_drums_sub
     .byte $33,$13,$F0
     .byte $A7,$03
-song_A4_sq1_loop:
+song_A4_sq1_loop:        ; LAYOUT: the stream above runs on into it
     .byte $E4,$83,$E2,$3B,$FD
     .addr song_A4_drums_sub
     .byte $53,$13,$F0,$A3,$83,$72,$62
@@ -549,7 +549,7 @@ song_A4_tri:
     .addr song_A4_drums_sub3
     .byte $33,$13,$F1,$A7
     .byte $03
-song_A4_tri_loop:
+song_A4_tri_loop:        ; LAYOUT: the stream above runs on into it
     .byte $FD
     .addr song_A4_drums_sub3
     .byte $53,$13,$F1,$A3,$83,$72,$62,$F2,$53,$33,$13,$F1
@@ -568,7 +568,7 @@ song_A4_drums:
     .byte $93,$93,$96,$96,$83,$83,$86,$86,$76,$76,$B1,$35,$C6,$C6,$BC,$B6
     .byte $B1,$3B,$96,$96,$86,$86,$76,$76,$B6,$B6,$FD
     .addr song_A4_drums_sub5
-song_A4_drums_loop:
+song_A4_drums_loop:      ; LAYOUT: the stream above runs on into it
     .byte $FD
     .addr song_A4_drums_sub5
     .byte $E1,$06,$FB,$C2,$B1,$C2,$C1,$B1,$C2,$C1,$B2,$C1,$C1,$B2,$FE,$03
