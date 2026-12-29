@@ -377,16 +377,21 @@ class Disassembler:
                     self.callees.add((tbank, w))
                     self.push(tbank, w, st, call=True)
             return
-        self.inner_tables(b, a, entries, st, t.get('last_inner', 16), strict=False)
+        counts = {parse_ba(k): v for k, v in t.get('inner_counts', {}).items()}
+        self.inner_tables(b, a, entries, st, t.get('last_inner', 16), strict=False,
+                          counts=counts)
 
-    def inner_tables(self, b, a, entries, st, last_inner=16, strict=True):
+    def inner_tables(self, b, a, entries, st, last_inner=16, strict=True, counts=None):
         """The tables of code pointers that a table of pointers points to:
-        each runs up to the next one (and, if strict, while plausible)."""
+        each runs up to the next one (and, if strict, while plausible), or
+        has the length a hint gives ('inner_counts': {"BB:AAAA": n})."""
         starts = sorted(set((tb, w) for (w, tb) in entries if tb is not None))
         for k, (tb, w) in enumerate(starts):
             self.datarefs[(tb, w)].add((b, a))
             nxt = starts[k + 1][1] if k + 1 < len(starts) and starts[k + 1][0] == tb else None
             limit = (nxt - w) // 2 if nxt else last_inner
+            if counts and (tb, w) in counts:
+                limit = counts[(tb, w)]
             if (tb, w) in self.tables:
                 self.queue_table(self.tables[(tb, w)], st)
                 continue
