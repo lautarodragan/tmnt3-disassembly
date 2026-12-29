@@ -1838,10 +1838,11 @@ train_front_follow:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_E5_states:
-    .addr sub_0BCA93
-    .addr sub_0BCAA1
-    .addr sub_0BCAB4
-sub_0BCA93:
+    .addr e5_spawner_start
+    .addr e5_spawner_wait
+    .addr e5_spawner_spawn
+; type $E5 (not seen in the plays), state 1: $80 frames x 3; state 2
+e5_spawner_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1855,7 +1856,7 @@ sub_0BCA93:
 loc_0BCAA0:
 ; (not executed in the CDL traces)
     rts
-sub_0BCAA1:
+e5_spawner_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1873,7 +1874,8 @@ sub_0BCAA1:
 loc_0BCAB3:
 ; (not executed in the CDL traces)
     rts
-sub_0BCAB4:
+; state 3: six enemies (type $1C with CHR $2D, or $38 with CHR $2C), at the edges at random heights, while few others are left; removed when no type $D4 is left
+e5_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -1992,9 +1994,10 @@ loc_0BCB1B:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_EA_states:
-    .addr sub_0BCB29
-    .addr sub_0BCB40
-sub_0BCB29:
+    .addr opening_b_start
+    .addr opening_b_draw
+; type $EA (not seen in the plays), state 1: palette 6, CHR $3B, sound $4E; state 2
+opening_b_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2013,7 +2016,8 @@ sub_0BCB29:
     lda #$4E
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BCB40:
+; state 2: six map blocks (opening_b_blocks; one by bit 0 of enemy_flags), one a frame; then three enemies of type $85 and removed
+opening_b_draw:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -2068,7 +2072,7 @@ sub_0BCB40:
     bcs loc_0BCB71
 loc_0BCB6E:
 ; (not executed in the CDL traces)
-    lda data_0BCBA1,y
+    lda opening_b_blocks,y
 loc_0BCB71:
 ; (not executed in the CDL traces)
     sta zp_08
@@ -2117,7 +2121,7 @@ loc_0BCB71:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BCBA1:
+opening_b_blocks:
     .byte $E8,$E9,$E6,$E7,$E4,$E5
 ; CDL: not read in the traces
 tbl_enemy_EB_states:
