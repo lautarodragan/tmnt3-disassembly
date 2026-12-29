@@ -313,7 +313,11 @@ tbl_enemy_C1_C4_states:
     .addr sub_0AA1AA
     .addr sub_0AA1C5
     .addr sub_0AA213
-    .byte $00,$00,$00,$00,$8D,$A2,$A0,$A2,$BF,$A2
+    .addr $0000
+    .addr $0000
+    .addr sub_0AA28D
+    .addr sub_0AA2A0
+    .addr sub_0AA2BF
 sub_0AA1AA:
     lda enemy_x_hi,x
     bne loc_0AA1C4
@@ -425,8 +429,15 @@ loc_0AA289:
     rts
 loc_0AA28A:
     jmp sub_0BCF29
-    .byte $20,$F2,$A1,$B0,$0D,$FE,$F9,$05,$BD,$F9,$05,$29,$01,$D0,$ED,$FE
-    .byte $31,$05
+; (decoded by hand: it was bytes; tbl_enemy_C1_C4_states points here)
+sub_0AA28D:
+    jsr sub_0AA1F2
+    bcs loc_0AA29F
+    inc enemy_var_2,x
+    lda enemy_var_2,x
+    and #$01
+    bne loc_0AA289
+    inc enemy_state,x
 loc_0AA29F:
     rts
 sub_0AA2A0:
@@ -2498,7 +2509,8 @@ data_0AAC95:
     .byte $20,$6F
 ; CDL: not read in the traces
 tbl_enemy_E4_E6_states:
-    .byte $9B,$AC,$B9,$AC
+    .addr sub_0AAC9B
+    .addr sub_0AACB9
 sub_0AAC9B:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
