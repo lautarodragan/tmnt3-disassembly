@@ -278,15 +278,15 @@ update_scene_title:
     lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_15CEC6:
-    .addr sub_15CEE2
-    .addr sub_15CF0F
-    .addr sub_15CF48
-    .addr sub_15CF56
-    .addr sub_15CF6D
+tbl_scene_title_steps:
+    .addr scene_title_step_0
+    .addr scene_title_step_1
+    .addr scene_title_step_2
+    .addr scene_title_step_3
+    .addr scene_title_step_4
     .addr set_area_time
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-sub_15CEE2:
+scene_title_step_0:
     lda ram_07B2
     ora demo_active
     beq @call_stop_irq_splits
@@ -306,7 +306,7 @@ sub_15CEE2:
     inc play_substate
     ldx #$03
     jmp far_set_palette_set
-sub_15CF0F:
+scene_title_step_1:
     lda player_hp
     ora #$7F
     sta player_hp
@@ -329,14 +329,14 @@ sub_15CF0F:
     sta fade_delay
     inc play_substate
     jmp sub_15D5B4
-sub_15CF48:
+scene_title_step_2:
     lda p1_buttons_new
     ora p2_buttons_new
     and #$F0
     bne loc_15CF5E
     jsr type_scene_card
     jmp sub_15D0D2
-sub_15CF56:
+scene_title_step_3:
     jsr sub_15D0D2
     dec scene_vars+$20
     bne loc_15CF6C
@@ -349,7 +349,7 @@ loc_15CF5E:
     sta play_substate
 loc_15CF6C:
     rts
-sub_15CF6D:
+scene_title_step_4:
     jsr sub_15D5E4
     jsr sub_15D5B4
     lda ppu_ctrl_copy
@@ -792,24 +792,24 @@ update_scene_clear:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_15D5F9:
-    .addr sub_15D60B
-    .addr sub_15D69E
-    .addr sub_15D701
-    .addr sub_15D747
-    .addr sub_15D78A
-    .addr sub_15D88F
-    .addr sub_15D8D5
-    .addr sub_15DA52
-    .addr sub_15DA7E
-sub_15D60B:
+tbl_scene_clear_steps:
+    .addr scene_clear_step_0
+    .addr scene_clear_step_1
+    .addr scene_clear_step_2
+    .addr scene_clear_step_3
+    .addr scene_clear_step_4
+    .addr scene_clear_step_5
+    .addr scene_clear_step_6
+    .addr scene_clear_step_7
+    .addr scene_clear_step_8
+scene_clear_step_0:
 ; (not executed in the CDL traces)
     lda ram_07B2
 ; (not executed in the CDL traces)
     beq loc_15D613
 loc_15D610:
 ; (not executed in the CDL traces)
-    jmp sub_15DA7E
+    jmp scene_clear_step_8
 loc_15D613:
 ; (not executed in the CDL traces)
     lda area
@@ -927,7 +927,7 @@ scene_number_tiles:
 ; CDL: not read in the traces
 data_15D69A:
     .byte $E7,$E8,$E9,$EA
-sub_15D69E:
+scene_clear_step_1:
 ; (not executed in the CDL traces)
     inc play_substate
 ; get_area_time_digits, then queue_time_digits
@@ -1036,7 +1036,7 @@ convert_to_decimal:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15D701:
+scene_clear_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -1101,7 +1101,7 @@ data_15D743:
 ; CDL: not read in the traces
 data_15D745:
     .byte $40,$A0
-sub_15D747:
+scene_clear_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -1172,7 +1172,7 @@ loc_15D783:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15D78A:
+scene_clear_step_4:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -1422,7 +1422,7 @@ sub_15D835:
 ; CDL: not read in the traces
 data_15D88D:
     .byte $A7,$B3
-sub_15D88F:
+scene_clear_step_5:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
@@ -1489,7 +1489,7 @@ loc_15D8C8:
 loc_15D8D4:
 ; (not executed in the CDL traces)
     rts
-sub_15D8D5:
+scene_clear_step_6:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -1884,7 +1884,7 @@ loc_15DA49:
 loc_15DA51:
 ; (not executed in the CDL traces)
     rts
-sub_15DA52:
+scene_clear_step_7:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1930,7 +1930,7 @@ sub_15DA52:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_15DA7E:
+scene_clear_step_8:
 ; (not executed in the CDL traces)
     jsr sub_15DAA2
 ; (not executed in the CDL traces)
@@ -1992,18 +1992,18 @@ update_game_over:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_15DAB7:
-    .addr sub_15DACB
-    .addr sub_15DB91
-    .addr sub_15DBA5
-    .addr sub_15DBBF
-    .addr sub_15DC66
-    .addr sub_15DC74
-    .addr sub_15DD26
-    .addr sub_15DD70
-    .addr sub_15DD84
-    .addr sub_15DD9C
-sub_15DACB:
+tbl_game_over_steps:
+    .addr game_over_step_0
+    .addr game_over_step_1
+    .addr game_over_step_2
+    .addr game_over_step_3
+    .addr game_over_step_4
+    .addr game_over_step_5
+    .addr game_over_step_6
+    .addr game_over_step_7
+    .addr game_over_step_8
+    .addr game_over_step_9
+game_over_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2173,7 +2173,7 @@ data_15DB8D:
 ; CDL: not read in the traces
 data_15DB8F:
     .byte $7E,$60
-sub_15DB91:
+game_over_step_1:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2193,7 +2193,7 @@ sub_15DB91:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DBA5:
+game_over_step_2:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2217,7 +2217,7 @@ sub_15DBA5:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DBBF:
+game_over_step_3:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)
@@ -2351,7 +2351,7 @@ loc_15DC35:
 data_15DC4B:
     .byte $FE,$21,$C9,$92,$9E,$9D,$A3,$98,$9D,$A4,$94,$8D,$FD,$FE,$22,$09
     .byte $94,$9D,$93,$FF,$FE,$21,$E9,$94,$9D,$93,$FF
-sub_15DC66:
+game_over_step_4:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2365,7 +2365,7 @@ sub_15DC66:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DC74:
+game_over_step_5:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2535,7 +2535,7 @@ data_15DD20:
 ; CDL: not read in the traces
 data_15DD22:
     .byte $08,$22,$C8,$21
-sub_15DD26:
+game_over_step_6:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2584,7 +2584,7 @@ data_15DD52:
 ; CDL: not read in the traces
 data_15DD61:
     .byte $00,$00,$01,$00,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$01
-sub_15DD70:
+game_over_step_7:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2601,7 +2601,7 @@ sub_15DD70:
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
     jmp stop_irq_splits
-sub_15DD84:
+game_over_step_8:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
@@ -2625,7 +2625,7 @@ sub_15DD84:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DD9C:
+game_over_step_9:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)

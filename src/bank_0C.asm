@@ -2280,24 +2280,24 @@ update_title_intro:
     lda game_submode
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_0CB3BD:
-    .addr sub_0CB409
-    .addr sub_0CB460
-    .addr sub_0CB47C
-    .addr sub_0CB47F
-    .addr sub_0CB4C5
-    .addr sub_0CB50D
-    .addr sub_0CB54E
-    .addr sub_0CB57D
-    .addr sub_0CB58F
-    .addr sub_0CB608
-    .addr sub_0CB699
-    .addr sub_0CB6B7
-    .addr sub_0CB70E
-    .addr sub_0CB729
-    .addr sub_0CB79D
-    .addr sub_0CB7D4
-    .addr sub_0CB80A
+tbl_title_intro_steps:
+    .addr title_intro_step_0
+    .addr title_intro_step_1
+    .addr title_intro_step_2
+    .addr title_intro_step_3
+    .addr title_intro_step_4
+    .addr title_intro_step_5
+    .addr title_intro_step_6
+    .addr title_intro_step_7
+    .addr title_intro_step_8
+    .addr title_intro_step_9
+    .addr title_intro_step_10
+    .addr title_intro_step_11
+    .addr title_intro_step_12
+    .addr title_intro_step_13
+    .addr title_intro_step_14
+    .addr title_intro_step_15
+    .addr title_intro_step_16
 loc_0CB3DF:
 ; (not executed in the CDL traces)
     lda #$00
@@ -2324,7 +2324,7 @@ loc_0CB3E4:
     jmp set_game_mode
 loc_0CB408:
     rts
-sub_0CB409:
+title_intro_step_0:
     jsr stop_irq_splits
     jsr sub_0CB823
     jsr stop_all_sounds
@@ -2364,7 +2364,7 @@ loc_0CB45D:
     inc game_submode
 loc_0CB45F:
     rts
-sub_0CB460:
+title_intro_step_1:
     jsr far_draw_map_rows_to_d0
     bcc loc_0CB45F
     ldx #$00
@@ -2376,9 +2376,9 @@ sub_0CB460:
     lda #$60
     sta ram_0383
     bne loc_0CB45D
-sub_0CB47C:
+title_intro_step_2:
     jmp loc_0CB45D
-sub_0CB47F:
+title_intro_step_3:
     dec ram_0383
     bmi loc_0CB4B2
     lda ram_0383
@@ -2412,7 +2412,7 @@ loc_0CB4B2:
 ; CDL: read by sub_0CB490
 data_0CB4B5:
     .byte $01,$00,$00,$00,$02,$00,$00,$00,$01,$00,$00,$00,$03,$00,$00,$00
-sub_0CB4C5:
+title_intro_step_4:
     jsr sub_0CB4EE
     jsr sub_0CB4EE
     jsr sub_0CB4EE
@@ -2446,7 +2446,7 @@ sub_0CB4EE:
     sta scroll_dy
     jsr scroll_camera
     jmp far_update_map_drawing
-sub_0CB50D:
+title_intro_step_5:
     jsr sub_0CB53C
     jsr sub_0CB53C
     jsr sub_0CB53C
@@ -2473,10 +2473,10 @@ sub_0CB53C:
     sta scroll_dy
     jsr scroll_camera
     jmp far_update_map_drawing
-; CDL: read by sub_0CB50D
+; CDL: read by title_intro_step_5
 data_0CB54A:
     .byte $BB,$BC,$BD,$BE
-sub_0CB54E:
+title_intro_step_6:
     jsr sub_0CB561
     jsr sub_0CB561
     jsr sub_0CB561
@@ -2498,7 +2498,7 @@ sub_0CB561:
     sta scroll_dy
     jsr scroll_camera
     jmp far_update_map_drawing
-sub_0CB57D:
+title_intro_step_7:
     ldx #$04
     jsr sub_0CB923
     lda #$00
@@ -2506,7 +2506,7 @@ sub_0CB57D:
     lda #$03
     sta ram_0384
     jmp loc_0CB45D
-sub_0CB58F:
+title_intro_step_8:
     dec ram_0384
     bne loc_0CB5C8
     lda #$02
@@ -2572,7 +2572,7 @@ loc_0CB5E2:
     lda #$08
     sta fade_mask
     jmp loc_0CB45D
-sub_0CB608:
+title_intro_step_9:
     dec sequence_index
     bmi loc_0CB65C
     ldx ppu_queue_end
@@ -2640,7 +2640,7 @@ sub_0CB671:
 ; CDL: read by sub_0CB671
 data_0CB695:
     .byte $10,$11,$16,$1A
-sub_0CB699:
+title_intro_step_10:
     dec sequence_index
     bmi @set_sequence_index
     dec obj_y+4
@@ -2653,7 +2653,7 @@ sub_0CB699:
     lda #$01
     jsr sub_0CB81A
     jmp loc_0CB45D
-sub_0CB6B7:
+title_intro_step_11:
     jsr draw_vram_screen_0
     ldx #$30
     jsr draw_vram_screen
@@ -2687,10 +2687,10 @@ sub_0CB6B7:
     lda #$02
     jsr sub_0CB80F
     jmp loc_0CB45D
-; CDL: read by sub_0CB6B7
+; CDL: read by title_intro_step_11
 data_0CB70A:
     .byte $00,$14,$28,$3C
-sub_0CB70E:
+title_intro_step_12:
     inc scroll_x
     lda #$01
     sta zp_00
@@ -2704,7 +2704,7 @@ loc_0CB721:
     lda #$02
     jsr sub_0CB81A
     jmp loc_0CB45D
-sub_0CB729:
+title_intro_step_13:
     jsr draw_vram_screen_0
     lda #$88
     sta ram_0388
@@ -2741,25 +2741,25 @@ loc_0CB750:
     inc game_submode
     lda #$01
     jmp sub_0CB80F
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 data_0CB785:
     .byte $08,$09,$0A,$0B
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 data_0CB789:
     .byte $A8,$A8,$A8,$A9
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 data_0CB78D:
     .byte $90,$90,$80
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 sub_0CB790:
     .byte $80,$F0,$10,$F0,$10
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 data_0CB795:
     .byte $F0,$F0,$10,$10
-; CDL: read by sub_0CB729
+; CDL: read by title_intro_step_13
 data_0CB799:
     .byte $06,$08,$0A,$0C
-sub_0CB79D:
+title_intro_step_14:
     dec ram_0381
     bmi loc_0CB7CC
     lda scroll_x
@@ -2788,7 +2788,7 @@ loc_0CB7CC:
     lda #$2A
     sta ram_0381
     jmp loc_0CB45D
-sub_0CB7D4:
+title_intro_step_15:
     dec ram_0381
     beq loc_0CB7F3
     lda ram_0381
@@ -2815,7 +2815,7 @@ loc_0CB806:
     rts
 loc_0CB807:
     jmp loc_0CB45D
-sub_0CB80A:
+title_intro_step_16:
     jmp loc_0CB3E4
 sub_0CB80D:
     lda #$08
@@ -3062,16 +3062,16 @@ intro_tiles_7:
     .byte $83,$84,$85,$57,$57,$57,$57,$57,$8B,$8C,$8D,$8E,$57,$57,$57,$57
     .byte $94,$95,$96,$97,$57,$57,$57,$57,$98,$9B,$9C,$83,$7A,$57,$57,$57
     .byte $57,$9D,$9E,$9F,$A0,$77,$57,$57,$A1,$A2,$A3,$57,$A4,$76
-; CDL: read by sub_0CB58F
+; CDL: read by title_intro_step_8
 data_0CBB84:
     .byte $00,$00,$00,$00,$00,$00,$17,$00,$00,$00,$00,$00,$00,$00,$18,$00
     .byte $00,$00,$00,$00,$00,$00,$19,$19,$04,$00,$00,$00,$00,$00,$1A,$1A
     .byte $03,$04,$00,$00,$00,$00,$1B,$1B,$00,$03,$00,$00,$00,$00,$1C,$1C
     .byte $04,$00,$00,$00,$1D,$00,$1C,$1C,$04,$04,$00,$00,$1E,$00,$1C,$1C
     .byte $00,$03,$00
-; CDL: read by sub_0CB58F
+; CDL: read by title_intro_step_8
     .byte $00,$1F,$1D,$1C,$1C,$04,$00,$00
-; CDL: read by sub_0CB58F
+; CDL: read by title_intro_step_8
     .byte $00,$20,$1E,$1C,$1C,$04,$04,$02,$00,$21,$1F,$1C,$1C,$00,$03,$01
     .byte $02,$21,$20,$1C,$1C,$04,$00,$00,$01,$21,$21,$1C,$1C,$04,$04,$02
     .byte $02,$21,$21,$1C,$1C,$00,$03,$01,$01,$21,$21,$1C,$1C,$00,$00,$00

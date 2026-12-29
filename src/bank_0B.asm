@@ -2891,17 +2891,17 @@ update_ending:
 ; CDL: not read in the traces
 tbl_ending_steps:
     .addr ending_start_cast
-    .addr sub_0BCFB6
-    .addr sub_0BCFC5
-    .addr sub_0BCFD2
+    .addr ending_step_1
+    .addr ending_step_2
+    .addr ending_step_3
     .addr ending_setup_cast_member
-    .addr sub_0BD0EF
+    .addr ending_step_5
     .addr ending_type_cast_name
-    .addr sub_0BD176
-    .addr sub_0BD1D1
+    .addr ending_step_7
+    .addr ending_step_8
     .addr ending_start_staff
-    .addr sub_0BD24C
-    .addr sub_0BD318
+    .addr ending_step_10
+    .addr ending_step_11
 loc_0BCF84:
 ; (not executed in the CDL traces)
     rts
@@ -2950,7 +2950,7 @@ loc_0BCFB3:
     inc game_submode
 ; (not executed in the CDL traces)
     rts
-sub_0BCFB6:
+ending_step_1:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -2963,7 +2963,7 @@ sub_0BCFB6:
     lda #$40
 ; (not executed in the CDL traces)
     jmp loc_0BCFAE
-sub_0BCFC5:
+ending_step_2:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2974,7 +2974,7 @@ sub_0BCFC5:
     sta fade_delay
 ; (not executed in the CDL traces)
     jmp loc_0BCFB3
-sub_0BCFD2:
+ending_step_3:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3201,7 +3201,7 @@ loc_0BD040:
     sta zp_7F
 ; (not executed in the CDL traces)
     jmp loc_0BCFB3
-sub_0BD0EF:
+ending_step_5:
 ; (not executed in the CDL traces)
     jsr far_draw_map_rows_to_a0
 ; (not executed in the CDL traces)
@@ -3325,7 +3325,7 @@ loc_0BD16E:
     lda #$12
 ; (not executed in the CDL traces)
     jmp loc_0BCFAE
-sub_0BD176:
+ending_step_7:
 ; (not executed in the CDL traces)
     ldx #$1F
 @loop:
@@ -3407,8 +3407,8 @@ sub_0BD176:
     dec game_submode
 loc_0BD1CE:
 ; (not executed in the CDL traces)
-    jmp sub_0BCFC5
-sub_0BD1D1:
+    jmp ending_step_2
+ending_step_8:
 ; (not executed in the CDL traces)
     jsr sub_0BD31B
 ; (not executed in the CDL traces)
@@ -3512,7 +3512,7 @@ ending_start_staff:
 loc_0BD24B:
 ; (not executed in the CDL traces)
     rts
-sub_0BD24C:
+ending_step_10:
 ; (not executed in the CDL traces)
     lda ram_0384
 ; (not executed in the CDL traces)
@@ -3717,7 +3717,7 @@ loc_0BD311:
     ldy #$04
 ; (not executed in the CDL traces)
     jmp loc_0BCFB0
-sub_0BD318:
+ending_step_11:
 ; (not executed in the CDL traces)
     jmp loc_1FFAE4
 sub_0BD31B:

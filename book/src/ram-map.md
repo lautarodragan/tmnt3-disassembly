@@ -235,7 +235,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_state` | `$0505` | player state, dispatched by tbl_player_states (bank 7) |
 | `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_hit_flinch_steps ...) |
 | `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, sub_06A88D) |
-| `player_hurt_timer` | `$050B` | frames left of the hurt reaction (sub_06A766: then sub_06A728 ends it) |
+| `player_hurt_timer` | `$050B` | frames left of the hurt reaction (hit_flinch_step_6: then sub_06A728 ends it) |
 | `player_ledge_side` | `$0511` | which edge the player hangs from (start_player_hanging, from bg_collision): 0 the bottom edge (climbing back moves up: emulator, stage 3), 1 / 2 a side (facing, animation $13 instead of $12) |
 | `player_return_z` | `$0513` | the ground height to come back to: the shadow's obj_z when the player grabs a ledge (start_player_hanging); update_player_hanging and update_player_fallen land on it |
 | `player_attack` | `$051B` | attack number of the animation (player_anim - $20 when its low nibble is below 5, else $FF; set_player_anim) |

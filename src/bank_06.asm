@@ -9,15 +9,15 @@ update_turtle_select:
     lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A006:
-    .addr sub_06A014
-    .addr sub_06A05E
-    .addr sub_06A0EA
-    .addr sub_06A202
-    .addr sub_06A207
-    .addr sub_06A244
-    .addr sub_06A256
-sub_06A014:
+tbl_turtle_select_steps:
+    .addr turtle_select_step_0
+    .addr turtle_select_step_1
+    .addr turtle_select_step_2
+    .addr turtle_select_step_3
+    .addr turtle_select_step_4
+    .addr turtle_select_step_5
+    .addr turtle_select_step_6
+turtle_select_step_0:
     lda demo_active
     bne @skip_select
     lda option_menu
@@ -32,7 +32,7 @@ sub_06A014:
 ; (not executed in the CDL traces)
     bne @init
 @skip_select:
-    jmp sub_06A256
+    jmp turtle_select_step_6
 @init:
     lda #$00
     sta zp_A7
@@ -60,7 +60,7 @@ sub_06A014:
     jsr set_chr_0000
     ldx #$0E
     jmp draw_vram_screen
-sub_06A05E:
+turtle_select_step_1:
     lda #$12
     jsr set_irq_split_mode
     lda #$10
@@ -114,19 +114,19 @@ sub_06A05E:
     inc play_substate
     jsr far_load_sprite_palettes
     jmp sub_06A3AB
-; CDL: read by sub_06A05E
+; CDL: read by turtle_select_step_1
 data_06A0D6:
     .byte $7D,$7E,$7F,$80
-; CDL: read by sub_06A05E
+; CDL: read by turtle_select_step_1
 data_06A0DA:
     .byte $08,$53,$99,$D0
-; CDL: read by sub_06A05E
+; CDL: read by turtle_select_step_1
 data_06A0DE:
     .byte $8F,$7F,$8F,$67
-; CDL: read by sub_06A05E
+; CDL: read by turtle_select_step_1
 data_06A0E2:
     .byte $3B,$3E,$39,$3A,$3F,$20,$39,$3A
-sub_06A0EA:
+turtle_select_step_2:
     jsr sub_06A293
     jsr sub_06A40F
     dec player_z_vel
@@ -269,10 +269,10 @@ sub_06A1A8:
     jsr sub_06A3AB
     lda #$3B
     jmp play_sound
-sub_06A202:
+turtle_select_step_3:
     inc play_substate
     jmp far_load_sprite_palettes
-sub_06A207:
+turtle_select_step_4:
     lda p1_buttons_new
     ora p2_buttons_new
     bmi @one_frame
@@ -306,7 +306,7 @@ loc_06A23E:
     jmp sub_06A3AB
 loc_06A241:
     jmp loc_06A3E4
-sub_06A244:
+turtle_select_step_5:
     dec player_z_vel_frac
     bne @return
     lda #$01
@@ -316,7 +316,7 @@ sub_06A244:
     inc play_substate
 @return:
     rts
-sub_06A256:
+turtle_select_step_6:
     ldy #$00
     sty obj_sprite+6
     sty obj_sprite+7
@@ -716,24 +716,24 @@ hit_kind_flinch:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_flinch_steps:
-    .addr sub_06A62D
-    .addr sub_06A707
-    .addr sub_06A723
-    .addr sub_06A76C
-    .addr sub_06A7EB
-    .addr sub_06A9EF
-    .addr sub_06A766
-    .addr sub_06A839
+    .addr hit_flinch_step_0
+    .addr hit_flinch_step_1
+    .addr hit_flinch_step_2
+    .addr hit_flinch_step_3
+    .addr hit_flinch_step_4
+    .addr hit_flinch_step_5
+    .addr hit_flinch_step_6
+    .addr hit_flinch_step_7
 ; hit kind 1: held from behind by a Foot soldier (animation $19; the enemy's grab, brawler_think)
 hit_kind_grabbed:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_grabbed_steps:
-    .addr sub_06B202
-    .addr sub_06B21C
-    .addr sub_06B250
-    .addr sub_06B25E
+    .addr hit_grabbed_step_0
+    .addr hit_grabbed_step_1
+    .addr hit_grabbed_step_2
+    .addr hit_grabbed_step_3
 ; hit kind 2: white creatures circle the turtle in the sewer water (emulator: area 6, enemy type $71 nearby; animations $0F-$11)
 hit_kind_swarmed:
 ; (not executed in the CDL traces)
@@ -741,10 +741,10 @@ hit_kind_swarmed:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A531:
-    .addr sub_06ACA4
-    .addr sub_06ACFB
-    .addr sub_06AD5A
+tbl_hit_swarmed_steps:
+    .addr hit_swarmed_step_0
+    .addr hit_swarmed_step_1
+    .addr hit_swarmed_step_2
 sub_06A537:
 ; (not executed in the CDL traces)
     lda player_substate,x
@@ -765,26 +765,26 @@ hit_kind_held_by_boss:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_hit_held_by_boss_steps:
-    .addr sub_06A9F8
-    .addr sub_06AA2B
-    .addr sub_06AA63
-    .addr sub_06AA79
-    .addr sub_06AAA6
-    .addr sub_06A9EF
+    .addr hit_held_by_boss_step_0
+    .addr hit_held_by_boss_step_1
+    .addr hit_held_by_boss_step_2
+    .addr hit_held_by_boss_step_3
+    .addr hit_held_by_boss_step_4
+    .addr hit_flinch_step_5
 ; hit kind 6: knocked down (animations $06, $02, $14; 16-48 frames)
 hit_kind_knocked_down:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_knocked_down_steps:
-    .addr sub_06AAD4
-    .addr sub_06A707
-    .addr sub_06A723
-    .addr sub_06A76C
-    .addr sub_06A7EB
-    .addr sub_06A9EF
-    .addr sub_06A766
-    .addr sub_06A839
+    .addr hit_knocked_down_step_0
+    .addr hit_flinch_step_1
+    .addr hit_flinch_step_2
+    .addr hit_flinch_step_3
+    .addr hit_flinch_step_4
+    .addr hit_flinch_step_5
+    .addr hit_flinch_step_6
+    .addr hit_flinch_step_7
 ; hit kind 7: the turtle lies pinned under a small grey robot (emulator: enemy type $83; animation $0B, about 125 frames)
 hit_kind_pinned:
 ; (not executed in the CDL traces)
@@ -792,11 +792,11 @@ hit_kind_pinned:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A575:
-    .addr sub_06AE50
-    .addr sub_06AE81
-    .addr sub_06AE94
-    .addr sub_06AEAE
+tbl_hit_pinned_steps:
+    .addr hit_pinned_step_0
+    .addr hit_pinned_step_1
+    .addr hit_pinned_step_2
+    .addr hit_pinned_step_3
 sub_06A57D:
 ; (not executed in the CDL traces)
     lda player_substate,x
@@ -811,24 +811,24 @@ hit_kind_knocked_back:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A58D:
-    .addr sub_06A636
-    .addr sub_06A70F
-    .addr sub_06A723
-    .addr sub_06A76C
-    .addr sub_06A7EB
-    .addr sub_06A9EF
-    .addr sub_06A766
-    .addr sub_06A839
+tbl_hit_knocked_back_steps:
+    .addr hit_knocked_back_step_0
+    .addr hit_knocked_back_step_1
+    .addr hit_flinch_step_2
+    .addr hit_flinch_step_3
+    .addr hit_flinch_step_4
+    .addr hit_flinch_step_5
+    .addr hit_flinch_step_6
+    .addr hit_flinch_step_7
 ; hit kind $0A: electrocuted, the turtle flashes as a skeleton (emulator: the surfing stage, type $70 nearby; animation $0E)
 hit_kind_shocked:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A5A3:
-    .addr sub_06AC65
-    .addr sub_06AC84
-    .addr sub_06A84A
+tbl_hit_shocked_steps:
+    .addr hit_shocked_step_0
+    .addr hit_shocked_step_1
+    .addr hit_shocked_step_2
 sub_06A5A9:
 ; (not executed in the CDL traces)
     lda player_substate,x
@@ -871,40 +871,40 @@ hit_kind_burned:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_burned_steps:
-    .addr sub_06AFB0
-    .addr sub_06B017
-    .addr sub_06A84A
+    .addr hit_burned_step_0
+    .addr hit_burned_step_1
+    .addr hit_shocked_step_2
 ; hit kind $0F: flattened (animation $1D, about 151 frames; the rolling black balls of areas 3-4, boss 1)
 hit_kind_flattened:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_flattened_steps:
-    .addr sub_06AB38
-    .addr sub_06AB78
-    .addr sub_06AB9B
+    .addr hit_flattened_step_0
+    .addr hit_flattened_step_1
+    .addr hit_flattened_step_2
 ; hit kind $10: dizzy, stars over the turtle (animation $07, about 105 frames)
 hit_kind_dizzy:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_dizzy_steps:
-    .addr sub_06ABDC
-    .addr sub_06AC14
+    .addr hit_dizzy_step_0
+    .addr hit_dizzy_step_1
 ; hit kind $11: hit by the other player (friendly_fire, 2 TURTLES A): a flinch like kind 5
 hit_kind_by_partner:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_hit_by_partner_steps:
-    .addr sub_06A627
-    .addr sub_06A707
-    .addr sub_06A723
-    .addr sub_06A76C
-    .addr sub_06A7EB
-    .addr sub_06A9EF
-    .addr sub_06A766
-    .addr sub_06A839
+    .addr hit_by_partner_step_0
+    .addr hit_flinch_step_1
+    .addr hit_flinch_step_2
+    .addr hit_flinch_step_3
+    .addr hit_flinch_step_4
+    .addr hit_flinch_step_5
+    .addr hit_flinch_step_6
+    .addr hit_flinch_step_7
 sub_06A611:
 ; (not executed in the CDL traces)
     lda player_substate,x
@@ -924,15 +924,15 @@ sub_06A61D:
 tbl_06A623:
     .addr sub_06B0F5
     .addr sub_06B12D
-sub_06A627:
+hit_by_partner_step_0:
     jsr apply_player_damage
     jmp loc_06A639
-sub_06A62D:
+hit_flinch_step_0:
     lda frame_counter
     and #$0F
-    bne sub_06A636
+    bne hit_knocked_back_step_0
     jmp loc_06AACF
-sub_06A636:
+hit_knocked_back_step_0:
     jsr apply_player_damage
 loc_06A639:
     lda player_action,x
@@ -1036,11 +1036,11 @@ player_knock_back:
     jsr play_sound
     lda #$06
     jmp set_player_anim
-sub_06A707:
+hit_flinch_step_1:
     inc player_substate,x
     lda #$01
     jmp set_player_anim
-sub_06A70F:
+hit_knocked_back_step_1:
     lda #$20
     sta player_hurt_timer,x
     lda #$06
@@ -1049,7 +1049,7 @@ sub_06A70F:
     jsr play_sound
     lda #$05
     jmp set_player_anim
-sub_06A723:
+hit_flinch_step_2:
     lda player_anim,x
     bpl loc_06A74A
 sub_06A728:
@@ -1101,11 +1101,11 @@ loc_06A74B:
     sta player_substate,x
 ; (not executed in the CDL traces)
     rts
-sub_06A766:
+hit_flinch_step_6:
     dec player_hurt_timer,x
     beq sub_06A728
     rts
-sub_06A76C:
+hit_flinch_step_3:
     lda obj_attr,x
     and #$40
     beq @check_left_edge
@@ -1170,7 +1170,7 @@ loc_06A7BB:
     sta player_substate,x
 ; (not executed in the CDL traces)
     jmp clear_player_velocity
-sub_06A7EB:
+hit_flinch_step_4:
     lda obj_attr,x
     and #$40
     beq @check_left_edge_2
@@ -1230,7 +1230,7 @@ sub_06A805:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06A839:
+hit_flinch_step_7:
     asl obj_flags,x
     lda obj_y,x
     sec
@@ -1239,7 +1239,7 @@ sub_06A839:
     eor #$80
     asl a
     ror obj_flags,x
-sub_06A84A:
+hit_shocked_step_2:
     lda obj_z+SLOT_SHADOWS,x
     cmp obj_z,x
     bcc apply_player_gravity
@@ -1504,13 +1504,13 @@ sub_06A88D:
     ror obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     rts
-sub_06A9EF:
+hit_flinch_step_5:
     dec player_invuln_timer,x
     bmi @return
     jmp sub_06A728
 @return:
     rts
-sub_06A9F8:
+hit_held_by_boss_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1552,7 +1552,7 @@ sub_06A9F8:
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
     jmp loc_07CDD9
-sub_06AA2B:
+hit_held_by_boss_step_1:
 ; (not executed in the CDL traces)
     lda zp_A4
 ; (not executed in the CDL traces)
@@ -1606,7 +1606,7 @@ sub_06AA2B:
 @animate:
 ; (not executed in the CDL traces)
     jmp animate_player
-sub_06AA63:
+hit_held_by_boss_step_2:
 ; (not executed in the CDL traces)
     lda obj_attr,x
 ; (not executed in the CDL traces)
@@ -1628,7 +1628,7 @@ sub_06AA63:
     lda #$06
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06AA79:
+hit_held_by_boss_step_3:
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
@@ -1672,7 +1672,7 @@ sub_06AA79:
     lda #$02
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06AAA6:
+hit_held_by_boss_step_4:
 ; (not executed in the CDL traces)
     dec obj_z,x
 ; (not executed in the CDL traces)
@@ -1711,7 +1711,7 @@ sub_06AAA6:
 loc_06AACF:
     lda #$06
     sta player_hit_kind,x
-sub_06AAD4:
+hit_knocked_down_step_0:
     jsr apply_player_damage
     lda #$01
     sta player_state,x
@@ -1769,7 +1769,7 @@ sub_06AAD4:
     rts
 @to_push_back:
     jmp player_knock_back
-sub_06AB38:
+hit_flattened_step_0:
     jsr apply_player_damage
     lda #$01
     sta player_state,x
@@ -1804,7 +1804,7 @@ sub_06AB38:
     inc player_substate,x
     lda #$1D
     jmp set_player_anim
-sub_06AB78:
+hit_flattened_step_1:
     lda player_anim,x
     bpl @return
     lda #$03
@@ -1823,7 +1823,7 @@ sub_06AB78:
     jmp set_player_anim
 @return:
     rts
-sub_06AB9B:
+hit_flattened_step_2:
     lda player_z_vel,x
     bpl @fall
     lda obj_z,x
@@ -1855,7 +1855,7 @@ sub_06AB9B:
     sbc #$00
     sta player_z_vel,x
     rts
-sub_06ABDC:
+hit_dizzy_step_0:
     jsr apply_player_damage
     lda player_hp,x
     bpl @hurt
@@ -1880,7 +1880,7 @@ sub_06ABDC:
     clc
     adc #$07
     jmp set_player_anim
-sub_06AC14:
+hit_dizzy_step_1:
     lda player_hurt_timer,x
     beq @wait_anim
     dec player_hurt_timer,x
@@ -1934,7 +1934,7 @@ sub_06AC14:
     sta obj_attr,x
 ; (not executed in the CDL traces)
     rts
-sub_06AC65:
+hit_shocked_step_0:
     jsr apply_player_damage
     lda #$01
     sta player_state,x
@@ -1947,7 +1947,7 @@ sub_06AC65:
     jsr set_player_anim
     lda #$71
     jmp play_sound
-sub_06AC84:
+hit_shocked_step_1:
     dec player_invuln_timer,x
     bmi @return
     lda player_action,x
@@ -1969,7 +1969,7 @@ sub_06AC84:
 @return:
     rts
     .byte $60
-sub_06ACA4:
+hit_swarmed_step_0:
 ; (not executed in the CDL traces)
     lda player_action,x
 ; (not executed in the CDL traces)
@@ -2044,8 +2044,8 @@ sub_06ACA4:
 ; (not executed in the CDL traces)
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
-    jmp sub_06AAD4
-sub_06ACFB:
+    jmp hit_knocked_down_step_0
+hit_swarmed_step_1:
 ; (not executed in the CDL traces)
     lda zp_A4
 ; (not executed in the CDL traces)
@@ -2130,7 +2130,7 @@ sub_06ACFB:
     lda #$11
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06AD5A:
+hit_swarmed_step_2:
 ; (not executed in the CDL traces)
     lda player_anim,x
 ; (not executed in the CDL traces)
@@ -2360,7 +2360,7 @@ sub_06AE48:
     bmi loc_06AE47
 ; (not executed in the CDL traces)
     jmp sub_06A728
-sub_06AE50:
+hit_pinned_step_0:
 ; (not executed in the CDL traces)
     lda player_action,x
 ; (not executed in the CDL traces)
@@ -2403,7 +2403,7 @@ sub_06AE50:
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
     rts
-sub_06AE81:
+hit_pinned_step_1:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2421,7 +2421,7 @@ sub_06AE81:
 loc_06AE93:
 ; (not executed in the CDL traces)
     rts
-sub_06AE94:
+hit_pinned_step_2:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2442,7 +2442,7 @@ sub_06AE94:
     sta player_anim_timer,x
 ; (not executed in the CDL traces)
     jmp clear_player_velocity
-sub_06AEAE:
+hit_pinned_step_3:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2676,7 +2676,7 @@ sub_06AF75:
 @to_fall:
 ; (not executed in the CDL traces)
     jmp apply_player_gravity
-sub_06AFB0:
+hit_burned_step_0:
     lda area
     cmp #$02
     bne @damage
@@ -2746,7 +2746,7 @@ sub_06AFB0:
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
     jmp loc_07CDD9
-sub_06B017:
+hit_burned_step_1:
     lda player_anim,x
     bpl @return
     lda player_action,x
@@ -3046,7 +3046,7 @@ sub_06B12D:
 ; (not executed in the CDL traces)
     sta player_action,x
 ; (not executed in the CDL traces)
-    jmp sub_06AC65
+    jmp hit_shocked_step_0
 sub_06B180:
 ; (not executed in the CDL traces)
     txa
@@ -3166,7 +3166,7 @@ sub_06B1DC:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06B202:
+hit_grabbed_step_0:
     jsr apply_player_damage
     lda #$01
     sta player_state,x
@@ -3177,7 +3177,7 @@ sub_06B202:
     inc player_substate,x
     lda #$19
     jmp set_player_anim
-sub_06B21C:
+hit_grabbed_step_1:
     lda frame_counter
     and #$0F
     bne @check_buttons
@@ -3209,14 +3209,14 @@ sub_06B21C:
 @next_step:
     inc player_substate,x
     rts
-sub_06B250:
+hit_grabbed_step_2:
     lda #$00
     sta player_invuln_timer,x
     lda #$FE
     sta player_z_vel,x
     inc player_substate,x
     rts
-sub_06B25E:
+hit_grabbed_step_3:
     lda obj_z,x
     bmi @land
     cmp obj_z+SLOT_SHADOWS,x

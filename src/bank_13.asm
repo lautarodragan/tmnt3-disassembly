@@ -846,9 +846,9 @@ run_option_menu:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D7E0:
-    .addr sub_13D814
-    .addr sub_13D950
+tbl_option_menu_steps:
+    .addr option_menu_step_0
+    .addr option_menu_step_1
     .addr leave_option_menu
 run_game_type_menu:
 ; (not executed in the CDL traces)
@@ -856,9 +856,9 @@ run_game_type_menu:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D7EB:
-    .addr sub_13D817
-    .addr sub_13D964
+tbl_game_type_menu_steps:
+    .addr game_type_menu_step_0
+    .addr game_type_menu_step_1
     .addr leave_option_menu_to_title
 run_stage_menu:
 ; (not executed in the CDL traces)
@@ -866,9 +866,9 @@ run_stage_menu:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D7F6:
-    .addr sub_13D828
-    .addr sub_13D978
+tbl_stage_menu_steps:
+    .addr stage_menu_step_0
+    .addr stage_menu_step_1
     .addr leave_option_menu_to_scene
 run_option_menu_3:
 ; (not executed in the CDL traces)
@@ -876,10 +876,10 @@ run_option_menu_3:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D801:
-    .addr sub_13D8E7
-    .addr sub_13DCDB
-    .addr sub_13DCF7
+tbl_option_menu_3_steps:
+    .addr option_menu_3_step_0
+    .addr option_menu_3_step_1
+    .addr option_menu_3_step_2
     .addr leave_option_menu_to_title
 run_continue_menu:
 ; (not executed in the CDL traces)
@@ -887,14 +887,14 @@ run_continue_menu:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D80E:
-    .addr sub_13D83D
-    .addr sub_13D98C
+tbl_continue_menu_steps:
+    .addr continue_menu_step_0
+    .addr continue_menu_step_1
     .addr leave_option_menu_to_scene
-sub_13D814:
+option_menu_step_0:
 ; (not executed in the CDL traces)
     jmp init_option_screen
-sub_13D817:
+game_type_menu_step_0:
 ; (not executed in the CDL traces)
     jsr init_option_screen
 ; (not executed in the CDL traces)
@@ -907,7 +907,7 @@ sub_13D817:
     jsr sub_13DA5C
 ; (not executed in the CDL traces)
     jmp loc_13DAE6
-sub_13D828:
+stage_menu_step_0:
 ; (not executed in the CDL traces)
     jsr init_option_screen
 ; (not executed in the CDL traces)
@@ -926,7 +926,7 @@ sub_13D828:
     sta area
 ; (not executed in the CDL traces)
     jmp loc_13DA03
-sub_13D83D:
+continue_menu_step_0:
 ; (not executed in the CDL traces)
     jsr init_option_screen
 ; (not executed in the CDL traces)
@@ -1046,7 +1046,7 @@ data_13D8C4:
     .byte $00,$3C,$54,$6C,$84,$A4,$FF,$00,$3C,$54,$6C,$84,$A4,$FF,$00,$3C
     .byte $00,$00,$00,$54,$FF,$00,$00,$00,$00,$00,$00,$FF,$00,$3C,$00,$00
     .byte $00,$54,$FF
-sub_13D8E7:
+option_menu_3_step_0:
 ; (not executed in the CDL traces)
     jsr sub_13DF37
 ; (not executed in the CDL traces)
@@ -1141,7 +1141,7 @@ leave_option_menu_to_scene:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_13D950:
+option_menu_step_1:
 ; (not executed in the CDL traces)
     jsr move_option_cursor
 ; (not executed in the CDL traces)
@@ -1151,13 +1151,13 @@ sub_13D950:
 ; CDL: not read in the traces
 ; what Left / Right / A do on each row of the OPTION menu, by option_code_entered
 tbl_option_rows:
-    .addr sub_13D978
+    .addr stage_menu_step_1
     .addr option_row_scene
     .addr option_row_difficulty
     .addr option_row_players
     .addr option_row_sound
     .addr option_row_exit
-sub_13D964:
+game_type_menu_step_1:
 ; (not executed in the CDL traces)
     jsr move_option_cursor
 ; (not executed in the CDL traces)
@@ -1166,13 +1166,13 @@ sub_13D964:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_13D96C:
-    .addr sub_13D978
+    .addr stage_menu_step_1
     .addr sub_13DC5F
     .addr option_row_difficulty
     .addr option_row_players
     .addr option_row_sound
     .addr option_row_exit
-sub_13D978:
+stage_menu_step_1:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
 ; (not executed in the CDL traces)
@@ -1181,13 +1181,13 @@ sub_13D978:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_13D980:
-    .addr sub_13D978
+    .addr stage_menu_step_1
     .addr option_row_scene
-    .addr sub_13D978
-    .addr sub_13D978
-    .addr sub_13D978
+    .addr stage_menu_step_1
+    .addr stage_menu_step_1
+    .addr stage_menu_step_1
     .addr option_row_exit
-sub_13D98C:
+continue_menu_step_1:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
 ; (not executed in the CDL traces)
@@ -1196,11 +1196,11 @@ sub_13D98C:
     jsr dispatch_jump_table
 ; CDL: not read in the traces
 tbl_13D994:
-    .addr sub_13D978
+    .addr stage_menu_step_1
     .addr sub_13DC9C
-    .addr sub_13D978
-    .addr sub_13D978
-    .addr sub_13D978
+    .addr stage_menu_step_1
+    .addr stage_menu_step_1
+    .addr stage_menu_step_1
     .addr option_row_exit
 ; Up / Down / Select move the cursor row (option_code_entered, 1-5, wrapping)
 move_option_cursor:
@@ -2050,7 +2050,7 @@ data_13DCD7:
 ; CDL: not read in the traces
 data_13DCD9:
     .byte $03,$05
-sub_13DCDB:
+option_menu_3_step_1:
 ; (not executed in the CDL traces)
     ldx #$38
 ; (not executed in the CDL traces)
@@ -2075,7 +2075,7 @@ sub_13DCDB:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_13DCF7:
+option_menu_3_step_2:
 ; (not executed in the CDL traces)
     lda scene_vars
 ; (not executed in the CDL traces)

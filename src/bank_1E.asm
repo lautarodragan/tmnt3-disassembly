@@ -696,7 +696,7 @@ get_high_nibble:
     lsr a
     lsr a
     rts
-; CDL: read by sub_06A256
+; CDL: read by turtle_select_step_6
 data_1E8390:
     .byte $03,$05,$07,$22
 ; CDL: not read in the traces

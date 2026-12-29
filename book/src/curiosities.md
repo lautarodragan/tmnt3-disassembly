@@ -51,7 +51,7 @@ is drawn over the "III" of the logo, and the menu is 1 TURTLE, 2 TURTLES,
 OPTION: as far as we know, the Japanese release, which is called
 *Teenage Mutant Ninja Turtles 2: The Manhattan Project*. Its three codes
 open an OPTION menu with only STAGE, one with only CONTINUE, and a screen
-with the text "T.M.N.T.2" (compressed screen 28, from `sub_13DCDB`) that
+with the text "T.M.N.T.2" (compressed screen 28, from `option_menu_3_step_1`) that
 comes out garbled here: it sets IRQ split mode `$17`, one past the end of
 `irq_first_lines` and `tbl_irq_handlers` in this ROM. The licence screen
 (compressed screen 27 instead of 3) is the other version's too. Among the

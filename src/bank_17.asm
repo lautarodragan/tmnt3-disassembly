@@ -506,7 +506,7 @@ vram_screen_02:
     .byte $00,$C7,$4E,$85,$4B,$55,$56,$51,$52,$C8,$AF,$0C,$00,$CA,$57,$CA
     .byte $B7,$0E,$00,$C8,$C1,$C7,$D1,$11,$00,$C8,$C9,$C5,$D8,$82,$CB,$DD
     .byte $7E,$00,$7E,$00,$7E,$00,$19,$00,$04,$50,$82,$10,$00,$30,$55,$FF
-; compressed screen 24 (draw_vram_screen): drawn by sub_0CB6B7
+; compressed screen 24 (draw_vram_screen): drawn by title_intro_step_11
 vram_screen_24:
     .byte $00,$20,$7E,$00,$7E,$00,$04,$00,$20,$01,$13,$02,$C6,$06,$07,$02
     .byte $0E,$03,$82,$04,$05,$03,$0C,$C6,$0D,$81,$03,$C4,$13,$15,$03,$CC
@@ -523,7 +523,7 @@ vram_screen_26:
     .byte $C4,$B2,$14,$01,$C6,$22,$C6,$B6,$14,$01,$86,$54,$55,$86,$87,$92
     .byte $93,$C4,$DC,$81,$EE,$16,$01,$C5,$94,$81,$EF,$C4,$F8,$7E,$01,$0D
     .byte $01,$7E,$00,$7E,$00,$7E,$00,$06,$00,$FF
-; compressed screen 28 (draw_vram_screen): the text T.M.N.T.2 (the other version's code menu, sub_13DCDB)
+; compressed screen 28 (draw_vram_screen): the text T.M.N.T.2 (the other version's code menu, option_menu_3_step_1)
 vram_screen_28:
     .byte $00,$20,$40,$00,$7E,$00
     .byte $69,$00,$8B,$09,$15,$0F,$DE,$8F,$16,$B2,$29,$DC,$DD,$15,$59,$00
