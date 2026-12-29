@@ -66,7 +66,15 @@ enemy nearest to the player):
 | 9 | `hit_kind_knocked_back` | knocked back by the burrower's throw |
 | `$0A` | `hit_kind_shocked` | electrocuted: the turtle flashes as a skeleton (the surfing stage) |
 
-(Kinds 2, 7, 9 and `$0A` from strips of frames after the hit.)
+| 3 | `hit_kind_tokka_pounce` | given by Tokka's pounce (boss 10) |
+| 8 | `hit_kind_82` | given by enemy type `$82` |
+| `$0C` | `hit_kind_shredder_dash` | given by Shredder's dash (boss 9) |
+| `$0D` | `hit_kind_super_shredder_shot` | given by Super Shredder's shot (type `$8E`) |
+| `$12` | `hit_kind_tokka_attack` | given by Tokka's close attack |
+
+(Kinds 2, 7, 9 and `$0A` from strips of frames after the hit; kinds 3, 8, `$0C`,
+`$0D` and `$12` by the code that gives them, not seen in the plays; no code
+read so far gives `$0B` or `$13`.)
 
 ## Movement
 
