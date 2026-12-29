@@ -1053,13 +1053,14 @@ loc_0AA5E6:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D0_states:
-    .addr sub_0AA5F5
-    .addr sub_0AA5FE
-    .addr sub_0AA618
-    .addr sub_0AA664
-    .addr sub_0AA68E
-    .addr sub_0AA698
-sub_0AA5F5:
+    .addr d0_spawner_start
+    .addr d0_spawner_ready
+    .addr d0_spawner_draw
+    .addr d0_spawner_spawn
+    .addr d0_spawner_wait
+    .addr d0_spawner_end
+; type $D0 (not seen in the plays), state 1: CHR 7; state 2
+d0_spawner_start:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
@@ -1068,7 +1069,7 @@ sub_0AA5F5:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA5FE:
+d0_spawner_ready:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -1089,7 +1090,8 @@ sub_0AA5FE:
     lda #$7F
 ; (not executed in the CDL traces)
     jmp set_sprite_palette_3
-sub_0AA618:
+; states 3 and 6: two map blocks (data_0AA654 / data_0AA65C), sound $4D; next state
+d0_spawner_draw:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1149,7 +1151,8 @@ data_0AA654:
 ; CDL: not read in the traces
 data_0AA65C:
     .byte $E9,$71,$BA,$71,$6E,$69,$6B,$69
-sub_0AA664:
+; state 4: four steering flyers (enemy type $76) at height $20, then state 5
+d0_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1187,7 +1190,8 @@ sub_0AA664:
 loc_0AA68D:
 ; (not executed in the CDL traces)
     rts
-sub_0AA68E:
+; state 5: when only it is left in the wave, its closing blocks (state 6)
+d0_spawner_wait:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -1196,19 +1200,23 @@ sub_0AA68E:
     bne loc_0AA68D
 ; (not executed in the CDL traces)
     jmp loc_0AA61E
-sub_0AA698:
+d0_spawner_end:
 ; (not executed in the CDL traces)
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D2_states:
-    .addr sub_0AA6A9
-    .addr sub_0AA6C6
-    .addr sub_0AA72B
-    .addr sub_0AA796
-    .addr sub_0AA6C6
-    .addr sub_0AA861
-    .addr sub_0AA8DB
-sub_0AA6A9:
+    .addr scroll_seq_start
+    .addr scroll_seq_speed
+    .addr scroll_seq_next_rows
+    .addr scroll_seq_draw_rows
+    .addr scroll_seq_speed
+    .addr scroll_seq_draw_columns
+    .addr scroll_seq_end
+; type $D2 (not seen in the plays): a sequence that redraws the screen row by
+; row while scrolling it vertically (scroll_y, the nametable bit, sprite_wave_y),
+; then ends the area. State 1: zp_46 + 1, the wave cleared, the vertical
+; nametable flipped, sound $77; state 2
+scroll_seq_start:
 ; (not executed in the CDL traces)
     inc zp_46
 ; (not executed in the CDL traces)
@@ -1233,7 +1241,8 @@ sub_0AA6A9:
     lda #$77
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0AA6C6:
+; states 2 and 5: the speed ramps (zp_64 from data_0AA723 by enemy_timer); sounds $9D / $79 at set times; next state when enemy_timer runs out
+scroll_seq_speed:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1311,7 +1320,8 @@ loc_0AA701:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA70D:
+; zp_64 kept at 3 or less
+scroll_seq_cap_speed:
 ; (not executed in the CDL traces)
     ldy zp_64
 ; (not executed in the CDL traces)
@@ -1338,9 +1348,10 @@ loc_0AA718:
 ; CDL: not read in the traces
 data_0AA723:
     .byte $05,$07,$09,$0B,$0D,$0F,$11,$13
-sub_0AA72B:
+; state 3: every 64 frames the next block of rows: VRAM address (scroll_seq_vram), count (scroll_seq_row_counts), tiles (scroll_seq_row_ptrs); state 4
+scroll_seq_next_rows:
 ; (not executed in the CDL traces)
-    jsr sub_0AA70D
+    jsr scroll_seq_cap_speed
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1398,15 +1409,15 @@ loc_0AA762:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0AAE82,y
+    lda scroll_seq_vram,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    lda data_0AAE82+1,y
+    lda scroll_seq_vram+1,y
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    lda data_0AAED2,y
+    lda scroll_seq_row_counts,y
 ; (not executed in the CDL traces)
     sta enemy_var_2,x
 ; (not executed in the CDL traces)
@@ -1420,11 +1431,11 @@ loc_0AA762:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0AAEAA,y
+    lda scroll_seq_row_ptrs,y
 ; (not executed in the CDL traces)
     sta enemy_resume_anim,x
 ; (not executed in the CDL traces)
-    lda data_0AAEAA+1,y
+    lda scroll_seq_row_ptrs+1,y
 ; (not executed in the CDL traces)
     sta enemy_hit_kind,x
 ; (not executed in the CDL traces)
@@ -1435,9 +1446,10 @@ loc_0AA790:
 ; CDL: not read in the traces
 data_0AA791:
     .byte $01,$02,$03,$04,$63
-sub_0AA796:
+; state 4: queues the rows, 10 tiles each, six a frame; the scroll and sprite_wave_y set for the step (data_0AAED9 ...); after step $31, state 5
+scroll_seq_draw_rows:
 ; (not executed in the CDL traces)
-    jsr sub_0AA70D
+    jsr scroll_seq_cap_speed
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -1627,7 +1639,8 @@ loc_0AA840:
     sta enemy_var_2,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA861:
+; state 6: two sets of columns (data_0AB191 ...), sound $7C; state 7
+scroll_seq_draw_columns:
 ; (not executed in the CDL traces)
     lda zp_64
 ; (not executed in the CDL traces)
@@ -1750,7 +1763,8 @@ loc_0AA870:
 loc_0AA8DA:
 ; (not executed in the CDL traces)
     rts
-sub_0AA8DB:
+; state 7: after enemy_timer the area is clear (play_state + 1, zp_A4 = 1); removed
+scroll_seq_end:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -2978,17 +2992,35 @@ loc_0AAE32:
     rts
     .byte $00,$06,$06,$00,$00,$00,$00,$00
 ; CDL: not read in the traces
-data_0AAE82:
+scroll_seq_vram:
     .byte $10,$28,$10,$20,$10,$28,$10,$20,$10,$28,$30,$20,$50,$28,$70,$20
     .byte $90,$28,$B0,$20,$D0,$28,$F0,$20,$10,$29,$30,$21,$50,$29,$70,$21
     .byte $10,$29,$30,$21,$50,$29,$70,$21
 ; CDL: not read in the traces
-data_0AAEAA:
-    .byte $F3,$AE,$FD,$AE,$F3,$AE,$E9,$AE,$9D,$AF,$A7,$AF,$9D,$AF,$93,$AF
-    .byte $47,$B0,$51,$B0,$47,$B0,$3D,$B0,$F1,$B0,$FB,$B0,$F1,$B0,$E7,$B0
-    .byte $F1,$B0,$FB,$B0,$F1,$B0,$E7,$B0
+; the tile rows of scroll_seq_draw_rows (by step and enemy_var_1)
+scroll_seq_row_ptrs:
+    .addr scroll_seq_tiles_1
+    .addr scroll_seq_tiles_2
+    .addr scroll_seq_tiles_1
+    .addr scroll_seq_tiles_0
+    .addr scroll_seq_tiles_4
+    .addr scroll_seq_tiles_5
+    .addr scroll_seq_tiles_4
+    .addr scroll_seq_tiles_3
+    .addr scroll_seq_tiles_7
+    .addr scroll_seq_tiles_8
+    .addr scroll_seq_tiles_7
+    .addr scroll_seq_tiles_6
+    .addr scroll_seq_tiles_10
+    .addr scroll_seq_tiles_11
+    .addr scroll_seq_tiles_10
+    .addr scroll_seq_tiles_9
+    .addr scroll_seq_tiles_10
+    .addr scroll_seq_tiles_11
+    .addr scroll_seq_tiles_10
+    .addr scroll_seq_tiles_9
 ; CDL: not read in the traces
-data_0AAED2:
+scroll_seq_row_counts:
     .byte $0E,$00,$0D,$00,$0E,$00,$0F
 ; CDL: not read in the traces
 data_0AAED9:
@@ -2998,8 +3030,14 @@ data_0AAEE1:
     .byte $00,$E8,$00,$08
 ; CDL: not read in the traces
 data_0AAEE5:
-    .byte $00,$08,$00,$F8,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2F,$30,$2F,$30,$2F,$30,$2F,$30
+    .byte $00,$08,$00,$F8
+scroll_seq_tiles_0:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_1:
+    .byte $2E,$2E
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_2:
+    .byte $2F,$30,$2F,$30,$2F,$30,$2F,$30
     .byte $2F,$30,$31,$32,$31,$32,$31,$32,$31,$33,$31,$32,$34,$35,$34,$35
     .byte $34,$35,$34,$36,$34,$35,$37,$38,$37,$38,$37,$38,$39,$3A,$3B,$38
     .byte $3C,$3D,$3C,$3D,$3E,$3D,$3F,$40,$41,$3D,$42,$43,$42,$43,$44,$45
@@ -3008,9 +3046,15 @@ data_0AAEE5:
     .byte $4F,$50,$49,$51,$49,$51,$52,$53,$4E,$47,$4F,$54,$49,$55,$49,$55
     .byte $56,$57,$4E,$47,$4F,$58,$49,$55,$49,$55,$56,$57,$4E,$47,$4F,$58
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$5E,$5E,$5E,$5E,$5E,$5E,$66,$66,$66,$66,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2F,$30,$2F,$30
+    .byte $2E,$2E,$2E,$2E,$5E,$5E,$5E,$5E,$5E,$5E,$66,$66,$66,$66
+scroll_seq_tiles_3:
+    .byte $2E,$2E
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_4:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+    .byte $2E,$2E
+scroll_seq_tiles_5:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2F,$30,$2F,$30
     .byte $2F,$30,$2F,$30,$2F,$30,$31,$32,$31,$32,$31,$32,$31,$33,$31,$32
     .byte $34,$35,$34,$35,$34,$35,$34,$36,$34,$35,$37,$38,$37,$38,$37,$38
     .byte $39,$3A,$3B,$38,$3C,$3D,$3C,$3D,$3E,$3D,$3F,$40,$41,$3D,$42,$43
@@ -3019,8 +3063,14 @@ data_0AAEE5:
     .byte $4B,$4B,$4E,$47,$4F,$50,$49,$51,$49,$51,$52,$53,$4E,$47,$4F,$54
     .byte $49,$55,$49,$55,$56,$57,$4E,$47,$4F,$58,$2E,$2E,$2E,$2E,$2E,$2E
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$5E,$5E
-    .byte $5E,$5E,$5E,$5E,$66,$66,$66,$66,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+    .byte $5E,$5E,$5E,$5E,$66,$66,$66,$66
+scroll_seq_tiles_6:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+    .byte $2E,$2E
+scroll_seq_tiles_7:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_8:
+    .byte $2E,$2E,$2E,$2E
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
     .byte $2F,$30,$2F,$30,$2F,$30,$2F,$30,$2F,$30,$31,$32,$31,$32,$31,$32
     .byte $31,$33,$31,$32,$34,$35,$34,$35,$34,$35,$34,$36,$34,$35,$37,$38
@@ -3030,8 +3080,14 @@ data_0AAEE5:
     .byte $49,$4A,$49,$4A,$4B,$4B,$4E,$47,$4F,$50,$49,$51,$49,$51,$52,$53
     .byte $4E,$47,$4F,$54,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$5E,$5E,$5E,$5E,$5E,$5E,$66,$66
-    .byte $66,$66,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
-    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+    .byte $66,$66
+scroll_seq_tiles_9:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_10:
+    .byte $2E,$2E,$2E,$2E
+    .byte $2E,$2E,$2E,$2E,$2E,$2E
+scroll_seq_tiles_11:
+    .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
     .byte $2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E,$2E
     .byte $2E,$2E,$2E,$2E,$2F,$30,$2F,$30,$2F,$30,$2F,$30,$2F,$30,$31,$32
     .byte $31,$32,$31,$32,$31,$33,$31,$32,$34,$35,$34,$35,$34,$35,$34,$36
