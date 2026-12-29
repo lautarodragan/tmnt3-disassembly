@@ -227,7 +227,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_hit_kind` | `$04FD` | how the player reacts to the hit: the routine of tbl_06A4DF the hurt state (sub_06A4D9) runs; from enemy_hit_kind or aux_hit_kind; 6 knocked back, $11 hit by the other player |
 | `player_invuln_timer` | `$04FF` | frames the player cannot be hit after a hit ($10, $20): update_player_invuln counts it down and then clears bit 7 of player_body_box |
 | `player_state` | `$0505` | player state, dispatched by tbl_player_states (bank 7) |
-| `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_06A50D ...) |
+| `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_hit_flinch_steps ...) |
 | `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, sub_06A88D) |
 | `player_hurt_timer` | `$050B` | frames left of the hurt reaction (sub_06A766: then sub_06A728 ends it) |
 | `player_ledge_side` | `$0511` | which edge the player hangs from (start_player_hanging, from bg_collision): 0 the bottom edge (climbing back moves up: emulator, stage 3), 1 / 2 a side (facing, animation $13 instead of $12) |

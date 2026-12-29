@@ -43,6 +43,28 @@ The plays (`tools/emu/plays.py`, with the cheat that refills health) see
 states 0, 1, 3 and 9 in every stage, 5-8 in stages 3 and 8 (states 2, 4, 10-12 need a death or a second pad: checked with save states, player 1's `player_hp` poked to 1), and hit kinds
 1, 5, 6, 9, 10, 14, 16, `$11` (`$11` only with `friendly_fire`).
 
+## Hit reactions
+
+`player_hit_kind` (from the enemy's `enemy_hit_kind` or the aux object's
+`aux_hit_kind`) picks the reaction of `player_state` 1 in
+`tbl_player_hit_kinds`. Seen in the nine plays (every entry into state 1:
+the kind, the turtle's animations and the frames until the state ends, the
+enemy nearest to the player):
+
+| kind | routine | reaction |
+|---|---|---|
+| 0, 5 | `hit_kind_flinch` | a short flinch (animation `$01`, 11 frames): 800 times in the plays (5), mostly from Foot soldiers; 0 from the gold soldiers' shots |
+| 1 | `hit_kind_grabbed` | held from behind by a Foot soldier (animation `$19`) |
+| 4 | `hit_kind_held_by_boss` | held by Leatherhead (boss 7; animation `$17`, ~155 frames) |
+| 6 | `hit_kind_knocked_down` | knocked down (animations `$06`, `$02`, `$14`) |
+| `$0E` | `hit_kind_burned` | burned by the ship's cannon shot (animations `$15`, `$16`) |
+| `$0F` | `hit_kind_flattened` | flattened (animation `$1D`, ~151 frames), the rolling black balls |
+| `$10` | `hit_kind_dizzy` | dizzy, stars over the turtle (animation `$07`) |
+| `$11` | `hit_kind_by_partner` | hit by the other player (2 TURTLES A) |
+
+Kinds 2, 7, 9 and `$0A` were seen too, a few times each, without a clear
+picture.
+
 ## Movement
 
 Positions are `obj_x`, `obj_y` (ground plane) and `obj_z` (height), with

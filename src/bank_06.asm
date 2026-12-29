@@ -685,15 +685,16 @@ update_player_hurt:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 ; routine of each player_hit_kind (update_player_hurt), each a table by
-; player_substate
+; player_substate. Seen in the plays (the reaction, its animation and length,
+; the enemy nearest at the hit): see hit_kind_flinch ...
 tbl_player_hit_kinds:
-    .addr sub_06A507
-    .addr sub_06A51D
+    .addr hit_kind_flinch
+    .addr hit_kind_grabbed
     .addr sub_06A52B
     .addr sub_06A537
-    .addr sub_06A547
-    .addr sub_06A507
-    .addr sub_06A559
+    .addr hit_kind_held_by_boss
+    .addr hit_kind_flinch
+    .addr hit_kind_knocked_down
     .addr sub_06A56F
     .addr sub_06A57D
     .addr sub_06A587
@@ -701,17 +702,20 @@ tbl_player_hit_kinds:
     .addr sub_06A5A9
     .addr sub_06A5B5
     .addr sub_06A5C9
-    .addr sub_06A5D9
-    .addr sub_06A5E5
-    .addr sub_06A5F1
-    .addr sub_06A5FB
+    .addr hit_kind_burned
+    .addr hit_kind_flattened
+    .addr hit_kind_dizzy
+    .addr hit_kind_by_partner
     .addr sub_06A611
     .addr sub_06A61D
-sub_06A507:
+; hit kinds 0 and 5: a short flinch (animation $01, 11 frames; emulator: kind
+; 5 is the commonest, from the Foot soldiers' blows; kind 0 from the gold
+; soldiers' shots)
+hit_kind_flinch:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A50D:
+tbl_hit_flinch_steps:
     .addr sub_06A62D
     .addr sub_06A707
     .addr sub_06A723
@@ -720,11 +724,12 @@ tbl_06A50D:
     .addr sub_06A9EF
     .addr sub_06A766
     .addr sub_06A839
-sub_06A51D:
+; hit kind 1: held from behind by a Foot soldier (animation $19; the enemy's grab, sub_02A81C)
+hit_kind_grabbed:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A523:
+tbl_hit_grabbed_steps:
     .addr sub_06B202
     .addr sub_06B21C
     .addr sub_06B250
@@ -751,24 +756,26 @@ tbl_06A53D:
     .addr sub_06B1BF
     .addr sub_06B1CF
     .addr sub_06B1DC
-sub_06A547:
+; hit kind 4: held by boss 7, Leatherhead (animation $17, about 155 frames; emulator, area 7)
+hit_kind_held_by_boss:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A54D:
+tbl_hit_held_by_boss_steps:
     .addr sub_06A9F8
     .addr sub_06AA2B
     .addr sub_06AA63
     .addr sub_06AA79
     .addr sub_06AAA6
     .addr sub_06A9EF
-sub_06A559:
+; hit kind 6: knocked down (animations $06, $02, $14; 16-48 frames)
+hit_kind_knocked_down:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A55F:
+tbl_hit_knocked_down_steps:
     .addr sub_06AAD4
     .addr sub_06A707
     .addr sub_06A723
@@ -854,34 +861,38 @@ tbl_06A5CF:
     .addr sub_06AF10
     .addr sub_06AF6C
     .addr sub_06AF75
-sub_06A5D9:
+; hit kind $0E: burned by the ship's cannon shot (aux type 7; animations $15, $16; about 117 frames)
+hit_kind_burned:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A5DF:
+tbl_hit_burned_steps:
     .addr sub_06AFB0
     .addr sub_06B017
     .addr sub_06A84A
-sub_06A5E5:
+; hit kind $0F: flattened (animation $1D, about 151 frames; the rolling black balls of areas 3-4, boss 1)
+hit_kind_flattened:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A5EB:
+tbl_hit_flattened_steps:
     .addr sub_06AB38
     .addr sub_06AB78
     .addr sub_06AB9B
-sub_06A5F1:
+; hit kind $10: dizzy, stars over the turtle (animation $07, about 105 frames)
+hit_kind_dizzy:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A5F7:
+tbl_hit_dizzy_steps:
     .addr sub_06ABDC
     .addr sub_06AC14
-sub_06A5FB:
+; hit kind $11: hit by the other player (friendly_fire, 2 TURTLES A): a flinch like kind 5
+hit_kind_by_partner:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_06A601:
+tbl_hit_by_partner_steps:
     .addr sub_06A627
     .addr sub_06A707
     .addr sub_06A723
