@@ -122,9 +122,9 @@ tbl_enemy_10_states:
     .addr sub_02B25C
 ; CDL: not read in the traces
 tbl_enemy_11_12_states:
-    .addr knife_thrower_start
-    .addr knife_thrower_main
-    .addr knife_thrower_throw
+    .addr double_thrower_start
+    .addr double_thrower_main
+    .addr double_thrower_throw
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_13_states:
@@ -3230,7 +3230,7 @@ sub_02B261:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; enemy types $11 and $12 (the cyan Foot soldier; census: aux types 6 and $22), state 1: palette $12, CHR $36; state 2
-knife_thrower_start:
+double_thrower_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3257,7 +3257,7 @@ sub_02B26F:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
 ; state 2: walks to its place (class 3); by chance, within $24 rows of the player, throws (state 3); close in front, by chance, the stepping attack (state 4, sub_03CA7F)
-knife_thrower_main:
+double_thrower_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3319,7 +3319,7 @@ loc_02B2CA:
 ; (not executed in the CDL traces)
     rts
 ; state 3: two throws in one animation: aux type 6 (frame 2, 7 frames left) and aux type $22 (frame 2, 1 frame left); then resume_enemy
-knife_thrower_throw:
+double_thrower_throw:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
