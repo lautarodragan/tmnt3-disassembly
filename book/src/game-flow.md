@@ -22,7 +22,7 @@ the health cheat):
 | 9, 10 | `loc_08AE52`, `loc_08AE71` | a few frames each (13 and 17 in area 1) |
 | 11 | `start_area_music` | the area's sound (`area_music`) |
 | 12 | `loc_08AEE0` | the IRQ split mode of the area, the HUD's turtles |
-| 13 | `sub_1FFA72` | 32 frames; areas 4, 11 and 14 run their cutscene here |
+| 13 | `sub_1FFA72` | `check_tamper_prg` (a checksum of the KONAMI texts and some code); areas 4, 11 and 14 run their cutscene first |
 | 14 | `update_stage` | playing |
 | 15 | `update_area_clear` | the area's end: input off |
 | 16 | `update_area_exit` | the turtles leave (at the end of area 0, onto a surfboard) |
