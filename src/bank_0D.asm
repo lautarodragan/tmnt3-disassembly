@@ -3166,21 +3166,22 @@ falling_object_shake_dx:
     .byte $01,$FF,$FF,$01
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7D_states:
-    .addr sub_0DD99F
-    .addr sub_0DD9D2
-    .addr sub_0DD9E4
-    .addr sub_0DDA3E
-    .addr sub_0DDA59
-    .addr sub_0DDA7B
-    .addr sub_0DDABA
+    .addr big_surfer_start
+    .addr big_surfer_wait
+    .addr big_surfer_main
+    .addr big_surfer_aim
+    .addr big_surfer_dive
+    .addr big_surfer_skim
+    .addr big_surfer_rise
     .addr $0000
     .addr $0000
-    .addr sub_0DDAED
-    .addr sub_0DDB00
-    .addr sub_0DDB10
+    .addr big_surfer_blink
+    .addr big_surfer_explode_start
+    .addr big_surfer_explode
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD99F:
+; type $7D (the large enemy of the surfing stage), state 0: CHR $10, palette $E4, contact hit kind 6, animation $6F, in the air, no body box, target distance 4; state 1
+big_surfer_start:
     lda #$10
     jsr set_chr_1800
     lda #$E4
@@ -3201,7 +3202,8 @@ sub_0DD99F:
     inc enemy_state,x
     lda #$04
     jmp set_enemy_target_distance
-sub_0DD9D2:
+; state 1: bobbing, facing the target, until enemy_timer; state 2
+big_surfer_wait:
     lda enemy_timer,x
     bmi loc_0DD9E0
     jsr hover_bob
@@ -3210,7 +3212,10 @@ sub_0DD9D2:
 loc_0DD9E0:
     inc enemy_state,x
     rts
-sub_0DD9E4:
+; state 2: bobbing; on the target's row now and then (or off screen, or
+; with enemy_resume_type set) the next dive: enemy_resume_type 1 or 2, 0 or
+; $18 frames; state 3
+big_surfer_main:
     jsr check_type_70_hit
     jsr hover_bob
     jsr get_target_player
@@ -3258,7 +3263,8 @@ loc_0DDA32:
     inc enemy_state,x
     jsr lock_enemy_facing
     jmp clear_enemy_velocity
-sub_0DDA3E:
+; state 3: shakes until enemy_timer, then dives (set_type_70_velocity_facing 7 / $0F); state 4
+big_surfer_aim:
     jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DDA4F
@@ -3270,11 +3276,12 @@ loc_0DDA4F:
     lda #$07
     ldy #$0F
     jmp set_type_70_velocity_facing
-sub_0DDA59:
+; state 4: attack box 7, spraying (big_surfer_spray), until its Z velocity is 0; 4 frames; state 5
+big_surfer_dive:
     jsr check_type_70_hit
     lda #$07
     jsr set_type_70_attack_box
-    jsr sub_0DDA95
+    jsr big_surfer_spray
     lda enemy_z_vel,x
     bne loc_0DDA1D
     sta enemy_z_vel_frac,x
@@ -3285,18 +3292,20 @@ sub_0DDA59:
     inc enemy_state,x
 loc_0DDA7A:
     rts
-sub_0DDA7B:
+; state 5: the same until enemy_timer; then up again (7 / $10); state 6
+big_surfer_skim:
     jsr check_type_70_hit
     lda #$07
     jsr set_type_70_attack_box
-    jsr sub_0DDA95
+    jsr big_surfer_spray
     lda enemy_timer,x
     bne loc_0DDA7A
     inc enemy_state,x
     lda #$07
     ldy #$10
     jmp set_type_70_velocity_facing
-sub_0DDA95:
+; every 8 frames aux type $20 behind it (sound $23); animation $6F again at frame 6
+big_surfer_spray:
     lda frame_counter
     and #$07
     bne loc_0DDAB1
@@ -3315,11 +3324,12 @@ loc_0DDAB1:
     bne loc_0DDA7A
     lda #$6F
     jmp far_set_enemy_anim
-sub_0DDABA:
+; state 6: the same until height $3E: back at $38, enemy_resume_type - 1, state 2
+big_surfer_rise:
     jsr check_type_70_hit
     lda #$07
     jsr set_type_70_attack_box
-    jsr sub_0DDA95
+    jsr big_surfer_spray
     ldy obj_z+2,x
     cpy #$3E
     bcc loc_0DDA7A
@@ -3335,7 +3345,8 @@ sub_0DDABA:
     sta enemy_timer,x
     sta enemy_state,x
     jmp unlock_enemy_facing
-sub_0DDAED:
+; state 9 (its hurt state): type_70_blink; body box again below 8 frames
+big_surfer_blink:
     jsr type_70_blink
     lda enemy_invuln_timer,x
     cmp #$08
@@ -3345,14 +3356,16 @@ sub_0DDAED:
     sta enemy_timer,x
 loc_0DDAFF:
     rts
-sub_0DDB00:
+; state 10 (defeated): $31 frames; state 11
+big_surfer_explode_start:
     lda #$01
     sta enemy_resume_state,x
     lda #$31
     sta enemy_timer,x
     inc enemy_state,x
     jmp sub_1E9BC7
-sub_0DDB10:
+; state 11: every 16 frames a spark (aux type $1D) at random around it (sound $4B); then type_70_hurt_start, falling straight
+big_surfer_explode:
     lda enemy_timer,x
     bmi loc_0DDB38
     and #$0F
