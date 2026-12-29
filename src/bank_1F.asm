@@ -292,7 +292,7 @@ loc_1FE8BF:
     lsr a
     lsr a
     lsr a
-    sta zp_96
+    sta hud_copy_location
     lda #$FF
     sta hud_draw_step
     lda #$87
@@ -2785,7 +2785,7 @@ loc_1FF92A:
 ; (hud_zone_by_row; zp_90 the current zone, $7F after load_area_map), take that
 ; zone's location (hud_zone_locations): bit 7 switches at once
 ; (set_hud_location), otherwise the HUD is redrawn there row by row first
-; (hud_draw_step = location x 8; skipped when it is the location in zp_94)
+; (hud_draw_step = location x 8; skipped when it is the location in hud_location)
 update_hud_location:
     lda zp_90
     bmi @return
@@ -2807,7 +2807,7 @@ update_hud_location:
     stx zp_90
     lda hud_zone_locations,x
     bmi set_hud_location
-    cmp zp_94
+    cmp hud_location
     bne @redraw_there
     clc
     adc #$01
@@ -2824,10 +2824,10 @@ update_hud_location:
     rts
 set_hud_location_x:
     txa
-; A & 3 = zp_94; hud_vram_addr = hud_location_vram[A]; zp_96 = $FF
+; A & 3 = hud_location; hud_vram_addr = hud_location_vram[A]; hud_copy_location = $FF
 set_hud_location:
     and #$03
-    sta zp_94
+    sta hud_location
     asl a
     tay
     lda hud_location_vram,y
@@ -2835,7 +2835,7 @@ set_hud_location:
     lda hud_location_vram+1,y
     sta hud_vram_addr+1
     lda #$FF
-    sta zp_96
+    sta hud_copy_location
     rts
 ; CDL: read by update_hud_location
 ; zone (0-5) of each 32-pixel row of the map (update_hud_location)

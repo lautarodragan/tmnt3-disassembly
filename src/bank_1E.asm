@@ -1915,9 +1915,9 @@ load_area_map:
     jsr check_camera_event
     lda #$7F
     sta zp_90
-    sta zp_94
+    sta hud_location
     jsr update_hud_location
-    lda zp_94
+    lda hud_location
     cmp #$7F
     beq @hud_location_now
 ; (not executed in the CDL traces)

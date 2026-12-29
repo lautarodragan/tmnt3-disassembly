@@ -1669,7 +1669,7 @@ area_cutscene_04_step_5:
     lda #$98
     jmp play_sound
 ; play_state 0: the start of a game (and after a game over's continue): mirroring,
-; PPUCTRL, play_substate 0, zp_5E $80; option_menu 3 skips to play_state 2
+; PPUCTRL, play_substate 0, hud_join_step $80; option_menu 3 skips to play_state 2
 init_play:
     jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
@@ -1684,7 +1684,7 @@ init_play:
     sta play_substate
     sta ram_07B2
     lda #$80
-    sta zp_5E
+    sta hud_join_step
     inc play_state
     lda demo_active
     bne @return
@@ -2227,7 +2227,7 @@ area_clear_step_2:
     bne @find_player
 @check_5e:
 ; (not executed in the CDL traces)
-    lda zp_5E
+    lda hud_join_step
 ; (not executed in the CDL traces)
     bpl @return_5
 ; (not executed in the CDL traces)

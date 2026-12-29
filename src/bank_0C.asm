@@ -383,7 +383,7 @@ debug_pause_menu:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
-    lda zp_94
+    lda hud_location
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -735,12 +735,12 @@ end_chr_viewer:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     rts
-; queues debug_chr_bank as two hex digits at debug_hex_addresses (by zp_94, the HUD position)
+; queues debug_chr_bank as two hex digits at debug_hex_addresses (by hud_location, the HUD position)
 queue_debug_hex:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
-    lda zp_94
+    lda hud_location
 queue_debug_hex_a:
 ; (not executed in the CDL traces)
     asl a
@@ -874,7 +874,7 @@ debug_sprite_viewer:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda zp_94
+    lda hud_location
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1106,7 +1106,7 @@ debug_sprite_chr_banks:
     .byte $1C,$1C,$19,$00,$00,$00,$00,$00,$00,$00,$60
 ; redraws the parts of the HUD flagged in hud_redraw-hud_redraw_2+1 (health, lives, the turtle's portrait) through ppu_queue
 update_hud:
-    lda zp_5E
+    lda hud_join_step
     bmi loc_0CA776
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
@@ -1115,13 +1115,13 @@ update_hud:
 ; (not executed in the CDL traces)
     bcs loc_0CA776
 ; (not executed in the CDL traces)
-    jsr sub_0CA9D6
+    jsr draw_join_hud_row
 loc_0CA776:
     ldy #$00
     lda hud_redraw
     ora hud_redraw+1
     bne @store_zp_00
-    lda zp_96
+    lda hud_copy_location
     bmi loc_0CA7EE
     lda hud_redraw_2
     ora hud_redraw_2+1
@@ -1135,64 +1135,65 @@ loc_0CA776:
     bpl @load_hud_redraw
     cpx #$40
     bcs @load_hud_redraw
-    jsr sub_0CA7F3
+    jsr draw_hud_portrait_p1
 @load_hud_redraw:
     lda a:hud_redraw+1,y
     sta zp_11
     bpl loc_0CA7AA
     cpx #$40
     bcs loc_0CA7AA
-    jsr sub_0CA7EF
+    jsr draw_hud_portrait_p2
 loc_0CA7AA:
     lsr zp_10
     bcc loc_0CA7B5
     cpx #$54
     bcs loc_0CA7B5
-    jsr sub_0CA892
+    jsr draw_hud_health_p1
 loc_0CA7B5:
     lsr zp_11
     bcc loc_0CA7C0
     cpx #$54
     bcs loc_0CA7C0
-    jsr sub_0CA88E
+    jsr draw_hud_health_p2
 loc_0CA7C0:
     lsr zp_10
     bcc loc_0CA7CB
     cpx #$52
     bcs loc_0CA7CB
-    jsr sub_0CA903
+    jsr draw_hud_score_p1
 loc_0CA7CB:
     lsr zp_11
     bcc loc_0CA7D6
     cpx #$52
     bcs loc_0CA7D6
-    jsr sub_0CA8FF
+    jsr draw_hud_score_p2
 loc_0CA7D6:
     lsr zp_10
     bcc loc_0CA7E1
     cpx #$58
     bcs loc_0CA7E1
-    jsr sub_0CA98B
+    jsr draw_hud_lives_p1
 loc_0CA7E1:
     lsr zp_11
     bcc @store_ppu_queue_end
     cpx #$58
     bcs @store_ppu_queue_end
-    jsr sub_0CA987
+    jsr draw_hud_lives_p2
 @store_ppu_queue_end:
     stx ppu_queue_end
 loc_0CA7EE:
     rts
-sub_0CA7EF:
+draw_hud_portrait_p2:
     lda #$01
     bne loc_0CA7F5
-sub_0CA7F3:
+; hud_redraw bit 7: the turtle's 4 x 4 portrait (hud_portrait_tiles by turtle, at hud_portrait_vram by HUD location) and its name (hud_name_letters: LEO, RAPH ...); _p2 for player 2
+draw_hud_portrait_p1:
     lda #$00
 loc_0CA7F5:
     sta zp_01
     ldy zp_00
     lsr a
-    lda a:zp_94,y
+    lda a:hud_location,y
     rol a
     asl a
     sta zp_06
@@ -1214,10 +1215,10 @@ loc_0CA7F5:
     sta ppu_queue,x
     inx
     ldy zp_02
-    lda data_0CAA87,y
+    lda hud_portrait_vram,y
     sta ppu_queue,x
     inx
-    lda data_0CAA87+1,y
+    lda hud_portrait_vram+1,y
     inc zp_02
     inc zp_02
     sta ppu_queue,x
@@ -1226,7 +1227,7 @@ loc_0CA7F5:
     lda #$03
     sta zp_05
 @loop2:
-    lda data_0CAAB7,y
+    lda hud_portrait_tiles,y
     sta ppu_queue,x
     iny
     inx
@@ -1242,17 +1243,17 @@ loc_0CA7F5:
     sta ppu_queue,x
     inx
     ldy zp_06
-    lda data_0CAAF7,y
+    lda hud_name_vram,y
     sta ppu_queue,x
     inx
-    lda data_0CAAF7+1,y
+    lda hud_name_vram+1,y
     sta ppu_queue,x
     inx
     ldy zp_07
     lda #$03
     sta zp_05
 @loop3:
-    lda data_0CAB03,y
+    lda hud_name_letters,y
     sta ppu_queue,x
     iny
     inx
@@ -1271,16 +1272,17 @@ loc_0CA878:
     and zp_02
     sta a:hud_redraw,y
     rts
-sub_0CA88E:
+draw_hud_health_p2:
     lda #$01
     bne loc_0CA894
-sub_0CA892:
+; hud_redraw bit 0: the health bar, 9 tiles (hud_health_tiles from player_hp / 8), empty when out
+draw_hud_health_p1:
     lda #$00
 loc_0CA894:
     sta zp_01
     ldy zp_00
     lsr a
-    lda a:zp_94,y
+    lda a:hud_location,y
     rol a
     asl a
     sta zp_02
@@ -1305,10 +1307,10 @@ loc_0CA8BE:
     sta ppu_queue,x
     inx
     ldy zp_02
-    lda data_0CAB13,y
+    lda hud_health_vram,y
     sta ppu_queue,x
     inx
-    lda data_0CAB13+1,y
+    lda hud_health_vram+1,y
     inc zp_02
     inc zp_02
     sta ppu_queue,x
@@ -1317,7 +1319,7 @@ loc_0CA8BE:
     lda #$08
     sta zp_04
 @loop:
-    lda data_0CAB1F,y
+    lda hud_health_tiles,y
     sta ppu_queue,x
     iny
     inx
@@ -1341,16 +1343,17 @@ loc_0CA8F4:
     lda #$99
 ; (not executed in the CDL traces)
     bne loc_0CA8BE
-sub_0CA8FF:
+draw_hud_score_p2:
     lda #$01
     bne loc_0CA905
-sub_0CA903:
+; hud_redraw bit 1: the score digits (p1_score), leading zeros blank
+draw_hud_score_p1:
     lda #$00
 loc_0CA905:
     sta zp_01
     ldy zp_00
     lsr a
-    lda a:zp_94,y
+    lda a:hud_location,y
     rol a
     asl a
     sta zp_02
@@ -1359,9 +1362,9 @@ loc_0CA905:
     lda #$01
     sta ppu_queue,x
     ldy zp_02
-    lda data_0CABCD,y
+    lda hud_score_vram,y
     sta ppu_queue+1,x
-    lda data_0CABCD+1,y
+    lda hud_score_vram+1,y
     sta ppu_queue+2,x
     lda zp_01
     asl a
@@ -1424,16 +1427,17 @@ loc_0CA971:
     tax
     lda #$FD
     jmp loc_0CA878
-sub_0CA987:
+draw_hud_lives_p2:
     lda #$01
     bne loc_0CA98D
-sub_0CA98B:
+; hud_redraw bit 2: the lives digit (up to 9; tile $B8 with bit 5 of the lives)
+draw_hud_lives_p1:
     lda #$00
 loc_0CA98D:
     sta zp_01
     ldy zp_00
     lsr a
-    lda a:zp_94,y
+    lda a:hud_location,y
     rol a
     asl a
     sta zp_02
@@ -1460,10 +1464,10 @@ loc_0CA9B3:
     sta ppu_queue,x
     inx
     ldy zp_02
-    lda data_0CABC1,y
+    lda hud_lives_vram,y
     sta ppu_queue,x
     inx
-    lda data_0CABC1+1,y
+    lda hud_lives_vram+1,y
     sta ppu_queue,x
     inx
     lda zp_03
@@ -1471,9 +1475,10 @@ loc_0CA9B3:
     inx
     lda #$FB
     jmp loc_0CA878
-sub_0CA9D6:
+; while hud_join_step counts 0-15: one row of the joining player's HUD panel (join_hud_tiles at join_hud_vram), at hud_location, then at hud_copy_location
+draw_join_hud_row:
 ; (not executed in the CDL traces)
-    lda zp_5E
+    lda hud_join_step
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -1485,18 +1490,18 @@ sub_0CA9D6:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_96
+    lda hud_copy_location
 ; (not executed in the CDL traces)
     bpl loc_0CA9ED
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta zp_5E
+    sta hud_join_step
 ; (not executed in the CDL traces)
     rts
 @check_94:
 ; (not executed in the CDL traces)
-    lda zp_94
+    lda hud_location
 loc_0CA9ED:
 ; (not executed in the CDL traces)
     asl a
@@ -1511,11 +1516,11 @@ loc_0CA9ED:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CABD9,y
+    lda join_hud_vram,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_0CABD9+1,y
+    lda join_hud_vram+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -1545,11 +1550,11 @@ loc_0CA9ED:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CABF1,y
+    lda join_hud_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda data_0CABF1+1,y
+    lda join_hud_tiles+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
@@ -1621,37 +1626,37 @@ loc_0CA9ED:
 ; (not executed in the CDL traces)
     sta ppu_queue_end
 ; (not executed in the CDL traces)
-    lda zp_5E
+    lda hud_join_step
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$02
 ; (not executed in the CDL traces)
-    sta zp_5E
+    sta hud_join_step
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_0CA7F3
-data_0CAA87:
+; CDL: read by draw_hud_portrait_p1
+hud_portrait_vram:
     .byte $02,$22,$22,$22,$42,$22,$62,$22,$10,$22,$30,$22,$50,$22,$70,$22
     .byte $82,$2C,$A2,$2C,$C2,$2C,$E2,$2C,$90,$2C,$B0,$2C,$D0,$2C,$F0,$2C
     .byte $02,$2F,$22,$2F,$42,$2F,$62,$2F,$10,$2F,$30,$2F,$50,$2F,$70,$2F
-; CDL: read by sub_0CA7F3
-data_0CAAB7:
+; CDL: read by draw_hud_portrait_p1
+hud_portrait_tiles:
     .byte $40,$44,$48,$4C,$41,$45,$49,$4D,$42,$46,$4A,$4E,$43,$47,$4B,$4F
     .byte $50,$54,$58,$5C,$51,$55,$59,$5D,$52,$56,$5A,$5E,$53,$57,$5B,$5F
     .byte $60,$64,$68,$6C,$61,$65,$69,$6D,$62,$66,$6A,$6E,$63,$67,$6B,$6F
     .byte $70,$74,$78,$7C,$71,$75,$79,$7D,$72,$76,$7A,$7E,$73,$77,$7B,$7F
-; CDL: read by sub_0CA7F3
-data_0CAAF7:
+; CDL: read by draw_hud_portrait_p1
+hud_name_vram:
     .byte $07,$22,$15,$22,$87,$2C,$95,$2C,$07,$2F,$15,$2F
-; CDL: read by sub_0CA7F3
-data_0CAB03:
+; CDL: read by draw_hud_portrait_p1
+hud_name_letters:
     .byte $9B,$94,$9E,$35,$A1,$90,$9F,$97,$9C,$98,$9A,$94,$93,$9E,$9D,$35
-; CDL: read by sub_0CA892
-data_0CAB13:
+; CDL: read by draw_hud_health_p1
+hud_health_vram:
     .byte $46,$22,$54,$22,$C6,$2C,$D4,$2C,$46,$2F,$54,$2F
-; CDL: read by sub_0CA892
-data_0CAB1F:
+; CDL: read by draw_hud_health_p1
+hud_health_tiles:
     .byte $0E,$1E,$00,$00,$00,$00,$00,$00,$00,$0E,$1F,$00,$00,$00,$00,$00
     .byte $00,$00,$0E,$0F,$1E,$00,$00,$00,$00,$00,$00,$0E,$0F,$1F,$00,$00
     .byte $00,$00,$00,$00,$0E,$0F,$0F,$1E,$00,$00,$00,$00,$00,$0E,$0F,$0F
@@ -1663,18 +1668,18 @@ data_0CAB1F:
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$1E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$1F
     .byte $2F,$00,$F9,$FA,$FB,$FC,$FD,$FE,$00,$2F,$F1,$F2,$F3,$F4,$F5,$F6
     .byte $F7,$F8
-; CDL: read by sub_0CA98B
-data_0CABC1:
+; CDL: read by draw_hud_lives_p1
+hud_lives_vram:
     .byte $69,$22,$77,$22,$E9,$2C,$F7,$2C,$69,$2F,$77,$2F
-; CDL: read by sub_0CA903
-data_0CABCD:
+; CDL: read by draw_hud_score_p1
+hud_score_vram:
     .byte $29,$22,$37,$22,$A9,$2C,$B7,$2C,$29,$2F,$37,$2F
 ; CDL: not read in the traces
-data_0CABD9:
+join_hud_vram:
     .byte $10,$22,$30,$22,$50,$22,$70,$22,$90,$2C,$B0,$2C,$D0,$2C,$F0,$2C
     .byte $10,$2F,$30,$2F,$50,$2F,$70,$2F
 ; CDL: not read in the traces
-data_0CABF1:
+join_hud_tiles:
     .byte $40,$44
 ; CDL: not read in the traces
 data_0CABF3:

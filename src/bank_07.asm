@@ -451,10 +451,10 @@ loc_07C22E:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-; queues the countdown digit of player_state 11 (player_hurt_timer / 16: draw_select_countdown_ppu_queue_table_2) on the HUD, by zp_94
+; queues the countdown digit of player_state 11 (player_hurt_timer / 16: draw_select_countdown_ppu_queue_table_2) on the HUD, by hud_location
 draw_select_countdown:
 ; (not executed in the CDL traces)
-    lda zp_94
+    lda hud_location
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -998,7 +998,7 @@ check_player2_join:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_5E
+    sta hud_join_step
 ; (not executed in the CDL traces)
     ldy data_1FFFEF
 ; (not executed in the CDL traces)
@@ -1031,10 +1031,10 @@ check_player2_join:
 ; (not executed in the CDL traces)
     rts
     .byte $60
-; player_state 10: waits for zp_5E to reach $10, then player_state 11
+; player_state 10: waits for hud_join_step to reach $10, then player_state 11
 update_player_joining:
 ; (not executed in the CDL traces)
-    lda zp_5E
+    lda hud_join_step
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
@@ -1050,7 +1050,7 @@ update_player_joining:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    sty zp_5E
+    sty hud_join_step
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -1844,7 +1844,7 @@ player_state_airborne:
     jsr move_player_z_fall_sound
     jmp loc_07CE12
 ; player_state 10: player 2 has just joined a 1-player game (check_player2_join);
-; update_player_joining waits for zp_5E to reach $10, then state 11
+; update_player_joining waits for hud_join_step to reach $10, then state 11
 player_state_joining:
 ; (not executed in the CDL traces)
     jmp update_player_joining

@@ -74,6 +74,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of start_from_title do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
+| `hud_join_step` | `$5E` | the row of a joining player's HUD panel being drawn (draw_join_hud_row): 0-7, 8-15 at the copy, $10 done (update_player_joining waits for it); bit 7 idle |
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from setup_area_bg_chr_anim_table by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
@@ -96,7 +97,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `map_width_m1` | `$8E` | number of screens per row of the map, minus 1 (map_point_to_block multiplies the screen row by it + 1) |
 | `hud_draw_step` | `$91` | HUD row that irq_status_bar draws this frame: location x 8 + row (rows 0-3, then 4 the attribute row, which ends it); bit 7: nothing to draw (update_hud_location starts it) |
 | `hud_vram_addr` | `$0092` | VRAM address of the HUD (2 bytes), set by set_hud_location from hud_location_vram: irq_status_bar points the PPU there for the bottom of the screen |
+| `hud_location` | `$94` | which of the HUD's places (0-3, hud_location_vram) the status bar is at (set_hud_location) |
 | `map_flags` | `$95` | from the map header (load_area_map). Bit 7: no collision map; get_bg_collision then answers solid above Y $70 and free below |
+| `hud_copy_location` | `$96` | the HUD place irq_status_bar has just drawn, where the flagged parts are redrawn (hud_redraw_2 = $87); $FF none |
 | `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, move_player_knocked) |
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (move_player_knocked) |
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
