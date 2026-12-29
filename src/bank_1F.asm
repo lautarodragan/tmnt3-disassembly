@@ -190,6 +190,24 @@ scroll_bands_batch:
     pla
     rti
 
+; map_bank_pair and pop_bank_pair's register writes in one runtime call
+; (rt_map_pair: one view switch): entered by JSR in place of their first
+; write, with A the bank for $A000 and Y $47 (bank_select_copy written);
+; ends as they end (bank_select_copy and Y $46, A + 1 with the flags of
+; their ADC) and returns to their caller.
+hw_map_pair:
+    ply                         ; (their caller's return is next; A kept)
+    ply
+    php
+    sei
+    jsl rt_map_pair
+    plp
+    ldy #$46
+    sty bank_select_copy
+    clc
+    adc #$01
+    rts
+
 ; irq_status_bar's three splits (the HUD) in one IRQ: their writes through
 ; the runtime's entry points, tagged with their NES lines (the deltas of
 ; snes/irq_sites.inc), the IRQs between them left out (rt_irq_skip); the

@@ -1334,7 +1334,11 @@ push_bank_pair:
 map_bank_pair:
     ldy #$47
     sty bank_select_copy
+.ifdef SNES
+    jsr hw_map_pair             ; (the SNES build: both registers in one call, the rest too)
+.else
     mmc3_bank_sty MMC3_BANK_SELECT
+.endif
     mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
@@ -1350,7 +1354,11 @@ pop_bank_pair:
     lda a:bank_stack,y
     ldy #$47
     sty bank_select_copy
+.ifdef SNES
+    jsr hw_map_pair             ; (the SNES build: both registers in one call, the rest too)
+.else
     mmc3_bank_sty MMC3_BANK_SELECT
+.endif
     mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
