@@ -31,11 +31,11 @@ loc_08A027:
 ; CDL: read by dispatch_jump_table
 tbl_intro_story_steps:
     .addr sub_08A06E
-    .addr sub_08A2DE
+    .addr update_story_text
     .addr sub_08A089
     .addr sub_08A232
     .addr sub_08A25C
-    .addr sub_08A2DE
+    .addr update_story_text
     .addr sub_08A089
     .addr sub_08A232
     .addr sub_08A25C
@@ -82,7 +82,7 @@ sub_08A089:
     rts
     .byte $4C,$D0,$A2
 sub_08A094:
-    jsr sub_08A2DE
+    jsr update_story_text
     lda scene_vars+$2A
     beq loc_08A0E2
     dec enemy_anim_timer
@@ -137,7 +137,7 @@ data_08A0F3:
 data_08A0F7:
     .byte $09,$09,$09,$09
 sub_08A0FB:
-    jsr sub_08A2DE
+    jsr update_story_text
     jsr stop_all_sounds
     lda play_substate
     cmp #$0E
@@ -167,7 +167,7 @@ sub_08A11E:
 @return:
     rts
 sub_08A132:
-    jsr sub_08A2DE
+    jsr update_story_text
     lda scene_vars+$2A
     beq loc_08A15D
     dec enemy_anim_timer
@@ -347,9 +347,9 @@ loc_08A27E:
     lda scene_vars+$22
     asl a
     tay
-    lda data_08A457,y
+    lda story_text_vram,y
     sta scene_vars+$25
-    lda data_08A457+1,y
+    lda story_text_vram+1,y
     sta scene_vars+$26
     lda #$00
     sta scene_vars+$27
@@ -364,22 +364,24 @@ data_08A2B8:
 data_08A2C8:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$A5,$F8,$05,$F9,$30,$05,$CE,$C3
     .byte $06,$D0,$02,$E6,$41,$60
-sub_08A2DE:
+; the story text of the intro steps, by scene_vars+$29 (tbl_story_text_steps)
+update_story_text:
     lda scene_vars+$29
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_08A2E4:
-    .addr sub_08A2F8
-    .addr sub_08A322
+tbl_story_text_steps:
+    .addr start_story_page
+    .addr type_story_text
     .addr sub_08A3B3
-    .addr sub_08A2F8
+    .addr start_story_page
     .addr sub_08A3BC
-    .addr sub_08A2F8
-    .addr sub_08A322
+    .addr start_story_page
+    .addr type_story_text
     .addr sub_08A3B3
-    .addr sub_08A2F8
+    .addr start_story_page
     .addr sub_08A3BC
-sub_08A2F8:
+; picks the page (scene_vars+$22 with the version) and its VRAM address; next step
+start_story_page:
     lda data_1FFFEF
     asl a
     asl a
@@ -389,9 +391,9 @@ sub_08A2F8:
     sta scene_vars+$22
     asl a
     tay
-    lda data_08A457,y
+    lda story_text_vram,y
     sta scene_vars+$25
-    lda data_08A457+1,y
+    lda story_text_vram+1,y
     sta scene_vars+$26
     lda #$00
     sta scene_vars+$27
@@ -399,7 +401,10 @@ sub_08A2F8:
     sta scene_vars+$24
     inc scene_vars+$29
     rts
-sub_08A322:
+; writes the next letter of the page each call (one per frame, through
+; ppu_queue: emulator, the story's text appears letter by letter); $FE goes two
+; rows down, $FF ends the page
+type_story_text:
     lda scene_vars+$24
     beq loc_08A32A
     jmp loc_08A3AF
@@ -409,9 +414,9 @@ loc_08A32A:
     adc scene_vars+$28
     asl a
     tay
-    lda data_08A487,y
+    lda ptrs_story_texts,y
     sta zp_00
-    lda data_08A487+1,y
+    lda ptrs_story_texts+1,y
     sta zp_01
     lda #$01
     sta scene_vars+$2A
@@ -551,52 +556,118 @@ loc_08A434:
 data_08A44E:
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10
 ; CDL: read by sub_08A26A
-data_08A457:
+; per page (as ptrs_story_texts): the VRAM address of the text's first line
+story_text_vram:
     .byte $C4,$22,$C4,$22,$C4,$22,$C4,$22,$C8,$22,$C4,$22,$C4,$22,$C4,$22
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $C7,$22,$C8,$22,$C6,$22,$C8,$22,$C6,$22,$00,$00,$C7,$22,$00,$00
-; CDL: read by sub_08A322
-data_08A487:
-    .byte $C7,$A4,$19,$A5,$4B,$A5,$80,$A5,$9A,$A5,$BC,$A5,$BC,$A5,$25,$A6
-    .byte $07,$A5,$19,$A5,$4B,$A5,$80,$A5,$9A,$A5,$BC,$A5,$F8,$A5,$25,$A6
-    .byte $25,$A6,$4A,$A6,$66,$A6,$8D,$A6,$99,$A6,$AE,$A6,$AE,$A6,$F1,$A6
-    .byte $4A,$A6,$4A,$A6,$66,$A6,$8D,$A6,$99,$A6,$AE,$A6,$D2,$A6,$F1,$A6
+; CDL: read by type_story_text
+; the intro story's text pages: 16 per version (index: data_1FFFEF x 16 + page,
+; start_story_page); this ROM uses 0-15. The last entry of each half points at
+; the code after the texts, probably never used
+ptrs_story_texts:
+    .addr story_text_vacation
+    .addr story_text_report
+    .addr story_text_crime
+    .addr story_text_what_happened
+    .addr story_text_shredder
+    .addr story_text_taking_april
+    .addr story_text_taking_april
+    .addr story_text_other_1
+    .addr story_text_suddenly
+    .addr story_text_report
+    .addr story_text_crime
+    .addr story_text_what_happened
+    .addr story_text_shredder
+    .addr story_text_taking_april
+    .addr story_text_come_get_them
+    .addr story_text_other_1
+    .addr story_text_other_1
+    .addr story_text_other_2
+    .addr story_text_other_3
+    .addr story_text_other_4
+    .addr story_text_other_5
+    .addr story_text_other_6
+    .addr story_text_other_6
+    .addr play_area_cutscene
+    .addr story_text_other_2
+    .addr story_text_other_2
+    .addr story_text_other_3
+    .addr story_text_other_4
+    .addr story_text_other_5
+    .addr story_text_other_6
+    .addr story_text_other_7
+    .addr play_area_cutscene
+; THE TURTLES ARE ENJOYING / THEIR VACATION ON A BEACH / IN FLORIDA. (tiles $90-$A9 A-Z, $FE new line, $FF end)
+story_text_vacation:
     .byte $A3,$97,$94,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$00,$90,$A1,$94,$00
     .byte $94,$9D
-; CDL: read by sub_08A322
-sub_08A4D9:
     .byte $99,$9E,$A8,$98,$9D,$96,$FE,$A3,$97,$94,$98,$A1,$00,$A5,$90,$92
     .byte $90,$A3,$98,$9E,$9D,$00,$9E,$9D,$00,$90,$00,$91,$94,$90,$92,$97
-    .byte $FE,$98,$9D,$00,$95,$9B,$9E,$A1,$98,$93,$90,$AB,$FF,$20,$A6,$97
+    .byte $FE,$98,$9D,$00,$95,$9B,$9E,$A1,$98,$93,$90,$AB,$FF,$20
+; WHEN SUDDENLY...
+story_text_suddenly:
+    .byte $A6,$97
     .byte $94,$9D,$00,$A2,$A4,$93,$93,$94,$9D,$9B,$A8,$AB,$AB,$AB,$FF,$20
+; "COM'ON! APRIL'S REPORT / IS JUST ABOUT TO START."
+story_text_report:
     .byte $B5,$92,$9E,$9C,$AD,$9E,$9D,$AA,$00,$90,$9F,$A1,$98,$9B,$AD,$A2
     .byte $00,$A1,$94,$9F,$9E,$A1,$A3,$FE,$98,$A2,$00,$99,$A4,$A2,$A3,$00
     .byte $90,$91,$9E,$A4,$A3,$00,$A3,$9E,$00,$A2,$A3,$90,$A1,$A3,$AB,$B5
-    .byte $FF,$20,$B5,$97,$94,$A1,$94,$00,$98,$9D,$00,$9D,$94,$A6,$00,$A8
+    .byte $FF,$20
+; "HERE IN NEW YORK, CRIME / IS ESCALATING EVERYDAY..."
+story_text_crime:
+    .byte $B5,$97,$94,$A1,$94,$00,$98,$9D,$00,$9D,$94,$A6,$00,$A8
     .byte $9E,$A1,$9A,$AC,$00,$92,$A1,$98,$9C,$94,$FE,$98,$A2,$00,$94,$A2
     .byte $92,$90,$9B,$90,$A3,$98,$9D,$96,$00,$94,$A5,$94,$A1,$A8,$93,$90
-    .byte $A8,$AB,$AB,$AB,$B5,$FF,$20,$B5,$96,$94,$94,$AB,$AB,$AB,$FE,$A6
+    .byte $A8,$AB,$AB,$AB,$B5,$FF,$20
+; "GEE... / WHAT HAPPENED!?"
+story_text_what_happened:
+    .byte $B5,$96,$94,$94,$AB,$AB,$AB,$FE,$A6
     .byte $97,$90,$A3,$00,$97,$90,$9F,$9F,$94,$9D,$94,$93,$AA,$B6,$B5,$FF
-    .byte $20,$B5,$91,$A4,$9C,$9C,$94,$A1,$00,$93,$A4,$93,$94,$A2,$AC,$FE
+    .byte $20
+; "BUMMER DUDES, / IT'S SHREDDER!!!"
+story_text_shredder:
+    .byte $B5,$91,$A4,$9C,$9C,$94,$A1,$00,$93,$A4,$93,$94,$A2,$AC,$FE
     .byte $98,$A3,$AD,$A2,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$AA,$AA,$AA
-    .byte $B5,$FF,$20,$B5,$A3,$A4,$A1,$A3,$9B,$94,$A2,$AA,$AA,$FE,$98,$AD
+    .byte $B5,$FF,$20
+; "TURTLES!! / I'M TAKING APRIL ALONG / WITH MANHATTAN ISLAND!!"
+story_text_taking_april:
+    .byte $B5,$A3,$A4,$A1,$A3,$9B,$94,$A2,$AA,$AA,$FE,$98,$AD
     .byte $9C,$00,$A3,$90,$9A,$98,$9D,$96,$00,$90,$9F,$A1,$98,$9B,$00,$90
     .byte $9B,$9E,$9D,$96,$FE,$A6,$98,$A3,$97,$00,$9C,$90,$9D,$97,$90,$A3
-    .byte $A3,$90,$9D,$00,$98,$A2,$9B,$90,$9D,$93,$AA,$AA,$B5,$FF,$20,$B5
+    .byte $A3,$90,$9D,$00,$98,$A2,$9B,$90,$9D,$93,$AA,$AA,$B5,$FF,$20
+; "IF YOU WANT THEM / BACK, COME AND GET / THEM."
+story_text_come_get_them:
+    .byte $B5
     .byte $98,$95,$00,$A8,$9E,$A4,$00,$A6,$90,$9D,$A3,$00,$A3,$97,$94,$9C
     .byte $FE,$91,$90,$92,$9A,$AC,$00,$92,$9E,$9C,$94,$00,$90,$9D,$93,$00
-    .byte $96,$94,$A3,$FE,$A3,$97,$94,$9C,$AB,$B5,$FF,$20,$33,$3B,$38,$2C
+    .byte $96,$94,$A3,$FE,$A3,$97,$94,$9C,$AB,$B5,$FF,$20
+; texts of the other version (data_1FFFEF = 1: pages 16-22): other tiles, not A-Z
+story_text_other_1:
+    .byte $33,$3B,$38,$2C
     .byte $8F,$32,$8F,$AE,$2D,$11,$8F,$31,$8F,$27,$3D,$2B,$23,$FE,$0F,$15
     .byte $0B,$24,$11,$8F,$02,$20,$2C,$AE,$2F,$39,$2B,$8F,$B3,$B3,$B3,$FF
-    .byte $50,$72,$26,$25,$33,$B1,$38,$39,$15,$38,$34,$B1,$AE,$2F,$06,$8F
-    .byte $FE,$00,$16,$0B,$8F,$19,$20,$0E,$8F,$AA,$73,$FF,$50,$72,$09,$09
+    .byte $50
+story_text_other_2:
+    .byte $72,$26,$25,$33,$B1,$38,$39,$15,$38,$34,$B1,$AE,$2F,$06,$8F
+    .byte $FE,$00,$16,$0B,$8F,$19,$20,$0E,$8F,$AA,$73,$FF,$50
+story_text_other_3:
+    .byte $72,$09,$09
     .byte $30,$BE,$AE,$36,$AE,$28,$11,$8F,$16,$B2,$16,$24,$0A,$8F,$02,$06
     .byte $8F,$FE,$00,$17,$04,$20,$16,$8F,$06,$1F,$11,$8F,$B3,$B3,$B3,$B3
-    .byte $B3,$73,$FF,$50,$72,$13,$B2,$13,$24,$0F,$8F,$AA,$B6,$73,$FF,$50
+    .byte $B3,$73,$FF,$50
+story_text_other_4:
+    .byte $72,$13,$B2,$13,$24,$0F,$8F,$AA,$B6,$73,$FF,$50
+story_text_other_5:
     .byte $72,$2C,$AE,$2F,$39,$2B,$8F,$1D,$AA,$00,$1A,$20,$06,$8F,$02,$02
-    .byte $AA,$AA,$73,$FF,$60,$72,$2C,$AE,$2F,$39,$2B,$8F,$1D,$B2,$26,$25
+    .byte $AA,$AA,$73,$FF,$60
+story_text_other_6:
+    .byte $72,$2C,$AE,$2F,$39,$2B,$8F,$1D,$B2,$26,$25
     .byte $33,$B1,$38,$39,$12,$FE,$00,$35,$3D,$31,$BD,$2C,$3D,$16,$B2,$01
-    .byte $0C,$8F,$06,$3E,$0F,$71,$73,$FF,$60,$72,$12,$1F,$1C,$12,$8F,$0B
+    .byte $0C,$8F,$06,$3E,$0F,$71,$73,$FF,$60
+story_text_other_7:
+    .byte $72,$12,$1F,$1C,$12,$8F,$0B
     .byte $0F,$08,$21,$16,$8F,$B2,$FE,$00,$05,$21,$15,$12,$09,$A0,$18,$B2
     .byte $09,$02,$AA,$AA,$AA,$73,$FF,$60
 ; play_state 7 (area 8) and 13 (areas 4, 11, 14): the cutscene that starts some
