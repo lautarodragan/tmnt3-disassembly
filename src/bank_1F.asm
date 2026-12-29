@@ -160,34 +160,23 @@ dpcm_sample_ba = $E300
 data_1FFFEF:
     .byte $00,$4D,$53,$54,$52
 
-; irq_scroll_bands' bands (stage 2's water) in one IRQ: each band's writes
-; (rt_band) tagged with its NES line, the IRQs between them left out: the
-; runtime moves the IRQ's line on to the next band's. (X is
-; the interrupted code's: the runtime's IRQ entry keeps it.) Entered by JSR in place of the handler's
+; irq_scroll_bands' bands (stage 2's water) in one IRQ: the runtime does the
+; bands' writes, their records at their NES lines, the IRQs between them
+; left out (rt_bands). Entered by JSR in place of the handler's
 ; lda scroll_band_lines,y with Y = irq_count (1-13); ends the handler. The
 ; runtime's entry points are called directly: the handler runs with the
 ; SNES IRQ held off already.
 scroll_bands_batch:
     pla                         ; (the handler ends here)
     pla
-@band:
-    inc irq_count
-    ldx ram_03AC,y
-    lda scroll_band_lines,y
-    pha
-    lda ram_039E,y
-    cpy #$0D
-    ply                         ; the latch
-    php
-    jsl rt_band                 ; PPUCTRL X, PPUSTATUS, PPUSCROLL A twice, latch Y,
-    bcs @past                   ; then to the next band's line (C: past the picture)
-    plp
-    bcs @last
-    ldy irq_count
-    bra @band
-@past:
-    plp
-    bcc @out
+    lda #<scroll_band_lines
+    sta rt_band_lines
+    lda #>scroll_band_lines
+    sta rt_band_lines+1
+    jsl rt_bands                ; Y: the last band done, C: the next past the picture
+    iny
+    sty irq_count
+    bcs @out
 @last:
     lda #$00
     sta irq_count
