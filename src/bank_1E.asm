@@ -4679,7 +4679,8 @@ is_enemy_anim_at:
     cmp enemy_anim_timer,x
 @return:
     rts
-sub_1E9B90:
+; bits 0-3 of enemy_flags_2 = A: the movement mode (tbl_enemy_move_modes)
+set_enemy_move_mode:
     sta zp_10
     lda enemy_flags_2,x
     and #$F0

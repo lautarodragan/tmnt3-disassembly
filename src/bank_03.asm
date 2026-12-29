@@ -154,7 +154,7 @@ high_jumper_39_end:
     beq loc_03C0A2
 sub_03C0FF:
     ldy enemy_var_3,x
-    lda data_02BD48,y
+    lda emerger_variant_chr,y
     tay
     jmp set_enemy_chr
 ; type $3A (census: play 6): emerger_30_start, a leap ($2C / $38) with CHR $29, animation 5, sound $14; state 2
@@ -205,12 +205,12 @@ leaper_3A_land:
 leap_attack_3B_start:
     jsr sub_02B8F3
     jsr get_enemy_variant
-    lda data_02BD28,y
+    lda emerger_variant_palettes,y
     jsr set_sprite_palette_3
-    lda data_02BD38,y
+    lda emerger_variant_resumes,y
     jsr set_enemy_resume
     jsr get_enemy_variant
-    lda data_02BD48,y
+    lda emerger_variant_chr,y
     tay
     jmp set_enemy_chr
 ; type $3C (census: play 6; made by $EC), state 1: palette and resume entry by variant, CHR $4A, animation $70, behind the background; state 2
@@ -2141,17 +2141,17 @@ enemy_83_state_3:
     bne loc_03CA38
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-; animation $0A for a time by enemy_flags_3 (data_03CA62): start_enemy_attack_anim (used against a coming jump kick)
+; animation $0A for a time by enemy_flags_3 (counter_attack_times): start_enemy_attack_anim (used against a coming jump kick)
 enemy_counter_attack:
     lda enemy_flags_3,x
     and #$03
     tay
-    lda data_03CA62,y
+    lda counter_attack_times,y
     tay
     lda #$0A
     bne start_enemy_attack_anim
 ; CDL: read by enemy_counter_attack
-data_03CA62:
+counter_attack_times:
     .byte $0C,$0A,$08,$04
 loc_03CA66:
 ; (not executed in the CDL traces)
@@ -3354,7 +3354,7 @@ update_enemy_common:
     lda enemy_flags,x
     and #$1C
     bne loc_03D01D
-    jsr sub_03D09A
+    jsr update_enemy_movement
     jsr face_target_player
 loc_03D01D:
     lda enemy_flags,x
@@ -3387,7 +3387,7 @@ data_03D04B:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$80,$80,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-sub_03D09A:
+update_enemy_movement:
     lda enemy_flags_2,x
     and #$30
     cmp #$20
@@ -3396,12 +3396,13 @@ sub_03D09A:
     and #$0F
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_03D0AB:
-    .addr sub_03D63D
-    .addr sub_03D73F
-    .addr sub_03D797
-    .addr sub_03D7AF
-    .addr sub_03D7B9
+; how an ordinary enemy moves, by bits 0-3 of enemy_flags_2 (set_enemy_move_mode)
+tbl_enemy_move_modes:
+    .addr move_mode_approach
+    .addr move_mode_approach_2
+    .addr move_mode_random
+    .addr move_mode_fixed_speed
+    .addr move_mode_accelerate
 loc_03D0B5:
     lda enemy_x_hi,x
     bne @check_obj_attr
@@ -3424,7 +3425,7 @@ loc_03D0B5:
     sta zp_19
     lda enemy_y_hi,x
     sta zp_1F
-    jmp sub_03D7D4
+    jmp walk_to_point
 ; from update_enemy_common, unless bit 5 of obj_flags (no damage): subtracts
 ; the damage of enemy_hit from enemy_hp; the enemy becomes type 3 (hurt) or, at
 ; 0, type 4 (defeated), with the killing attack in enemy_resume_state (player_attack, or
@@ -4087,7 +4088,7 @@ loc_03D5D8:
     sta zp_09
     sta ram_0784
     rts
-sub_03D5DE:
+check_move_pause:
     lda enemy_target,x
     sta zp_1A
     and #$03
@@ -4101,7 +4102,7 @@ sub_03D5DE:
     rts
 @by_difficulty:
     ldy difficulty
-    lda data_03D60E,y
+    lda move_pause_masks,y
     and enemy_timer2,x
     bne loc_03D60D
     lda #$00
@@ -4111,8 +4112,8 @@ sub_03D5DE:
     sta enemy_y_vel,x
 loc_03D60D:
     rts
-; CDL: read by sub_03D5DE
-data_03D60E:
+; CDL: read by check_move_pause
+move_pause_masks:
     .byte $07,$03,$1F,$7F
 sub_03D612:
 ; (not executed in the CDL traces)
@@ -4133,7 +4134,7 @@ loc_03D615:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_03D6BB
+    jsr set_side_point
 ; (not executed in the CDL traces)
     lda enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -4157,12 +4158,13 @@ loc_03D615:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03D63D:
+; mode 0: toward a point beside its target player (set_side_point), pausing by difficulty (check_move_pause)
+move_mode_approach:
     lda enemy_flags_2,x
     and #$30
     cmp #$20
     beq @aim
-    jsr sub_03D5DE
+    jsr check_move_pause
     beq loc_03D60D
 @aim:
     jsr get_target_player
@@ -4210,12 +4212,12 @@ sub_03D63D:
     lda #$00
     adc data_03D6AE+1,y
     sta zp_1F
-    jsr sub_03D7D4
+    jsr walk_to_point
     rts
-; CDL: read by sub_03D63D
+; CDL: read by move_mode_approach
 data_03D6AA:
     .byte $30,$00,$D0,$FF
-; CDL: read by sub_03D63D
+; CDL: read by move_mode_approach
 data_03D6AE:
     .byte $40,$00,$C0,$FF,$00,$00
 sub_03D6B4:
@@ -4224,7 +4226,7 @@ sub_03D6B4:
     lsr a
     lsr a
     and #$07
-sub_03D6BB:
+set_side_point:
     sta zp_1C
     lda enemy_y_hi,x
     sta zp_1F
@@ -4253,7 +4255,7 @@ sub_03D6BB:
     lda obj_x,y
     sec
     ldy zp_1C
-    sbc data_03D737,y
+    sbc side_point_dx,y
     sta zp_18
     lda #$00
     sbc #$00
@@ -4277,7 +4279,7 @@ sub_03D6BB:
     sta zp_19
 @side_offset:
     ldy zp_1C
-    lda data_03D737,y
+    lda side_point_dx,y
     clc
     ldy zp_1B
     adc obj_x,y
@@ -4286,13 +4288,13 @@ sub_03D6BB:
     adc #$00
     sta zp_1D
 loc_03D734:
-    jmp sub_03D7D4
-; CDL: read by sub_03D6BB
-data_03D737:
+    jmp walk_to_point
+; CDL: read by set_side_point
+side_point_dx:
     .byte $0D,$1D,$2D,$3D,$4D,$5D,$24,$00
-sub_03D73F:
+move_mode_approach_2:
 ; (not executed in the CDL traces)
-    jsr sub_03D5DE
+    jsr check_move_pause
 ; (not executed in the CDL traces)
     beq loc_03D759
 ; (not executed in the CDL traces)
@@ -4307,9 +4309,9 @@ sub_03D73F:
     bne loc_03D756
 loc_03D74F:
 ; (not executed in the CDL traces)
-    jsr sub_03D75A
+    jsr pick_wander_point
 ; (not executed in the CDL traces)
-    jsr sub_03D7D4
+    jsr walk_to_point
 ; (not executed in the CDL traces)
     rts
 loc_03D756:
@@ -4318,7 +4320,8 @@ loc_03D756:
 loc_03D759:
 ; (not executed in the CDL traces)
     rts
-sub_03D75A:
+; a point around it (wander_point_dx / _dy by enemy_timer2) to walk to
+pick_wander_point:
 ; (not executed in the CDL traces)
     lda enemy_timer2,x
 ; (not executed in the CDL traces)
@@ -4334,7 +4337,7 @@ sub_03D75A:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_03D787,y
+    lda wander_point_dx,y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -4342,13 +4345,13 @@ sub_03D75A:
 ; (not executed in the CDL traces)
     sta zp_18
 ; (not executed in the CDL traces)
-    lda data_03D787+1,y
+    lda wander_point_dx+1,y
 ; (not executed in the CDL traces)
     adc enemy_x_hi,x
 ; (not executed in the CDL traces)
     sta zp_1D
 ; (not executed in the CDL traces)
-    lda data_03D789,y
+    lda wander_point_dy,y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -4356,7 +4359,7 @@ sub_03D75A:
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
-    lda data_03D789+1,y
+    lda wander_point_dy+1,y
 ; (not executed in the CDL traces)
     adc enemy_y_hi,x
 ; (not executed in the CDL traces)
@@ -4365,12 +4368,13 @@ loc_03D786:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_03D787:
+wander_point_dx:
     .byte $20,$00
 ; CDL: not read in the traces
-data_03D789:
+wander_point_dy:
     .byte $20,$00,$20,$00,$E0,$FF,$E0,$FF,$20,$00,$E0,$FF,$E0,$FF
-sub_03D797:
+; mode 2: now and then (random) the approach or a wander
+move_mode_random:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -4397,7 +4401,8 @@ sub_03D797:
     beq @check_random_hi
 ; (not executed in the CDL traces)
     rts
-sub_03D7AF:
+; mode 3: X velocity = enemy_var_1
+move_mode_fixed_speed:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -4406,7 +4411,8 @@ sub_03D7AF:
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
     rts
-sub_03D7B9:
+; mode 4: X velocity + enemy_var_3 each frame
+move_mode_accelerate:
     lda #$00
     sta zp_18
     lda enemy_var_3,x
@@ -4420,7 +4426,7 @@ sub_03D7B9:
     adc zp_18
     sta enemy_x_vel,x
     rts
-sub_03D7D4:
+walk_to_point:
     jsr sub_1E9D8F
     lda enemy_target,x
     and #$03
@@ -4683,7 +4689,7 @@ loc_03D94D:
     sta enemy_y_vel,x
 @return:
     rts
-; CDL: read by sub_03D7D4
+; CDL: read by walk_to_point
 data_03D98F:
     .byte $00,$01,$FF,$00,$FB,$00,$F5,$00,$EC,$00,$E2,$00,$D5,$00,$C6,$00
     .byte $B5,$00,$A2,$00,$8E,$00,$78,$00,$62,$00,$4A,$00,$32,$00,$19,$00
@@ -4846,22 +4852,22 @@ set_enemy_x_vel_by_difficulty_enemy_x_vel_frac_table:
     .byte $00,$03,$00,$03,$20,$C5,$9A,$38,$BD,$39,$05,$D0,$11,$BD,$7A,$04
     .byte $F9,$78,$04,$10,$04,$49,$FF,$69,$01,$A4,$60,$D9,$8E,$DC,$60,$40
     .byte $30,$20,$10
-; Z set by chance: the masks of entry A of data_03DCAA on enemy_timer2 and random_hi
+; Z set by chance: the masks of entry A of enemy_chance_masks on enemy_timer2 and random_hi
 roll_enemy_chance:
     asl a
     tay
     lda enemy_timer2,x
-    and data_03DCAA,y
-    cmp data_03DCAA,y
+    and enemy_chance_masks,y
+    cmp enemy_chance_masks,y
     bne loc_03DCA9
     lda random_hi
     inc random_hi
-    and data_03DCAA+1,y
-    cmp data_03DCAA+1,y
+    and enemy_chance_masks+1,y
+    cmp enemy_chance_masks+1,y
 loc_03DCA9:
     rts
 ; CDL: read by roll_enemy_chance
-data_03DCAA:
+enemy_chance_masks:
     .byte $1F,$02,$7F,$01,$3F,$01,$0F,$04,$1F,$01,$07,$00,$10,$00
 ; whether to dodge: the target player is doing a jump kick (player_attack $x2) toward it, it is on screen and free to act, by difficulty and enemy_timer2
 check_dodge_jump_kick:
