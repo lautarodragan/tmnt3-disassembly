@@ -1354,10 +1354,11 @@ sub_02A810:
     sta enemy_type,x
 ; (not executed in the CDL traces)
     bne loc_02A7DB
-; state 4: walks to its place by the target player; at a jump kick coming
-; (is_jump_kick_coming) or by chance it leaps (state 6), close in front it
-; attacks (state 5); when its attack connects it may grab the player
-; (brawler_grab)
+; state 4: walks to its place by the target player; against a jump kick
+; coming (is_jump_kick_coming), or close in front (X 16-35, Y within 2) it
+; attacks (state 6, brawler_attack); on the player's line, by chance, it
+; leaps (state 5, brawler_leap); when its attack connects it may grab the
+; player (brawler_grab)
 brawler_main:
     lda #$01
     jsr set_enemy_resume
