@@ -82,7 +82,7 @@ yet; their address tells the class and the slot (an 8-byte array from
    - `update_enemies`: for each enemy slot 7 … 0, its timers, then
      `dispatch_enemy`, then common steps (`far_update_enemy_common`, a far call to
      bank 3's `update_enemy_common`, which among others calls `face_target_player`;
-     `sub_01DCD1`, which sets the linked slot's metasprite), then
+     `update_enemy_shadow`, which sets the linked slot's metasprite), then
      off-screen hiding;
    - `update_aux_objects`: for each aux slot 5 … 0, `dispatch_aux`, then
      off-screen hiding.
@@ -196,9 +196,10 @@ through a variant (`sub_1E94B2`) with fixed tables.
   compares with the player's `obj_z` to land and to climb: see
   [Players](players.md)); shadows show under jumping turtles in the
   screenshots. Slots 28-29 are the hit sparks of the players' attacks
-  (`SLOT_HIT_SPARKS`, `update_hit_sparks`). The enemies' linked slots get metasprites `$0A`,
-  `$56`, `$57`, `$5D` from `sub_01DCD1`: probably their shadows (the
-  screenshots show one under each enemy), not checked.
+  (`SLOT_HIT_SPARKS`, `update_hit_sparks`). The enemies' linked slots 18-25 are their shadows too
+  (`update_enemy_shadow`: metasprite `$0A`, `$5D` in some areas; a hurt
+  enemy in the air has one at the ground's height), with a short
+  animation (`$56`/`$57`, `$50`/`$51`) on some occasions.
 - Why slot 1 is drawn with `sub_1E94B2`.
 - The meaning of the remaining fields; see [Enemies](enemies.md) for the
   types seen in the plays.

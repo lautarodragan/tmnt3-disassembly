@@ -3579,7 +3579,7 @@ sub_05D0F4:
 ; (not executed in the CDL traces)
     bcs loc_05D108
 ; (not executed in the CDL traces)
-    lda ram_0628
+    lda enemy_hp+7
 ; (not executed in the CDL traces)
     cmp #$60
 ; (not executed in the CDL traces)
@@ -3952,10 +3952,10 @@ loc_05D28B:
     lda enemy_hit,x
     and #$3F
     sta ram_0776
-    lda ram_0628
+    lda enemy_hp+7
     sec
     sbc ram_0776
-    sta ram_0628
+    sta enemy_hp+7
     lda ram_05D0
     and #$01
     sbc #$00
@@ -3974,7 +3974,7 @@ loc_05D2C3:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0628
+    sta enemy_hp+7
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -3984,7 +3984,7 @@ loc_05D2C3:
 loc_05D2D0:
     lda #$02
     sta ram_0778
-    lda ram_0628
+    lda enemy_hp+7
     cmp #$10
     bcs loc_05D2E1
 ; (not executed in the CDL traces)

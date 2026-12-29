@@ -2018,7 +2018,7 @@ loc_01D99C:
     jsr sub_1E9796
 loc_01D9B1:
     jsr sub_1E83C0
-    jsr sub_01DAE6
+    jsr scroll_enemies
     ldx #$07
 loc_01D9B9:
     lda enemy_invuln_timer,x
@@ -2031,8 +2031,8 @@ loc_01D9C1:
     and #$20
     beq loc_01D9DA
     jsr far_update_boss
-    jsr sub_01DE03
-    jsr sub_01DCD1
+    jsr update_boss_flash
+    jsr update_enemy_shadow
     jmp loc_01DA82
 loc_01D9DA:
     lda enemy_type,x
@@ -2091,7 +2091,7 @@ loc_01DA31:
 loc_01DA48:
     jsr far_update_enemy_common
 loc_01DA4B:
-    jsr sub_01DCD1
+    jsr update_enemy_shadow
 loc_01DA4E:
     lda enemy_type,x
     cmp #$50
@@ -2167,7 +2167,8 @@ loc_01DADF:
     jmp loc_01D9B9
 @return:
     rts
-sub_01DAE6:
+; moves every active enemy against scroll_dx / scroll_dy (the camera moved), then hides or shows it by its high bytes
+scroll_enemies:
     ldx #$07
 loc_01DAE8:
     lda enemy_type,x
@@ -2233,19 +2234,21 @@ loc_01DB36:
 loc_01DB52:
     ora enemy_x_hi,x
     beq loc_01DB5D
-    jsr sub_01DB64
+    jsr hide_enemy
     jmp loc_01DB60
 loc_01DB5D:
-    jsr sub_01DB6B
+    jsr show_enemy_on_screen
 loc_01DB60:
     dex
     bpl loc_01DAE8
     rts
-sub_01DB64:
+; sets bit 7 of obj_flags (not drawn)
+hide_enemy:
     lda obj_flags+2,x
     ora #$80
     bne loc_01DB7B
-sub_01DB6B:
+; bit 7 of obj_flags (hidden) = bit 5 (kept hidden)
+show_enemy_on_screen:
     lda obj_flags+2,x
     and #$7F
     sta zp_10
@@ -2265,7 +2268,7 @@ loc_01DB7F:
 loc_01DB8A:
     jsr sub_1E8582
     jsr far_update_enemy_common
-    jsr sub_01DCD1
+    jsr update_enemy_shadow
     jsr sub_1E858D
     jmp loc_01DA4E
 ; enemy state 0: place the enemy where it enters (from the spawn position at
@@ -2277,16 +2280,17 @@ start_enemy_entrance:
     and #$07
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_01DBA1:
-    .addr sub_01DBB1
-    .addr sub_01DBD2
-    .addr sub_01DBEE
-    .addr sub_01DC1F
-    .addr sub_01DBB1
-    .addr sub_01DC07
-    .addr sub_01DC13
-    .addr sub_01DC76
-sub_01DBB1:
+tbl_enemy_entrances:
+    .addr enter_at_spawn_pos
+    .addr enter_from_left
+    .addr enter_from_right
+    .addr enter_from_random_side
+    .addr enter_at_spawn_pos
+    .addr enter_from_above
+    .addr enter_from_below
+    .addr enter_from_random_edge
+; entrances 0 and 4: at spawn_pos (X, Y, Z) on screen
+enter_at_spawn_pos:
     lda #$00
     sta enemy_x_hi,x
     sta enemy_y_hi,x
@@ -2300,7 +2304,8 @@ loc_01DBB9:
     sta obj_z+18,x
     inc enemy_state,x
     rts
-sub_01DBD2:
+; entrance 1: just off the left edge (types $70 and up: X high byte $FF, X from spawn_pos), facing right
+enter_from_left:
     inc random_hi
     lda #$40
     sta obj_attr+2,x
@@ -2319,7 +2324,8 @@ loc_01DBE2:
     sta enemy_y_hi,x
 ; (not executed in the CDL traces)
     beq loc_01DBB9
-sub_01DBEE:
+; entrance 2: just off the right edge (X $0101; types $70 and up: high byte 1, X from spawn_pos)
+enter_from_right:
     inc random_hi
     lda enemy_type,x
     cmp #$70
@@ -2337,7 +2343,8 @@ loc_01DBFB:
     sta enemy_y_hi,x
 ; (not executed in the CDL traces)
     beq loc_01DBB9
-sub_01DC07:
+; entrance 5: at spawn_pos with the Y high byte $FF (above the screen)
+enter_from_above:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2348,7 +2355,8 @@ sub_01DC07:
     sta enemy_y_hi,x
 ; (not executed in the CDL traces)
     beq loc_01DBB9
-sub_01DC13:
+; entrance 6: at spawn_pos with the Y high byte 1 (below the screen)
+enter_from_below:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2359,7 +2367,9 @@ sub_01DC13:
     sta enemy_y_hi,x
 ; (not executed in the CDL traces)
     beq loc_01DBB9
-sub_01DC1F:
+; entrance 3: off the left or right edge at random, at a Y around the slot's
+; data_01DC6E value (random +-31), kept between spawn_pos and spawn_pos+1
+enter_from_random_side:
     lda random_hi
     inc random_hi
     and #$01
@@ -2397,10 +2407,13 @@ loc_01DC59:
     sta obj_z+18,x
     inc enemy_state,x
     rts
-; CDL: read by sub_01DC1F
+; CDL: read by enter_from_random_side
 data_01DC6E:
     .byte $98,$BE,$70,$90,$B8,$80,$60,$A8
-sub_01DC76:
+; entrance 7: at random, below the screen (X around data_01DC6E, kept between
+; spawn_pos and spawn_pos+1) or at Y spawn_pos+2 + 8 with X by scroll_mode
+; (data_01DCCD)
+enter_from_random_edge:
 ; (not executed in the CDL traces)
     lda random_hi
 ; (not executed in the CDL traces)
@@ -2477,7 +2490,12 @@ loc_01DCBB:
 ; CDL: not read in the traces
 data_01DCCD:
     .byte $00,$01,$FF,$01
-sub_01DCD1:
+; the enemy's linked slot 18+X: its shadow (metasprite $0A, or $5D low over the
+; ground where zp_A3 is negative; emulator: a hurt enemy in the air has
+; metasprite $0A in its linked slot at the ground's height), shown only while
+; bit 7 of ram_05D1 or of ram_05C1 is set and the enemy is on screen; bits 0-4 of its obj_flags run a short
+; animation instead ($56/$57, $50/$51, ram_074D frames each)
+update_enemy_shadow:
     lda enemy_type,x
     beq loc_01DD23
     lda enemy_x_hi,x
@@ -2650,13 +2668,16 @@ loc_01DDDC:
     sta obj_flags+18,x
     dec ram_074D,x
     rts
-; CDL: read by sub_01DCD1
+; CDL: read by update_enemy_shadow
 data_01DDF1:
     .byte $50,$51
 ; CDL: read by update_enemies
 data_01DDF3:
     .byte $00,$00,$00,$01,$01,$01,$01,$01,$02,$01,$01,$01,$01,$01,$00,$00
-sub_01DE03:
+; after update_boss: the boss blinks (bit 0 of obj_attr toggled every 1 or 2
+; frames, data_01DE9C) once its health (enemy_hp+7, slot 7) is below its
+; thresholds in data_01DE78; otherwise bit 0 of obj_attr follows ram_0689
+update_boss_flash:
     lda ram_03EF
     cmp #$7F
     beq loc_01DE63
@@ -2666,10 +2687,10 @@ sub_01DE03:
     lda ram_0789
     bne loc_01DE44
     ldy boss_number
-    lda loc_01DE6B,y
+    lda boss_flash_offsets-1,y
     sta ram_0776
     tay
-    lda ram_0628
+    lda enemy_hp+7
     cmp #$FF
     beq loc_01DE63
 @loop:
@@ -2720,13 +2741,16 @@ loc_01DE63:
 loc_01DE6B:
 ; (not executed in the CDL traces)
     rts
+; per boss_number 1-12 (read as boss_flash_offsets-1,y): the boss's three
+; entries in data_01DE78 / data_01DE9C
+boss_flash_offsets:
     .byte $00,$03,$06,$09,$0C,$0F,$12,$15,$18,$1B,$1E,$21
-; CDL: read by sub_01DE03
+; CDL: read by update_boss_flash
 data_01DE78:
     .byte $10,$20,$FF,$10,$20,$FF,$10,$20,$FF,$20,$38,$FF,$10,$20,$FF,$10
     .byte $20,$FF,$20,$38,$FF,$20,$38,$FF,$20,$38,$FF,$20,$38,$FF,$20,$38
     .byte $FF,$20,$38,$FF
-; CDL: read by sub_01DE03
+; CDL: read by update_boss_flash
 data_01DE9C:
     .byte $01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01
     .byte $02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02,$00,$01,$02

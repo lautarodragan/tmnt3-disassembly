@@ -439,7 +439,6 @@ enemy_body_box = $0609   ; body box of the enemy for check_object_hits (index bi
 enemy_body_z = $0611   ; height of the enemy's body box above obj_z
 enemy_hit = $0619   ; damage taken this frame (low bits) and the player who dealt it (bit 7), set by hit_enemy_by_player and check_thrown_enemy_vs_enemies
 enemy_hp = $0621   ; health: set per type when the enemy is set up (init_enemy_type, tables by type range, halved when bit 0 of difficulty is set); take_enemy_damage subtracts the damage of enemy_hit and at 0 makes it type 4 (defeated)
-ram_0628     = $0628
 enemy_invuln_timer = $0629   ; non-zero: the enemy cannot be hit (hit_enemy_by_player); counted down every frame by update_enemies
 enemy_attack_box = $0631   ; attack box of the enemy, bit 7: none
 enemy_attack_x = $0639   ; X of the enemy's attack box
