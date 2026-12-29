@@ -11,15 +11,15 @@ tbl_02A001:
 ; CDL: read by jump_through_zp08_y
 ; handlers of type 3, which any enemy becomes while hurt (take_enemy_damage)
 tbl_enemy_hurt:
-    .addr sub_02A2E5
-    .addr sub_02A35E
+    .addr enemy_hurt_start
+    .addr enemy_hurt_wait
     .addr sub_02A391
     .addr sub_02A639
 ; CDL: read by jump_through_zp08_y
 ; handlers of type 4, which any enemy becomes when its enemy_hp runs out
 ; (take_enemy_damage, and update_enemies when bit 6 of ram_05D1 is set)
 tbl_enemy_defeated:
-    .addr sub_02A3B3
+    .addr enemy_defeated_start
     .addr sub_02A506
     .addr sub_02A597
     .addr sub_02A5F3
@@ -577,7 +577,9 @@ sub_02A2D9:
     jmp end_enemy_attack
 @return:
     rts
-sub_02A2E5:
+; state 1 of ENEMY_TYPE_HURT: the hit sound $36, the facing locked, the hurt
+; animation, and a knockback (set_enemy_leap; stronger from a jump kick)
+enemy_hurt_start:
     inc enemy_state,x
     lda #$36
     jsr play_sound
@@ -650,7 +652,8 @@ loc_02A35A:
     jsr enemy_leave_ground
 loc_02A35D:
     rts
-sub_02A35E:
+; state 2: blinks (ram_0669) until the hurt animation ends, then unhittable for 16 frames
+enemy_hurt_wait:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -709,7 +712,12 @@ loc_02A3A9:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-sub_02A3B3:
+; state 1 of ENEMY_TYPE_DEFEATED: how it goes down depends on the killing
+; attack of the player in bit 7 of enemy_hit: the throw ($x4 animations,
+; Down and B; emulator: the turtle lifts the Foot soldier over its head and
+; throws it) makes it fly (sound $3F, state 5); the special ($23) and other
+; attacks pick other knock-away leaps (sound $48)
+enemy_defeated_start:
     inc enemy_state,x
     inc enemy_invuln_timer,x
     jsr sub_1E9BD0

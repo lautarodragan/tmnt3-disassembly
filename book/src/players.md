@@ -86,7 +86,7 @@ surfing stage.
 `player_anim` is the animation number: the turtle's own animations are
 `$20 + $10 × turtle + n` (Leonardo `$20-$27`, Michelangelo `$40-$47`, seen in
 the emulator), the shared ones are below `$20`. Seen for Leonardo: `$20`
-attack, `$22` jump kick, `$23` special, `$24` low attack (Down and B), `$25` standing, `$26` walking, `$27` crouching
+attack, `$22` jump kick, `$23` special, `$24` the throw (Down and B: an enemy it defeats is lifted over the head and thrown, and flies into the others; emulator), `$25` standing, `$26` walking, `$27` crouching
 before a jump; `$04` in the air. `set_player_anim` takes a number below
 `$80` (a shared animation, `data_07C5D5`) or `$80 + n` (the turtle's own,
 `data_07C5F3`), and resets `player_anim_timer` and `player_anim_frame`.

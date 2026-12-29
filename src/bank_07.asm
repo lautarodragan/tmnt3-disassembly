@@ -1842,7 +1842,7 @@ update_player_control_or_hit:
 ; player_state 0 on the ground: the pad's directions walk (velocities by
 ; data_07D05E, kept inside X $18-$E3 and below the floor line zp_AF) and turn
 ; the turtle; B attacks (animation $88: Leonardo's $20, with Down $90: $24,
-; the low attack; emulator), A jumps (animation $98, crouching; z velocity 6,
+; the throw: an enemy it finishes is lifted over the head and thrown, emulator), A jumps (animation $98, crouching; z velocity 6,
 ; player_hurt_timer 8 frames for the special); in a jump, update_player_jump
 update_player_control:
     lda player_action,x
