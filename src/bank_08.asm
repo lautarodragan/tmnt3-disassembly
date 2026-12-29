@@ -825,7 +825,7 @@ area_cutscene_08_step_1:
     ldx #$00
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_08A7A8
+    jsr area_cutscene_08_object
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -834,7 +834,7 @@ area_cutscene_08_step_1:
     bne @loop
 ; (not executed in the CDL traces)
     rts
-sub_08A7A8:
+area_cutscene_08_object:
 ; (not executed in the CDL traces)
     lda enemy_state,x
 ; (not executed in the CDL traces)
@@ -1422,7 +1422,7 @@ area_cutscene_0B_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08AA6B
+    jsr area_cutscene_0B_reset_player
 @check_07b6_b:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -1432,7 +1432,7 @@ area_cutscene_0B_step_2:
     bcc loc_08AA3A
 ; (not executed in the CDL traces)
     ldx #$01
-sub_08AA6B:
+area_cutscene_0B_reset_player:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1495,13 +1495,13 @@ area_cutscene_04_step_1:
     and #$03
     ora zp_00
     tay
-sub_08AAD4:
-    lda data_08AB01,y
+area_cutscene_04_shake_split:
+    lda area_cutscene_04_shake_dx,y
     clc
     adc ram_0392
     sta ram_0392
-sub_08AADE:
-    lda data_08AB01,y
+area_cutscene_04_shake:
+    lda area_cutscene_04_shake_dx,y
     clc
     adc scroll_x
     sta scroll_x
@@ -1509,7 +1509,7 @@ sub_08AADE:
 @loop:
     lda p1_lives,x
     bmi @next
-    lda data_08AB01,y
+    lda area_cutscene_04_shake_dx,y
     clc
     adc obj_x,x
     sta obj_x,x
@@ -1521,20 +1521,20 @@ loc_08AAFA:
     lda #$F0
     sta ram_0395
     bne loc_08AAB7
-; CDL: read by sub_08AAD4
-data_08AB01:
+; CDL: read by area_cutscene_04_shake_split
+area_cutscene_04_shake_dx:
     .byte $02,$FE,$FE,$02,$01,$FF,$FF,$01
 area_cutscene_04_step_2:
     dec ram_0397
     lda ram_0397
     and #$03
     tay
-    jsr sub_08AAD4
+    jsr area_cutscene_04_shake_split
     inc ram_0395
     bmi @return
-    jsr sub_08AB3F
+    jsr area_cutscene_04_draw_columns
     inc ram_0395
-    jsr sub_08AB3F
+    jsr area_cutscene_04_draw_columns
     lda ram_0395
     cmp #$1F
     bcc @return
@@ -1551,7 +1551,7 @@ area_cutscene_04_step_2:
 @end:
     lda #$BF
     jmp loc_08AAB7
-sub_08AB3F:
+area_cutscene_04_draw_columns:
     lda ram_0394
     asl a
     asl a
@@ -1577,14 +1577,14 @@ sub_08AB3F:
     bne @loop_column
     stx ppu_queue_end
     rts
-; CDL: read by sub_08AB3F
+; CDL: read by area_cutscene_04_draw_columns
 data_08AB66:
     .byte $02,$00,$28,$1C,$FF,$00,$00,$00
 area_cutscene_04_step_3:
     lda ram_0397
     and #$03
     tay
-    jsr sub_08AAD4
+    jsr area_cutscene_04_shake_split
     lda ram_0397
     and #$07
     bne @read_table
@@ -1625,7 +1625,7 @@ area_cutscene_04_step_4:
     lda ram_0397
     and #$03
     tay
-    jsr sub_08AADE
+    jsr area_cutscene_04_shake
     lda ram_0394
     clc
     adc #$10
@@ -1660,7 +1660,7 @@ area_cutscene_04_step_5:
     and #$03
     ora #$04
     tay
-    jmp sub_08AADE
+    jmp area_cutscene_04_shake
 @reset_scroll:
     lda #$00
     sta scroll_x
@@ -2038,7 +2038,7 @@ update_area_clear:
 ; (not executed in the CDL traces)
     sta player_input+1
 ; (not executed in the CDL traces)
-    jsr sub_08B1F2
+    jsr area_clear_flicker_boards
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -2673,7 +2673,7 @@ area_clear_step_5:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08B1F2:
+area_clear_flicker_boards:
 ; (not executed in the CDL traces)
     lda area
 ; (not executed in the CDL traces)
@@ -3097,7 +3097,7 @@ area_exit_0E_step_0:
     lda #$89
 ; (not executed in the CDL traces)
     jsr play_sound
-sub_08B5AC:
+area_exit_0E_fade_palette:
 ; (not executed in the CDL traces)
     lda scene_vars+$0E
 ; (not executed in the CDL traces)
@@ -3175,7 +3175,7 @@ area_exit_0E_step_1:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_08B660
+    jsr area_exit_0E_shake
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -3265,7 +3265,7 @@ loc_08B641:
     bpl @sprite_loop
 ; (not executed in the CDL traces)
     rts
-sub_08B660:
+area_exit_0E_shake:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -3277,7 +3277,7 @@ sub_08B660:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_08B672,y
+    lda area_exit_0E_shake_dx,y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -3287,7 +3287,7 @@ sub_08B660:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08B672:
+area_exit_0E_shake_dx:
     .byte $01,$FF,$FF,$01,$02,$FE,$FE,$02
 area_exit_0E_step_2:
 ; (not executed in the CDL traces)
@@ -3303,12 +3303,12 @@ area_exit_0E_step_2:
 ; (not executed in the CDL traces)
     inc scene_vars+$0E
 ; (not executed in the CDL traces)
-    jsr sub_08B5AC
+    jsr area_exit_0E_fade_palette
 @next:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_08B660
+    jsr area_exit_0E_shake
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -4029,7 +4029,7 @@ area_exit_0E_ppu_queue_table_2:
     .byte $21,$4E,$4F,$50,$51,$CB,$CC,$CD,$FF,$01,$F1,$21,$D2,$FF,$00
 area_exit_0E_step_17:
 ; (not executed in the CDL traces)
-    jsr sub_08BAEA
+    jsr area_exit_0E_move_sparks
 ; (not executed in the CDL traces)
     dec enemy_anim_timer+2
 ; (not executed in the CDL traces)
@@ -4097,7 +4097,7 @@ area_exit_0E_step_14:
 ; (not executed in the CDL traces)
     sta scene_vars+$2B
 ; (not executed in the CDL traces)
-    jsr sub_08BA5C
+    jsr area_exit_0E_type_letter
 ; (not executed in the CDL traces)
     inc scene_vars+$25
 ; (not executed in the CDL traces)
@@ -4117,7 +4117,7 @@ area_exit_0E_step_14:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BA5C:
+area_exit_0E_type_letter:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -4223,7 +4223,7 @@ data_08BAE2:
 ; CDL: not read in the traces
 data_08BAE6:
     .byte $C0,$40,$C0,$40
-sub_08BAEA:
+area_exit_0E_move_sparks:
 ; (not executed in the CDL traces)
     ldx #$03
 ; (not executed in the CDL traces)
