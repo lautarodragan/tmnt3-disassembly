@@ -3731,39 +3731,175 @@ data_0BD4E7:
     .byte $A2,$A4,$9F,$94,$A1,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20
 ; CDL: not read in the traces
 ptrs_staff_texts:
-    .byte $57,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$5E,$D6,$56,$D6,$6C,$D6
-    .byte $7F,$D6,$8E,$D6,$56,$D6,$56,$D6,$A1,$D6,$56,$D6,$B6,$D6,$C5,$D6
-    .byte $D6,$D6,$18,$D7,$2B,$D7,$56,$D6,$56,$D6,$E5,$D6,$56,$D6,$F8,$D6
-    .byte $09,$D7,$B6,$D7,$56,$D6,$56,$D6,$3E,$D7,$56,$D6,$52,$D7,$E5,$D7
-    .byte $56,$D6,$56,$D6,$61,$D7,$56,$D6,$6E,$D7,$56,$D6,$56,$D6,$56,$D6
-    .byte $56,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$94,$D7,$A5,$D7,$56,$D6
-    .byte $56,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$79,$D7,$56,$D6,$87,$D7
-    .byte $E1,$D7,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$C7,$D7,$D2,$D7
-    .byte $80,$0F,$A2,$A3,$90,$95,$95,$20,$0A,$9F,$A1,$9E,$96,$A1,$90,$9C
-    .byte $94,$93,$00,$91,$A8,$20,$0B,$A2,$90,$A3,$9E,$A2,$97,$98,$00,$9A
-    .byte $98,$A2,$97,$98,$A6,$90,$93,$90,$20,$0B,$A3,$90,$9A,$90,$A2,$97
-    .byte $98,$00,$9A,$9E,$9D,$93,$9E,$20,$0B,$A8,$90,$A2,$A4,$97,$98,$A1
-    .byte $9E,$00,$A8,$90,$9C,$90,$9C,$9E,$A3,$9E,$20,$0A,$96,$A1,$90,$9F
+    .addr staff_staff
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_programed_by
+    .addr staff_line_blank
+    .addr staff_satoshi_kishiwada
+    .addr staff_takashi_kondo
+    .addr staff_yasuhiro_yamamoto
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_graphic_designed_by
+    .addr staff_line_blank
+    .addr staff_yasuji_terada
+    .addr staff_tetsurou_eguchi
+    .addr staff_tetsuya_satou
+    .addr staff_masaaki_kishimoto
+    .addr staff_fumimasa_katakami
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_sound_designed_by
+    .addr staff_line_blank
+    .addr staff_yuichi_sakakura
+    .addr staff_tomoya_tomita
+    .addr staff_kouzou_nakamura
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_visual_designed_by
+    .addr staff_line_blank
+    .addr staff_hiromi_sumida
+    .addr staff_hiroko_funabiki
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_directed_by
+    .addr staff_line_blank
+    .addr staff_director_name
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_thank_you_for
+    .addr staff_your_playing
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_presented_by
+    .addr staff_line_blank
+    .addr staff_tiles_1
+    .addr staff_tiles_4
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_line_blank
+    .addr staff_tiles_2
+    .addr staff_tiles_3
+; a blank line ($80); the lines: a column, the letters, $20
+staff_line_blank:
+    .byte $80
+; STAFF
+staff_staff:
+    .byte $0F,$A2,$A3,$90,$95,$95,$20
+; PROGRAMED BY
+staff_programed_by:
+    .byte $0A,$9F,$A1,$9E,$96,$A1,$90,$9C
+    .byte $94,$93,$00,$91,$A8,$20
+; SATOSHI KISHIWADA
+staff_satoshi_kishiwada:
+    .byte $0B,$A2,$90,$A3,$9E,$A2,$97,$98,$00,$9A
+    .byte $98,$A2,$97,$98,$A6,$90,$93,$90,$20
+; TAKASHI KONDO
+staff_takashi_kondo:
+    .byte $0B,$A3,$90,$9A,$90,$A2,$97
+    .byte $98,$00,$9A,$9E,$9D,$93,$9E,$20
+; YASUHIRO YAMAMOTO
+staff_yasuhiro_yamamoto:
+    .byte $0B,$A8,$90,$A2,$A4,$97,$98,$A1
+    .byte $9E,$00,$A8,$90,$9C,$90,$9C,$9E,$A3,$9E,$20
+; GRAPHIC DESIGNED BY
+staff_graphic_designed_by:
+    .byte $0A,$96,$A1,$90,$9F
     .byte $97,$98,$92,$00,$93,$94,$A2,$98,$96,$9D,$94,$93,$00,$91,$A8,$20
-    .byte $0B,$A8,$90,$A2,$A4,$99,$98,$00,$A3,$94,$A1,$90,$93,$90,$20,$0B
+; YASUJI TERADA
+staff_yasuji_terada:
+    .byte $0B,$A8,$90,$A2,$A4,$99,$98,$00,$A3,$94,$A1,$90,$93,$90,$20
+; TETSUROU EGUCHI
+staff_tetsurou_eguchi:
+    .byte $0B
     .byte $A3,$94,$A3,$A2,$A4,$A1,$9E,$A4,$00,$94,$96,$A4,$92,$97,$98,$20
-    .byte $0B,$A3,$94,$A3,$A2,$A4,$A8,$90,$00,$A2,$90,$A3,$9E,$A4,$20,$0A
+; TETSUYA SATOU
+staff_tetsuya_satou:
+    .byte $0B,$A3,$94,$A3,$A2,$A4,$A8,$90,$00,$A2,$90,$A3,$9E,$A4,$20
+; SOUND DESIGNED BY
+staff_sound_designed_by:
+    .byte $0A
     .byte $A2,$9E,$A4,$9D,$93,$00,$93,$94,$A2,$98,$96,$9D,$94,$93,$00,$91
-    .byte $A8,$20,$0B,$A8,$A4,$98,$92,$97,$98,$00,$A2,$90,$9A,$90,$9A,$A4
-    .byte $A1,$90,$20,$0B,$A3,$9E,$9C,$9E,$A8,$90,$00,$A3,$9E,$9C,$98,$A3
-    .byte $90,$20,$0B,$9C,$90,$A2,$90,$90,$9A,$98,$00,$9A,$98,$A2,$97,$98
-    .byte $9C,$9E,$A3,$9E,$20,$0B,$95,$A4,$9C,$98,$9C,$90,$A2,$90,$00,$9A
-    .byte $90,$A3,$90,$9A,$90,$9C,$98,$20,$0A,$A5,$98,$A2,$A4,$90,$9B,$00
-    .byte $93,$94,$A2,$98,$96,$9D,$94,$93,$00,$91,$A8,$20,$0B,$97,$98,$A1
-    .byte $9E,$9C,$98,$00,$A2,$A4,$9C,$98,$93,$90,$20,$0A,$93,$98,$A1,$94
-    .byte $92,$A3,$94,$93,$00,$91,$A8,$20,$0D,$66,$67,$68,$69,$6A,$6B,$6C
-    .byte $6D,$6E,$20,$0C,$9F,$A1,$94,$A2,$94,$9D,$A3,$94,$93,$00,$91,$A8
-    .byte $20,$0E,$64,$65,$66,$67,$68,$69,$6A,$6B,$6C,$6D,$6E,$20,$09,$B5
-    .byte $00,$A3,$97,$90,$9D,$9A,$00,$A8,$9E,$A4,$00,$95,$9E,$A1,$20,$0F
+    .byte $A8,$20
+; YUICHI SAKAKURA
+staff_yuichi_sakakura:
+    .byte $0B,$A8,$A4,$98,$92,$97,$98,$00,$A2,$90,$9A,$90,$9A,$A4
+    .byte $A1,$90,$20
+; TOMOYA TOMITA
+staff_tomoya_tomita:
+    .byte $0B,$A3,$9E,$9C,$9E,$A8,$90,$00,$A3,$9E,$9C,$98,$A3
+    .byte $90,$20
+; MASAAKI KISHIMOTO
+staff_masaaki_kishimoto:
+    .byte $0B,$9C,$90,$A2,$90,$90,$9A,$98,$00,$9A,$98,$A2,$97,$98
+    .byte $9C,$9E,$A3,$9E,$20
+; FUMIMASA KATAKAMI
+staff_fumimasa_katakami:
+    .byte $0B,$95,$A4,$9C,$98,$9C,$90,$A2,$90,$00,$9A
+    .byte $90,$A3,$90,$9A,$90,$9C,$98,$20
+; VISUAL DESIGNED BY
+staff_visual_designed_by:
+    .byte $0A,$A5,$98,$A2,$A4,$90,$9B,$00
+    .byte $93,$94,$A2,$98,$96,$9D,$94,$93,$00,$91,$A8,$20
+; HIROMI SUMIDA
+staff_hiromi_sumida:
+    .byte $0B,$97,$98,$A1
+    .byte $9E,$9C,$98,$00,$A2,$A4,$9C,$98,$93,$90,$20
+; DIRECTED BY
+staff_directed_by:
+    .byte $0A,$93,$98,$A1,$94
+    .byte $92,$A3,$94,$93,$00,$91,$A8,$20
+; (not letters: the director's name, in kana in the screenshots)
+staff_director_name:
+    .byte $0D,$66,$67,$68,$69,$6A,$6B,$6C
+    .byte $6D,$6E,$20
+; PRESENTED BY
+staff_presented_by:
+    .byte $0C,$9F,$A1,$94,$A2,$94,$9D,$A3,$94,$93,$00,$91,$A8
+    .byte $20
+; (not letters: after PRESENTED BY, the KONAMI logo in the screenshots)
+staff_tiles_1:
+    .byte $0E,$64,$65,$66,$67,$68,$69,$6A,$6B,$6C,$6D,$6E,$20
+; (quote) THANK YOU FOR
+staff_thank_you_for:
+    .byte $09,$B5
+    .byte $00,$A3,$97,$90,$9D,$9A,$00,$A8,$9E,$A4,$00,$95,$9E,$A1,$20
+; YOUR PLAYING. (quote)
+staff_your_playing:
+    .byte $0F
     .byte $A8,$9E,$A4,$A1,$00,$9F,$9B,$90,$A8,$98,$9D,$96,$AB,$00,$B5,$20
+; KOUZOU NAKAMURA
+staff_kouzou_nakamura:
     .byte $0B,$9A,$9E,$A4,$A9,$9E,$A4,$00,$9D,$90,$9A,$90,$9C,$A4,$A1,$90
-    .byte $20,$0D,$76,$77,$78,$79,$7A,$7B,$7C,$7D,$7E,$20,$0D,$73,$74,$75
-    .byte $76,$77,$78,$79,$7A,$7B,$7C,$7D,$7E,$70,$20,$0D,$71,$72,$20,$0B
+    .byte $20
+; (not letters)
+staff_tiles_2:
+    .byte $0D,$76,$77,$78,$79,$7A,$7B,$7C,$7D,$7E,$20
+; (not letters)
+staff_tiles_3:
+    .byte $0D,$73,$74,$75
+    .byte $76,$77,$78,$79,$7A,$7B,$7C,$7D,$7E,$70,$20
+; (not letters)
+staff_tiles_4:
+    .byte $0D,$71,$72,$20
+; HIROKO FUNABIKI
+staff_hiroko_funabiki:
+    .byte $0B
     .byte $97,$98,$A1,$9E,$9A,$9E,$00,$95,$A4,$9D,$90,$91,$98,$9A,$98,$20
 sub_0BD7F6:
     lda #$07
