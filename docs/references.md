@@ -53,7 +53,7 @@ in this game (book: Contributing, the evidence rule).
 | `loc_1FF914` | CTRL_FAIL_NO_NEW_PRESSES | TMNT2.bank31.asm |
 | `loc_1FF92A` | LOOP_READ_CTRL | TMNT2.bank31.asm |
 | `award_boss_points` | TODO | TMNT2.bank22.asm |
-| `sub_08BC4B` | SHIFTED_ONE | TMNT2.bank10.asm |
+| `exit_place_surfboard` | SHIFTED_ONE | TMNT2.bank10.asm |
 | `ending_type_cast_name` | MAP_ARRAYS_UPDATE? | TMNT2.bank16.asm |
 | `draw_text` | PREMADE_UPDATE_BUF_QUEUE | TMNT2.bank28.asm |
 | `tick_mode_timer` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |

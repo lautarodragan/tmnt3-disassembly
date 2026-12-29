@@ -4433,7 +4433,7 @@ area_exit_00_step_0:
 ; (not executed in the CDL traces)
     lda zp_08
 ; (not executed in the CDL traces)
-    jsr sub_08BBEE
+    jsr exit_set_walk_target
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -4448,7 +4448,8 @@ area_exit_00_step_0:
     ldy zp_01
 ; (not executed in the CDL traces)
     lda zp_09
-sub_08BBEE:
+; A: a target Y (player_attack_z), Y: a target X (player_attack_x); player_action = 0 here, 1 to the left, 2 to the right of it
+exit_set_walk_target:
 ; (not executed in the CDL traces)
     sta player_attack_z,x
 ; (not executed in the CDL traces)
@@ -4493,7 +4494,7 @@ area_exit_00_step_1:
 ; (not executed in the CDL traces)
     lda #$A2
 ; (not executed in the CDL traces)
-    jsr sub_08BC4B
+    jsr exit_place_surfboard
 @check_07b6:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -4512,7 +4513,7 @@ area_exit_00_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BC4B
+    jsr exit_place_surfboard
 @next:
 ; (not executed in the CDL traces)
     inc play_substate
@@ -4540,15 +4541,16 @@ area_exit_00_step_1:
     sta palette_numbers+7
 ; (not executed in the CDL traces)
     jmp far_load_sprite_palettes
-sub_08BC4B:
+; A: a metasprite: the player's surfboard in object slot 2 + X (exit_surfboard_x / _y), animation $84 (area 0's exit: the turtle jumps off the pier onto a surfboard)
+exit_place_surfboard:
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
 ; (not executed in the CDL traces)
-    lda data_08BC6C,y
+    lda exit_surfboard_x,y
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
-    lda data_08BC6E,y
+    lda exit_surfboard_y,y
 ; (not executed in the CDL traces)
     sta obj_y+2,x
 ; (not executed in the CDL traces)
@@ -4566,10 +4568,10 @@ sub_08BC4B:
 ; (not executed in the CDL traces)
     jmp far_set_player_anim
 ; CDL: not read in the traces
-data_08BC6C:
+exit_surfboard_x:
     .byte $60,$80
 ; CDL: not read in the traces
-data_08BC6E:
+exit_surfboard_y:
     .byte $87,$AF
 area_exit_00_step_2:
 ; (not executed in the CDL traces)
@@ -4581,7 +4583,7 @@ area_exit_00_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BCBA
+    jsr exit_step_to_target_y
 ; (not executed in the CDL traces)
     inc obj_x
 ; (not executed in the CDL traces)
@@ -4606,7 +4608,7 @@ area_exit_00_step_2:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BCBA
+    jsr exit_step_to_target_y
 ; (not executed in the CDL traces)
     inc obj_x+1
 ; (not executed in the CDL traces)
@@ -4635,7 +4637,8 @@ area_exit_00_step_2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BCBA:
+; every 4 frames one pixel toward the target Y; Y = 1 while moving
+exit_step_to_target_y:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -4687,7 +4690,7 @@ area_exit_00_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BCBA
+    jsr exit_step_to_target_y
 ; (not executed in the CDL traces)
     dec obj_x
 @player_1_x:
@@ -4719,7 +4722,7 @@ area_exit_00_step_3:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BCBA
+    jsr exit_step_to_target_y
 ; (not executed in the CDL traces)
     dec obj_x+1
 @player_2_move:
@@ -4791,7 +4794,7 @@ area_exit_00_step_4:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BD6A
+    jsr exit_jump_off_pier
 @check_07b6:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -4801,7 +4804,8 @@ area_exit_00_step_4:
     bcc loc_08BD83
 ; (not executed in the CDL traces)
     ldx #$01
-sub_08BD6A:
+; the jump: Z velocity 6, gravity $40, X velocity 2, animation $98 for 8 frames
+exit_jump_off_pier:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -4833,7 +4837,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BDFD
+    jsr exit_jump_fall
 @check_07b6_2:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -4844,7 +4848,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BDFD
+    jsr exit_jump_fall
 @check_07b6_3:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -4887,7 +4891,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     sta obj_x
 ; (not executed in the CDL traces)
-    lda data_08BC6E,x
+    lda exit_surfboard_y,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -4905,7 +4909,7 @@ area_exit_00_step_5:
 ; (not executed in the CDL traces)
     sta obj_x+1
 ; (not executed in the CDL traces)
-    lda data_08BC6E,x
+    lda exit_surfboard_y,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -4936,7 +4940,8 @@ area_exit_00_step_5:
 ; CDL: not read in the traces
 area_exit_00_obj_x_table:
     .byte $B0,$D0
-sub_08BDFD:
+; in the air (animation 4 after the delay), toward the target Y, until it lands
+exit_jump_fall:
 ; (not executed in the CDL traces)
     dec player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -5038,7 +5043,7 @@ area_exit_00_step_7:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BE8E
+    jsr exit_ride_off_right
 @player_2:
 ; (not executed in the CDL traces)
     lda players_busy
@@ -5049,7 +5054,7 @@ area_exit_00_step_7:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BE8E
+    jsr exit_ride_off_right
 @players_done:
 ; (not executed in the CDL traces)
     lda players_busy
@@ -5070,7 +5075,8 @@ area_exit_00_step_7:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_08BE8E:
+; player and board 4 pixels a frame to the right; off screen hidden, its bit cleared in players_busy
+exit_ride_off_right:
 ; (not executed in the CDL traces)
     lda obj_flags,x
 ; (not executed in the CDL traces)
@@ -5167,7 +5173,7 @@ area_exit_01_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BF4B
+    jsr exit_surf_away
 @check_07b7:
 ; (not executed in the CDL traces)
     lda ram_07B7
@@ -5178,7 +5184,7 @@ area_exit_01_step_2:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BF4B
+    jsr exit_surf_away
 @check_07b7_2:
 ; (not executed in the CDL traces)
     lda ram_07B7
@@ -5237,7 +5243,8 @@ area_exit_01_step_2:
 loc_08BF4A:
 ; (not executed in the CDL traces)
     rts
-sub_08BF4B:
+; area 1's exit: the surfer accelerating to the left (its board sprite flickering); off the left edge hidden and set for the next scene
+exit_surf_away:
 ; (not executed in the CDL traces)
     lda obj_flags,x
 ; (not executed in the CDL traces)
@@ -5315,7 +5322,7 @@ sub_08BF4B:
 ; (not executed in the CDL traces)
     sta obj_y,x
 ; (not executed in the CDL traces)
-    lda data_08BFD8,x
+    lda exit_surf_delays,x
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -5354,7 +5361,7 @@ sub_08BF4B:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08BFD8:
+exit_surf_delays:
     .byte $20,$30
 area_exit_01_step_3:
 ; (not executed in the CDL traces)
