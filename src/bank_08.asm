@@ -324,16 +324,16 @@ intro_story_step_4:
     jmp set_irq_split_mode
 intro_story_step_29:
     jsr stop_irq_splits
-; the next page of the intro story: its sprites (data_08A2B8, story_show_page_scene_vars_table), a fade in, the VRAM address of its text (story_text_vram)
+; the next page of the intro story: its sprites (story_page_sprite_sets, story_show_page_scene_vars_table), a fade in, the VRAM address of its text (story_text_vram)
 story_show_page:
     jsr hide_all_sprites
     lda scene_vars+$22
     asl a
     tay
-    lda data_08A2B8,y
+    lda story_page_sprite_sets,y
     bmi @page_sprites
     tax
-    lda data_08A2B8+1,y
+    lda story_page_sprite_sets+1,y
     jsr place_scene_sprites
 @page_sprites:
     ldy scene_vars+$22
@@ -360,7 +360,7 @@ story_show_page:
     inc play_substate
     rts
 ; CDL: read by story_show_page
-data_08A2B8:
+story_page_sprite_sets:
     .byte $00,$01,$00,$19,$01,$03,$00,$1A,$01,$05,$01,$11,$01,$0F,$00,$13
 ; CDL: read by story_show_page
 story_show_page_scene_vars_table:

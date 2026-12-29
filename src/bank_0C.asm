@@ -1559,59 +1559,59 @@ loc_0CA9ED:
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
-    lda data_0CABF3,y
+    lda join_hud_tiles+2,y
 ; (not executed in the CDL traces)
     sta ppu_queue+5,x
 ; (not executed in the CDL traces)
-    lda data_0CABF3+1,y
+    lda join_hud_tiles+3,y
 ; (not executed in the CDL traces)
     sta ppu_queue+6,x
 ; (not executed in the CDL traces)
-    lda data_0CABF5,y
+    lda join_hud_tiles+4,y
 ; (not executed in the CDL traces)
     sta ppu_queue+7,x
 ; (not executed in the CDL traces)
-    lda data_0CABF5+1,y
+    lda join_hud_tiles+5,y
 ; (not executed in the CDL traces)
     sta ppu_queue+8,x
 ; (not executed in the CDL traces)
-    lda data_0CABF7,y
+    lda join_hud_tiles+6,y
 ; (not executed in the CDL traces)
     sta ppu_queue+9,x
 ; (not executed in the CDL traces)
-    lda data_0CABF7+1,y
+    lda join_hud_tiles+7,y
 ; (not executed in the CDL traces)
     sta ppu_queue+10,x
 ; (not executed in the CDL traces)
-    lda data_0CABF9,y
+    lda join_hud_tiles+8,y
 ; (not executed in the CDL traces)
     sta ppu_queue+11,x
 ; (not executed in the CDL traces)
-    lda data_0CABF9+1,y
+    lda join_hud_tiles+9,y
 ; (not executed in the CDL traces)
     sta ppu_queue+12,x
 ; (not executed in the CDL traces)
-    lda data_0CABFB,y
+    lda join_hud_tiles+10,y
 ; (not executed in the CDL traces)
     sta ppu_queue+13,x
 ; (not executed in the CDL traces)
-    lda data_0CABFB+1,y
+    lda join_hud_tiles+11,y
 ; (not executed in the CDL traces)
     sta ppu_queue+14,x
 ; (not executed in the CDL traces)
-    lda data_0CABFD,y
+    lda join_hud_tiles+12,y
 ; (not executed in the CDL traces)
     sta ppu_queue+15,x
 ; (not executed in the CDL traces)
-    lda data_0CABFD+1,y
+    lda join_hud_tiles+13,y
 ; (not executed in the CDL traces)
     sta ppu_queue+16,x
 ; (not executed in the CDL traces)
-    lda data_0CABFF,y
+    lda join_hud_tiles+14,y
 ; (not executed in the CDL traces)
     sta ppu_queue+17,x
 ; (not executed in the CDL traces)
-    lda data_0CABFF+1,y
+    lda join_hud_tiles+15,y
 ; (not executed in the CDL traces)
     sta ppu_queue+18,x
 ; (not executed in the CDL traces)
@@ -1683,25 +1683,18 @@ join_hud_vram:
 join_hud_tiles:
     .byte $40,$44
 ; CDL: not read in the traces
-data_0CABF3:
     .byte $48,$4C
 ; CDL: not read in the traces
-data_0CABF5:
     .byte $8A,$9B
 ; CDL: not read in the traces
-data_0CABF7:
     .byte $94,$9E
 ; CDL: not read in the traces
-data_0CABF9:
     .byte $35,$3F
 ; CDL: not read in the traces
-data_0CABFB:
     .byte $3F,$3F
 ; CDL: not read in the traces
-data_0CABFD:
     .byte $3F,$8C
 ; CDL: not read in the traces
-data_0CABFF:
     .byte $00,$00,$41,$45,$49,$4D,$2F,$00,$00,$00,$00,$00,$00,$00,$80,$2F
     .byte $00,$00,$42,$46,$4A,$4E,$2F,$00,$F9,$FA,$FB,$FC,$FD,$FE,$00,$2F
     .byte $00,$00,$43,$47,$4B,$4F,$8B,$A1,$B0,$81,$35,$3F,$3F,$3F,$3F,$10
@@ -2744,7 +2737,7 @@ loc_0CB750:
     sta ram_0382
     lda data_0CB795,y
     sta ram_0383
-    ldx data_0CB799,y
+    ldx intro_sprite_set_numbers,y
     jsr place_intro_sprites
     lda #$08
     sta ram_0381
@@ -2767,7 +2760,7 @@ sub_0CB790:
 data_0CB795:
     .byte $F0,$F0,$10,$10
 ; CDL: read by title_intro_step_13
-data_0CB799:
+intro_sprite_set_numbers:
     .byte $06,$08,$0A,$0C
 title_intro_step_14:
     dec ram_0381
@@ -2805,7 +2798,7 @@ title_intro_step_15:
     cmp #$1C
     bne loc_0CB806
     ldy sequence_index
-    lda data_0CB799,y
+    lda intro_sprite_set_numbers,y
     clc
     adc #$08
     tax

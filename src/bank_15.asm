@@ -1237,11 +1237,11 @@ clear_draw_turtle_name:
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
-    lda data_15D7EA,y
+    lda clear_turtle_names+2,y
 ; (not executed in the CDL traces)
     sta ppu_queue+5,x
 ; (not executed in the CDL traces)
-    lda data_15D7EA+1,y
+    lda clear_turtle_names+3,y
 ; (not executed in the CDL traces)
     sta ppu_queue+6,x
 ; (not executed in the CDL traces)
@@ -1265,7 +1265,6 @@ clear_name_vram_x:
 clear_turtle_names:
     .byte $9B,$94
 ; CDL: not read in the traces
-data_15D7EA:
     .byte $9E,$00,$A1,$90,$9F,$97,$9C,$98,$9A,$94,$93,$9E,$9D,$00
 ; player Y's score as four digits in zp_00-zp_03, a fifth in zp_04 (random 0-7 at substate 6 while area_time runs)
 get_score_digits:
