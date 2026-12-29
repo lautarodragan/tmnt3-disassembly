@@ -23,7 +23,10 @@ file offset minus the 16-byte iNES header) and by **CHR ROM offset**
 TMNT III is MMC3 (mapper 4) with 32 PRG banks of 8 KB. The game runs MMC3
 in PRG mode 1: `$8000-$9FFF` is fixed to bank 30 (offset `0x3C000`),
 `$E000-$FFFF` to bank 31 (`0x3E000`), and `$A000-$BFFF` / `$C000-$DFFF` are
-switched (R6 / R7). Plane B records which CPU window every byte was seen
+switched (R7 / R6: in PRG mode 1, MMC3's R6 selects `$C000` and R7 `$A000`;
+every `$8000` write of the game is `$40-$47`). The tracer does not decode
+the MMC3 registers: plane B, the locs and the mapping contexts are computed
+from where each CPU address actually resolved in PRG ROM at that moment. Plane B records which CPU window every byte was seen
 through, so a disassembler can give each bank its origin:
 
 ```
