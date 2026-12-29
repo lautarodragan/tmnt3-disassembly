@@ -2891,9 +2891,9 @@ tbl_pause_steps:
     .addr debug_free_scroll
     .addr debug_chr_viewer
 sub_1FFA0A:
-    jsr sub_1E85F0
+    jsr far_clear_palettes
     ldx #$00
-    jsr sub_1E85F9
+    jsr far_set_palette_set
     jsr map_bank_pair_08
     jmp init_play
 ; jump to update_turtle_select with banks $06/$07 mapped
@@ -3130,8 +3130,8 @@ check_camera_event:
 ; the next entry of the area's camera events (ptrs_camera_events, index zp_9B):
 ; 4 bytes, X high, X low (the next event's camera_event_x), type, argument.
 ; Type 0: scroll_mode = argument (zp_A0 = 0); 1: chr_bank_0000/chr_bank_0800
-; from camera_event_chr; 2: ram_03D9-ram_03DB from data_1FFD51 (then
-; sub_0EA321); 3: zp_65 = argument; 4: map_tile_collision from
+; from camera_event_chr; 2: palette_numbers+1-palette_numbers+3 from data_1FFD51 (then
+; load_bg_palettes); 3: zp_65 = argument; 4: map_tile_collision from
 ; camera_event_collision; 5: bg_chr_anim = $FF (stops animate_bg_chr); 6: in
 ; a one-player game, zp_A8-zp_AA from data_1FFD94 and zp_AB = scroll_mode
 next_camera_event:
@@ -3196,24 +3196,24 @@ loc_1FFB8E:
 ; (not executed in the CDL traces)
     beq @second
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 @second:
 ; (not executed in the CDL traces)
     lda data_1FFD51+1,y
 ; (not executed in the CDL traces)
     beq @third
 ; (not executed in the CDL traces)
-    sta ram_03DA
+    sta palette_numbers+2
 @third:
 ; (not executed in the CDL traces)
     lda data_1FFD53,y
 ; (not executed in the CDL traces)
     beq @apply
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 @apply:
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 @type_3:
     dex
     bne @type_4

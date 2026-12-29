@@ -629,7 +629,7 @@ loc_07C2D9:
 ; (not executed in the CDL traces)
     lda p1_turtle
 ; (not executed in the CDL traces)
-    sta ram_03DC
+    sta palette_numbers+4
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
@@ -642,7 +642,7 @@ loc_07C2E7:
 ; (not executed in the CDL traces)
     adc #$07
 ; (not executed in the CDL traces)
-    sta ram_03DD
+    sta palette_numbers+5
 ; (not executed in the CDL traces)
     ldy #$00
 loc_07C2F1:
@@ -774,7 +774,7 @@ loc_07C35C:
 ; (not executed in the CDL traces)
     jsr set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 ; (not executed in the CDL traces)
     jmp loc_07C22E
 ; a random turtle (random_hi) that the other player does not have

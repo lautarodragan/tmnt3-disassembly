@@ -18,10 +18,10 @@ update_license_screen:
     sta zp_3F
     sta game_options
     sta ram_07BB
-    jsr sub_1E85F0
+    jsr far_clear_palettes
     ldx #$02
-    jsr sub_1E85F9
-    jsr sub_1E85E7
+    jsr far_set_palette_set
+    jsr far_load_palettes
     lda #$1A
     jsr set_chr_0000
     ldx #$06
@@ -78,10 +78,10 @@ loc_0CA074:
     jsr set_mirroring_horizontal
     ldx #$04
     jsr draw_vram_screen
-    jsr sub_1E85F0
+    jsr far_clear_palettes
     ldx data_1FFFEF
-    jsr sub_1E85F9
-    jsr sub_1E85E7
+    jsr far_set_palette_set
+    jsr far_load_palettes
     lda #$00
     jsr load_chr_bank_set
     lda #$00
@@ -1756,13 +1756,13 @@ loc_0CADBF:
 ; (not executed in the CDL traces)
     lda data_0CAEFB,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAEFF,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CADDA:
     dey
     bne loc_0CADF5
@@ -1773,10 +1773,10 @@ loc_0CADDA:
     sta zp_66
     tay
     lda data_0CAF27,y
-    sta ram_03DA
+    sta palette_numbers+2
     lda data_0CAF2D,y
     sta zp_67
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CADF5:
 ; (not executed in the CDL traces)
     dey
@@ -1797,13 +1797,13 @@ loc_0CADF5:
 ; (not executed in the CDL traces)
     lda data_0CAEF3,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAEF7,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAE10:
 ; (not executed in the CDL traces)
     dey
@@ -1829,13 +1829,13 @@ loc_0CAE1E:
 ; (not executed in the CDL traces)
     lda data_0CAF31,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAF38,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAE2F:
 ; (not executed in the CDL traces)
     lda zp_66
@@ -1857,13 +1857,13 @@ loc_0CAE3A:
 ; (not executed in the CDL traces)
     lda data_0CAF29,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     lda data_0CAF2D,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAE4B:
 ; (not executed in the CDL traces)
     tya
@@ -1893,17 +1893,17 @@ loc_0CAE5C:
 ; (not executed in the CDL traces)
     lda data_0CAF0F,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     lda data_0CAF17,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAF1F,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAE73:
 ; (not executed in the CDL traces)
     tay
@@ -1931,13 +1931,13 @@ loc_0CAE82:
 ; (not executed in the CDL traces)
     lda data_0CAF03,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAF09,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAE93:
 ; (not executed in the CDL traces)
     dey
@@ -1963,13 +1963,13 @@ loc_0CAEA1:
 ; (not executed in the CDL traces)
     lda data_0CAF34,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     lda data_0CAF38,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAEB2:
 ; (not executed in the CDL traces)
     dey
@@ -1995,13 +1995,13 @@ loc_0CAEC0:
 ; (not executed in the CDL traces)
     lda data_0CAF40,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     lda data_0CAF46,y
 ; (not executed in the CDL traces)
     sta zp_67
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CAED1:
 ; (not executed in the CDL traces)
     lda zp_66
@@ -2023,7 +2023,7 @@ loc_0CAEDC:
 ; (not executed in the CDL traces)
     lda data_0CAF3C,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda data_0CAF46,y
 ; (not executed in the CDL traces)
@@ -2031,9 +2031,9 @@ loc_0CAEDC:
 ; (not executed in the CDL traces)
     lda data_0CAF34,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 ; CDL: not read in the traces
 data_0CAEF3:
     .byte $34,$04,$2C,$04
@@ -2331,9 +2331,9 @@ sub_0CB409:
     jsr draw_vram_screen
     jsr set_mirroring_horizontal
     jsr clear_stage_ram
-    jsr sub_1E85F0
+    jsr far_clear_palettes
     ldx #$04
-    jsr sub_1E85F9
+    jsr far_set_palette_set
     lda #$E4
     sta ram_0388
     lda #$E6
@@ -2462,8 +2462,8 @@ sub_0CB50D:
     and #$03
     tay
     lda data_0CB54A,y
-    sta ram_03D8,y
-    jmp sub_1E8602
+    sta palette_numbers,y
+    jmp far_load_bg_palettes
 loc_0CB539:
     jmp loc_0CB45D
 sub_0CB53C:
@@ -2545,16 +2545,16 @@ loc_0CB5CB:
     and #$03
 sub_0CB5CE:
     beq @next
-    lda ram_03E0,x
+    lda palette_buffer,x
     clc
     adc #$10
-    sta ram_03E0,x
+    sta palette_buffer,x
 @next:
     dex
     bpl loc_0CB5CB
-    jmp sub_1E8614
+    jmp far_queue_bg_palettes
 loc_0CB5DF:
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_0CB5E2:
     lda #$17
     sta ending_index
@@ -2625,14 +2625,14 @@ sub_0CB671:
     lda data_0CB695,y
     ldx #$03
 @loop:
-    sta ram_03E0,x
-    sta ram_03E4,x
-    sta ram_03E8,x
-    sta ram_03EC,x
+    sta palette_buffer,x
+    sta palette_buffer+4,x
+    sta palette_buffer+8,x
+    sta palette_buffer+12,x
     dex
     beq @next
     bpl @loop
-    jmp sub_1E8614
+    jmp far_queue_bg_palettes
 @next:
     lda #$0F
     bne @loop
@@ -2666,7 +2666,7 @@ sub_0CB6B7:
     lda #$1F
     sta ram_038B
     ldx #$07
-    jsr sub_1E85F9
+    jsr far_set_palette_set
     jsr sub_0CB871
     ldx #$02
     jsr sub_0CB923
@@ -2721,7 +2721,7 @@ sub_0CB729:
     jsr set_mirroring_horizontal
 loc_0CB750:
     ldx data_0CB785,y
-    jsr sub_1E85F9
+    jsr far_set_palette_set
     ldy ending_index
     lda #$80
     sta scroll_x

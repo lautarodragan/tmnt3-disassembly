@@ -102,7 +102,7 @@ sub_0AA0A9:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
@@ -680,7 +680,7 @@ sub_0AA48E:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -774,7 +774,7 @@ sub_0AA4EE:
 ; (not executed in the CDL traces)
     lda #$E4
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -834,7 +834,7 @@ sub_0AA52D:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -936,7 +936,7 @@ sub_0AA595:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -1043,7 +1043,7 @@ sub_0AA5FE:
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
-    jmp sub_1E9B20
+    jmp set_sprite_palette_3
 sub_0AA618:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -2034,11 +2034,11 @@ sub_0AAA29:
 ; (not executed in the CDL traces)
     lda data_0AAA95,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     stx zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8602
+    jsr far_load_bg_palettes
 ; (not executed in the CDL traces)
     ldx zp_08
 loc_0AAA53:
@@ -2121,7 +2121,7 @@ sub_0AAA9D:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -2404,12 +2404,12 @@ sub_0AAC11:
 ; (not executed in the CDL traces)
     bne loc_0AAC8F
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 loc_0AAC3F:
 ; (not executed in the CDL traces)
     stx zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8602
+    jsr far_load_bg_palettes
 ; (not executed in the CDL traces)
     ldx zp_08
 loc_0AAC46:
@@ -2487,7 +2487,7 @@ loc_0AAC7A:
     rts
 loc_0AAC8F:
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     jmp loc_0AAC3F
 ; CDL: not read in the traces
@@ -2516,7 +2516,7 @@ sub_0AAC9B:
 ; (not executed in the CDL traces)
     sbc zp_00
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
@@ -2605,7 +2605,7 @@ sub_0AAD03:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2790,7 +2790,7 @@ sub_0AADC2:
 ; (not executed in the CDL traces)
     lda #$C6
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     inc enemy_state,x
 loc_0AADCE:
@@ -3011,7 +3011,7 @@ sub_0AB1DB:
     lda #$15
     sta chr_banks_1000+2
     lda #$EB
-    jmp sub_1E9B20
+    jmp set_sprite_palette_3
 sub_0AB1EC:
     lda enemy_timer,x
     bne loc_0AB22F
@@ -3174,7 +3174,7 @@ sub_0AB2A4:
 ; (not executed in the CDL traces)
     lda data_0AB2F6,y
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda data_0AB2FA,y
 ; (not executed in the CDL traces)
@@ -4342,7 +4342,7 @@ sub_0AB8E7:
 ; (not executed in the CDL traces)
     lda data_0AB958,y
 ; (not executed in the CDL traces)
-    jmp sub_1E9B20
+    jmp set_sprite_palette_3
 sub_0AB8FD:
 ; (not executed in the CDL traces)
     jsr sub_1E9C8C
@@ -4915,7 +4915,7 @@ sub_0ABC5C:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5436,7 +5436,7 @@ sub_0ABF22:
 ; (not executed in the CDL traces)
     sta ram_03A1
 ; (not executed in the CDL traces)
-    lda ram_03DB
+    lda palette_numbers+3
 ; (not executed in the CDL traces)
     sta ram_03A3
 ; (not executed in the CDL traces)
@@ -5474,9 +5474,9 @@ sub_0ABF22:
 ; (not executed in the CDL traces)
     lda #$27
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
-    jsr sub_1E8602
+    jsr far_load_bg_palettes
 ; (not executed in the CDL traces)
     ldx ram_0760
 ; (not executed in the CDL traces)
@@ -5505,7 +5505,7 @@ loc_0ABF73:
 ; (not executed in the CDL traces)
     lda #$32
 ; (not executed in the CDL traces)
-    jsr sub_1E9B20
+    jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)

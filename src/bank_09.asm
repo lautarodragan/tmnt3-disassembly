@@ -5504,13 +5504,13 @@ sub_09D8A3:
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
     lda #$57
 ; (not executed in the CDL traces)
-    sta ram_03DF
+    sta palette_numbers+7
 ; (not executed in the CDL traces)
-    jmp sub_1E85E7
+    jmp far_load_palettes
 sub_09D8E3:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
@@ -5937,9 +5937,9 @@ sub_09DAF5:
 ; (not executed in the CDL traces)
     lda data_09DAFF,y
 ; (not executed in the CDL traces)
-    sta ram_03DB
+    sta palette_numbers+3
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 loc_09DAFE:
 ; (not executed in the CDL traces)
     rts
@@ -6060,7 +6060,7 @@ sub_09DB6F:
 ; (not executed in the CDL traces)
     lda data_09DBBE,y
 ; (not executed in the CDL traces)
-    sta ram_03D8
+    sta palette_numbers
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -6083,7 +6083,7 @@ loc_09DB93:
 ; (not executed in the CDL traces)
     lda data_09DBC6,y
 ; (not executed in the CDL traces)
-    sta ram_03D9
+    sta palette_numbers+1
 ; (not executed in the CDL traces)
     lda data_09DBC8,y
 ; (not executed in the CDL traces)
@@ -6100,7 +6100,7 @@ loc_09DBB5:
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
-    jmp sub_1E8602
+    jmp far_load_bg_palettes
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -6205,9 +6205,9 @@ loc_09DC1A:
 ; (not executed in the CDL traces)
     lda #$5C
 ; (not executed in the CDL traces)
-    sta ram_03DC
+    sta palette_numbers+4
 ; (not executed in the CDL traces)
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 loc_09DC44:
 ; (not executed in the CDL traces)
     lda enemy_x_frac
@@ -6266,9 +6266,9 @@ loc_09DC44:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_03DD
+    sta palette_numbers+5
 ; (not executed in the CDL traces)
-    jmp sub_1E860B
+    jmp far_load_sprite_palettes
 loc_09DC91:
 ; (not executed in the CDL traces)
     lda #$20

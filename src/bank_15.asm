@@ -313,7 +313,7 @@ loc_15CEEC:
     sta ppu_ctrl_copy
     inc play_substate
     ldx #$03
-    jmp sub_1E85F9
+    jmp far_set_palette_set
 sub_15CF0F:
     lda player_hp
     ora #$7F
@@ -770,13 +770,13 @@ loc_15D613:
 ; (not executed in the CDL traces)
     lda #$83
 ; (not executed in the CDL traces)
-    sta ram_03D8
+    sta palette_numbers
 ; (not executed in the CDL traces)
     ldy p1_turtle
 ; (not executed in the CDL traces)
     lda data_15D69A,y
 ; (not executed in the CDL traces)
-    sta ram_03DC
+    sta palette_numbers+4
 ; (not executed in the CDL traces)
     ldy p2_turtle
 ; (not executed in the CDL traces)
@@ -784,7 +784,7 @@ loc_15D613:
 ; (not executed in the CDL traces)
     lda data_15D69A,y
 ; (not executed in the CDL traces)
-    sta ram_03DD
+    sta palette_numbers+5
 loc_15D65A:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
@@ -1961,11 +1961,11 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     ldy #$C4
 ; (not executed in the CDL traces)
-    sty ram_03D9
+    sty palette_numbers+1
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty ram_03DA
+    sty palette_numbers+2
 ; (not executed in the CDL traces)
     jsr sub_15DDB4
 ; (not executed in the CDL traces)
@@ -2028,11 +2028,11 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_03DE
+    sta palette_numbers+6
 ; (not executed in the CDL traces)
     lda #$C5
 ; (not executed in the CDL traces)
-    sta ram_03DF
+    sta palette_numbers+7
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)

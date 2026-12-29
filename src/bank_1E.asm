@@ -968,7 +968,7 @@ loc_1E84E7:
     dey
 ; (not executed in the CDL traces)
     jmp loc_1E84CE
-sub_1E8505:
+far_move_enemy_z:
     jsr push_bank_pair_02
     jsr move_enemy_z
     jmp pop_bank_pair
@@ -1122,35 +1122,35 @@ loc_1E85DE:
     jsr push_bank_pair_0E
     jsr sub_0EA007
     jmp pop_bank_pair
-sub_1E85E7:
+far_load_palettes:
     jsr push_bank_pair_0E
-    jsr sub_0EA30E
+    jsr load_palettes
     jmp pop_bank_pair
-sub_1E85F0:
+far_clear_palettes:
     jsr push_bank_pair_0E
-    jsr sub_0EA3C3
+    jsr clear_palettes
     jmp pop_bank_pair
-sub_1E85F9:
+far_set_palette_set:
     jsr push_bank_pair_0E
-    jsr sub_0EA3D1
+    jsr set_palette_set
     jmp pop_bank_pair
-sub_1E8602:
+far_load_bg_palettes:
     jsr push_bank_pair_0E
-    jsr sub_0EA321
+    jsr load_bg_palettes
     jmp pop_bank_pair
-sub_1E860B:
+far_load_sprite_palettes:
     jsr push_bank_pair_0E
-    jsr sub_0EA311
+    jsr load_sprite_palettes
     jmp pop_bank_pair
-sub_1E8614:
+far_queue_bg_palettes:
     jsr push_bank_pair_0E
-    jsr sub_0EA328
+    jsr queue_bg_palettes
     jmp pop_bank_pair
-sub_1E861D:
+far_queue_sprite_palettes:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_0E
 ; (not executed in the CDL traces)
-    jsr sub_0EA31A
+    jsr queue_sprite_palettes
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 ; check_object_hits with banks $0E/$0F mapped
@@ -4598,10 +4598,11 @@ loc_1E9B1B:
     lda zp_10
     plp
     rts
-sub_1E9B20:
-    sta ram_03DF
+; sprite palette 3 (the enemies') = palette number A, loaded at the next update_enemies (palette_request)
+set_sprite_palette_3:
+    sta palette_numbers+7
     lda #$01
-    sta ram_0782
+    sta palette_request
     rts
 ; enemy_hit_kind = A, then lock_enemy_facing
 set_enemy_hit_kind:

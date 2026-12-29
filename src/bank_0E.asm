@@ -45,8 +45,8 @@ loc_0EA04B:
     ldx #$00
     stx zp_11
     jsr sub_0EA090
-    jsr sub_0EA328
-    jsr sub_0EA31A
+    jsr queue_bg_palettes
+    jsr queue_sprite_palettes
     lda ram_03D1
     sta ram_03D2
     inc ram_03D3
@@ -97,13 +97,13 @@ sub_0EA09F:
 ; (not executed in the CDL traces)
     bcs @next2
 @loop:
-    lda ram_03E0,x
+    lda palette_buffer,x
     sec
     sbc #$10
     bpl @next
     lda #$0F
 @next:
-    sta ram_03E0,x
+    sta palette_buffer,x
     inx
     txa
     and #$03
@@ -137,17 +137,17 @@ loc_0EA0CE:
     bcs loc_0EA142
 loc_0EA0DA:
     jsr sub_0EA265
-    lda ram_03E0,x
+    lda palette_buffer,x
     cmp #$0F
     bne loc_0EA0EF
-    lda ram_03D5
+    lda backdrop_color
     and #$F0
     cmp zp_14
     bne loc_0EA10B
     beq loc_0EA103
 loc_0EA0EF:
 ; (not executed in the CDL traces)
-    lda ram_03E0,x
+    lda palette_buffer,x
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -157,7 +157,7 @@ loc_0EA0EF:
 ; (not executed in the CDL traces)
     sta zp_13
 ; (not executed in the CDL traces)
-    lda ram_03D5
+    lda backdrop_color
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -165,15 +165,15 @@ loc_0EA0EF:
 ; (not executed in the CDL traces)
     jmp loc_0EA108
 loc_0EA103:
-    lda ram_03D5
+    lda backdrop_color
     and #$0F
 loc_0EA108:
-    sta ram_03E0,x
+    sta palette_buffer,x
 loc_0EA10B:
     inx
     ldy #$00
 loc_0EA10E:
-    lda ram_03E0,x
+    lda palette_buffer,x
     cmp #$0F
     bne loc_0EA11F
     lda (zp_08),y
@@ -182,7 +182,7 @@ loc_0EA10E:
     bne loc_0EA13C
     beq loc_0EA135
 loc_0EA11F:
-    lda ram_03E0,x
+    lda palette_buffer,x
     and #$F0
     clc
     adc #$10
@@ -190,12 +190,12 @@ loc_0EA11F:
     lda (zp_08),y
     and #$0F
     ora zp_13
-    sta ram_03E0,x
+    sta palette_buffer,x
     jmp loc_0EA13C
 loc_0EA135:
     lda (zp_08),y
     and #$0F
-    sta ram_03E0,x
+    sta palette_buffer,x
 loc_0EA13C:
     inx
     iny
@@ -222,19 +222,19 @@ loc_0EA150:
     inc zp_11
     bcs loc_0EA18B
 loc_0EA15C:
-    lda ram_03E0,x
+    lda palette_buffer,x
     and #$F0
     cmp zp_14
     beq loc_0EA167
     bcs loc_0EA185
 loc_0EA167:
-    lda ram_03E0,x
+    lda palette_buffer,x
     cmp #$0F
     beq loc_0EA17C
     and #$F0
     cmp #$30
     beq loc_0EA180
-    lda ram_03E0,x
+    lda palette_buffer,x
     clc
     adc #$10
     bpl loc_0EA182
@@ -244,7 +244,7 @@ loc_0EA17C:
 loc_0EA180:
     lda #$30
 loc_0EA182:
-    sta ram_03E0,x
+    sta palette_buffer,x
 loc_0EA185:
     inx
     txa
@@ -293,7 +293,7 @@ loc_0EA1A5:
     ldy #$00
 loc_0EA1AD:
 ; (not executed in the CDL traces)
-    lda ram_03E0,x
+    lda palette_buffer,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
@@ -316,7 +316,7 @@ loc_0EA1AD:
     beq loc_0EA1E4
 loc_0EA1C4:
 ; (not executed in the CDL traces)
-    lda ram_03E0,x
+    lda palette_buffer,x
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -341,7 +341,7 @@ loc_0EA1DC:
 ; (not executed in the CDL traces)
     ora zp_13
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 ; (not executed in the CDL traces)
     jmp loc_0EA1F7
 loc_0EA1E4:
@@ -361,7 +361,7 @@ loc_0EA1F2:
 ; (not executed in the CDL traces)
     ora #$30
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 loc_0EA1F7:
 ; (not executed in the CDL traces)
     inx
@@ -393,7 +393,7 @@ sub_0EA202:
     lda #$0F
 loc_0EA20D:
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 ; (not executed in the CDL traces)
     rts
 loc_0EA211:
@@ -411,13 +411,13 @@ loc_0EA211:
     beq loc_0EA1C4
 sub_0EA21C:
 ; (not executed in the CDL traces)
-    lda ram_03E0,x
+    lda palette_buffer,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
     bne loc_0EA22E
 ; (not executed in the CDL traces)
-    lda ram_03D5
+    lda backdrop_color
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -428,7 +428,7 @@ sub_0EA21C:
     beq loc_0EA24F
 loc_0EA22E:
 ; (not executed in the CDL traces)
-    lda ram_03E0,x
+    lda palette_buffer,x
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -438,7 +438,7 @@ loc_0EA22E:
 ; (not executed in the CDL traces)
     sta zp_13
 ; (not executed in the CDL traces)
-    lda ram_03D5
+    lda backdrop_color
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -453,12 +453,12 @@ loc_0EA247:
 ; (not executed in the CDL traces)
     ora zp_13
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 ; (not executed in the CDL traces)
     jmp loc_0EA263
 loc_0EA24F:
 ; (not executed in the CDL traces)
-    lda ram_03D5
+    lda backdrop_color
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -473,7 +473,7 @@ loc_0EA25E:
 ; (not executed in the CDL traces)
     ora #$30
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 loc_0EA263:
 ; (not executed in the CDL traces)
     inx
@@ -487,7 +487,7 @@ sub_0EA265:
     lda #$00
     sta zp_0A
     ldy zp_11
-    lda ram_03D8,y
+    lda palette_numbers,y
     inc zp_11
     sta zp_13
     asl a
@@ -567,22 +567,28 @@ data_0EA2F7:
 ; CDL: read by sub_0EA265
 data_0EA2FF:
     .byte $93,$10,$63,$80,$63,$10,$93,$00,$01,$FF,$00,$00,$FF,$00,$1E
-sub_0EA30E:
-    jsr sub_0EA321
-sub_0EA311:
+; load_bg_palettes, then load_sprite_palettes
+load_palettes:
+    jsr load_bg_palettes
+; the 4 sprite palettes (palette_numbers+4 ...) into palette_buffer+16, queued
+load_sprite_palettes:
     ldx #$10
     lda #$04
     sta zp_01
-    jsr sub_0EA37A
-sub_0EA31A:
+    jsr build_palettes
+; queues palette_buffer+16 ... for $3F10
+queue_sprite_palettes:
     ldy #$10
     sty zp_00
     jmp loc_0EA32C
-sub_0EA321:
+; the 4 background palettes into palette_buffer, queued
+load_bg_palettes:
     ldx #$00
     stx zp_01
-    jsr sub_0EA37A
-sub_0EA328:
+    jsr build_palettes
+; queues 16 bytes of palette_buffer (from Y) for $3F00 / $3F10 (zp_00), then
+; two writes of $3F00 (the usual palette address reset)
+queue_bg_palettes:
     ldy #$00
     sty zp_00
 loc_0EA32C:
@@ -599,7 +605,7 @@ loc_0EA32C:
     lda #$10
     sta zp_00
 @loop:
-    lda ram_03E0,y
+    lda palette_buffer,y
     sta ppu_queue,x
     inx
     iny
@@ -623,18 +629,19 @@ loc_0EA32C:
     adc #$09
     sta ppu_queue_end
     rts
-sub_0EA37A:
+; 4 palettes into palette_buffer,X: backdrop_color, then the 3 colours of each palette_numbers entry (from zp_01) in palette_colors
+build_palettes:
     lda #$04
     sta zp_00
 loc_0EA37E:
     lda #$00
     sta zp_05
-    lda data_0EA445
+    lda ptr_palette_colors
     sta zp_06
-    lda data_0EA445+1
+    lda ptr_palette_colors+1
     sta zp_07
     ldy zp_01
-    lda ram_03D8,y
+    lda palette_numbers,y
     inc zp_01
     sta zp_03
     asl a
@@ -650,13 +657,13 @@ loc_0EA39F:
     lda zp_07
     adc zp_05
     sta zp_07
-    lda ram_03D5
-    sta ram_03E0,x
+    lda backdrop_color
+    sta palette_buffer,x
     inx
     ldy #$00
 @loop:
     lda (zp_06),y
-    sta ram_03E0,x
+    sta palette_buffer,x
     inx
     iny
     cpy #$03
@@ -664,16 +671,18 @@ loc_0EA39F:
     dec zp_00
     bne loc_0EA37E
     rts
-sub_0EA3C3:
+; every colour of palette_buffer and backdrop_color = $0F (black)
+clear_palettes:
     lda #$0F
-    sta ram_03D5
+    sta backdrop_color
     ldx #$1F
 @loop:
-    sta ram_03E0,x
+    sta palette_buffer,x
     dex
     bpl @loop
     rts
-sub_0EA3D1:
+; palette_numbers = the 8 bytes of palette set X (palette_sets)
+set_palette_set:
     txa
     asl a
     asl a
@@ -682,23 +691,26 @@ sub_0EA3D1:
     tax
     ldy #$07
 @loop:
-    lda data_0EA3E5,x
-    sta ram_03D8,y
+    lda palette_sets,x
+    sta palette_numbers,y
     dex
     dey
     bpl @loop
     rts
-; CDL: read by sub_0EA3D1
-data_0EA3E5:
+; CDL: read by set_palette_set
+palette_sets:
     .byte $F4,$F2,$00,$00,$F2,$00,$00,$00,$F1,$FD,$F4,$00,$F2,$FC,$00,$00
     .byte $83,$3D,$3D,$3D,$00,$00,$00,$00,$83,$83,$83,$83,$84,$2A,$05,$76
     .byte $AE,$AF,$B0,$B1,$B4,$B3,$B2,$B5,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $20,$ED,$24,$EC,$24,$00,$00,$00,$C7,$C8,$C9,$CA,$CB,$00,$00,$00
     .byte $CC,$CD,$CE,$CF,$D3,$00,$00,$00,$D0,$D1,$00,$D2,$D4,$20,$00,$00
     .byte $00,$F7,$F8,$F9,$D5,$20,$D6,$00,$00,$FA,$FB,$00,$D7,$00,$00,$00
-; CDL: read by sub_0EA37A
-data_0EA445:
-    .byte $47,$A4,$29,$12,$0A,$29,$16,$0A,$29,$27,$0A,$29,$14,$0A,$20,$27
+; CDL: read by build_palettes
+ptr_palette_colors:
+    .addr palette_colors
+; the colours of each palette number: 3 bytes (colours 1-3; colour 0 is backdrop_color)
+palette_colors:
+    .byte $29,$12,$0A,$29,$16,$0A,$29,$27,$0A,$29,$14,$0A,$20,$27
     .byte $16,$20,$2A,$26,$20,$14,$08,$2A,$12,$0A,$2A,$16,$0A,$2A,$27,$0A
     .byte $2A,$14,$0A,$20,$28,$08,$20,$25,$08,$20,$1C,$0F,$20,$22,$09,$22
     .byte $20,$08,$26,$32,$08,$20,$27,$08,$20,$2C,$08,$37,$21,$28,$37,$26

@@ -125,7 +125,7 @@ the strongest and Raphael's the weakest, for the same cost.
 In the fixed banks (`src/bank_1E.asm`, `src/bank_1F.asm`), code that
 nothing calls (each marked "unreferenced" where it is):
 
-- two far-call veneers after `sub_1E8505` and `far_update_players`, to
+- two far-call veneers after `far_move_enemy_z` and `far_update_players`, to
   `apply_enemy_z_velocity` and `loc_06B86C`;
 - `disable_nmi` (clear PPUCTRL's NMI bit) and a three-instruction routine
   after `set_mirroring_horizontal` that writes `mirroring_copy` back to the

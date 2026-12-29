@@ -982,7 +982,7 @@ init_option_screen:
 ; (not executed in the CDL traces)
     ldx #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E85F9
+    jsr far_set_palette_set
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1056,13 +1056,13 @@ sub_13D8E7:
 ; (not executed in the CDL traces)
     jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
-    jsr sub_1E85F0
+    jsr far_clear_palettes
 ; (not executed in the CDL traces)
-    jsr sub_1E8614
+    jsr far_queue_bg_palettes
 ; (not executed in the CDL traces)
     ldx #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E85F9
+    jsr far_set_palette_set
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)

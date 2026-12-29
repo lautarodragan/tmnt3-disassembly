@@ -68,7 +68,7 @@ sub_06A05E:
     ldy #$07
 @loop:
     lda data_06A0E2,y
-    sta ram_03D8,y
+    sta palette_numbers,y
     dey
     bpl @loop
     ldy #$03
@@ -112,7 +112,7 @@ loc_06A0BC:
     lda #$1E
     sta chr_banks_1000
     inc play_substate
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
     jmp sub_06A3AB
 ; CDL: read by sub_06A05E
 data_06A0D6:
@@ -210,7 +210,7 @@ loc_06A187:
     lda player_anim_timer
     bne loc_06A197
     sta ram_04E6
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 loc_06A197:
     lda zp_42
     bne @return
@@ -271,7 +271,7 @@ loc_06A1F0:
     jmp play_sound
 sub_06A202:
     inc play_substate
-    jmp sub_1E860B
+    jmp far_load_sprite_palettes
 sub_06A207:
     lda p1_buttons_new
     ora p2_buttons_new
@@ -395,7 +395,7 @@ loc_06A2D0:
     tax
     pha
     lda data_06A2F5,y
-    sta ram_03DC,x
+    sta palette_numbers+4,x
     lda #$01
     sta ram_04E6
     pla
@@ -484,16 +484,16 @@ sub_06A3AB:
     txa
     pha
     lda #$3B
-    sta ram_03D8
+    sta palette_numbers
     ldy p1_turtle
     lda data_06A40A,y
-    sta ram_03DA
+    sta palette_numbers+2
     ldy p2_turtle
     bmi loc_06A3C4
     lda data_06A40A,y
-    sta ram_03DB
+    sta palette_numbers+3
 loc_06A3C4:
-    jsr sub_1E8602
+    jsr far_load_bg_palettes
     lda #$01
     sta player_anim_timer
     lda play_substate
@@ -516,13 +516,13 @@ loc_06A3E4:
     txa
     pha
     lda #$3E
-    sta ram_03D8
-    sta ram_03DA
+    sta palette_numbers
+    sta palette_numbers+2
     ldy p2_turtle
     bmi loc_06A3F5
-    sta ram_03DB
+    sta palette_numbers+3
 loc_06A3F5:
-    jsr sub_1E8602
+    jsr far_load_bg_palettes
     ldx #$03
 @loop:
     lda enemy_type,x
@@ -2137,7 +2137,7 @@ sub_06AD6B:
 ; (not executed in the CDL traces)
     sta player_state,x
 ; (not executed in the CDL traces)
-    lda ram_03DC,x
+    lda palette_numbers+4,x
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -2190,13 +2190,13 @@ loc_06ADAA:
 ; (not executed in the CDL traces)
     lda #$22
 ; (not executed in the CDL traces)
-    sta ram_03DC,x
+    sta palette_numbers+4,x
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -2221,13 +2221,13 @@ loc_06ADC5:
 ; (not executed in the CDL traces)
     lda player_hurt_timer,x
 ; (not executed in the CDL traces)
-    sta ram_03DC,x
+    sta palette_numbers+4,x
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)

@@ -2000,7 +2000,7 @@ update_enemies:
     and #$7F
     sta scroll_mode
 @queued_hud:
-    lda ram_0782
+    lda palette_request
     beq @targets
     lda ppu_queue_end
     cmp #$2C
@@ -2008,9 +2008,9 @@ update_enemies:
 ; (not executed in the CDL traces)
     rts
 @flush_hud:
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
     lda #$00
-    sta ram_0782
+    sta palette_request
 @targets:
     jsr sub_1E97DC
     lda random_hi
@@ -2683,7 +2683,7 @@ data_01DDF3:
 ; frames, data_01DE9C) once its health (enemy_hp+7, slot 7) is below its
 ; thresholds in data_01DE78; otherwise bit 0 of obj_attr follows ram_0689
 update_boss_flash:
-    lda ram_03EF
+    lda palette_buffer+15
     cmp #$7F
     beq @no_flash
     lda ram_05D0

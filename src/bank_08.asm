@@ -947,13 +947,13 @@ loc_08A7F9:
 ; (not executed in the CDL traces)
     lda #$5C
 ; (not executed in the CDL traces)
-    sta ram_03DC
+    sta palette_numbers+4
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E860B
+    jsr far_load_sprite_palettes
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -1831,7 +1831,7 @@ data_08AD58:
     .byte $BE,$BE,$A0,$BE,$BE,$BE,$BE,$90,$BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE
 ; part of play_state 8: the camera and stage_pos at the area's start
 ; (data_08ADD0), spawn_index 0, the turtles' CHR banks, the area's palettes in
-; ram_03D8
+; palette_numbers
 setup_area:
     lda area
     asl a
@@ -1866,7 +1866,7 @@ loc_08ADA5:
     ldx #$00
 @loop:
     lda data_08AE02,y
-    sta ram_03D8,x
+    sta palette_numbers,x
     iny
     inx
     cpx #$04
@@ -1984,15 +1984,15 @@ loc_08AEE0:
     jsr set_irq_split_mode
 loc_08AEF0:
     lda p1_turtle
-    sta ram_03DC
+    sta palette_numbers+4
     lda p2_turtle
     clc
     adc #$07
-    sta ram_03DD
+    sta palette_numbers+5
     lda #$04
-    sta ram_03DE
+    sta palette_numbers+6
     lda #$06
-    sta ram_03DF
+    sta palette_numbers+7
     lda #$82
     ldx data_08AF31,y
     bmi loc_08AF10
@@ -2816,13 +2816,13 @@ sub_08B29F:
     lda data_08B3C0+1,y
     tay
     lda data_08B3E6,y
-    sta ram_03DC
+    sta palette_numbers+4
     lda data_08B3E6+1,y
-    sta ram_03DD
+    sta palette_numbers+5
     lda data_08B3E8,y
-    sta ram_03DE
+    sta palette_numbers+6
     lda data_08B3E8+1,y
-    sta ram_03DF
+    sta palette_numbers+7
     rts
 ; CDL: not read in the traces
 data_08B304:
@@ -2867,13 +2867,13 @@ sub_08B42E:
     asl a
     tay
     lda data_08B47E,y
-    sta ram_03D8
+    sta palette_numbers
     lda data_08B47E+1,y
-    sta ram_03D9
+    sta palette_numbers+1
     lda data_08B480,y
-    sta ram_03DA
+    sta palette_numbers+2
     lda data_08B480+1,y
-    sta ram_03DB
+    sta palette_numbers+3
     pla
     tay
     lda data_08B46D,y
@@ -3093,7 +3093,7 @@ sub_08B5AC:
 ; (not executed in the CDL traces)
     lda data_08B5C3,y
 ; (not executed in the CDL traces)
-    sta ram_03ED,x
+    sta palette_buffer+13,x
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -3101,7 +3101,7 @@ sub_08B5AC:
 ; (not executed in the CDL traces)
     bpl @loop
 ; (not executed in the CDL traces)
-    jmp sub_1E8614
+    jmp far_queue_bg_palettes
 ; CDL: not read in the traces
 data_08B5C3:
     .byte $06,$16,$26,$16,$26,$36,$26,$36,$20,$36,$20
@@ -3347,7 +3347,7 @@ sub_08B6B6:
 ; (not executed in the CDL traces)
     jsr sub_08B42E
 ; (not executed in the CDL traces)
-    jsr sub_1E85F0
+    jsr far_clear_palettes
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -3427,11 +3427,11 @@ loc_08B70A:
 ; (not executed in the CDL traces)
     lda #$7B
 ; (not executed in the CDL traces)
-    sta ram_03DD
+    sta palette_numbers+5
 ; (not executed in the CDL traces)
     lda #$7C
 ; (not executed in the CDL traces)
-    sta ram_03DE
+    sta palette_numbers+6
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -3439,7 +3439,7 @@ loc_08B70A:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    jmp sub_1E860B
+    jmp far_load_sprite_palettes
 sub_08B72E:
 ; (not executed in the CDL traces)
     dec scene_vars
@@ -3623,23 +3623,23 @@ loc_08B7C5:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_03E0,x
+    sta palette_buffer,x
 @next:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
     bpl @loop3
 ; (not executed in the CDL traces)
-    jsr sub_1E8614
+    jsr far_queue_bg_palettes
 ; (not executed in the CDL traces)
-    jsr sub_1E861D
+    jsr far_queue_sprite_palettes
 ; (not executed in the CDL traces)
     lda #$8C
 ; (not executed in the CDL traces)
     jmp play_sound
 loc_08B7FE:
 ; (not executed in the CDL traces)
-    jmp sub_1E85E7
+    jmp far_load_palettes
 ; CDL: not read in the traces
 data_08B801:
     .byte $04,$6A,$21,$0C,$01,$04,$8A,$21,$0C,$01,$04,$AA,$21,$0C,$01,$04
@@ -3791,17 +3791,17 @@ sub_08B882:
 ; (not executed in the CDL traces)
     lda data_08B8ED,y
 ; (not executed in the CDL traces)
-    sta ram_03E2
+    sta palette_buffer+2
 ; (not executed in the CDL traces)
-    sta ram_03E6
+    sta palette_buffer+6
 ; (not executed in the CDL traces)
-    sta ram_03ED
+    sta palette_buffer+13
 ; (not executed in the CDL traces)
     lda data_08B8F1,y
 ; (not executed in the CDL traces)
-    sta ram_03E3
+    sta palette_buffer+3
 ; (not executed in the CDL traces)
-    jsr sub_1E8614
+    jsr far_queue_bg_palettes
 loc_08B8BF:
 ; (not executed in the CDL traces)
     lda frame_counter
@@ -3923,13 +3923,13 @@ sub_08B92E:
 ; (not executed in the CDL traces)
     beq loc_08B950
 ; (not executed in the CDL traces)
-    sta ram_03E5
+    sta palette_buffer+5
 ; (not executed in the CDL traces)
-    sta ram_03E9
+    sta palette_buffer+9
 ; (not executed in the CDL traces)
-    sta ram_03ED
+    sta palette_buffer+13
 ; (not executed in the CDL traces)
-    jmp sub_1E8614
+    jmp far_queue_bg_palettes
 loc_08B950:
 ; (not executed in the CDL traces)
     inc play_substate
@@ -4529,13 +4529,13 @@ loc_08BC2D:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_03DE
+    sta palette_numbers+6
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_03DF
+    sta palette_numbers+7
 ; (not executed in the CDL traces)
-    jmp sub_1E860B
+    jmp far_load_sprite_palettes
 sub_08BC4B:
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
@@ -5227,9 +5227,9 @@ loc_08BF03:
 ; (not executed in the CDL traces)
     lda #$6D
 ; (not executed in the CDL traces)
-    sta ram_03DE
+    sta palette_numbers+6
 ; (not executed in the CDL traces)
-    jmp sub_1E860B
+    jmp far_load_sprite_palettes
 loc_08BF4A:
 ; (not executed in the CDL traces)
     rts

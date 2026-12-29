@@ -191,6 +191,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
 | `debug_chr_bank` | `$03CA` | the CHR bank number the debug CHR viewer shows (debug_chr_viewer) |
 | `debug_menu_choice` | `$03CC` | entry of the debug pause menu (debug_pause_menu): 0 none, 1 F, 2 P, 3 S; cleared by check_pause |
+| `backdrop_color` | `$03D5` | the colour every palette starts with (colour 0: build_palettes; $0F black by clear_palettes) |
+| `palette_numbers` | `$03D8` | 8 bytes: the palette number of each of the 4 background and 4 sprite palettes (build_palettes reads its colours from palette_colors); set per area (setup_area), per palette set (set_palette_set); sprite palettes 0-1 are the turtles' (p1_turtle, p2_turtle + 7: init_play ...), 3 the enemies' (set_sprite_palette_3) |
+| `palette_buffer` | `$03E0` | 32 bytes: the colours for $3F00-$3F1F, built by build_palettes and queued for the NMI by queue_bg_palettes / queue_sprite_palettes |
 | `obj_flags` | `$0400` | bit 7: not drawn (and left out of draw_order); bit 6: OR $40 into the tile numbers (draw_metasprite); bit 5: tested by update_enemy_common |
 | `obj_sprite` | `$041E` | metasprite number, 0: none. Bits 0-6 index the pointer table chosen by obj_sprite_set, bit 7 the second half (draw_metasprite) |
 | `obj_attr` | `$043C` | EORed into each sprite's OAM attributes; bit 6 also mirrors the metasprite horizontally (draw_metasprite). For enemies, set from which side the target player is (face_target_player) |
@@ -308,6 +311,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `target_counts` | `$0773` | enemies that have each player as their target (bit 2 of enemy_target): low nibble player 1, high nibble player 2; sub_1E9796 clears a player's, remove_enemy takes one off |
 | `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of enemy_target (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
+| `palette_request` | `$0782` | 1: update_enemies loads the sprite palettes (load_sprite_palettes) once ppu_queue has room (set_sprite_palette_3) |
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
