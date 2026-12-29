@@ -28,6 +28,7 @@
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
+; state 4: until enemy_timer; the next move
 truck_wait:
 ; (not executed in the CDL traces)
     jsr truck_engine_sound
@@ -41,6 +42,7 @@ truck_wait:
     inc enemy_flags,x
 ; (not executed in the CDL traces)
     jmp loc_0ABF73
+; state 5: until enemy_timer; then the background row restored, IRQ split mode 1, removed
 truck_leave:
 ; (not executed in the CDL traces)
     jsr truck_engine_sound
@@ -84,6 +86,7 @@ loc_0BC062:
     jsr truck_shoot
 ; (not executed in the CDL traces)
     jmp loc_0BC142
+; at animation frame 2 an aux object of type $14 from it
 truck_shoot:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
@@ -111,6 +114,7 @@ truck_shoot:
     lda #$14
 ; (not executed in the CDL traces)
     jmp far_spawn_aux_from_enemy_on_screen
+; X by ram_0394 / ram_0395; the split follows
 move_truck:
 ; (not executed in the CDL traces)
     lda #$00

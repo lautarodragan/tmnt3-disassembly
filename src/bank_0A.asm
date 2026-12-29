@@ -4779,6 +4779,7 @@ data_0ABAF4:
 tbl_enemy_DA_states:
     .addr formation_spawner_b_start
     .addr formation_spawner_b_spawn
+; type $DA (area 3, emulator; invisible): as formation_spawner_start, entries from 4
 formation_spawner_b_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
@@ -4792,6 +4793,7 @@ formation_spawner_b_start:
     adc #$10
 ; (not executed in the CDL traces)
     bne loc_0ABB34
+; as formation_spawner_spawn with enemy type $8B
 formation_spawner_b_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -4815,6 +4817,7 @@ formation_spawner_b_spawn:
 tbl_enemy_D9_states:
     .addr formation_spawner_start
     .addr formation_spawner_spawn
+; type $D9 (not seen in the plays), state 1: the count of its formation by variant (formation_counts); state 2
 formation_spawner_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
@@ -4838,6 +4841,7 @@ loc_0ABB34:
 loc_0ABB43:
 ; (not executed in the CDL traces)
     rts
+; state 2: every 16 frames the next enemy of type $8A at formation_x, with formation_flags in enemy_flags_3; height 0 in area 10, else $20; removed at the end
 formation_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -4962,6 +4966,9 @@ carrier_engine_sound:
 @return:
 ; (not executed in the CDL traces)
     rts
+; type $D8 (not seen in the plays): a large thing drawn as background
+; through IRQ split mode 6 (set_carrier_split: its Y in ram_03A0, X in
+; ram_0394), moving in legs (carrier_legs) with an engine sound; state 2
 carrier_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -5055,6 +5062,7 @@ loc_0ABC81:
     jsr move_carrier
 ; (not executed in the CDL traces)
     jmp set_carrier_split
+; drops enemies of type $8C (at height $B0, X velocities carrier_drop_x_vel) three at a time, bobbing
 carrier_drop:
 ; (not executed in the CDL traces)
     jsr carrier_engine_sound
@@ -5151,6 +5159,7 @@ loc_0ABCF0:
     jsr move_carrier
 ; (not executed in the CDL traces)
     jmp set_carrier_split
+; waits until the wave is gone, then the next leg
 carrier_wave_end:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
@@ -5259,6 +5268,7 @@ sub_0ABD73:
     lda #$00
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
+; IRQ split mode 1 again; removed
 carrier_end:
 ; (not executed in the CDL traces)
     stx ram_0760
@@ -5534,6 +5544,7 @@ loc_0ABEFC:
 ; CDL: not read in the traces
 tbl_enemy_D7_states:
     .addr area_clear_trigger
+; type $D7 (not seen in the plays): play_state + 1 (the area is clear), zp_A4 + 1, removed
 area_clear_trigger:
 ; (not executed in the CDL traces)
     inc play_state
@@ -5548,6 +5559,11 @@ tbl_enemy_D3_states:
     .addr truck_stop
     .addr truck_wait
     .addr truck_leave
+; type $D3 (the truck Slash rides in on, area 3), state 1: the background row
+; saved (scroll_x, CHR, palette 3 in ram_03A0-3), IRQ split mode 2 with CHR
+; $AE and palette $27: the truck is background; variant 0 also a sprite
+; (animation $56); the move of its variant (truck_moves: time, velocity in
+; ram_0394/5)
 truck_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -5688,6 +5704,7 @@ truck_moves:
 ; CDL: not read in the traces
 truck_moves_vel:
     .byte $FE,$00,$80,$00,$02,$00,$80,$00,$FE,$00,$00,$00,$02,$00
+; sound $12 every 4 frames
 truck_engine_sound:
 ; (not executed in the CDL traces)
     lda ram_07AD
@@ -5703,6 +5720,7 @@ truck_engine_sound:
     lda #$12
 ; (not executed in the CDL traces)
     jmp play_sound
+; state 2: moves (move_truck) until enemy_timer; the next move (variant + 1)
 truck_drive:
 ; (not executed in the CDL traces)
     jsr truck_engine_sound
@@ -5723,5 +5741,6 @@ truck_drive:
     jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jmp loc_0ABF73
+; state 3: until enemy_timer; stopped $80 frames; state 4
 truck_stop:
     .byte $20 ; jsr truck_engine_sound (continues at the start of bank 11)
