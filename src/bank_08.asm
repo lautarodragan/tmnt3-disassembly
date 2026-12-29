@@ -1971,7 +1971,10 @@ start_area_music:
 data_08AEC0:
     .byte $80,$02,$02,$02,$02,$02,$80,$02,$80,$80,$02,$02,$80,$80,$80,$80
 ; CDL: read by sub_08AE87
-; the sound started with each area (start_area_music), by area; 0 none
+; the sound started with each area (start_area_music), by area; 0 none. The
+; titles from the sound test (ptrs_sound_test): $95 LET'S GO TURTLES, $96 MOVE
+; OUT, $97 BRIDGE OF DANGER, $98 CITY OF HALF SHELL, $9B DOUBLE TROUBLE, $9C
+; MECHANICAL WALKIN', $9E BREAK DOWN, $9F THEME OF HALF SHELL
 area_music:
     .byte $95,$96,$96,$97,$00,$98,$9B,$A0,$9C,$00,$00,$9E,$9F,$9F,$A5,$99
 loc_08AEE0:

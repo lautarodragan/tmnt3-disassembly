@@ -146,3 +146,27 @@ see [Curiosities](curiosities.md)).
 
 Not checked by ear: what the echo and the slide sound like; the DPCM samples
 and drums are named by id.
+
+## Song titles
+
+The OPTION menu's sound test names thirteen songs (`ptrs_sound_test`, see
+[Game flow](game-flow.md#the-option-menu)); with `area_music`:
+
+| sound | title | played |
+|---|---|---|
+| `$95` | LET'S GO TURTLES | area 0 (the beach) |
+| `$96` | MOVE OUT | areas 1-2 |
+| `$97` | BRIDGE OF DANGER | area 3 |
+| `$98` | CITY OF HALF SHELL | area 5 |
+| `$99` | CRAZY ATTACK | |
+| `$9A` | BAD SOLDIER | |
+| `$9B` | DOUBLE TROUBLE | area 6 |
+| `$9C` | MECHANICAL WALKIN' | area 8 |
+| `$9D` | TURTLE POWER | |
+| `$9E` | BREAK DOWN | area 11 |
+| `$9F` | THEME OF HALF SHELL | areas 12-13 |
+| `$A2` | TATSUJIN | |
+| `$A3` | THEME OF KRANG | |
+
+Areas 7 and 14 start sounds `$A0` and `$A5`, which the sound test does not
+list; areas 4, 9 and 10 start none (the music goes on).
