@@ -4,6 +4,8 @@
     python3 tools/rename.py OLD NEW [OLD NEW ...]   rename one or more symbols
     python3 tools/rename.py --map FILE              rename every pair in FILE
     python3 tools/rename.py --scope LABEL @old @new rename a cheap local label
+    python3 tools/rename.py --array NAME ADDR LEN   fold the RAM placeholders of
+                                                    an array into NAME+offset
     options: -n / --dry-run (show what would change, write nothing)
 
 A mapping file has one "OLD NEW" pair per line; blank lines and text after
@@ -37,6 +39,14 @@ Refused, with nothing written:
     same batch; mentions in the book of names listed in book/names-ignore.txt
     (made-up examples, old names) don't count;
   * the same OLD twice, or two OLDs to the same NEW.
+
+--array NAME ADDR LEN: an array (or a field of a structure-of-arrays) at
+ADDR, LEN bytes long.  Every RAM placeholder of src/ram.inc in [ADDR,
+ADDR+LEN) (zp_XX, ram_XXXX, wram_XXXX) is replaced by NAME+offset (NAME for
+the first byte), its definition is removed and "NAME = $ADDR" takes the
+place of the first one.  Refused if a name in the range is not a
+placeholder (already named: rename it first or shorten the range), or if
+NAME is taken, as for a rename.
 
 Cheap local labels (@name) are only valid between two normal labels in
 ca65, so they are renamed only inside the scope of the normal label given
@@ -238,6 +248,71 @@ def rename_local(scope, old, new, dry_run):
     return 0
 
 
+PLACEHOLDER = re.compile(r"^(zp_[0-9A-F]{2}|ram_[0-9A-F]{4}|wram_[0-9A-F]{4})$")
+RAM_DEF = re.compile(r"^([A-Za-z_]\w*)(\s*)=\s*\$([0-9A-Fa-f]+)(.*)$")
+
+
+def fold_array(name, addr, length, dry_run):
+    ram = ROOT / "src" / "ram.inc"
+    lines = ram.read_text().split("\n")
+    errors = []
+    check_new("x", name, errors)
+    members = {}            # placeholder -> offset
+    first = None
+    for i, line in enumerate(lines):
+        m = RAM_DEF.match(line)
+        if not m:
+            continue
+        a = int(m.group(3), 16)
+        if addr <= a < addr + length:
+            if not PLACEHOLDER.match(m.group(1)):
+                errors.append(f"{m.group(1)} = ${a:04X}: already named; rename it first or shorten the range")
+            members[m.group(1)] = a - addr
+            if first is None:
+                first = i
+    if not members and not errors:
+        errors.append(f"no placeholder in ${addr:04X}-${addr + length - 1:04X}")
+    files = source_files() + text_files()
+    texts = {p: p.read_text() for p in files}
+    r = word_re([name])
+    hits = [str(p.relative_to(ROOT)) for p, t in texts.items()
+            if any(r.search(x) for x in (FENCE.findall(t) if p.suffix == ".md" else [t]))]
+    if hits:
+        errors.append(f"{name}: already used ({', '.join(hits[:5])})")
+    if errors:
+        print("rename: refused, nothing written:", file=sys.stderr)
+        for e in errors:
+            print("  " + e, file=sys.stderr)
+        return 1
+    def repl(m):
+        off = members[m.group(0)]
+        return name if off == 0 else f"{name}+{off}"
+    rr = word_re(members)
+    total = 0
+    for p, t in texts.items():
+        if p == ram:
+            continue
+        new_t, n = sub_in(p, t, rr, repl, list(members))
+        if n:
+            total += n
+            print(f"{p.relative_to(ROOT)}: {n}")
+            if not dry_run:
+                p.write_text(new_t)
+    out = []
+    for i, line in enumerate(lines):
+        m = RAM_DEF.match(line)
+        if m and m.group(1) in members:
+            if i == first:
+                width = len(m.group(1)) + len(m.group(2))
+                out.append(f"{name.ljust(max(width, len(name) + 1))}= ${addr:04X}")
+            continue
+        out.append(line)
+    if not dry_run:
+        ram.write_text("\n".join(out))
+    print(f"{name}: {len(members)} placeholder(s) folded, {total} occurrence(s){' (dry run)' if dry_run else ''}")
+    return 0
+
+
 def read_map(path):
     pairs = []
     for i, line in enumerate(Path(path).read_text().splitlines(), 1):
@@ -257,8 +332,16 @@ def main():
     ap.add_argument("names", nargs="*", help="OLD NEW pairs")
     ap.add_argument("--map", help="file of OLD NEW lines")
     ap.add_argument("--scope", help="normal label whose cheap locals to rename")
+    ap.add_argument("--array", nargs=3, metavar=("NAME", "ADDR", "LEN"),
+                    help="fold the placeholders in [ADDR, ADDR+LEN) into NAME+offset")
     ap.add_argument("-n", "--dry-run", action="store_true")
     a = ap.parse_args()
+    if a.array:
+        if a.names or a.map or a.scope:
+            ap.error("--array takes no other names")
+        def num(v):     # $0400, 0x400 or 1024
+            return int(v[1:], 16) if v.startswith("$") else int(v, 0)
+        return fold_array(a.array[0], num(a.array[1]), num(a.array[2]), a.dry_run)
     if len(a.names) % 2:
         ap.error("names must come in OLD NEW pairs")
     pairs = list(zip(a.names[::2], a.names[1::2]))
