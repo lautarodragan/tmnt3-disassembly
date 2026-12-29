@@ -189,6 +189,24 @@ scroll_bands_batch:
     tay
     pla
     rti
+
+; irq_line_wave's lines (the title logo's wave, one IRQ every 2 lines) in
+; one IRQ: the runtime does their PPUSCROLL writes, their records at their
+; NES lines (rt_wave); the next IRQ, the wave's end (irq_count $59), comes
+; as usual. Entered by JSR in place of the handler's jsr delay_y, with
+; irq_count already counting this line; ends the handler.
+line_wave_batch:
+    pla                         ; (the handler ends here)
+    pla
+    ldy irq_count
+    dey
+    jsl rt_wave                 ; Y: the last line done
+    iny
+    sty irq_count
+    pla
+    tay
+    pla
+    rti
 .endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
@@ -705,7 +723,11 @@ irq_line_wave:
     and #$0F
     inc irq_count
     ldy #$05
+.ifdef SNES
+    jsr line_wave_batch         ; (the SNES build: all the lines left, then the end)
+.else
     jsr delay_y
+.endif
     tay
     lda ram_0390,y
     ppu_sta PPUSCROLL
