@@ -327,11 +327,11 @@ tbl_enemy_3F_states:
     .addr sub_03C1D9
 ; CDL: not read in the traces
 tbl_enemy_40_states:
-    .addr sub_03C68E
-    .addr sub_03C6B5
-    .addr sub_03C72C
-    .addr sub_03C740
-    .addr sub_03C75A
+    .addr gold_soldier_start
+    .addr gold_soldier_main
+    .addr gold_soldier_jump_back
+    .addr gold_soldier_fire
+    .addr gold_soldier_dash
 ; CDL: not read in the traces
 tbl_enemy_41_states:
     .addr sub_03C209

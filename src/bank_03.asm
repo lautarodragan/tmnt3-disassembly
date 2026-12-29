@@ -1375,7 +1375,8 @@ sub_03C685:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03C68E:
+; enemy type $40 (the gold armoured soldier of the last areas; census: it makes aux type $21, shots), state 1: CHR $3A/$3F, palette $9E, animation $71; state 2
+gold_soldier_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1408,7 +1409,10 @@ sub_03C68E:
     lda #$23
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_03C6B5:
+; state 2: walks to its place (class 2); against a jump kick it jumps back
+; (state 3), on the player's line every 128 frames it fires (state 4), now and
+; then it dashes (state 5)
+gold_soldier_main:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1456,7 +1460,8 @@ sub_03C6B5:
     lda #$00
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
-sub_03C6EF:
+; to state 4: the firing animation ($76), facing locked
+gold_soldier_start_firing:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -1507,7 +1512,8 @@ loc_03C6FF:
 loc_03C72B:
 ; (not executed in the CDL traces)
     rts
-sub_03C72C:
+; state 3: the leap back (animation $72), firing on the way (gold_soldier_shot), until it lands
+gold_soldier_jump_back:
 ; (not executed in the CDL traces)
     lda #$F0
 ; (not executed in the CDL traces)
@@ -1515,7 +1521,7 @@ sub_03C72C:
 ; (not executed in the CDL traces)
     ldy #$18
 ; (not executed in the CDL traces)
-    jsr sub_03C77F
+    jsr gold_soldier_shot
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -1525,7 +1531,8 @@ loc_03C73A:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_03C740:
+; state 4: fires (gold_soldier_shot) once per animation loop, enemy_var_3 + 1 loops
+gold_soldier_fire:
 ; (not executed in the CDL traces)
     lda #$F0
 ; (not executed in the CDL traces)
@@ -1533,7 +1540,7 @@ sub_03C740:
 ; (not executed in the CDL traces)
     ldy #$18
 ; (not executed in the CDL traces)
-    jsr sub_03C77F
+    jsr gold_soldier_shot
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1548,7 +1555,8 @@ sub_03C740:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_03C73A
-sub_03C75A:
+; state 5: dashes (sub_03DFD6) until the screen edge or enemy_timer, then fires
+gold_soldier_dash:
 ; (not executed in the CDL traces)
     jsr sub_03DFD6
 ; (not executed in the CDL traces)
@@ -1579,10 +1587,11 @@ sub_03C75A:
     bne loc_03C72B
 loc_03C779:
 ; (not executed in the CDL traces)
-    jsr sub_03C6EF
+    jsr gold_soldier_start_firing
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_03C77F:
+; at animation frame 2 (7 frames left) a shot: aux type $21 at offset zp_10 / Y, sound $24
+gold_soldier_shot:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
