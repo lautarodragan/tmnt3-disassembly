@@ -4786,8 +4786,8 @@ loc_1E9C22:
 ; (not executed in the CDL traces)
     rts
 ; for an aux object of enemy X flying back toward it and within 16 pixels:
-; removes it (caught) and returns carry clear, A = 0; else A = the number of
-; the enemy's aux objects still out
+; removes it (caught), carry set; else carry clear and A = the number of the
+; enemy's aux objects still out
 catch_returning_aux:
 ; (not executed in the CDL traces)
     stx zp_10
