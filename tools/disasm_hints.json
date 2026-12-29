@@ -94,8 +94,9 @@
   "dpcm_tables": [
     {
       "at": "1A:B517",
-      "count": 8,
-      "_": "sound driver's DMC samples B3-BA (1A:A97C); the samples are in the fixed bank 31 at $E000-$E700"
+      "count": 9,
+      "sample_bank": 15,
+      "_": "sound driver's DMC samples (1A:A97C); eight in the fixed bank 31 at $E000-$E700, the ninth (4033 bytes) at $C000 in bank 15, which 1E:8763 maps there (R6 = $2F) for it"
     }
   ],
   "jump_engines": [

@@ -3,17 +3,86 @@
 
 .segment "BANK_09"
 
-    .byte $0E,$DE,$0B,$05,$D0,$08,$A9,$00,$9D,$00,$04,$FE,$05,$05,$60,$EC
-    .byte $B8,$07,$D0,$11,$AD,$51,$05,$38,$E9,$60,$8D,$51,$05,$AD,$7A,$04
-    .byte $E9,$00,$8D,$7A,$04,$DE,$E5,$04,$D0,$13,$FE,$E7,$04,$BD,$E7,$04
-    .byte $A8,$B9,$AF,$C0,$9D,$1E,$04,$B9,$B4,$C0,$9D,$E5,$04,$A5,$23,$4A
-    .byte $90,$11,$BD,$DB,$04,$38,$E9,$03,$9D,$DB,$04,$BD,$D9,$04,$E9,$00
-    .byte $9D,$D9,$04,$BD,$D3,$04,$18,$7D,$DB,$04,$9D,$D3,$04,$BD,$78,$04
-    .byte $7D,$D9,$04,$9D,$78,$04,$9D,$88,$04,$BD,$DF,$04,$38,$E9,$01,$9D
-    .byte $DF,$04,$BD,$DD,$04,$E9,$00,$30,$03,$9D,$DD,$04,$BD,$D5,$04,$38
-    .byte $FD,$DF,$04,$9D,$D5,$04,$BD,$96,$04,$FD,$DD,$04,$9D,$96,$04,$9D
-    .byte $A6,$04,$C9,$50,$B0,$18,$A9,$00,$9D,$1E,$04,$A9,$FF,$9D,$00,$04
-    .byte $A9,$7F,$E0,$00,$F0,$02,$A9,$FE,$2D,$B7,$07,$8D,$B7,$07,$60
+    .byte $0E ; operand of the bne at 08:BFFF (bank 8)
+    dec ram_050B,x
+    bne loc_09C00E
+    lda #$00
+    sta ram_0400,x
+    inc ram_0505,x
+loc_09C00E:
+    rts
+loc_09C00F:
+    cpx ram_07B8
+    bne loc_09C025
+    lda ram_0551
+    sec
+    sbc #$60
+    sta ram_0551
+    lda ram_047A
+    sbc #$00
+    sta ram_047A
+loc_09C025:
+    dec ram_04E5,x
+    bne loc_09C03D
+    inc ram_04E7,x
+    lda ram_04E7,x
+    tay
+    lda data_09C0AF,y
+    sta ram_041E,x
+    lda data_09C0B4,y
+    sta ram_04E5,x
+loc_09C03D:
+    lda zp_23
+    lsr a
+    bcc loc_09C053
+    lda ram_04DB,x
+    sec
+    sbc #$03
+    sta ram_04DB,x
+    lda ram_04D9,x
+    sbc #$00
+    sta ram_04D9,x
+loc_09C053:
+    lda ram_04D3,x
+    clc
+    adc ram_04DB,x
+    sta ram_04D3,x
+    lda ram_0478,x
+    adc ram_04D9,x
+    sta ram_0478,x
+    sta ram_0488,x
+    lda ram_04DF,x
+    sec
+    sbc #$01
+    sta ram_04DF,x
+    lda ram_04DD,x
+    sbc #$00
+    bmi loc_09C07C
+    sta ram_04DD,x
+loc_09C07C:
+    lda ram_04D5,x
+    sec
+    sbc ram_04DF,x
+    sta ram_04D5,x
+    lda ram_0496,x
+    sbc ram_04DD,x
+    sta ram_0496,x
+    sta ram_04A6,x
+    cmp #$50
+    bcs loc_09C0AE
+    lda #$00
+    sta ram_041E,x
+    lda #$FF
+    sta ram_0400,x
+    lda #$7F
+    cpx #$00
+    beq loc_09C0A8
+    lda #$FE
+loc_09C0A8:
+    and ram_07B7
+    sta ram_07B7
+loc_09C0AE:
+    rts
 data_09C0AF:
     .byte $E9,$EA,$EB,$EC,$ED
 data_09C0B4:

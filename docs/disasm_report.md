@@ -12,22 +12,22 @@ Analysis passes: 3.
 
 | bank | window | code | data | unknown | fill |
 |---|---|---:|---:|---:|---:|
-| 0 ($00) | $A000 | 3118 | 4850 | 224 | 0 |
-| 1 ($01) | $C000 | 4026 | 3236 | 930 | 0 |
+| 0 ($00) | $A000 | 3127 | 4850 | 215 | 0 |
+| 1 ($01) | $C000 | 4096 | 3236 | 860 | 0 |
 | 2 ($02) | $A000 | 7233 | 923 | 36 | 0 |
 | 3 ($03) | $C000 | 7101 | 1002 | 89 | 33 |
 | 4 ($04) | $A000 | 7487 | 620 | 85 | 0 |
 | 5 ($05) | $C000 | 7543 | 599 | 50 | 0 |
-| 6 ($06) | $A000 | 7810 | 367 | 15 | 0 |
-| 7 ($07) | $C000 | 5884 | 1850 | 458 | 0 |
-| 8 ($08) | $A000 | 6121 | 2066 | 5 | 0 |
-| 9 ($09) | $C000 | 6885 | 1119 | 188 | 0 |
-| 10 ($0A) | $A000 | 6053 | 2103 | 36 | 0 |
-| 11 ($0B) | $C000 | 4042 | 4051 | 99 | 0 |
+| 6 ($06) | $A000 | 7811 | 367 | 14 | 0 |
+| 7 ($07) | $C000 | 5943 | 1850 | 399 | 0 |
+| 8 ($08) | $A000 | 6122 | 2066 | 4 | 0 |
+| 9 ($09) | $C000 | 7060 | 1119 | 13 | 0 |
+| 10 ($0A) | $A000 | 6054 | 2103 | 35 | 0 |
+| 11 ($0B) | $C000 | 4137 | 4051 | 4 | 0 |
 | 12 ($0C) | $A000 | 3844 | 3430 | 918 | 0 |
 | 13 ($0D) | $C000 | 564 | 571 | 7057 | 0 |
 | 14 ($0E) | $A000 | 2032 | 6159 | 1 | 0 |
-| 15 ($0F) | $C000 | 0 | 8017 | 175 | 0 |
+| 15 ($0F) | $C000 | 29 | 8163 | 0 | 0 |
 | 16 ($10) | $A000 | 0 | 6581 | 1611 | 0 |
 | 17 ($11) | $C000 | 0 | 7984 | 208 | 0 |
 | 18 ($12) | $A000 | 0 | 8192 | 0 | 0 |
@@ -44,15 +44,15 @@ Analysis passes: 3.
 | 29 ($1D) | $C000 | 0 | 0 | 8192 | 67 |
 | 30 ($1E) | $8000 | 6914 | 1221 | 57 | 0 |
 | 31 ($1F) | $E000 | 4828 | 3248 | 116 | 0 |
-| **all** | | **99286** (37.9%) | **74877** (28.6%) | **87981** (33.6%) | |
+| **all** | | **99726** (38.0%) | **75023** (28.6%) | **87395** (33.3%) | |
 
 ## Routines and labels
 
-- instructions decoded: 43359
-- routines (JSR targets, table entries, entry points): 1887
+- instructions decoded: 43543
+- routines (JSR targets, table entries, entry points): 1893
 - routines found by the unreferenced-code scan: 45
 - ROM operands whose bank is unknown (left as numbers): 1
-- routines that can change the $A000/$C000 mapping: 1001
+- routines that can change the $A000/$C000 mapping: 1006
 
 ## Jump tables
 
@@ -90,6 +90,7 @@ Analysis passes: 3.
 | `tbl_00B8A1` | words | 2 | `00:B7D5` | guessed |
 | `tbl_00B8A5` | words | 2 | `00:B7D5` | guessed |
 | `tbl_00B8A9` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B8AD` | words | 3 | `00:B7D5` | guessed |
 | `tbl_00B8B3` | words | 3 | `00:B7D5` | guessed |
 | `tbl_01C301` | words | 9 | `01:C2FE` | guessed |
 | `tbl_01DBA1` | words | 8 | `01:DB9E` | guessed |
@@ -284,7 +285,7 @@ Analysis passes: 3.
 | `tbl_0ABB2B` | words | 2 | `0A:A025` | guessed |
 | `tbl_0ABBCF` | words | 22 | `0A:A025` | guessed |
 | `tbl_0ABF0F` | words | 1 | `0A:A025` | guessed |
-| `tbl_0ABF18` | words | 2 | `0A:A025` | guessed |
+| `tbl_0ABF18` | words | 5 | `0A:A025` | guessed |
 | `tbl_0BC1C1` | words | 2 | `0A:A025` | guessed |
 | `tbl_0BC226` | words | 4 | `0A:A025` | guessed |
 | `tbl_0BC2B6` | words | 3 | `0A:A025` | guessed |

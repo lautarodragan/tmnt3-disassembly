@@ -3,17 +3,40 @@
 
 .segment "BANK_0F"
 
-    .byte $07,$2B,$7D,$A8,$AA,$A3,$AA,$9A,$B8,$EA,$A2,$A6,$AA,$AA,$AA,$AA
-    .byte $AA,$AA,$96,$9A,$BA,$B0,$AA,$26,$9B,$AA,$AA,$AA,$96,$AA,$6A,$AA
-    .byte $AA,$96,$6A,$6A,$AA,$AA,$AA,$96,$9A,$AA,$A9,$0E,$9B,$AA,$69,$A5
-    .byte $AA,$AA,$AA,$3A,$AA,$AA,$A9,$AA,$AA,$AA,$AA,$3A,$CA,$0E,$A7,$A9
-    .byte $AA,$9A,$0E,$1B,$8F,$6A,$3A,$6A,$AA,$25,$AB,$A9,$A3,$1A,$6B,$9C
-    .byte $A6,$AA,$AA,$A6,$0E,$A7,$AA,$39,$EA,$B0,$9A,$AA,$AA,$8E,$3A,$BA
-    .byte $68,$C9,$1A,$AB,$1A,$3B,$78,$A9,$6A,$E3,$A1,$8E,$3A,$EC,$68,$E9
-    .byte $E8,$E2,$82,$2C,$1E,$5B,$EB,$EA,$56,$2A,$92,$B2,$D4,$A2,$9B,$7E
-    .byte $E0,$50,$C2,$8A,$3F,$FD,$74,$35,$91,$18,$75,$EC,$42,$AE,$CE,$D0
-    .byte $84,$1B,$FC,$F0,$87,$1F,$57,$70,$98,$F4,$A8,$C2,$8F,$07,$0B,$F0
-    .byte $E1,$CF,$BE,$B0,$0F,$B2,$C1,$87,$FC,$C0,$26,$3E,$00,$FE,$F8
+dpcm_0FC000:
+    .byte $07,$2B,$7D,$A8,$AA,$A3,$AA,$9A,$B8,$EA,$A2,$A6,$AA,$AA,$AA
+loc_0FC00F:
+    tax
+    tax
+    tax
+    stx zp_9A,y
+    tsx
+    .byte $B0, <(loc_08BFC0+1 - * - 1) ; bcs loc_08BFC0+1 (into bank 8)
+    rol zp_9B
+    tax
+    tax
+    tax
+    stx zp_AA,y
+    ror a
+    tax
+    tax
+    stx zp_6A,y
+    ror a
+    tax
+    tax
+    tax
+    stx zp_9A,y
+    tax
+    lda #$0E
+    .byte $9B,$AA,$69,$A5,$AA,$AA,$AA,$3A,$AA,$AA,$A9,$AA,$AA,$AA,$AA,$3A
+    .byte $CA,$0E,$A7,$A9,$AA,$9A,$0E,$1B,$8F,$6A,$3A,$6A,$AA,$25,$AB,$A9
+    .byte $A3,$1A,$6B,$9C,$A6,$AA,$AA,$A6,$0E,$A7,$AA,$39,$EA,$B0,$9A,$AA
+    .byte $AA,$8E,$3A,$BA,$68,$C9,$1A,$AB,$1A,$3B,$78,$A9,$6A,$E3,$A1,$8E
+    .byte $3A,$EC,$68,$E9,$E8,$E2,$82,$2C,$1E,$5B,$EB,$EA,$56,$2A,$92,$B2
+    .byte $D4,$A2,$9B,$7E,$E0,$50,$C2,$8A,$3F,$FD,$74,$35,$91,$18,$75,$EC
+    .byte $42,$AE,$CE,$D0,$84,$1B,$FC,$F0,$87,$1F,$57,$70,$98,$F4,$A8,$C2
+    .byte $8F,$07,$0B,$F0,$E1,$CF,$BE,$B0,$0F,$B2,$C1,$87,$FC,$C0,$26,$3E
+    .byte $00,$FE,$F8
 data_0FC0AF:
     .byte $87,$1F,$E8,$07,$7D
 data_0FC0B4:

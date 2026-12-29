@@ -1124,8 +1124,10 @@ tbl_00B8A5:
 tbl_00B8A9:
     .addr sub_00BFE0
     .addr sub_00B988
-data_00B8AD:
-    .byte $F7,$BF,$1A,$C0,$3F,$C0
+tbl_00B8AD:
+    .addr sub_00BFF7
+    .addr sub_01C01A
+    .addr sub_01C03F
 tbl_00B8B3:
     .addr sub_01C047
     .addr sub_01C068
@@ -1984,4 +1986,8 @@ sub_00BFE0:
     jsr sub_01C097
     lda #$0D
     jmp sub_01C56D
-    .byte $FE,$97,$06,$A9,$25,$A0,$00,$20,$AA
+sub_00BFF7:
+    inc ram_0697,x
+    lda #$25
+    ldy #$00
+    .byte $20, <sub_01C0AA ; jsr sub_01C0AA (continues at the start of bank 1)

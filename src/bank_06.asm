@@ -4019,7 +4019,7 @@ loc_06BFE8:
     and #$02
     beq loc_06BFF3
     lda #$83
-    bne data_06BFFF
+    bne loc_06BFFF
 loc_06BFF3:
     lda zp_97
     rol a
@@ -4029,5 +4029,5 @@ loc_06BFF3:
     and #$07
     tay
     lda data_07C03E,y
-data_06BFFF:
-    .byte $9D
+loc_06BFFF:
+    .byte $9D ; sta ram_0519,x (continues at the start of bank 7)

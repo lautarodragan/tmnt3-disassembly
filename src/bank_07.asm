@@ -3,10 +3,29 @@
 
 .segment "BANK_07"
 
-    .byte $19,$05,$BD,$05,$05,$9D,$21,$05,$C9,$03,$F0,$10,$A9,$06,$9D,$05
-    .byte $05,$A9,$00,$9D,$17,$05,$1E,$00,$04,$5E,$00,$04,$1E,$10,$04,$38
-    .byte $7E,$10,$04,$FE,$BE,$07,$BD,$78,$04,$9D,$23,$05,$BD,$96,$04,$9D
-    .byte $25,$05,$BD,$C4,$04,$9D,$13,$05,$4C,$CE,$C0
+    .byte $19, $05 ; operand of the sta at 06:BFFF (bank 6)
+    lda ram_0505,x
+    sta ram_0521,x
+    cmp #$03
+    beq loc_07C01C
+    lda #$06
+    sta ram_0505,x
+    lda #$00
+    sta ram_0517,x
+    asl ram_0400,x
+    lsr ram_0400,x
+loc_07C01C:
+    asl ram_0410,x
+    sec
+    ror ram_0410,x
+    inc ram_07BE,x
+    lda ram_0478,x
+    sta ram_0523,x
+    lda ram_0496,x
+    sta ram_0525,x
+    lda ram_04C4,x
+    sta ram_0513,x
+    jmp loc_07C0CE
 data_07C03B:
     .byte $00,$C1,$E1
 data_07C03E:

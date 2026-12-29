@@ -3292,7 +3292,9 @@ sub_0ABF11:
 tbl_0ABF18:
     .addr sub_0ABF22
     .addr sub_0ABFE4
-    .byte $FF,$BF,$20,$C0,$31,$C0
+    .addr sub_0ABFFF
+    .addr sub_0BC020
+    .addr sub_0BC031
 sub_0ABF22:
     inc ram_0531,x
     lda zp_FD
@@ -3385,4 +3387,5 @@ sub_0ABFE4:
     ldy #$00
     jsr sub_1E83C9
     jmp loc_0ABF73
-    .byte $20
+sub_0ABFFF:
+    .byte $20 ; jsr sub_0ABFD4 (continues at the start of bank 11)

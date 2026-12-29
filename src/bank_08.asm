@@ -3415,6 +3415,7 @@ loc_08BF8F:
     sta ram_04E5,x
     lda #$00
     sta ram_04E7,x
+loc_08BFC0:
     sta ram_043C,x
     lda #$00
     sta ram_04DD,x
@@ -3449,4 +3450,4 @@ loc_08BFFB:
     rts
 sub_08BFFC:
     lda ram_0505,x
-    .byte $D0
+    .byte $D0 ; bne $C00F (continues at the start of bank 9)

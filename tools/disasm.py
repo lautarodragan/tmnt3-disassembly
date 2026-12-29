@@ -161,7 +161,7 @@ class State:
 
 class Instr:
     __slots__ = ('bank', 'addr', 'op', 'mn', 'mode', 'length', 'value',
-                 'target', 'comment', 'imm_label')
+                 'target', 'comment', 'imm_label', 'straddle')
 
     def __init__(self, bank, addr, op, mn, mode, value):
         self.bank, self.addr, self.op = bank, addr, op
@@ -236,15 +236,24 @@ class Disassembler:
             return None
         mn, mode = OPCODES[op]
         n = MODE_LEN[mode]
+        straddle = None
         if not self.in_bank(bank, addr + n):
-            return None
+            # an instruction across the boundary of a 16 KB pair
+            p = self.pairs.get(bank)
+            if p is None or self.home[p] != self.home[bank] + BANK_SIZE:
+                return None
+            straddle = p
+
+        def rd(a):
+            return self.byte(bank, a) if self.in_bank(bank, a) else self.byte(straddle, a)
         if n == 0:
             v = None
         elif n == 1:
-            v = self.byte(bank, addr + 1)
+            v = rd(addr + 1)
         else:
-            v = self.byte(bank, addr + 1) | self.byte(bank, addr + 2) << 8
+            v = rd(addr + 1) | rd(addr + 2) << 8
         ins = Instr(bank, addr, op, mn, mode, v)
+        ins.straddle = straddle
         if mode == 'rel':
             off = v - 256 if v >= 128 else v
             ins.value = (addr + 2 + off) & 0xFFFF
@@ -495,7 +504,7 @@ class Disassembler:
                 if ins is None:
                     self.indirect_unresolved.append(('bad-opcode', bank, addr))
                     return
-                if self.cdl is not None and self.cdl.is_data_only(bank, addr - self.home[bank]):
+                if self.cdl_data(bank, addr, ins.length):
                     # executed paths never ran this; data reads say it's data
                     self.indirect_unresolved.append(('cdl-data', bank, addr))
                     return
@@ -853,12 +862,20 @@ class Disassembler:
                 return 'inline'
         return None
 
+    def cdl_data(self, b, a, n):
+        """Some byte of b:a..a+n-1 was only ever read as data in the CDL."""
+        if self.cdl is None:
+            return False
+        h = self.home[b]
+        return any(self.in_bank(b, a + k) and self.cdl.is_data_only(b, a + k - h)
+                   for k in range(n))
+
     def plausible_code(self, b, a, n=4):
         """The first n instructions at (b, a) decode (or end the routine
-        earlier) and don't use absolute addressing for zero page."""
+        earlier) and aren't data in the CDL."""
         for _ in range(n):
             ins = self.decode(b, a)
-            if ins is None:
+            if ins is None or self.cdl_data(b, a, ins.length):
                 return False
             if ins.mn in ('rts', 'rti', 'jmp', 'jsr'):
                 return True
@@ -1363,6 +1380,16 @@ class Emitter:
                 return '; CDL: read by %s' % self.routine_of(rb, ra)
         return '; CDL: read'
 
+    def operand_parts(self, i):
+        """The operand bytes of an instruction as .byte expressions."""
+        r = self.ref(i.target) if isinstance(i.target, tuple) else None
+        if r and MODE_LEN[i.mode] == 2:
+            return ['<' + r, '>' + r]
+        n = MODE_LEN[i.mode]
+        raw = [self.d.byte(i.bank, i.addr + 1 + j) if self.d.in_bank(i.bank, i.addr + 1 + j)
+               else self.d.byte(i.straddle, i.addr + 1 + j) for j in range(n)]
+        return ['$%02X' % x for x in raw]
+
     def emit_bank(self, b):
         d = self.d
         h = d.home[b]
@@ -1412,6 +1439,25 @@ class Emitter:
         while a < end:
             label(a)
             ins = d.instrs.get((b, a))
+            if ins is not None and ins.straddle is not None:
+                flush()
+                opnd, _ = self.operand(ins)
+                first = ['$%02X' % ins.op] + self.operand_parts(ins)[:end - a - 1]
+                out.append('    .byte %s ; %s %s (continues at the start of bank %d)'
+                           % (', '.join(first), ins.mn, opnd, ins.straddle))
+                a = end
+                continue
+            if a == h and (b, h) not in d.instrs:
+                prev = [i for (bb, aa), i in d.instrs.items()
+                        if i.straddle == b and aa + i.length > h]
+                if prev:
+                    i = prev[0]
+                    k = h - i.addr          # bytes emitted in the other bank (incl. opcode)
+                    rest = self.operand_parts(i)[k - 1:]
+                    out.append('    .byte %s ; operand of the %s at %s (bank %d)'
+                               % (', '.join(rest), i.mn, fmt(i.bank, i.addr), i.bank))
+                    a += len(rest)
+                    continue
             if ins is not None:
                 # does another instruction start inside this one?
                 clash = any((b, a + k) in d.instrs for k in range(1, ins.length)) or \
@@ -1500,8 +1546,8 @@ class Emitter:
                 for i in range(n):
                     p = a + 4 * i
                     start = 0xC000 + 64 * d.byte(b, p + 2)
-                    sb = d.window_bank(start, State())
-                    lab = self.ref((sb, start)) if sb is not None else None
+                    sbs = [k for k in d.samples if k[1] == start]
+                    lab = self.ref(sbs[0]) if len(sbs) == 1 else None
                     third = '<((%s - $C000) >> 6)' % lab if lab else '$%02X' % d.byte(b, p + 2)
                     out.append('    .byte $%02X, $%02X, %s, $%02X' % (
                         d.byte(b, p), d.byte(b, p + 1), third, d.byte(b, p + 3)))
@@ -1549,7 +1595,10 @@ def coverage(d):
         for (bb, a), ins in d.instrs.items():
             if bb == b:
                 for k in range(ins.length):
-                    code.add(a + k)
+                    if a + k < h + BANK_SIZE:
+                        code.add(a + k)
+            elif ins.straddle == b:
+                code.update(x for x in range(a, a + ins.length) if x >= h)
         data = set()
         for (tb, ta), t in d.tables.items():
             if tb == b:
@@ -1605,7 +1654,9 @@ def cdl_report(d):
         code = set()
         for (bb, a), ins in d.instrs.items():
             if bb == b:
-                code.update(range(a - h, a - h + ins.length))
+                code.update(x for x in range(a - h, a - h + ins.length) if x < BANK_SIZE)
+            elif ins.straddle == b:
+                code.update(x - h for x in range(a, a + ins.length) if x >= h)
         ex = sum(1 for i in range(BANK_SIZE) if c.is_code(b, i))
         exc = sum(1 for i in range(BANK_SIZE) if c.is_code(b, i) and i in code)
         nex = sum(1 for i in code if not c.is_code(b, i))

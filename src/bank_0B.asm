@@ -3,14 +3,47 @@
 
 .segment "BANK_0B"
 
-    .byte $D4,$BF,$20,$85,$C0,$BD,$B1,$05,$D0,$55,$A9,$80,$9D,$B1,$05,$A9
-    .byte $00,$8D,$94,$03,$8D,$95,$03,$A9,$08,$9D,$A9,$05,$FE,$31,$05,$60
-    .byte $20,$D4,$BF,$BD,$B1,$05,$D0,$3A,$FE,$31,$05,$FE,$C9,$05,$4C,$73
-    .byte $BF,$20,$D4,$BF,$20,$85,$C0,$BD,$B1,$05,$D0,$23,$AD,$A0,$03,$85
-    .byte $FD,$AD,$A1,$03,$85,$32,$AD,$A3,$03,$8D,$DB,$03,$8E,$60,$07,$20
-    .byte $02,$86,$A9,$01,$85,$EA,$20,$EA,$E9,$AE,$60,$07,$4C,$29,$CF
+    .byte <sub_0ABFD4, >sub_0ABFD4 ; operand of the jsr at 0A:BFFF (bank 10)
+    jsr sub_0BC085
+    lda ram_05B1,x
+    bne loc_0BC05F
+    lda #$80
+    sta ram_05B1,x
+    lda #$00
+    sta ram_0394
+    sta ram_0395
+    lda #$08
+    sta ram_05A9,x
+    inc ram_0531,x
+    rts
+sub_0BC020:
+    jsr sub_0ABFD4
+    lda ram_05B1,x
+    bne loc_0BC062
+    inc ram_0531,x
+    inc ram_05C9,x
+    jmp loc_0ABF73
+sub_0BC031:
+    jsr sub_0ABFD4
+    jsr sub_0BC085
+    lda ram_05B1,x
+    bne loc_0BC05F
+    lda ram_03A0
+    sta zp_FD
+    lda ram_03A1
+    sta zp_32
+    lda ram_03A3
+    sta ram_03DB
+    stx ram_0760
+    jsr sub_1E8602
+    lda #$01
+    sta zp_EA
+    jsr sub_1FE9EA
+    ldx ram_0760
+    jmp sub_0BCF29
 loc_0BC05F:
     jsr sub_0BC0B3
+loc_0BC062:
     jsr sub_0BC068
     jmp loc_0BC142
 sub_0BC068:
