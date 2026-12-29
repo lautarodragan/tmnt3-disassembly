@@ -1519,7 +1519,10 @@ loc_07CC17:
     sta player_z_frac,x
 loc_07CC3B:
     rts
-sub_07CC3C:
+; metasprite of the player's shadow, the linked slot 16 + X (same X and Y,
+; obj_z = the ground height): $44, or $54 when zp_A3 is negative and the ground
+; is at 0; not on the surfing stage (area 1)
+set_player_shadow:
     lda area
     cmp #$01
     beq loc_07CC54
@@ -1535,7 +1538,8 @@ loc_07CC51:
     sta obj_sprite+16,x
 loc_07CC54:
     rts
-; player 2 (if game_type is non-zero), then player 1 (sub_07CDD2, sub_07CC3C).
+; player 2 (if game_type is non-zero), then player 1 (update_player,
+; set_player_shadow).
 update_players:
     lda zp_A4
     bne loc_07CC7B
@@ -1544,15 +1548,15 @@ loc_07CC59:
     lda game_type
     beq loc_07CC75
     ldy #$01
-    jsr sub_07CDD2
+    jsr update_player
     ldx #$01
-    jsr sub_07CC3C
+    jsr set_player_shadow
 loc_07CC69:
     ldx #$00
     ldy #$00
-    jsr sub_07CDD2
+    jsr update_player
     ldx #$00
-    jmp sub_07CC3C
+    jmp set_player_shadow
 loc_07CC75:
     jsr sub_07C3A6
     jmp loc_07CC69
@@ -1569,19 +1573,26 @@ loc_07CC7B:
     sta zp_57
 ; (not executed in the CDL traces)
     beq loc_07CC59
-sub_07CC87:
+; player_state 1: hit (hurt reaction by player_hit_kind, update_player_hurt;
+; set by sub_06A62D/sub_06A636 after apply_player_damage)
+player_state_hurt:
     jsr $A4D9                            ; bank depends on the caller
     jmp loc_07CC90
-sub_07CC8D:
+; player_state 2: health below 0 (loc_06A487 sets it, with death sound $93):
+; update_player_dying
+player_state_dying:
 ; (not executed in the CDL traces)
-    jsr sub_06B3EC
+    jsr update_player_dying
 loc_07CC90:
     ldy zp_10
     jsr animate_player
     jsr $B982                            ; bank depends on the caller
     jmp loc_07CE00
-sub_07CC9B:
-    jsr sub_07D8F5
+; player_state 3: the special attack (A and B together: loc_07D223 takes 8
+; health and sets the turtle's animation $1C (set_player_anim $9C); emulator: state 3
+; while A and B are held)
+player_state_special:
+    jsr update_player_special
     lda #$00
     sta obj_sprite+26,x
     ora #$80
@@ -1631,7 +1642,10 @@ sub_07CCF8:
     jsr animate_player
     jsr sub_06B8D5
     jmp loc_07CE12
-sub_07CD06:
+; player_state 9 (loc_07D35C, after the ground under the player changes by
+; bg_height): falls until obj_z reaches the ground height obj_z+16, then back
+; to state 0; a hit (player_damage) goes to update_player_hurt
+player_state_airborne:
     lda player_damage,x
     beq loc_07CD1D
     lda obj_z,x
@@ -1705,20 +1719,22 @@ loc_07CD7C:
 ; CDL: read by dispatch_jump_table
 ; routine of each player_state (bank 7).
 tbl_player_states:
-    .addr sub_07CD9C
-    .addr sub_07CC87
-    .addr sub_07CC8D
-    .addr sub_07CC9B
+    .addr update_player_invuln
+    .addr player_state_hurt
+    .addr player_state_dying
+    .addr player_state_special
     .addr sub_07CCAB
     .addr sub_07CCB1
     .addr sub_07CCD5
     .addr sub_07CCEA
     .addr sub_07CCF8
-    .addr sub_07CD06
+    .addr player_state_airborne
     .addr sub_07CD65
     .addr sub_07CD68
     .addr sub_07CD6B
-sub_07CD9C:
+; counts player_invuln_timer down (the player blinks while ram_0517 is set); at
+; 0 the player can be hit again (bit 7 of player_body_box cleared)
+update_player_invuln:
     dec player_invuln_timer,x
     bne loc_07CDBA
     asl player_body_box,x
@@ -1741,13 +1757,16 @@ loc_07CDC9:
     sta player_damage,x
     jsr sub_07CE27
     jmp loc_07CDE1
-sub_07CDD2:
+; one player (X): player_state 0 is the normal state (walking, attacks, jumps:
+; loc_07CDDE), with update_player_invuln while player_invuln_timer runs; other
+; states go through tbl_player_states
+update_player:
     sty zp_10
     lda player_state,x
     bne loc_07CD6E
 loc_07CDD9:
     lda player_invuln_timer,x
-    bne sub_07CD9C
+    bne update_player_invuln
 loc_07CDDE:
     jsr sub_07CE1F
 loc_07CDE1:
@@ -3271,17 +3290,19 @@ data_07D8E1:
 ; CDL: read by sub_07CE27
 data_07D8F1:
     .byte $00,$04,$00,$FC
-sub_07D8F5:
+; the special attack of the player's turtle (p1_turtle,x): Leonardo here,
+; special_raphael, special_michelangelo, special_donatello
+update_player_special:
     lda p1_turtle,x
     beq loc_07D908
     cmp #$02
     beq loc_07D905
     bcc loc_07D902
-    jmp loc_07DC2F
+    jmp special_donatello
 loc_07D902:
-    jmp loc_07D9ED
+    jmp special_raphael
 loc_07D905:
-    jmp loc_07DB33
+    jmp special_michelangelo
 loc_07D908:
     lda player_substate,x
     cmp #$01
@@ -3402,7 +3423,8 @@ loc_07D9E9:
     sta player_state,x
 loc_07D9EC:
     rts
-loc_07D9ED:
+; special attack of turtle 1 (Raphael, update_player_special)
+special_raphael:
     lda player_substate,x
     beq loc_07D9F5
     jmp loc_07DAB0
@@ -3588,7 +3610,8 @@ sub_07DB1C:
 loc_07DB32:
 ; (not executed in the CDL traces)
     rts
-loc_07DB33:
+; special attack of turtle 2 (Michelangelo)
+special_michelangelo:
     lda player_substate,x
     beq loc_07DB41
     cmp #$02
@@ -3706,7 +3729,8 @@ loc_07DC14:
     jsr set_player_anim
 loc_07DC2C:
     jmp loc_07D543
-loc_07DC2F:
+; special attack of turtle 3 (Donatello)
+special_donatello:
     lda player_substate,x
     cmp #$01
     beq loc_07DC8B

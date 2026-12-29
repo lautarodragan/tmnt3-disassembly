@@ -3542,7 +3542,9 @@ sub_06B3E4:
     bpl loc_06B3C3
 ; (not executed in the CDL traces)
     jmp sub_06A728
-sub_06B3EC:
+; player_state 2: waits for player_invuln_timer, then removes the turtle's
+; sprite and makes it unhittable
+update_player_dying:
 ; (not executed in the CDL traces)
     lda player_invuln_timer,x
 ; (not executed in the CDL traces)

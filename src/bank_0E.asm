@@ -1420,8 +1420,9 @@ hitbox_ranges_player_attack_aux:
     .byte $17,$0F,$24,$1C,$1A,$12,$16,$0E,$16,$0E,$16,$0E,$16,$0E,$16,$0E
     .byte $16,$0E,$16,$0E,$16,$0E,$16,$0E
 ; CDL: read by check_player_attack_vs_aux
-; damage to an enemy, by player_anim (bits 4-6 and 0-1): punch ($20) 3, jump
-; kick ($23) 8 (emulator)
+; damage to an enemy, by player_anim (bits 4-6 and 0-1): 4 entries per turtle
+; from 8 + 4 x turtle; attack $x0 3, special ($x3) 8 / 7 / 11 / 9 for
+; Leonardo / Raphael / Michelangelo / Donatello
 player_attack_damage:
     .byte $16,$0E,$16,$0E,$16,$0E,$16,$0E,$03,$00,$02,$08,$03,$00,$02,$07
     .byte $03,$00,$02,$0B,$03,$00,$02,$09
