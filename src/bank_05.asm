@@ -5981,7 +5981,9 @@ leatherhead_wait:
     jsr sub_1E9BD0
 @return:
     rts
-; state 7: on the target's line, close up it bites (state 8), a little farther it lunges; at random it spits (state 9)
+; state 7: on the target's line, close up (X within $18) it bites (state 8,
+; sound $31); farther (within $38) it spits (state 9), but every third time
+; below $40 health it lunges to grab (state 11)
 leatherhead_main:
     jsr sub_05DF80
     lda enemy_var_1,x
