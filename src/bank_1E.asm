@@ -19,7 +19,7 @@ run_game_frame:
 ; routine of each game_mode (run_game_frame).
 tbl_game_modes:
     .addr run_licence_screen
-    .addr run_intro_story
+    .addr run_title_intro
     .addr run_title
     .addr update_demo_mode
     .addr start_new_game
@@ -32,8 +32,9 @@ loc_1E8023:
 run_licence_screen:
     jsr map_bank_pair_0C
     jmp update_license_screen
-; game_mode 1: the intro story, shown after each attract demo (emulator)
-run_intro_story:
+; game_mode 1: the animated intro before the title (the city at night, a sewer
+; tunnel, the turtles' close-ups; emulator), also after each attract demo
+run_title_intro:
     jsr map_bank_pair_0C
     jmp update_title_intro
 ; game_mode 2: the title screen, by game_submode (tbl_title_steps)
