@@ -2536,26 +2536,30 @@ cart_roll:
     jmp far_remove_enemy
 ; CDL: not read in the traces
 tbl_enemy_7A_states:
-    .addr sub_0DD64F
-    .addr sub_0DD695
-    .addr sub_0DD6C2
-    .addr sub_0DD6E2
-    .addr sub_0DD708
-    .addr sub_0DD76A
-    .addr sub_0DD78E
-    .addr sub_0DD7B0
-    .addr sub_0DD7C8
-    .addr sub_0DD7DB
-    .addr sub_0DD82B
-    .addr sub_0DD83D
+    .addr hover_dropper_start
+    .addr hover_rise
+    .addr hover_come_in
+    .addr hover_next
+    .addr hover_dropper_main
+    .addr hover_dropper_aim
+    .addr hover_dropper_fall
+    .addr hover_dropper_land
+    .addr hover_dropper_rise
+    .addr hover_leave
+    .addr hover_fly_off
+    .addr hover_dropper_defeated
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD64F:
+; type $7A (not seen in the plays), state 0: hover_start with animation $6D, height $38
+hover_dropper_start:
 ; (not executed in the CDL traces)
     lda #$6D
 ; (not executed in the CDL traces)
     ldy #$38
-sub_0DD653:
+; types $7A / $7C, state 0 (A: animation, Y: height): no body box,
+; enemy_var_3 = 3 attacks; hidden, state 1. With bit 0 or 1 of enemy_flags:
+; CHR $14/$15, palette $0D/$0C, already at the height, state 4
+hover_start:
     sty zp_00
     jsr far_set_enemy_anim
     lda #$00
@@ -2590,7 +2594,8 @@ loc_0DD677:
     lda #$04
     sta enemy_state,x
     bne loc_0DD6D7
-sub_0DD695:
+; state 1: rises 2 pixels a frame to its height ($38 for type $7A, $14 for $7C); then moves (X +1, Y -1); state 2
+hover_rise:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2631,7 +2636,8 @@ loc_0DD6BE:
     inc enemy_z_hi,x
 loc_0DD6C1:
     rts
-sub_0DD6C2:
+; state 2: until Y is below $A0; visible; state 3
+hover_come_in:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2653,7 +2659,8 @@ loc_0DD6D7:
     lda #$00
     sta obj_z+18,x
     jmp unlock_enemy_facing
-sub_0DD6E2:
+; state 3: no body box; when enemy_var_3 is 0 and it is on screen, leaves (state 10, $20 frames); else state 4
+hover_next:
     lda #$00
     sta enemy_body_box,x
     inc enemy_state,x
@@ -2679,11 +2686,12 @@ loc_0DD704:
     inc enemy_var_3,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD708:
+; state 4: bobbing (hover_bob); over a player who is standing (player_state 0) and within X +-$18, Y +-9: contact hit kind $0F (hit_kind_flattened), stops, $0C frames; state 5
+hover_dropper_main:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
-    jsr sub_0DD749
+    jsr hover_bob
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -2732,34 +2740,38 @@ sub_0DD708:
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DD749:
+; up and down by enemy_timer2 (hover_bob_dz)
+hover_bob:
     lda enemy_timer2,x
     and #$0F
     tay
-    lda data_0DD75A,y
+    lda hover_bob_dz,y
     clc
     adc obj_z+2,x
     sta obj_z+2,x
     rts
-; CDL: read by sub_0DD749
-data_0DD75A:
+; CDL: read by hover_bob
+hover_bob_dz:
     .byte $01,$00,$00,$00,$FF,$00,$00,$00,$FF,$00,$00,$00,$01,$00,$00,$00
-sub_0DD76A:
+; state 5: shakes (hover_shake) until enemy_timer, then drops (set_type_70_velocity_facing 6 / $0E); state 6
+hover_dropper_aim:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
-    bmi sub_0DD780
-sub_0DD772:
+    bmi hover_dropper_drop
+; Y back and forth by A (hover_shake_dy)
+hover_shake:
     and #$03
     tay
-    lda data_0DD78A,y
+    lda hover_shake_dy,y
     clc
     adc obj_y+2,x
     sta obj_y+2,x
     rts
-sub_0DD780:
+; the drop: next state, set_type_70_velocity_facing 6 / $0E
+hover_dropper_drop:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2768,10 +2780,11 @@ sub_0DD780:
     ldy #$0E
 ; (not executed in the CDL traces)
     jmp set_type_70_velocity_facing
-; CDL: read by sub_0DD772
-data_0DD78A:
+; CDL: read by hover_shake
+hover_shake_dy:
     .byte $01,$01,$FF,$FF
-sub_0DD78E:
+; state 6: attack box 6 until it lands: animation $6E, 8 frames, sound $17; state 7
+hover_dropper_fall:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2798,13 +2811,14 @@ sub_0DD78E:
     lda #$17
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0DD7B0:
+; state 7: shakes until enemy_timer; animation $6D, rises (Z velocity 2); state 8
+hover_dropper_land:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
-    bpl sub_0DD772
+    bpl hover_shake
 ; (not executed in the CDL traces)
     lda #$6D
 ; (not executed in the CDL traces)
@@ -2817,7 +2831,8 @@ sub_0DD7B0:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_0DD7C8:
+; state 8: up to height $38, then state 4
+hover_dropper_rise:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2833,7 +2848,10 @@ loc_0DD7D3:
     lda #$04
     sta enemy_state,x
     jmp clear_enemy_velocity
-sub_0DD7DB:
+; state 9: unhittable; counting enemy_var_3 down: at $14 animation $6A and
+; spawns enemy type $37 below it (zp_17 $80, $81 for type $7C); at the end
+; no body box, hidden, sound $4A; state 10
+hover_leave:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2905,7 +2923,8 @@ loc_0DD816:
     lda #$4A
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0DD82B:
+; state 10: unhittable, faster and faster to the right until off screen (removed)
+hover_fly_off:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2920,10 +2939,12 @@ loc_0DD837:
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
     .byte $4C,$8E,$C9
-sub_0DD83D:
+; state 11 of type $7A: hover_dismount with A = 0
+hover_dropper_defeated:
 ; (not executed in the CDL traces)
     lda #$00
-sub_0DD83F:
+; spawns enemy type $37 below it (zp_17 = A), then type_70_hurt_start
+hover_dismount:
     sta zp_17
     lda #$00
     sta zp_10
@@ -2940,29 +2961,31 @@ loc_0DD851:
     jmp type_70_hurt_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7C_states:
-    .addr sub_0DD878
-    .addr sub_0DD695
-    .addr sub_0DD6C2
-    .addr sub_0DD6E2
-    .addr sub_0DD884
-    .addr sub_0DD8BD
-    .addr sub_0DD8DD
+    .addr hover_soldier_start
+    .addr hover_rise
+    .addr hover_come_in
+    .addr hover_next
+    .addr hover_soldier_main
+    .addr hover_soldier_aim
+    .addr hover_soldier_dash
     .addr $0000
     .addr $0000
-    .addr sub_0DD7DB
-    .addr sub_0DD82B
-    .addr sub_0DD8F5
+    .addr hover_leave
+    .addr hover_fly_off
+    .addr hover_soldier_defeated
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD878:
+; type $7C (a Foot soldier on a flying board, area 8), state 0: target distance 4, hover_start with animation $6B, height $14
+hover_soldier_start:
     lda #$04
     jsr set_enemy_target_distance
     lda #$6B
     ldy #$14
-    jmp sub_0DD653
-sub_0DD884:
+    jmp hover_start
+; state 4: bobbing; on the row of a player who is standing: contact hit kind 6, animation $6C, stops, $0C frames; state 5
+hover_soldier_main:
     jsr check_type_70_hit
-    jsr sub_0DD749
+    jsr hover_bob
     jsr get_target_player
     jsr sub_1E9A7F
     lda player_state,y
@@ -2983,7 +3006,8 @@ sub_0DD884:
     inc enemy_state,x
     jsr clear_enemy_velocity
     jmp lock_enemy_facing
-sub_0DD8BD:
+; state 5: after enemy_timer dashes (X velocity +-3 by the facing) for $30 frames; state 6
+hover_soldier_aim:
     jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DD8C6
@@ -3002,7 +3026,8 @@ loc_0DD8D1:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-sub_0DD8DD:
+; state 6: attack box 7 until enemy_timer; animation $6B; state 4
+hover_soldier_dash:
     jsr check_type_70_hit
     lda #$07
     jsr set_type_70_attack_box
@@ -3012,9 +3037,10 @@ sub_0DD8DD:
     lda #$6B
     jsr far_set_enemy_anim
     jmp loc_0DD7D3
-sub_0DD8F5:
+; state 11 of type $7C: hover_dismount with A = 1
+hover_soldier_defeated:
     lda #$01
-    jmp sub_0DD83F
+    jmp hover_dismount
 ; CDL: not read in the traces
 tbl_enemy_7B_states:
     .addr falling_object_start
@@ -3178,7 +3204,7 @@ sub_0DD99F:
 sub_0DD9D2:
     lda enemy_timer,x
     bmi loc_0DD9E0
-    jsr sub_0DD749
+    jsr hover_bob
     jsr get_target_player
     jmp sub_1E9A7F
 loc_0DD9E0:
@@ -3186,7 +3212,7 @@ loc_0DD9E0:
     rts
 sub_0DD9E4:
     jsr check_type_70_hit
-    jsr sub_0DD749
+    jsr hover_bob
     jsr get_target_player
     jsr sub_1E9A7F
     lda enemy_x_hi,x
@@ -3236,9 +3262,9 @@ sub_0DDA3E:
     jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DDA4F
-    jsr sub_0DD772
+    jsr hover_shake
     lda enemy_timer,x
-    jmp sub_0DD772
+    jmp hover_shake
 loc_0DDA4F:
     inc enemy_state,x
     lda #$07
