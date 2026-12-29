@@ -1664,13 +1664,13 @@ tbl_boss_11_states:
     .addr sub_05CF6F
     .addr boss_state_thrown_back
     .addr sub_05CF82
-    .addr data_05CFD5+32
+    .addr krang_leap_check
     .addr sub_05D01D
     .addr sub_05D058
     .addr sub_05D067
     .addr sub_05D0AD
     .addr sub_05C7DA
-    .addr data_05C838+63
+    .addr krang_restart
 sub_05C7BB:
 ; (not executed in the CDL traces)
     lda #$28
@@ -1778,11 +1778,33 @@ data_05C838:
     .byte $D8,$D6,$D6,$D9,$D6,$D6,$DA,$D7,$D7,$D3,$00,$00,$D4,$00,$00,$D5
     .byte $C3,$C3,$CE,$00,$D1,$CF,$00,$D1,$D0,$C3,$D2,$C8,$00,$CB,$C9,$00
     .byte $CC,$CA,$C3,$CD,$20,$C2,$C5,$0B,$C2,$C6,$09,$C4,$C7,$20,$BC,$BF
-    .byte $0B,$BD,$C0,$09,$BE,$C1,$20,$4E,$4F,$0B,$4D,$68,$09,$44,$69,$BD
-    .byte $B1,$05,$D0,$A9,$A9,$01,$9D,$31,$05,$A9,$00,$8D,$AC,$07,$8E,$60
-    .byte $07,$A9,$0B,$20,$EA,$E9,$AE,$60,$07,$A9,$00,$9D,$01,$06,$A9,$9E
-    .byte $9D,$B1,$05,$A9,$18,$9D,$41,$06,$A9,$8C,$20,$20,$9B,$20,$C7,$9B
-    .byte $20,$2C,$9B,$20,$D1,$91,$A9,$57,$20,$9E,$91
+    .byte $0B,$BD,$C0,$09,$BE,$C1,$20,$4E,$4F,$0B,$4D,$68,$09,$44,$69
+; boss 11, state 41 (decoded by hand: it was bytes): after enemy_timer, state
+; 1, IRQ split mode $0B, palette $8C, music $57; then sub_05C8B3 goes on
+krang_restart:
+    lda enemy_timer,x
+    bne sub_05C7DA+75
+    lda #$01
+    sta enemy_state,x
+    lda #$00
+    sta ram_07AC
+    stx ram_0760
+    lda #$0B
+    jsr set_irq_split_mode
+    ldx ram_0760
+    lda #$00
+    sta enemy_var_3,x
+    lda #$9E
+    sta enemy_timer,x
+    lda #$18
+    sta enemy_attack_depth,x
+    lda #$8C
+    jsr set_sprite_palette_3
+    jsr sub_1E9BC7
+    jsr lock_enemy_facing
+    jsr stop_all_sounds
+    lda #$57
+    jsr play_sound
 sub_05C8B3:
 ; (not executed in the CDL traces)
     lda #$10
@@ -3373,7 +3395,17 @@ loc_05CF93:
 data_05CFD5:
     .byte $F0,$10,$14,$20,$10,$F8,$E8,$10,$00,$20,$14,$E0,$18,$08,$E8,$E0
     .byte $E8,$E8,$05,$10,$E8,$00,$12,$05,$00,$00,$F8,$F8,$08,$08,$00,$00
-    .byte $BD,$B6,$04,$C9,$20,$90,$5B,$FE,$31,$05,$A9,$1C,$9D,$01,$06,$A8
+; boss 11, state 35 (decoded by hand: it was bytes): below height $20 nothing
+; (the rts before sub_05D058); else the next state, enemy_var_3 = $1C, and the
+; jump of sub_05D005 with Y = $1C
+krang_leap_check:
+    lda obj_z+2,x
+    cmp #$20
+    bcc sub_05D058-1
+    inc enemy_state,x
+    lda #$1C
+    sta enemy_var_3,x
+    tay
 sub_05D005:
 ; (not executed in the CDL traces)
     lda #$00
