@@ -135,5 +135,11 @@ the project's NESCDL v1 format with its JSON sidecar, or a raw FCEUX/Mesen
   decoded as code (which must be 0), DMC bytes, and the CPU windows each bank
   was seen through (which must be its home).
 
-The emulator and its tracer are written in parallel; until their log is
-committed (as `cdl/tmnt3.cdl`), the committed disassembly is static only.
+The committed source was generated with `cdl/tmnt3.cdl` (the emulator
+harness's first trace: attract mode, title, every stage start in 1P and 2P,
+pause, game over). With it, every executed byte is decoded as code and no
+byte decoded as code was only read as data; the static descent alone
+already reached all the executed code (the CDL seeds nothing new in the
+last pass). About 58,000 bytes of the decoded code were never executed by
+these short traces, so the comments `; (not executed in the CDL traces)`
+will thin out as the traces get longer.

@@ -13,8 +13,11 @@ bank mapping on each code path); every reference it could resolve is a label
 (`sub_`/`loc_`/`tbl_`/`data_` + bank + address). What is decoded as code,
 what as data and what is still unknown is in
 [`docs/disasm_report.md`](docs/disasm_report.md). Nothing is named yet
-(milestone 2), and the code/data split is static only until the emulator's
-code/data log (CDL) lands in `cdl/`.
+(milestone 2). The generator also reads the emulator's code/data log
+(`cdl/tmnt3.cdl`, from the harness in `tools/emu/`): every byte the game
+executed in the traces is decoded as code, nothing decoded as code was only
+read as data, and the source marks code the traces never ran and who read
+each data block.
 
 **[The book](https://lautarodragan.github.io/tmnt3-disassembly/)** (sources
 in [`book/`](book/)) explains the project at length: building, the
@@ -48,7 +51,7 @@ generator. Never commit a ROM (`*.nes` and `rom/` are ignored).
 
 ```
 make disasm BASEROM=path/to/tmnt3.nes        # into build/disasm/, src/ untouched
-python3 tools/disasm.py path/to/tmnt3.nes --out . --report docs/disasm_report.md
+python3 tools/disasm.py path/to/tmnt3.nes --cdl cdl/tmnt3.cdl --out . --report docs/disasm_report.md
                                               # regenerate src/ and assets/ in place
 ```
 

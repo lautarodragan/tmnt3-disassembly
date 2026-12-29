@@ -4,110 +4,202 @@
 .segment "BANK_0B"
 
     .byte <sub_0ABFD4, >sub_0ABFD4 ; operand of the jsr at 0A:BFFF (bank 10)
+; (not executed in the CDL traces)
     jsr sub_0BC085
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC05F
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0394
+; (not executed in the CDL traces)
     sta ram_0395
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_05A9,x
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     rts
 sub_0BC020:
+; (not executed in the CDL traces)
     jsr sub_0ABFD4
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC062
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     inc ram_05C9,x
+; (not executed in the CDL traces)
     jmp loc_0ABF73
 sub_0BC031:
+; (not executed in the CDL traces)
     jsr sub_0ABFD4
+; (not executed in the CDL traces)
     jsr sub_0BC085
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC05F
+; (not executed in the CDL traces)
     lda ram_03A0
+; (not executed in the CDL traces)
     sta zp_FD
+; (not executed in the CDL traces)
     lda ram_03A1
+; (not executed in the CDL traces)
     sta zp_32
+; (not executed in the CDL traces)
     lda ram_03A3
+; (not executed in the CDL traces)
     sta ram_03DB
+; (not executed in the CDL traces)
     stx ram_0760
+; (not executed in the CDL traces)
     jsr sub_1E8602
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta zp_EA
+; (not executed in the CDL traces)
     jsr sub_1FE9EA
+; (not executed in the CDL traces)
     ldx ram_0760
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BC05F:
+; (not executed in the CDL traces)
     jsr sub_0BC0B3
 loc_0BC062:
+; (not executed in the CDL traces)
     jsr sub_0BC068
+; (not executed in the CDL traces)
     jmp loc_0BC142
 sub_0BC068:
+; (not executed in the CDL traces)
     lda ram_05A1,x
+; (not executed in the CDL traces)
     cmp #$02
+; (not executed in the CDL traces)
     bne loc_0BC0B2
+; (not executed in the CDL traces)
     lda ram_05A9,x
+; (not executed in the CDL traces)
     cmp #$07
+; (not executed in the CDL traces)
     bne loc_0BC0B2
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$20
+; (not executed in the CDL traces)
     lda #$14
+; (not executed in the CDL traces)
     jmp sub_1E83F5
 sub_0BC085:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0393
+; (not executed in the CDL traces)
     lda ram_0394
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc ram_0551,x
+; (not executed in the CDL traces)
     sta ram_0551,x
+; (not executed in the CDL traces)
     lda ram_0395
+; (not executed in the CDL traces)
     bpl loc_0BC09C
+; (not executed in the CDL traces)
     dec ram_0393
 loc_0BC09C:
+; (not executed in the CDL traces)
     adc ram_047A,x
+; (not executed in the CDL traces)
     sta ram_047A,x
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     adc ram_0393
+; (not executed in the CDL traces)
     sta ram_0539,x
+; (not executed in the CDL traces)
     beq loc_0BC0AF
+; (not executed in the CDL traces)
     lda #$A0
 loc_0BC0AF:
+; (not executed in the CDL traces)
     sta ram_0402,x
 loc_0BC0B2:
+; (not executed in the CDL traces)
     rts
 sub_0BC0B3:
+; (not executed in the CDL traces)
     lda ram_0397
+; (not executed in the CDL traces)
     beq loc_0BC0E5
+; (not executed in the CDL traces)
     dec ram_0397
+; (not executed in the CDL traces)
     bne loc_0BC0E5
+; (not executed in the CDL traces)
     lda ram_0396
+; (not executed in the CDL traces)
     sta ram_0397
+; (not executed in the CDL traces)
     stx ram_0760
+; (not executed in the CDL traces)
     ldy ram_0398
+; (not executed in the CDL traces)
     ldx zp_26
 loc_0BC0CB:
+; (not executed in the CDL traces)
     lda data_0BC0E6,y
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     cpy #$2E
+; (not executed in the CDL traces)
     beq loc_0BC0DD
+; (not executed in the CDL traces)
     cpy #$5C
+; (not executed in the CDL traces)
     bne loc_0BC0CB
+; (not executed in the CDL traces)
     ldy #$00
 loc_0BC0DD:
+; (not executed in the CDL traces)
     sty ram_0398
+; (not executed in the CDL traces)
     stx zp_26
+; (not executed in the CDL traces)
     ldx ram_0760
 loc_0BC0E5:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BC0E6:
     .byte $03,$06,$26,$0B,$DF,$E0,$E1,$E2,$E3,$3B,$DE,$DF,$E4,$E5,$FA,$03
     .byte $26,$26,$0B,$E7,$E8,$E9,$EA,$EB,$1E,$E6,$EC,$ED,$E9,$FC,$03,$46
@@ -116,254 +208,467 @@ data_0BC0E6:
     .byte $0B,$EC,$ED,$E9,$FC,$EB,$1E,$E6,$E7,$E8,$E9,$EA,$03,$46,$26,$0B
     .byte $EF,$F4,$F5,$FD,$F3,$1E,$EE,$EF,$F0,$F1,$F2,$FF
 loc_0BC142:
+; (not executed in the CDL traces)
     ldy #$01
 loc_0BC144:
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     bmi loc_0BC16F
+; (not executed in the CDL traces)
     bne loc_0BC153
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     cmp ram_0478,y
+; (not executed in the CDL traces)
     bcc loc_0BC16F
 loc_0BC153:
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc #$38
+; (not executed in the CDL traces)
     sta ram_0776
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     sbc #$00
+; (not executed in the CDL traces)
     bmi loc_0BC189
+; (not executed in the CDL traces)
     bne loc_0BC1BD
+; (not executed in the CDL traces)
     lda ram_0776
+; (not executed in the CDL traces)
     cmp ram_0478,y
+; (not executed in the CDL traces)
     bcc loc_0BC189
+; (not executed in the CDL traces)
     bcs loc_0BC1BD
 loc_0BC16F:
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$38
+; (not executed in the CDL traces)
     sta ram_0776
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     adc #$00
+; (not executed in the CDL traces)
     bmi loc_0BC1BD
+; (not executed in the CDL traces)
     bne loc_0BC189
+; (not executed in the CDL traces)
     lda ram_0776
+; (not executed in the CDL traces)
     cmp ram_0478,y
+; (not executed in the CDL traces)
     bcc loc_0BC1BD
 loc_0BC189:
+; (not executed in the CDL traces)
     lda ram_0496,y
+; (not executed in the CDL traces)
     cmp #$BF
+; (not executed in the CDL traces)
     bcs loc_0BC1BD
+; (not executed in the CDL traces)
     lda ram_04B4,y
+; (not executed in the CDL traces)
     cmp #$40
+; (not executed in the CDL traces)
     bcs loc_0BC1BD
+; (not executed in the CDL traces)
     lda ram_0400,y
+; (not executed in the CDL traces)
     bmi loc_0BC1BD
+; (not executed in the CDL traces)
     lda #$10
+; (not executed in the CDL traces)
     sta ram_04EF,y
+; (not executed in the CDL traces)
     lda ram_0395
+; (not executed in the CDL traces)
     rol a
+; (not executed in the CDL traces)
     rol a
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     eor #$01
+; (not executed in the CDL traces)
     sta ram_0776
+; (not executed in the CDL traces)
     lda ram_0400,y
+; (not executed in the CDL traces)
     and #$FE
+; (not executed in the CDL traces)
     ora ram_0776
+; (not executed in the CDL traces)
     sta ram_0400,y
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     sta ram_04FD,y
 loc_0BC1BD:
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BC144
 loc_0BC1C0:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 tbl_0BC1C1:
     .addr sub_0BC1C5
     .addr sub_0BC1D7
 sub_0BC1C5:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     jsr sub_1E9B20
+; (not executed in the CDL traces)
     ldy #$3C
+; (not executed in the CDL traces)
     jmp sub_0BCEDA
 sub_0BC1D7:
+; (not executed in the CDL traces)
     lda zp_23
+; (not executed in the CDL traces)
     and #$3F
+; (not executed in the CDL traces)
     bne loc_0BC1C0
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     ldy #$07
 loc_0BC1E2:
+; (not executed in the CDL traces)
     lda ram_0529,y
+; (not executed in the CDL traces)
     beq loc_0BC1EF
+; (not executed in the CDL traces)
     cmp ram_0529,x
+; (not executed in the CDL traces)
     beq loc_0BC1EF
+; (not executed in the CDL traces)
     inc ram_05F9,x
 loc_0BC1EF:
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BC1E2
+; (not executed in the CDL traces)
     lda ram_05F9,x
+; (not executed in the CDL traces)
     cmp #$04
+; (not executed in the CDL traces)
     bcs loc_0BC1C0
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     beq loc_0BC223
+; (not executed in the CDL traces)
     lda zp_44
+; (not executed in the CDL traces)
     ror a
+; (not executed in the CDL traces)
     ror a
+; (not executed in the CDL traces)
     ror a
+; (not executed in the CDL traces)
     and #$40
+; (not executed in the CDL traces)
     sta ram_043E,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     lda zp_58
+; (not executed in the CDL traces)
     cmp #$04
+; (not executed in the CDL traces)
     lda #$F0
+; (not executed in the CDL traces)
     bcc loc_0BC216
+; (not executed in the CDL traces)
     lda #$00
 loc_0BC216:
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$7F
+; (not executed in the CDL traces)
     lda #$84
+; (not executed in the CDL traces)
     jmp sub_1E83E3
 loc_0BC223:
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC226:
     .addr sub_0BC22E
     .addr sub_0BC24C
     .addr sub_0BC274
     .addr sub_0BC294
 sub_0BC22E:
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     jsr sub_1E9C67
+; (not executed in the CDL traces)
     bne loc_0BC293
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     lda #$27
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     jsr sub_0BC2C1
+; (not executed in the CDL traces)
     lda #$37
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BC24C:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC293
+; (not executed in the CDL traces)
     jsr sub_0BC303
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     bcs loc_0BC293
+; (not executed in the CDL traces)
     lda #$07
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     dec ram_05F9,x
+; (not executed in the CDL traces)
     bmi loc_0BC26B
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     rts
 loc_0BC26B:
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     rts
 sub_0BC274:
+; (not executed in the CDL traces)
     ldy #$08
+; (not executed in the CDL traces)
     jsr sub_0BC2F3
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BC293
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     lda #$27
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$14
+; (not executed in the CDL traces)
     jmp sub_1E919E
 loc_0BC293:
+; (not executed in the CDL traces)
     rts
 sub_0BC294:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC293
+; (not executed in the CDL traces)
     jsr sub_0BC303
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     bcs loc_0BC293
+; (not executed in the CDL traces)
     lda #$0E
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     dec ram_05F9,x
+; (not executed in the CDL traces)
     bmi loc_0BC2B3
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     rts
 loc_0BC2B3:
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC2B6:
     .addr sub_0BC2BC
     .addr sub_0BC2CE
     .addr sub_0BC2E0
 sub_0BC2BC:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0601,x
 sub_0BC2C1:
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     jsr sub_1E9B20
 loc_0BC2C6:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     ldy #$3B
+; (not executed in the CDL traces)
     jmp sub_0BCEDA
 sub_0BC2CE:
+; (not executed in the CDL traces)
     jsr sub_0BC303
+; (not executed in the CDL traces)
     bcs loc_0BC293
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$4E
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BC2E0:
+; (not executed in the CDL traces)
     lda zp_23
+; (not executed in the CDL traces)
     and #$0F
+; (not executed in the CDL traces)
     bne loc_0BC293
+; (not executed in the CDL traces)
     ldy #$10
+; (not executed in the CDL traces)
     jsr sub_0BC2F3
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BC293
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 sub_0BC2F3:
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     lda #$85
+; (not executed in the CDL traces)
     jmp sub_1E83E3
 sub_0BC303:
+; (not executed in the CDL traces)
     ldy ram_0601,x
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc data_0BC335,y
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc data_0BC335,y
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     lda data_0BC335,y
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     tya
+; (not executed in the CDL traces)
     sta zp_18
+; (not executed in the CDL traces)
     jsr sub_1E8662
+; (not executed in the CDL traces)
     bcs loc_0BC334
+; (not executed in the CDL traces)
     lda zp_18
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BC335,y
+; (not executed in the CDL traces)
     sbc #$FE
+; (not executed in the CDL traces)
     asl a
 loc_0BC334:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BC335:
     .byte $F0,$C0,$5E,$F0,$E0,$5F,$FF,$F0,$C0,$59,$F0,$E0,$5D,$FF,$F0,$C0
     .byte $58,$F0,$E0,$5C,$FF,$F0,$C0,$0A,$F0,$E0,$7B,$FF,$F0,$C0,$0A,$F0
@@ -372,6 +677,7 @@ data_0BC335:
     .byte $EB,$F0,$00,$EC,$10,$00,$ED,$FF,$F0,$E0,$38,$10,$E0,$EE,$F0,$00
     .byte $00,$10,$00,$EF,$FF,$F0,$E0,$EC,$10,$E0,$F0,$F0,$00,$00,$10,$00
     .byte $EF,$FF,$F0,$E0,$00,$10,$E0,$F1,$F0,$00,$00,$10,$00,$EF,$FF
+; CDL: not read in the traces
 tbl_0BC3A4:
     .addr sub_0BC3AE
     .addr sub_0BC3DB
@@ -379,102 +685,191 @@ tbl_0BC3A4:
     .addr sub_0BC41A
     .addr sub_0BC42D
 sub_0BC3AE:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda data_0BC3D3,x
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     jsr sub_1E9B20
+; (not executed in the CDL traces)
     ldy #$3B
+; (not executed in the CDL traces)
     jsr sub_0BCEDA
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     bne loc_0BC415
+; (not executed in the CDL traces)
     lda #$4F
+; (not executed in the CDL traces)
     jmp sub_1E919E
+; CDL: not read in the traces
 data_0BC3D3:
     .byte $40,$38,$30,$28,$20,$18,$10,$08
 sub_0BC3DB:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC415
+; (not executed in the CDL traces)
     inc ram_05B1,x
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     cmp #$20
+; (not executed in the CDL traces)
     bcc loc_0BC415
+; (not executed in the CDL traces)
     cmp #$F0
+; (not executed in the CDL traces)
     bcs loc_0BC415
+; (not executed in the CDL traces)
     jsr sub_0BC447
+; (not executed in the CDL traces)
     bcs loc_0BC415
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     beq loc_0BC415
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda ram_05F9,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$02
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     lda data_0BC416,y
 loc_0BC412:
+; (not executed in the CDL traces)
     sta ram_05B1,x
 loc_0BC415:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BC416:
     .byte $04,$04,$04,$04
 sub_0BC41A:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC415
+; (not executed in the CDL traces)
     jsr sub_0BC3DB
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     beq loc_0BC415
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     bne loc_0BC412
 sub_0BC42D:
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     bne loc_0BC43F
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     sty zp_17
+; (not executed in the CDL traces)
     sty zp_10
+; (not executed in the CDL traces)
     sty zp_11
+; (not executed in the CDL traces)
     lda #$86
+; (not executed in the CDL traces)
     jsr sub_1E83E3
 loc_0BC43F:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     jsr sub_0BCE2C
+; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_0BC447:
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     adc zp_11
+; (not executed in the CDL traces)
     adc zp_10
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc data_0BC477,y
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_04B6,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc #$17
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     lda data_0BC477+1,y
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     jmp sub_1E8662
+; CDL: not read in the traces
 data_0BC477:
     .byte $D9,$D6,$F9,$D7,$D9,$D2,$F9,$D3,$D9,$C8,$F9,$C9,$D9,$D4,$F9,$D5
     .byte $D9,$D0,$F9,$D1,$D9,$C8,$F9,$C9,$D9,$D8,$F9,$D9,$D9,$DA,$F9,$DB
-    .byte $D9,$68,$F9,$69
+    .byte $D9
+sub_0BC498:
+; (not executed in the CDL traces)
+    pla
+    .byte $F9,$69
+; CDL: read by sub_0AA001
 tbl_0BC49B:
     .addr sub_0BC49F
     .addr sub_0BC4B4
@@ -494,6 +889,7 @@ sub_0BC4B4:
     lda ram_047A,x
     cmp #$19
     bcs loc_0BC4C6
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BC4C6:
     ldy #$07
@@ -522,7 +918,10 @@ loc_0BC4DA:
     clc
     adc #$07
     sta ram_0496,y
-    lda ram_05D9,x
+    .byte $BD ; lda (overlapping code)
+    .byte $D9
+loc_0BC4F6:
+    .byte $05 ; ora (overlapping code)
     and #$3F
     sta ram_05D9,x
 loc_0BC4FC:
@@ -530,9 +929,11 @@ loc_0BC4FC:
     sta ram_0609,x
     lda #$01
     jmp sub_0BCDAF
+; CDL: read by sub_0AA001
 tbl_0BC506:
     .addr sub_0BC50E
     .addr sub_0BC529
+; CDL: not read in the traces
 tbl_0BC50A:
     .addr sub_0BC513
     .addr sub_0BC529
@@ -555,6 +956,7 @@ sub_0BC529:
     bne loc_0BC539
     lda ram_05D9,x
     bpl loc_0BC56B
+; (not executed in the CDL traces)
     rol a
 loc_0BC539:
     rol a
@@ -570,58 +972,93 @@ loc_0BC539:
     ora #$01
     sta a:zp_76,y
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC556:
     .addr sub_0BC558
 sub_0BC558:
+; (not executed in the CDL traces)
     lda zp_78,x
+; (not executed in the CDL traces)
     and #$7F
+; (not executed in the CDL traces)
     sta zp_78,x
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC561:
     .addr sub_0BC565
     .addr sub_0BC56C
 sub_0BC565:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     inc ram_078F
 loc_0BC56B:
     rts
 sub_0BC56C:
+; (not executed in the CDL traces)
     lda ram_078D
+; (not executed in the CDL traces)
     cmp #$01
+; (not executed in the CDL traces)
     bne loc_0BC56B
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC576:
     .addr sub_0BC57A
     .addr sub_0BC583
 sub_0BC57A:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$03
+; (not executed in the CDL traces)
     sta ram_0601,x
 loc_0BC582:
     rts
 sub_0BC583:
+; (not executed in the CDL traces)
     lda zp_23
+; (not executed in the CDL traces)
     and #$3F
+; (not executed in the CDL traces)
     bne loc_0BC582
+; (not executed in the CDL traces)
     ldy #$02
 loc_0BC58B:
+; (not executed in the CDL traces)
     lda ram_03A0,y
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc data_0BC5A9,y
+; (not executed in the CDL traces)
     sta ram_03A0,y
+; (not executed in the CDL traces)
     lda ram_03A3,y
+; (not executed in the CDL traces)
     adc data_0BC5AC,y
+; (not executed in the CDL traces)
     sta ram_03A3,y
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BC58B
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BC582
 loc_0BC5A6:
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 data_0BC5A9:
     .byte $E0,$D0,$C0
+; CDL: not read in the traces
 data_0BC5AC:
     .byte $FF,$FF,$FF
+; CDL: read by sub_0AA001
 tbl_0BC5AF:
     .addr sub_0BC5B3
     .addr sub_0BC5D2
@@ -667,6 +1104,7 @@ sub_0BC5D2:
     ldy #$00
     lda #$15
     jmp sub_1E83E3
+; CDL: read by sub_0BC5D2
 data_0BC60B:
     .byte $13,$C6,$4C,$C6,$C5,$C6,$06,$C7,$10,$00,$90,$B2,$10,$00,$B0,$BE
     .byte $10,$00,$D0,$CA,$10,$00,$F0,$D6,$10,$00,$10,$E2,$10,$00,$30,$EE
@@ -688,6 +1126,7 @@ data_0BC60B:
     .byte $00,$70,$00,$01,$01,$90,$C2,$01,$00,$70,$C2,$01,$01,$90,$F0,$20
     .byte $00,$70,$F0,$01,$00,$E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01
     .byte $01,$20,$DA,$00
+; CDL: read by sub_0AA001
 tbl_0BC73F:
     .addr sub_0BC747
     .addr sub_0BC75E
@@ -754,6 +1193,7 @@ loc_0BC7C8:
     rts
 loc_0BC7C9:
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BC7CC:
     .addr sub_0BC7DC
     .addr sub_0BC7F3
@@ -764,699 +1204,1297 @@ tbl_0BC7CC:
     .addr sub_0BC971
     .addr sub_0BC97A
 sub_0BC7DC:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     jsr sub_1E9B20
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BC7F3:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC86C
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bne loc_0BC86C
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$81
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BC805:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$0F
+; (not executed in the CDL traces)
     sta zp_00
 loc_0BC80C:
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$01
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc zp_10
+; (not executed in the CDL traces)
     and #$03
+; (not executed in the CDL traces)
     ora #$80
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     ldy zp_00
+; (not executed in the CDL traces)
     lda loc_0BC869+1,y
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda loc_0BC869+2,y
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     lda data_0BC86D,y
+; (not executed in the CDL traces)
     pha
+; (not executed in the CDL traces)
     lda loc_0BC86C,y
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     pla
+; (not executed in the CDL traces)
     jsr sub_1E83E3
+; (not executed in the CDL traces)
     lda zp_00
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc #$04
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     bcs loc_0BC80C
+; (not executed in the CDL traces)
     lda #$F9
+; (not executed in the CDL traces)
     sta ram_0569,x
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_0571,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_EA
+; (not executed in the CDL traces)
     jsr sub_0BC912
+; (not executed in the CDL traces)
     lda ram_0390
+; (not executed in the CDL traces)
     sta ram_0392
+; (not executed in the CDL traces)
     lda ram_0391
+; (not executed in the CDL traces)
     sta ram_0393
+; (not executed in the CDL traces)
     stx ram_0760
+; (not executed in the CDL traces)
     lda #$0D
+; (not executed in the CDL traces)
     jsr sub_1FE9EA
+; (not executed in the CDL traces)
     ldx ram_0760
+; (not executed in the CDL traces)
     lda #$03
 loc_0BC869:
+; (not executed in the CDL traces)
     sta ram_0601,x
 loc_0BC86C:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BC86D:
     .byte $9E,$BC,$00,$E7,$78,$D8,$20,$34,$1C,$D8,$20,$34,$F8,$D8,$20,$34
 sub_0BC87D:
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda ram_0551,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc ram_0571,x
+; (not executed in the CDL traces)
     sta ram_0551,x
+; (not executed in the CDL traces)
     lda ram_0569,x
+; (not executed in the CDL traces)
     bmi loc_0BC892
+; (not executed in the CDL traces)
     inc zp_10
 loc_0BC892:
+; (not executed in the CDL traces)
     adc ram_047A,x
+; (not executed in the CDL traces)
     sta ram_047A,x
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     adc zp_10
+; (not executed in the CDL traces)
     sta ram_0539,x
+; (not executed in the CDL traces)
     lda ram_0571,x
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$12
+; (not executed in the CDL traces)
     sta ram_0571,x
+; (not executed in the CDL traces)
     lda ram_0569,x
+; (not executed in the CDL traces)
     adc #$00
+; (not executed in the CDL traces)
     sta ram_0569,x
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     bne loc_0BC8DC
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     cmp #$51
+; (not executed in the CDL traces)
     bcc loc_0BC8EC
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     bmi loc_0BC8DC
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BC902,y
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda data_0BC902+1,y
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     lda data_0BC904,y
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     jsr sub_1E8662
+; (not executed in the CDL traces)
     bcs loc_0BC8DC
+; (not executed in the CDL traces)
     dec ram_0601,x
 loc_0BC8DC:
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     ldy #$00
 loc_0BC8E2:
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bne loc_0BC8E2
+; (not executed in the CDL traces)
     dec zp_10
+; (not executed in the CDL traces)
     bne loc_0BC8E2
+; (not executed in the CDL traces)
     jmp sub_0BC912
 loc_0BC8EC:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     ldy #$07
 loc_0BC8F1:
+; (not executed in the CDL traces)
     lda ram_05D9,y
+; (not executed in the CDL traces)
     ora #$01
+; (not executed in the CDL traces)
     sta ram_05D9,y
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BC8F1
+; (not executed in the CDL traces)
     lda #$60
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BC902:
     .byte $20,$20
+; CDL: not read in the traces
 data_0BC904:
     .byte $13,$00,$20,$00,$0F,$00,$00,$20,$12,$00,$00,$00,$0E,$00
 sub_0BC912:
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_047A,x
+; (not executed in the CDL traces)
     sta zp_FD
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sbc ram_0539,x
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     ora zp_FF
+; (not executed in the CDL traces)
     sta zp_FF
 loc_0BC925:
+; (not executed in the CDL traces)
     rts
 sub_0BC926:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC925
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$03
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_05F1,x
+; (not executed in the CDL traces)
     lda #$82
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BC942:
+; (not executed in the CDL traces)
     jsr sub_0BC98C
+; (not executed in the CDL traces)
     bcs loc_0BC970
+; (not executed in the CDL traces)
     dec ram_05F9,x
+; (not executed in the CDL traces)
     bpl loc_0BC970
+; (not executed in the CDL traces)
     ldy #$07
 loc_0BC94E:
+; (not executed in the CDL traces)
     lda ram_05D9,y
+; (not executed in the CDL traces)
     ora #$02
+; (not executed in the CDL traces)
     sta ram_05D9,y
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BC94E
+; (not executed in the CDL traces)
     lda #$03
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_05F1,x
+; (not executed in the CDL traces)
     lda #$30
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     inc ram_0531,x
 loc_0BC970:
+; (not executed in the CDL traces)
     rts
 sub_0BC971:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BC979
+; (not executed in the CDL traces)
     inc ram_0531,x
 loc_0BC979:
+; (not executed in the CDL traces)
     rts
 sub_0BC97A:
+; (not executed in the CDL traces)
     jsr sub_0BC98C
+; (not executed in the CDL traces)
     bcs loc_0BC970
+; (not executed in the CDL traces)
     inc ram_05F9,x
+; (not executed in the CDL traces)
     lda ram_05F9,x
+; (not executed in the CDL traces)
     cmp #$04
+; (not executed in the CDL traces)
     bne loc_0BC970
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 sub_0BC98C:
+; (not executed in the CDL traces)
     lda ram_05F9,x
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     adc zp_10
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BCA18,y
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc ram_05F1,x
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda data_0BCA18+1,y
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     lda data_0BCA1A,y
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     ldy ram_05F1,x
+; (not executed in the CDL traces)
     lda data_0BCA58,y
+; (not executed in the CDL traces)
     sta zp_7C
+; (not executed in the CDL traces)
     lda data_0BCA5A,y
+; (not executed in the CDL traces)
     sta zp_7B
 sub_0BC9BD:
+; (not executed in the CDL traces)
     jsr sub_1E8662
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta zp_7C
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_7B
+; (not executed in the CDL traces)
     bcs loc_0BCA16
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     beq loc_0BC9D6
+; (not executed in the CDL traces)
     lda ram_05F1,x
+; (not executed in the CDL traces)
     bne loc_0BCA00
 loc_0BC9D6:
+; (not executed in the CDL traces)
     ldy zp_26
+; (not executed in the CDL traces)
     lda ram_02FC,y
+; (not executed in the CDL traces)
     eor #$04
+; (not executed in the CDL traces)
     sta ram_02FC,y
+; (not executed in the CDL traces)
     lda ram_02F4,y
+; (not executed in the CDL traces)
     eor #$04
+; (not executed in the CDL traces)
     sta ram_02F4,y
+; (not executed in the CDL traces)
     lda ram_02EC,y
+; (not executed in the CDL traces)
     eor #$04
+; (not executed in the CDL traces)
     sta ram_02EC,y
+; (not executed in the CDL traces)
     lda ram_02E4,y
+; (not executed in the CDL traces)
     eor #$04
+; (not executed in the CDL traces)
     sta ram_02E4,y
+; (not executed in the CDL traces)
     lda ram_02DC,y
+; (not executed in the CDL traces)
     eor #$04
+; (not executed in the CDL traces)
     sta ram_02DC,y
 loc_0BCA00:
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BCA16
+; (not executed in the CDL traces)
     lda #$03
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda ram_05F1,x
+; (not executed in the CDL traces)
     eor #$01
+; (not executed in the CDL traces)
     sta ram_05F1,x
+; (not executed in the CDL traces)
     bne loc_0BCA16
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     rts
 loc_0BCA16:
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BCA18:
     .byte $40,$00
+; CDL: not read in the traces
 data_0BCA1A:
     .byte $28,$00,$60,$00,$29,$00,$40,$20,$1E,$00,$60,$20,$18,$00,$40,$00
     .byte $26,$00,$60,$00,$27,$00,$40,$20,$17,$00,$60,$20,$1B,$00,$40,$00
     .byte $24,$00,$60,$00,$25,$00,$40,$20,$1C,$00,$60,$20,$1D,$00,$40,$00
     .byte $0D,$00,$60,$00,$0E,$00,$40,$20,$11,$00,$60,$20,$12,$00
+; CDL: not read in the traces
 data_0BCA58:
     .byte $00,$01
+; CDL: not read in the traces
 data_0BCA5A:
     .byte $00,$A0
+; CDL: not read in the traces
 tbl_0BCA5C:
     .addr sub_0BCA60
     .addr sub_0BCA77
 sub_0BCA60:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     ldy #$3D
+; (not executed in the CDL traces)
     jsr sub_0BCEDA
+; (not executed in the CDL traces)
     lda #$20
+; (not executed in the CDL traces)
     sta ram_043E,x
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     jsr sub_1E83C9
+; (not executed in the CDL traces)
     jmp sub_1E9B2C
 sub_0BCA77:
+; (not executed in the CDL traces)
     lda ram_0481
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc #$62
+; (not executed in the CDL traces)
     sta ram_047A,x
+; (not executed in the CDL traces)
     lda ram_0540
+; (not executed in the CDL traces)
     sbc #$00
+; (not executed in the CDL traces)
     sta ram_0539,x
+; (not executed in the CDL traces)
     bpl loc_0BCAA0
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BCA8D:
     .addr sub_0BCA93
     .addr sub_0BCAA1
     .addr sub_0BCAB4
 sub_0BCA93:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$03
+; (not executed in the CDL traces)
     sta ram_0601,x
 loc_0BCAA0:
+; (not executed in the CDL traces)
     rts
 sub_0BCAA1:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BCAA0
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bne loc_0BCAA0
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$05
+; (not executed in the CDL traces)
     sta ram_0601,x
 loc_0BCAB3:
+; (not executed in the CDL traces)
     rts
 sub_0BCAB4:
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     bmi loc_0BCB1B
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     ldy #$07
 loc_0BCABF:
+; (not executed in the CDL traces)
     lda ram_0529,y
+; (not executed in the CDL traces)
     beq loc_0BCACA
+; (not executed in the CDL traces)
     cmp #$50
+; (not executed in the CDL traces)
     bcs loc_0BCACA
+; (not executed in the CDL traces)
     inc zp_10
 loc_0BCACA:
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BCABF
+; (not executed in the CDL traces)
     lda zp_10
+; (not executed in the CDL traces)
     cmp #$02
+; (not executed in the CDL traces)
     bcs loc_0BCAB3
+; (not executed in the CDL traces)
     cmp #$01
+; (not executed in the CDL traces)
     bcc loc_0BCADD
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     bcs loc_0BCAB3
 loc_0BCADD:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     ldy #$80
+; (not executed in the CDL traces)
     lda zp_23
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     bcs loc_0BCAE9
+; (not executed in the CDL traces)
     dey
 loc_0BCAE9:
+; (not executed in the CDL traces)
     tya
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     lda zp_44
+; (not executed in the CDL traces)
     and #$3F
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lda #$2D
+; (not executed in the CDL traces)
     sta zp_36
+; (not executed in the CDL traces)
     lda #$1C
+; (not executed in the CDL traces)
     bcs loc_0BCB07
+; (not executed in the CDL traces)
     lda #$2C
+; (not executed in the CDL traces)
     sta zp_36
+; (not executed in the CDL traces)
     lda #$38
 loc_0BCB07:
+; (not executed in the CDL traces)
     jsr sub_1E83E3
+; (not executed in the CDL traces)
     bcs loc_0BCAB3
+; (not executed in the CDL traces)
     ldy zp_10
+; (not executed in the CDL traces)
     lda ram_05D9,x
+; (not executed in the CDL traces)
     ora #$03
+; (not executed in the CDL traces)
     sta ram_05D9,y
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BCAB3
 loc_0BCB1B:
+; (not executed in the CDL traces)
     lda #$D4
+; (not executed in the CDL traces)
     jsr sub_1E9BBB
+; (not executed in the CDL traces)
     bne loc_0BCAB3
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BCB25:
     .addr sub_0BCB29
     .addr sub_0BCB40
 sub_0BCB29:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     jsr sub_1E9B20
+; (not executed in the CDL traces)
     ldy #$3B
+; (not executed in the CDL traces)
     jsr sub_0BCEDA
+; (not executed in the CDL traces)
     lda #$05
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$4E
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BCB40:
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     adc ram_047A,x
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda ram_0601,x
+; (not executed in the CDL traces)
     and #$06
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     eor #$FF
+; (not executed in the CDL traces)
     adc #$F0
+; (not executed in the CDL traces)
     adc ram_0498,x
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     cpy #$01
+; (not executed in the CDL traces)
     bne loc_0BCB6E
+; (not executed in the CDL traces)
     lda ram_05C9,x
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lda #$EB
+; (not executed in the CDL traces)
     bcs loc_0BCB71
 loc_0BCB6E:
+; (not executed in the CDL traces)
     lda data_0BCBA1,y
 loc_0BCB71:
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     jsr sub_1E8662
+; (not executed in the CDL traces)
     bcs loc_0BCBA0
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BCBA0
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta zp_00
 loc_0BCB81:
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$18
+; (not executed in the CDL traces)
     lda #$85
+; (not executed in the CDL traces)
     jsr sub_1E83E3
+; (not executed in the CDL traces)
     ldy zp_10
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05D9,y
+; (not executed in the CDL traces)
     dec zp_00
+; (not executed in the CDL traces)
     lda zp_00
+; (not executed in the CDL traces)
     bpl loc_0BCB81
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BCBA0:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BCBA1:
     .byte $E8,$E9,$E6,$E7,$E4,$E5
+; CDL: not read in the traces
 tbl_0BCBA7:
     .addr sub_0BCBAF
     .addr sub_0BCBE5
     .addr sub_0BCC43
     .addr sub_0BCC53
 sub_0BCBAF:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     lda #$56
+; (not executed in the CDL traces)
     sta ram_07A4
+; (not executed in the CDL traces)
     lda #$25
+; (not executed in the CDL traces)
     sta ram_07A5
+; (not executed in the CDL traces)
     lda #$20
+; (not executed in the CDL traces)
     sta ram_07A6
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_07A7
 sub_0BCBCB:
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     sta ram_07A0
+; (not executed in the CDL traces)
     lda #$06
+; (not executed in the CDL traces)
     sta ram_07A2
+; (not executed in the CDL traces)
     sta ram_07A3
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_07A8
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$7B
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BCBE5:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_07A1
+; (not executed in the CDL traces)
     jsr sub_0BCC60
+; (not executed in the CDL traces)
     bpl loc_0BCC42
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     jsr sub_0BCBCB
+; (not executed in the CDL traces)
     lda ram_07A4
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$20
+; (not executed in the CDL traces)
     sta ram_07A4
+; (not executed in the CDL traces)
     lda ram_07A5
+; (not executed in the CDL traces)
     adc #$00
+; (not executed in the CDL traces)
     sta ram_07A5
+; (not executed in the CDL traces)
     lda #$E0
+; (not executed in the CDL traces)
     sta ram_07A6
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta ram_07A7
 loc_0BCC10:
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     sty zp_10
+; (not executed in the CDL traces)
     sty zp_11
+; (not executed in the CDL traces)
     lda #$31
+; (not executed in the CDL traces)
     jsr sub_1E83E3
+; (not executed in the CDL traces)
     ldy zp_10
+; (not executed in the CDL traces)
     lda ram_05D9,x
+; (not executed in the CDL traces)
     and #$03
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     lda ram_05D9,y
+; (not executed in the CDL traces)
     and #$FC
+; (not executed in the CDL traces)
     ora zp_11
+; (not executed in the CDL traces)
     sta ram_05D9,y
+; (not executed in the CDL traces)
     dec ram_0601,x
+; (not executed in the CDL traces)
     bpl loc_0BCC10
+; (not executed in the CDL traces)
     lda #$10
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$7C
+; (not executed in the CDL traces)
     jmp sub_1E919E
 loc_0BCC42:
+; (not executed in the CDL traces)
     rts
 sub_0BCC43:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BCC42
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     jmp sub_0ABADE
 sub_0BCC53:
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_07A1
+; (not executed in the CDL traces)
     jsr sub_0BCC60
+; (not executed in the CDL traces)
     bpl loc_0BCC42
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 sub_0BCC60:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BCCC8
+; (not executed in the CDL traces)
     stx ram_0760
+; (not executed in the CDL traces)
     ldx zp_26
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     lda ram_07A4
+; (not executed in the CDL traces)
     sta ram_0301,x
+; (not executed in the CDL traces)
     lda ram_07A5
+; (not executed in the CDL traces)
     sta ram_0302,x
+; (not executed in the CDL traces)
     lda ram_07A2
+; (not executed in the CDL traces)
     ldy ram_07A1
+; (not executed in the CDL traces)
     beq loc_0BCC8A
 loc_0BCC83:
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     adc ram_07A2
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bne loc_0BCC83
 loc_0BCC8A:
+; (not executed in the CDL traces)
     tay
 loc_0BCC8B:
+; (not executed in the CDL traces)
     lda data_0BCCC9,y
+; (not executed in the CDL traces)
     sta ram_0303,x
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     dec ram_07A2
+; (not executed in the CDL traces)
     bpl loc_0BCC8B
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta ram_0303,x
+; (not executed in the CDL traces)
     txa
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$04
+; (not executed in the CDL traces)
     sta zp_26
+; (not executed in the CDL traces)
     ldx ram_0760
+; (not executed in the CDL traces)
     lda ram_07A4
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_07A6
+; (not executed in the CDL traces)
     sta ram_07A4
+; (not executed in the CDL traces)
     lda ram_07A5
+; (not executed in the CDL traces)
     sbc ram_07A7
+; (not executed in the CDL traces)
     sta ram_07A5
+; (not executed in the CDL traces)
     lda ram_07A3
+; (not executed in the CDL traces)
     sta ram_07A2
+; (not executed in the CDL traces)
     lda ram_07A8
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     dec ram_07A0
 loc_0BCCC8:
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BCCC9:
     .byte $00,$00,$00,$00,$00,$00,$00,$77,$AA,$AA,$AA,$AA,$AA,$AA
+; CDL: not read in the traces
 tbl_0BCCD7:
     .addr sub_0BCCDF
     .addr sub_0BCCFB
     .addr sub_0BCD27
     .addr sub_0BCD30
 sub_0BCCDF:
+; (not executed in the CDL traces)
     jsr sub_1E9C8C
+; (not executed in the CDL traces)
     sta ram_05F1,x
+; (not executed in the CDL traces)
     lda data_0BCCF8,y
+; (not executed in the CDL traces)
     sta ram_0601,x
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda #$49
+; (not executed in the CDL traces)
     jmp sub_1E919E
+; CDL: not read in the traces
 data_0BCCF8:
     .byte $15,$1C,$23
 sub_0BCCFB:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BCD2F
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     lda ram_05F1,x
+; (not executed in the CDL traces)
     sta zp_17
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$18
+; (not executed in the CDL traces)
     lda #$3C
+; (not executed in the CDL traces)
     bcc loc_0BCD24
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_05B1,x
+; (not executed in the CDL traces)
     ldy #$30
+; (not executed in the CDL traces)
     lda #$3F
 loc_0BCD24:
+; (not executed in the CDL traces)
     jmp sub_1E83E3
 sub_0BCD27:
+; (not executed in the CDL traces)
     lda ram_05B1,x
+; (not executed in the CDL traces)
     bne loc_0BCCC8
+; (not executed in the CDL traces)
     inc ram_0531,x
 loc_0BCD2F:
+; (not executed in the CDL traces)
     rts
 sub_0BCD30:
+; (not executed in the CDL traces)
     jsr sub_0BC303
+; (not executed in the CDL traces)
     bcs loc_0BCD2F
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_10
+; (not executed in the CDL traces)
     sta zp_11
+; (not executed in the CDL traces)
     ldy #$20
+; (not executed in the CDL traces)
     lda ram_05F1,x
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     lda #$1E
+; (not executed in the CDL traces)
     ldy #$20
+; (not executed in the CDL traces)
     bcc loc_0BCD4C
+; (not executed in the CDL traces)
     lda #$1E
+; (not executed in the CDL traces)
     ldy #$40
 loc_0BCD4C:
+; (not executed in the CDL traces)
     jsr sub_1E83F5
+; (not executed in the CDL traces)
     jmp sub_0BCF29
+; CDL: not read in the traces
 tbl_0BCD52:
     .addr sub_0BCD56
     .addr sub_0BCD9B
 sub_0BCD56:
+; (not executed in the CDL traces)
     inc ram_0531,x
+; (not executed in the CDL traces)
     ldy #$33
+; (not executed in the CDL traces)
     jsr sub_0BCEDA
+; (not executed in the CDL traces)
     lda #$1A
+; (not executed in the CDL traces)
     jsr sub_1E83D8
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0402,x
+; (not executed in the CDL traces)
     sta ram_0609,x
+; (not executed in the CDL traces)
     inc ram_0629,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     ldy #$0C
+; (not executed in the CDL traces)
     jsr sub_0BCE4B
+; (not executed in the CDL traces)
     jsr sub_1E999C
+; (not executed in the CDL traces)
     lda ram_047A,x
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     sta zp_02
+; (not executed in the CDL traces)
     lda #$41
+; (not executed in the CDL traces)
     sta zp_08
+; (not executed in the CDL traces)
     jsr sub_1E8662
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     sty zp_17
+; (not executed in the CDL traces)
     sty zp_10
+; (not executed in the CDL traces)
     sty zp_11
+; (not executed in the CDL traces)
     lda #$C7
+; (not executed in the CDL traces)
     jsr sub_1E83E3
+; (not executed in the CDL traces)
     lda #$5B
+; (not executed in the CDL traces)
     jmp sub_1E919E
 sub_0BCD9B:
+; (not executed in the CDL traces)
     inc ram_0629,x
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     jsr sub_0BCDAF
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     cmp ram_04B6,x
+; (not executed in the CDL traces)
     bcs loc_0BCDAE
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BCDAE:
+; (not executed in the CDL traces)
     rts
 sub_0BCDAF:
     sta zp_10
@@ -1471,7 +2509,9 @@ sub_0BCDAF:
     lda data_0BCE20+1,y
     sta zp_10
     bpl loc_0BCDC9
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta zp_11
 loc_0BCDC9:
     lda data_0BCE20,y
@@ -1481,6 +2521,8 @@ loc_0BCDC9:
     lda ram_043E,x
     plp
     beq loc_0BCDDA
+loc_0BCDD8:
+; (not executed in the CDL traces)
     eor #$FF
 loc_0BCDDA:
     and #$40
@@ -1504,8 +2546,11 @@ loc_0BCDF0:
 loc_0BCE00:
     lda data_0BCE22,y
     bpl loc_0BCE0C
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta zp_13
+; (not executed in the CDL traces)
     lda data_0BCE22,y
 loc_0BCE0C:
     clc
@@ -1515,74 +2560,131 @@ loc_0BCE0C:
     adc zp_13
     beq loc_0BCE1F
 loc_0BCE1A:
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_0631,x
 loc_0BCE1F:
     rts
+; CDL: read by sub_0BCDAF
 data_0BCE20:
     .byte $00,$00
+; CDL: read by sub_0BCDAF
 data_0BCE22:
     .byte $04,$09,$00,$04,$03,$00,$00,$01,$00,$00
 sub_0BCE2C:
+; (not executed in the CDL traces)
     sta ram_0776
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc ram_0776
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BCE48,y
+; (not executed in the CDL traces)
     sta ram_0661,x
+; (not executed in the CDL traces)
     lda data_0BCE48+1,y
+; (not executed in the CDL traces)
     sta ram_0651,x
+; (not executed in the CDL traces)
     lda data_0BCE4A,y
+; (not executed in the CDL traces)
     sta ram_0659,x
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BCE48:
     .byte $04,$C7
+; CDL: not read in the traces
 data_0BCE4A:
     .byte $01
 sub_0BCE4B:
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     pha
+; (not executed in the CDL traces)
     lda ram_043E,x
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     pla
+; (not executed in the CDL traces)
     ror a
 sub_0BCE54:
+; (not executed in the CDL traces)
     sty zp_10
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     and #$FE
+; (not executed in the CDL traces)
     beq loc_0BCE7A
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BCE98,y
+; (not executed in the CDL traces)
     sta ram_0571,x
+; (not executed in the CDL traces)
     lda data_0BCE98+1,y
+; (not executed in the CDL traces)
     sta ram_0569,x
+; (not executed in the CDL traces)
     bcc loc_0BCE7A
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sbc ram_0571,x
+; (not executed in the CDL traces)
     sta ram_0571,x
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sbc ram_0569,x
+; (not executed in the CDL traces)
     sta ram_0569,x
 loc_0BCE7A:
+; (not executed in the CDL traces)
     lda zp_10
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BCE9A,y
+; (not executed in the CDL traces)
     sta ram_0591,x
+; (not executed in the CDL traces)
     lda data_0BCE9A+1,y
+; (not executed in the CDL traces)
     sta ram_0589,x
+; (not executed in the CDL traces)
     lda data_0BCE9C,y
+; (not executed in the CDL traces)
     sta ram_05F1,x
+; (not executed in the CDL traces)
     lda data_0BCE9C+1,y
+; (not executed in the CDL traces)
     sta ram_05F9,x
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BCE98:
     .byte $00,$00
+; CDL: not read in the traces
 data_0BCE9A:
     .byte $00,$01
+; CDL: not read in the traces
 data_0BCE9C:
     .byte $60,$00,$00,$00,$D8,$FF,$00,$FF,$E0,$FF,$00,$01,$20,$00,$00,$FD
     .byte $E0,$FF,$00,$01,$08,$00,$00,$FF,$E8,$FF,$00,$01,$18,$00,$00,$00
@@ -1609,28 +2711,46 @@ sub_0BCEE1:
     bmi loc_0BCF5B
     lda zp_7A
     beq loc_0BCF15
+; (not executed in the CDL traces)
     bpl loc_0BCF06
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_04B6,x
+; (not executed in the CDL traces)
     lda ram_0541,x
+; (not executed in the CDL traces)
     sbc ram_0549,x
+; (not executed in the CDL traces)
     beq loc_0BCF15
+; (not executed in the CDL traces)
     bpl sub_0BCF29
+; (not executed in the CDL traces)
     bmi loc_0BCF15
 loc_0BCF06:
+; (not executed in the CDL traces)
     lda ram_0498,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_04B6,x
+; (not executed in the CDL traces)
     lda ram_0541,x
+; (not executed in the CDL traces)
     sbc ram_0549,x
+; (not executed in the CDL traces)
     bmi sub_0BCF29
 loc_0BCF15:
     lda zp_79
     beq loc_0BCF5B
     bpl loc_0BCF22
+; (not executed in the CDL traces)
     lda ram_0539,x
+; (not executed in the CDL traces)
     bpl sub_0BCF29
+; (not executed in the CDL traces)
     bmi loc_0BCF5B
 loc_0BCF22:
     lda ram_0539,x
@@ -1659,13 +2779,20 @@ loc_0BCF38:
 loc_0BCF5B:
     rts
 loc_0BCF5C:
+; (not executed in the CDL traces)
     jsr sub_1E8422
+; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BCF62:
+; (not executed in the CDL traces)
     jsr sub_1E818A
+; (not executed in the CDL traces)
     bne loc_0BCF84
+; (not executed in the CDL traces)
     lda zp_21
+; (not executed in the CDL traces)
     jsr sub_1E8283
+; CDL: not read in the traces
 tbl_0BCF6C:
     .addr sub_0BCF85
     .addr sub_0BCFB6
@@ -1680,447 +2807,843 @@ tbl_0BCF6C:
     .addr sub_0BD24C
     .addr sub_0BD318
 loc_0BCF84:
+; (not executed in the CDL traces)
     rts
 sub_0BCF85:
+; (not executed in the CDL traces)
     jsr sub_1FF546
+; (not executed in the CDL traces)
     jsr sub_1E91D1
+; (not executed in the CDL traces)
     jsr sub_1E91FC
+; (not executed in the CDL traces)
     lda #$F2
+; (not executed in the CDL traces)
     sta zp_32
+; (not executed in the CDL traces)
     ldx #$02
+; (not executed in the CDL traces)
     jsr sub_1E9201
+; (not executed in the CDL traces)
     jsr sub_1E825E
+; (not executed in the CDL traces)
     jsr sub_1E85F0
+; (not executed in the CDL traces)
     lda #$0A
+; (not executed in the CDL traces)
     jsr sub_1E8596
+; (not executed in the CDL traces)
     ldx #$01
+; (not executed in the CDL traces)
     jsr sub_1E85F9
+; (not executed in the CDL traces)
     lda #$B1
+; (not executed in the CDL traces)
     jsr sub_1E919E
+; (not executed in the CDL traces)
     lda #$20
 loc_0BCFAE:
+; (not executed in the CDL traces)
     ldy #$00
 loc_0BCFB0:
+; (not executed in the CDL traces)
     jsr sub_1E819F
 loc_0BCFB3:
+; (not executed in the CDL traces)
     inc zp_21
+; (not executed in the CDL traces)
     rts
 sub_0BCFB6:
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_03D0
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_03D1
+; (not executed in the CDL traces)
     lda #$40
+; (not executed in the CDL traces)
     jmp loc_0BCFAE
 sub_0BCFC5:
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_03D0
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_03D1
+; (not executed in the CDL traces)
     jmp loc_0BCFB3
 sub_0BCFD2:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0380
+; (not executed in the CDL traces)
     jmp loc_0BCFB3
 sub_0BCFDA:
+; (not executed in the CDL traces)
     jsr sub_1FF546
+; (not executed in the CDL traces)
     jsr sub_1E91FC
+; (not executed in the CDL traces)
     jsr sub_1FF640
+; (not executed in the CDL traces)
     lda ram_0380
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BD32A,y
+; (not executed in the CDL traces)
     sta zp_58
+; (not executed in the CDL traces)
     jsr sub_1E8570
+; (not executed in the CDL traces)
     ldy zp_00
+; (not executed in the CDL traces)
     cpy #$38
+; (not executed in the CDL traces)
     bne loc_0BCFFF
+; (not executed in the CDL traces)
     lda #$C3
+; (not executed in the CDL traces)
     sta ram_03DB
 loc_0BCFFF:
+; (not executed in the CDL traces)
     cpy #$80
+; (not executed in the CDL traces)
     bne loc_0BD006
+; (not executed in the CDL traces)
     sty ram_03D9
 loc_0BD006:
+; (not executed in the CDL traces)
     lda data_0BD32A+1,y
+; (not executed in the CDL traces)
     sta zp_7C
+; (not executed in the CDL traces)
     lda data_0BD32C,y
+; (not executed in the CDL traces)
     sta zp_7B
+; (not executed in the CDL traces)
     lda data_0BD32C+1,y
+; (not executed in the CDL traces)
     sta zp_7E
+; (not executed in the CDL traces)
     lda data_0BD32E,y
+; (not executed in the CDL traces)
     sta zp_7D
+; (not executed in the CDL traces)
     ldx data_0BD32E+1,y
+; (not executed in the CDL traces)
     beq loc_0BD029
+; (not executed in the CDL traces)
     lda data_0BD3B8,x
+; (not executed in the CDL traces)
     sta zp_30
+; (not executed in the CDL traces)
     lda data_0BD3B8+1,x
+; (not executed in the CDL traces)
     sta zp_32
 loc_0BD029:
+; (not executed in the CDL traces)
     ldx data_0BD330,y
+; (not executed in the CDL traces)
     beq loc_0BD040
+; (not executed in the CDL traces)
     lda data_0BD3BB,x
+; (not executed in the CDL traces)
     sta ram_03D9
+; (not executed in the CDL traces)
     lda data_0BD3BB+1,x
+; (not executed in the CDL traces)
     sta ram_03DA
+; (not executed in the CDL traces)
     lda data_0BD3BD,x
+; (not executed in the CDL traces)
     sta ram_03DB
 loc_0BD040:
+; (not executed in the CDL traces)
     lda data_0BD3C7,y
+; (not executed in the CDL traces)
     sta zp_34
+; (not executed in the CDL traces)
     lda data_0BD3C7+1,y
+; (not executed in the CDL traces)
     sta zp_35
+; (not executed in the CDL traces)
     lda data_0BD3C9,y
+; (not executed in the CDL traces)
     sta zp_36
+; (not executed in the CDL traces)
     lda data_0BD3C9+1,y
+; (not executed in the CDL traces)
     sta zp_37
+; (not executed in the CDL traces)
     lda data_0BD3CB,y
+; (not executed in the CDL traces)
     sta ram_03DC
+; (not executed in the CDL traces)
     lda data_0BD3CB+1,y
+; (not executed in the CDL traces)
     sta ram_03DD
+; (not executed in the CDL traces)
     lda data_0BD3CD,y
+; (not executed in the CDL traces)
     sta ram_045C
+; (not executed in the CDL traces)
     lda data_0BD3CD+1,y
+; (not executed in the CDL traces)
     sta ram_03DF
+; (not executed in the CDL traces)
     lda data_0BD457,y
+; (not executed in the CDL traces)
     sta ram_041E
+; (not executed in the CDL traces)
     lda data_0BD459,y
+; (not executed in the CDL traces)
     sta ram_0478
+; (not executed in the CDL traces)
     sta ram_0488
+; (not executed in the CDL traces)
     lda data_0BD459+1,y
+; (not executed in the CDL traces)
     sta ram_0496
+; (not executed in the CDL traces)
     sta ram_04A6
+; (not executed in the CDL traces)
     lda data_0BD45B,y
+; (not executed in the CDL traces)
     sta ram_04B4
+; (not executed in the CDL traces)
     beq loc_0BD08E
+; (not executed in the CDL traces)
     lda #$44
 loc_0BD08E:
+; (not executed in the CDL traces)
     sta ram_042E
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0400
+; (not executed in the CDL traces)
     sta ram_0410
+; (not executed in the CDL traces)
     sta ram_0402
+; (not executed in the CDL traces)
     sta ram_0412
+; (not executed in the CDL traces)
     sta ram_045A
+; (not executed in the CDL traces)
     sta ram_046A
+; (not executed in the CDL traces)
     sta ram_043C
+; (not executed in the CDL traces)
     sta ram_043E
+; (not executed in the CDL traces)
     sta ram_04C4
+; (not executed in the CDL traces)
     sta ram_04C6
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_046C
+; (not executed in the CDL traces)
     lda data_0BD457+1,y
+; (not executed in the CDL traces)
     sta ram_0420
+; (not executed in the CDL traces)
     lda data_0BD45B+1,y
+; (not executed in the CDL traces)
     sta ram_047A
+; (not executed in the CDL traces)
     sta ram_048A
+; (not executed in the CDL traces)
     lda data_0BD45D,y
+; (not executed in the CDL traces)
     sta ram_0498
+; (not executed in the CDL traces)
     sta ram_04A8
+; (not executed in the CDL traces)
     lda data_0BD45D+1,y
+; (not executed in the CDL traces)
     sta ram_04B6
+; (not executed in the CDL traces)
     beq loc_0BD0D8
+; (not executed in the CDL traces)
     lda #$0A
 loc_0BD0D8:
+; (not executed in the CDL traces)
     sta ram_0430
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     sta ram_03DE
+; (not executed in the CDL traces)
     lda #$0A
+; (not executed in the CDL traces)
     jsr sub_1FE9EA
+; (not executed in the CDL traces)
     jsr sub_1E8638
+; (not executed in the CDL traces)
     lda #$20
+; (not executed in the CDL traces)
     sta zp_7F
+; (not executed in the CDL traces)
     jmp loc_0BCFB3
 sub_0BD0EF:
+; (not executed in the CDL traces)
     jsr sub_1E867E
+; (not executed in the CDL traces)
     bcs loc_0BD0F5
+; (not executed in the CDL traces)
     rts
 loc_0BD0F5:
+; (not executed in the CDL traces)
     lda #$22
+; (not executed in the CDL traces)
     sta ram_0383
+; (not executed in the CDL traces)
     lda #$CA
+; (not executed in the CDL traces)
     sta ram_0382
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0384
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_03D0
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_03D1
+; (not executed in the CDL traces)
     lda #$18
+; (not executed in the CDL traces)
     jmp loc_0BCFAE
 sub_0BD113:
+; (not executed in the CDL traces)
     lda ram_0380
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     tay
+; (not executed in the CDL traces)
     lda data_0BD4E7,y
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda data_0BD4E7+1,y
+; (not executed in the CDL traces)
     sta zp_01
+; (not executed in the CDL traces)
     ldy ram_0384
+; (not executed in the CDL traces)
     ldx zp_26
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     lda ram_0382
+; (not executed in the CDL traces)
     sta ram_0301,x
+; (not executed in the CDL traces)
     lda ram_0383
+; (not executed in the CDL traces)
     sta ram_0302,x
+; (not executed in the CDL traces)
     lda (zp_00),y
+; (not executed in the CDL traces)
     sta ram_0303,x
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta ram_0304,x
+; (not executed in the CDL traces)
     txa
+; (not executed in the CDL traces)
     adc #$05
+; (not executed in the CDL traces)
     sta zp_26
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     lda (zp_00),y
+; (not executed in the CDL traces)
     cmp #$20
+; (not executed in the CDL traces)
     beq loc_0BD159
+; (not executed in the CDL traces)
     inc ram_0382
+; (not executed in the CDL traces)
     inc ram_0384
+; (not executed in the CDL traces)
     lda #$04
+; (not executed in the CDL traces)
     sta zp_4A
 loc_0BD158:
+; (not executed in the CDL traces)
     rts
 loc_0BD159:
+; (not executed in the CDL traces)
     lda #$0E
+; (not executed in the CDL traces)
     sta ram_0381
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_0382
+; (not executed in the CDL traces)
     lda #$10
+; (not executed in the CDL traces)
     ldy ram_0380
+; (not executed in the CDL traces)
     cpy #$04
+; (not executed in the CDL traces)
     bcc loc_0BD16E
+; (not executed in the CDL traces)
     lda #$1C
 loc_0BD16E:
+; (not executed in the CDL traces)
     sta ram_0383
+; (not executed in the CDL traces)
     lda #$12
+; (not executed in the CDL traces)
     jmp loc_0BCFAE
 sub_0BD176:
+; (not executed in the CDL traces)
     ldx #$1F
 loc_0BD178:
+; (not executed in the CDL traces)
     txa
+; (not executed in the CDL traces)
     and #$1C
+; (not executed in the CDL traces)
     cmp ram_0383
+; (not executed in the CDL traces)
     beq loc_0BD19B
+; (not executed in the CDL traces)
     lda ram_03E0,x
+; (not executed in the CDL traces)
     cmp #$0F
+; (not executed in the CDL traces)
     beq loc_0BD19B
+; (not executed in the CDL traces)
     and #$0F
+; (not executed in the CDL traces)
     cmp ram_0381
+; (not executed in the CDL traces)
     bcc loc_0BD19B
+; (not executed in the CDL traces)
     beq loc_0BD19B
+; (not executed in the CDL traces)
     lda ram_03E0,x
+; (not executed in the CDL traces)
     and #$F0
+; (not executed in the CDL traces)
     ora ram_0381
+; (not executed in the CDL traces)
     sta ram_03E0,x
 loc_0BD19B:
+; (not executed in the CDL traces)
     dex
+; (not executed in the CDL traces)
     bpl loc_0BD178
+; (not executed in the CDL traces)
     jsr sub_1E8614
+; (not executed in the CDL traces)
     jsr sub_1E861D
+; (not executed in the CDL traces)
     dec ram_0381
+; (not executed in the CDL traces)
     bpl loc_0BD158
+; (not executed in the CDL traces)
     dec ram_0382
+; (not executed in the CDL traces)
     beq loc_0BD1BC
+; (not executed in the CDL traces)
     lda #$34
+; (not executed in the CDL traces)
     sta ram_0381
+; (not executed in the CDL traces)
     lda ram_0383
+; (not executed in the CDL traces)
     eor #$0C
+; (not executed in the CDL traces)
     sta ram_0383
+; (not executed in the CDL traces)
     rts
 loc_0BD1BC:
+; (not executed in the CDL traces)
     inc ram_0380
+; (not executed in the CDL traces)
     lda ram_0380
+; (not executed in the CDL traces)
     cmp #$12
+; (not executed in the CDL traces)
     bcs loc_0BD1CE
+; (not executed in the CDL traces)
     dec zp_21
+; (not executed in the CDL traces)
     dec zp_21
+; (not executed in the CDL traces)
     dec zp_21
+; (not executed in the CDL traces)
     dec zp_21
 loc_0BD1CE:
+; (not executed in the CDL traces)
     jmp sub_0BCFC5
 sub_0BD1D1:
+; (not executed in the CDL traces)
     jsr sub_0BD31B
+; (not executed in the CDL traces)
     lda #$D2
+; (not executed in the CDL traces)
     sta ram_0388
+; (not executed in the CDL traces)
     lda #$F2
+; (not executed in the CDL traces)
     sta ram_0389
+; (not executed in the CDL traces)
     sta zp_31
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_041E
+; (not executed in the CDL traces)
     sta ram_0420
+; (not executed in the CDL traces)
     sta ram_042E
+; (not executed in the CDL traces)
     sta ram_0430
+; (not executed in the CDL traces)
     jsr sub_1E91FC
+; (not executed in the CDL traces)
     lda #$0C
+; (not executed in the CDL traces)
     jsr sub_1FE9EA
+; (not executed in the CDL traces)
     lda data_1FFFEF
+; (not executed in the CDL traces)
     beq loc_0BD1FF
+; (not executed in the CDL traces)
     lda zp_2D
+; (not executed in the CDL traces)
     bmi loc_0BD219
 loc_0BD1FF:
+; (not executed in the CDL traces)
     jsr sub_1E85F0
+; (not executed in the CDL traces)
     lda #$05
+; (not executed in the CDL traces)
     sta ram_03D8
+; (not executed in the CDL traces)
     lda #$F4
+; (not executed in the CDL traces)
     sta ram_03D9
+; (not executed in the CDL traces)
     jsr sub_1E8602
+; (not executed in the CDL traces)
     lda #$B2
+; (not executed in the CDL traces)
     jsr sub_1E919E
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     jmp loc_0BCFAE
 loc_0BD219:
+; (not executed in the CDL traces)
     lda #$11
+; (not executed in the CDL traces)
     jsr sub_1E8596
+; (not executed in the CDL traces)
     lda #$02
+; (not executed in the CDL traces)
     sta ram_03D0
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     sta ram_03D1
+; (not executed in the CDL traces)
     lda #$0B
+; (not executed in the CDL traces)
     sta zp_21
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     ldy #$01
+; (not executed in the CDL traces)
     jmp sub_1E819F
 sub_0BD233:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0380
+; (not executed in the CDL traces)
     sta ram_0384
+; (not executed in the CDL traces)
     sta ram_0385
+; (not executed in the CDL traces)
     lda #$23
+; (not executed in the CDL traces)
     sta ram_0383
+; (not executed in the CDL traces)
     lda #$80
+; (not executed in the CDL traces)
     sta ram_0382
+; (not executed in the CDL traces)
     jmp loc_0BCFB3
 loc_0BD24B:
+; (not executed in the CDL traces)
     rts
 sub_0BD24C:
+; (not executed in the CDL traces)
     lda ram_0384
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$4A
+; (not executed in the CDL traces)
     sta ram_0384
+; (not executed in the CDL traces)
     lda ram_0385
+; (not executed in the CDL traces)
     adc #$00
+; (not executed in the CDL traces)
     cmp #$F0
+; (not executed in the CDL traces)
     bcc loc_0BD260
+; (not executed in the CDL traces)
     lda #$00
 loc_0BD260:
+; (not executed in the CDL traces)
     sta ram_0385
+; (not executed in the CDL traces)
     sta zp_FC
+; (not executed in the CDL traces)
     and #$07
+; (not executed in the CDL traces)
     bne loc_0BD24B
+; (not executed in the CDL traces)
     lda ram_0384
+; (not executed in the CDL traces)
     cmp #$4A
+; (not executed in the CDL traces)
     bcs loc_0BD24B
+; (not executed in the CDL traces)
     ldx zp_26
+; (not executed in the CDL traces)
     stx zp_02
+; (not executed in the CDL traces)
     lda #$01
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     lda ram_0382
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     lda ram_0383
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     ldy #$1F
 loc_0BD28C:
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     dey
+; (not executed in the CDL traces)
     bpl loc_0BD28C
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     stx zp_26
+; (not executed in the CDL traces)
     lda ram_0380
+; (not executed in the CDL traces)
     lsr a
+; (not executed in the CDL traces)
     bcs loc_0BD2F3
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     tay
 loc_0BD2A3:
+; (not executed in the CDL traces)
     lda data_0BD5D6,y
+; (not executed in the CDL traces)
     sta zp_00
+; (not executed in the CDL traces)
     lda data_0BD5D6+1,y
+; (not executed in the CDL traces)
     sta zp_01
+; (not executed in the CDL traces)
     ldy #$00
+; (not executed in the CDL traces)
     lda (zp_00),y
+; (not executed in the CDL traces)
     bmi loc_0BD2C5
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc zp_02
+; (not executed in the CDL traces)
     tax
 loc_0BD2B8:
+; (not executed in the CDL traces)
     lda (zp_00),y
+; (not executed in the CDL traces)
     cmp #$20
+; (not executed in the CDL traces)
     beq loc_0BD2C5
+; (not executed in the CDL traces)
     sta ram_0300,x
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     inx
+; (not executed in the CDL traces)
     bne loc_0BD2B8
 loc_0BD2C5:
+; (not executed in the CDL traces)
     inc ram_0380
+; (not executed in the CDL traces)
     lda ram_0380
+; (not executed in the CDL traces)
     cmp #$7C
+; (not executed in the CDL traces)
     bcs loc_0BD311
+; (not executed in the CDL traces)
     lda ram_0382
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$20
+; (not executed in the CDL traces)
     sta ram_0382
+; (not executed in the CDL traces)
     lda ram_0383
+; (not executed in the CDL traces)
     adc #$00
+; (not executed in the CDL traces)
     cmp #$23
+; (not executed in the CDL traces)
     bcc loc_0BD2EF
+; (not executed in the CDL traces)
     ldy ram_0382
+; (not executed in the CDL traces)
     cpy #$C0
+; (not executed in the CDL traces)
     bne loc_0BD2EF
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta ram_0382
+; (not executed in the CDL traces)
     lda #$20
 loc_0BD2EF:
+; (not executed in the CDL traces)
     sta ram_0383
+; (not executed in the CDL traces)
     rts
 loc_0BD2F3:
+; (not executed in the CDL traces)
     cmp #$24
+; (not executed in the CDL traces)
     beq loc_0BD2FF
+; (not executed in the CDL traces)
     cmp #$37
+; (not executed in the CDL traces)
     beq loc_0BD303
+; (not executed in the CDL traces)
     ldy #$02
+; (not executed in the CDL traces)
     bne loc_0BD2A3
 loc_0BD2FF:
+; (not executed in the CDL traces)
     ldy #$7C
+; (not executed in the CDL traces)
     bne loc_0BD2A3
 loc_0BD303:
+; (not executed in the CDL traces)
     lda #$FA
+; (not executed in the CDL traces)
     sta ram_0388
+; (not executed in the CDL traces)
     lda #$08
+; (not executed in the CDL traces)
     jsr sub_1E8596
+; (not executed in the CDL traces)
     ldy #$7E
+; (not executed in the CDL traces)
     bne loc_0BD2A3
 loc_0BD311:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     ldy #$04
+; (not executed in the CDL traces)
     jmp loc_0BCFB0
 sub_0BD318:
+; (not executed in the CDL traces)
     jmp loc_1FFAE4
 sub_0BD31B:
+; (not executed in the CDL traces)
     lda #$FE
+; (not executed in the CDL traces)
     sta zp_30
+; (not executed in the CDL traces)
     sta zp_32
+; (not executed in the CDL traces)
     sta zp_34
+; (not executed in the CDL traces)
     sta zp_35
+; (not executed in the CDL traces)
     sta zp_36
+; (not executed in the CDL traces)
     sta zp_37
+; (not executed in the CDL traces)
     rts
+; CDL: not read in the traces
 data_0BD32A:
     .byte $00,$00
+; CDL: not read in the traces
 data_0BD32C:
     .byte $00,$00
+; CDL: not read in the traces
 data_0BD32E:
     .byte $00,$00
+; CDL: not read in the traces
 data_0BD330:
     .byte $00,$00,$0A,$00,$00,$00,$00,$00,$00,$00,$00,$05,$E0,$01,$10,$02
     .byte $03,$00,$0B,$00,$00,$02,$00,$00,$00,$00,$04,$00,$E0,$00,$00,$00
@@ -2131,18 +3654,25 @@ data_0BD330:
     .byte $00,$00,$08,$0D,$E0,$00,$00,$00,$00,$00,$09,$00,$00,$00,$00,$00
     .byte $00,$00,$0B,$06,$E0,$02,$00,$00,$00,$00,$0D,$05,$E0,$01,$00,$00
     .byte $00,$00,$0E,$00,$00,$00,$00,$00
+; CDL: not read in the traces
 data_0BD3B8:
     .byte $00,$00,$B4
+; CDL: not read in the traces
 data_0BD3BB:
     .byte $B6,$A8
+; CDL: not read in the traces
 data_0BD3BD:
     .byte $AE,$16,$17,$19,$16,$17,$06,$20,$28,$27
+; CDL: not read in the traces
 data_0BD3C7:
     .byte $05,$00
+; CDL: not read in the traces
 data_0BD3C9:
     .byte $29,$28
+; CDL: not read in the traces
 data_0BD3CB:
     .byte $00,$04
+; CDL: not read in the traces
 data_0BD3CD:
     .byte $01,$06,$0B,$00,$29,$28,$01,$04,$01,$0B,$02,$00,$29,$28,$02,$04
     .byte $01,$0C,$03,$00,$29,$28,$03,$04,$01,$0D,$00,$00,$29,$28,$00,$04
@@ -2153,12 +3683,16 @@ data_0BD3CD:
     .byte $03,$42,$27,$00,$75,$77,$22,$04,$03,$E0,$00,$00,$7A,$79,$02,$04
     .byte $03,$57,$1A,$00,$73,$71,$01,$04,$03,$43,$00,$00,$50,$85,$03,$04
     .byte $03,$8C,$01,$00,$81,$7F,$00,$04,$03,$71
+; CDL: not read in the traces
 data_0BD457:
     .byte $24,$07
+; CDL: not read in the traces
 data_0BD459:
     .byte $78,$88
+; CDL: not read in the traces
 data_0BD45B:
     .byte $00,$B0
+; CDL: not read in the traces
 data_0BD45D:
     .byte $88,$1E,$5F,$07,$80,$7E,$20,$9C,$7E,$1C,$4C,$07,$78,$8E,$28,$94
     .byte $8E,$04,$3E,$52,$78,$81,$00,$97,$81,$33,$40,$06,$6A,$7E,$00,$80
@@ -2169,6 +3703,7 @@ data_0BD45D:
     .byte $7D,$00,$75,$7E,$48,$92,$00,$94,$7E,$00,$42,$86,$60,$8E,$00,$84
     .byte $7E,$00,$8C,$6C,$5C,$78,$20,$84,$9A,$00,$40,$CB,$60,$7E,$00,$84
     .byte $7E,$00,$80,$A6,$50,$98,$00,$88,$90,$00
+; CDL: not read in the traces
 data_0BD4E7:
     .byte $0B,$D5,$15,$D5,$1E,$D5,$2C,$D5,$37,$D5,$44,$D5,$52,$D5,$5E,$D5
     .byte $6B,$D5,$74,$D5,$7D,$D5,$87,$D5,$95,$D5,$A2,$D5,$AB,$D5,$B5,$D5
@@ -2185,6 +3720,7 @@ data_0BD4E7:
     .byte $A9,$94,$A1,$20,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20,$00,$00
     .byte $00,$A3,$9E,$9A,$9A,$90,$20,$00,$00,$00,$9A,$A1,$90,$9D,$96,$20
     .byte $A2,$A4,$9F,$94,$A1,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20
+; CDL: not read in the traces
 data_0BD5D6:
     .byte $57,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$5E,$D6,$56,$D6,$6C,$D6
     .byte $7F,$D6,$8E,$D6,$56,$D6,$56,$D6,$A1,$D6,$56,$D6,$B6,$D6,$C5,$D6
@@ -2228,22 +3764,38 @@ sub_0BD7F6:
     cmp #$0E
     bne loc_0BD872
     beq loc_0BD824
+; (not executed in the CDL traces)
     lda zp_FA
+; (not executed in the CDL traces)
     cmp $08FF
+; (not executed in the CDL traces)
     bne loc_0BD80E
+; (not executed in the CDL traces)
     inc zp_48
+; (not executed in the CDL traces)
     rts
 loc_0BD80E:
+; (not executed in the CDL traces)
     ldy zp_49
+; (not executed in the CDL traces)
     sta $08FF
+; (not executed in the CDL traces)
     sta $0802,y
+; (not executed in the CDL traces)
     lda zp_48
+; (not executed in the CDL traces)
     sta $0801,y
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     sty zp_49
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sta zp_48
+; (not executed in the CDL traces)
     rts
 loc_0BD824:
     lda zp_2C
@@ -2295,6 +3847,7 @@ loc_0BD872:
 loc_0BD873:
     inc zp_47
     rts
+; CDL: read by sub_0BD7F6
 data_0BD876:
     .byte $8A,$DD,$86,$D8,$5A,$D9,$F6,$D9,$8A,$DA,$3C,$DB,$FA,$DB,$B2,$DC
     .byte $00,$0B,$01,$B4,$00,$08,$08,$1C,$88,$00,$C0,$0E,$80,$01,$00,$10
@@ -2383,37 +3936,41 @@ data_0BD876:
     .byte $80,$03,$00,$14,$04,$12,$00,$02,$01,$00,$81,$00,$C1,$0D,$81,$01
     .byte $01,$02,$00,$19,$01,$4C,$05,$02,$04,$00,$05,$0C,$04,$01,$44,$0A
     .byte $04,$03,$00,$12,$08,$02,$0A,$16,$08,$02,$01,$02,$81,$00,$C1,$06
-    .byte $C0,$02,$80,$01,$00,$0B,$08,$03,$0A,$1E,$02,$00,$42,$00,$40,$0E
-    .byte $00,$06,$02,$07,$40,$0D,$00,$37,$01,$3B,$00,$08,$04,$28,$44,$08
-    .byte $04,$18,$84,$08,$04,$17,$00,$16,$02,$04,$82,$01,$C2,$0A,$82,$00
-    .byte $80,$00,$00,$16,$04,$07,$05,$06,$85,$01,$C5,$09,$84,$02,$04,$00
-    .byte $00,$15,$02,$05,$0A,$50,$8A,$00,$82,$06,$02,$08,$42,$0D,$02,$09
-    .byte $00,$00,$88,$02,$81,$02,$01,$04,$41,$0D,$01,$02,$00,$03,$02,$00
-    .byte $82,$04,$02,$04,$42,$0B,$02,$02,$00,$01,$01,$01,$81,$05,$01,$03
-    .byte $41,$0C,$01,$07,$00,$01,$82,$05,$02,$04,$42,$0E,$00,$30,$FF,$FF
-    .byte $A3,$94,$92,$97,$9D,$9E,$93,$AB,$09,$A3,$94,$92,$97,$9D,$9E,$93
-    .byte $AB,$82,$08,$91,$A4,$98,$9B,$93,$98,$9D,$96,$04,$A1,$9E,$9E,$95
-    .byte $09,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F,$0A,$A2,$9F,$90,$92,$94
-    .byte $A2,$97,$98,$9F,$82,$0A,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F,$83
-    .byte $3B,$3C,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11
-    .byte $12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21
-    .byte $22,$23,$24,$25,$26,$27,$28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31
-    .byte $32,$33,$34,$35,$36,$37,$38,$39,$3A,$4D,$4E,$4F,$50,$3D,$3E,$3F
-    .byte $40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$4A,$4B,$4C,$51,$52,$53
-    .byte $54,$55,$56,$57,$58,$59,$5A,$5B,$5C,$5D,$5E,$5F,$60,$61,$62,$63
-    .byte $64,$65,$66,$67,$68,$69,$6A,$6B,$6C,$6D,$6E,$6F,$70,$71,$72,$73
-    .byte $74,$75,$76,$77,$78,$79,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
-    .byte $84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D,$8E,$8F,$90,$91,$92,$93
-    .byte $94,$A0,$1D,$A9,$00,$99,$1E,$04,$09,$80,$9D,$00,$04,$88,$10,$F3
-    .byte $60,$C1,$F2,$11,$31,$D1,$51,$61,$71,$D0,$8C,$E5,$18,$E1,$09,$62
-    .byte $52,$62,$51,$E5,$14,$12,$31,$52,$E5,$16,$F3,$31,$31,$31,$31,$12
-    .byte $22,$D5,$F0,$E9,$05,$81,$81,$D0,$E9,$00,$F3,$31,$31,$32,$FF,$E0
-    .byte $09,$05,$F1,$FB,$31,$FE,$07,$EB,$05,$10,$06,$F2,$32,$EB,$00,$31
-    .byte $31,$31,$31,$F1,$C1,$F2,$11,$31,$E0,$09,$05,$F1,$81,$81,$D1,$81
-    .byte $F2,$61,$F1,$81,$F2,$51,$F1,$81,$F2,$61,$F1,$81,$F2,$51,$12,$31
-    .byte $52,$81,$81,$81,$81,$62,$72,$02,$81,$81,$81,$FF,$E0,$09,$FB,$C1
-    .byte $11,$FE,$06,$C1,$B1,$B1,$B1,$E0,$09,$C1,$C1,$B1,$11,$C1,$11,$B1
-    .byte $11,$C1,$11,$B1,$C1,$11,$C1,$B1,$C1,$B1,$B1,$B1,$B1,$B2,$B1,$E1
-    .byte $01,$93,$93,$83,$C9,$C9,$B9,$B9,$B9,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $C0,$02,$80,$01,$00,$0B
+sub_0BDDEC:
+; (not executed in the CDL traces)
+    php
+    .byte $03,$0A,$1E,$02,$00,$42,$00,$40,$0E,$00,$06,$02,$07,$40,$0D,$00
+    .byte $37,$01,$3B,$00,$08,$04,$28,$44,$08,$04,$18,$84,$08,$04,$17,$00
+    .byte $16,$02,$04,$82,$01,$C2,$0A,$82,$00,$80,$00,$00,$16,$04,$07,$05
+    .byte $06,$85,$01,$C5,$09,$84,$02,$04,$00,$00,$15,$02,$05,$0A,$50,$8A
+    .byte $00,$82,$06,$02,$08,$42,$0D,$02,$09,$00,$00,$88,$02,$81,$02,$01
+    .byte $04,$41,$0D,$01,$02,$00,$03,$02,$00,$82,$04,$02,$04,$42,$0B,$02
+    .byte $02,$00,$01,$01,$01,$81,$05,$01,$03,$41,$0C,$01,$07,$00,$01,$82
+    .byte $05,$02,$04,$42,$0E,$00,$30,$FF,$FF,$A3,$94,$92,$97,$9D,$9E,$93
+    .byte $AB,$09,$A3,$94,$92,$97,$9D,$9E,$93,$AB,$82,$08,$91,$A4,$98,$9B
+    .byte $93,$98,$9D,$96,$04,$A1,$9E,$9E,$95,$09,$A2,$9F,$90,$92,$94,$A2
+    .byte $97,$98,$9F,$0A,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F,$82,$0A,$A2
+    .byte $9F,$90,$92,$94,$A2,$97,$98,$9F,$83,$3B,$3C,$04,$05,$06,$07,$08
+    .byte $09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18
+    .byte $19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$38
+    .byte $39,$3A,$4D,$4E,$4F,$50,$3D,$3E,$3F,$40,$41,$42,$43,$44,$45,$46
+    .byte $47,$48,$49,$4A,$4B,$4C,$51,$52,$53,$54,$55,$56,$57,$58,$59,$5A
+    .byte $5B,$5C,$5D,$5E,$5F,$60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$6A
+    .byte $6B,$6C,$6D,$6E,$6F,$70,$71,$72,$73,$74,$75,$76,$77,$78,$79,$7A
+    .byte $7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$8A
+    .byte $8B,$8C,$8D,$8E,$8F,$90,$91,$92,$93,$94,$A0,$1D,$A9,$00,$99,$1E
+    .byte $04,$09,$80,$9D,$00,$04,$88,$10,$F3,$60,$C1,$F2,$11,$31,$D1,$51
+    .byte $61,$71,$D0,$8C,$E5,$18,$E1,$09,$62,$52,$62,$51,$E5,$14,$12,$31
+    .byte $52,$E5,$16,$F3,$31,$31,$31,$31,$12,$22,$D5,$F0,$E9,$05,$81,$81
+    .byte $D0,$E9,$00,$F3,$31,$31,$32,$FF,$E0,$09,$05,$F1,$FB,$31,$FE,$07
+    .byte $EB,$05,$10,$06,$F2,$32,$EB,$00,$31,$31,$31,$31,$F1,$C1,$F2,$11
+    .byte $31,$E0,$09,$05,$F1,$81,$81,$D1,$81,$F2,$61,$F1,$81,$F2,$51,$F1
+    .byte $81,$F2,$61,$F1,$81,$F2,$51,$12,$31,$52,$81,$81,$81,$81,$62,$72
+    .byte $02,$81,$81,$81,$FF,$E0,$09,$FB,$C1,$11,$FE,$06,$C1,$B1,$B1,$B1
+    .byte $E0,$09,$C1,$C1,$B1,$11,$C1,$11,$B1,$11,$C1,$11,$B1,$C1,$11,$C1
+    .byte $B1,$C1,$B1,$B1,$B1,$B1,$B2,$B1,$E1,$01,$93,$93,$83,$C9,$C9,$B9
+    .byte $B9,$B9,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $FF,$FF,$FF

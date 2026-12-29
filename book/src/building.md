@@ -47,7 +47,7 @@ writes the generator's output into `build/disasm/` without touching
 repository can be regenerated in place:
 
 ```sh
-python3 tools/disasm.py path/to/tmnt3.nes --out . --report docs/disasm_report.md
+python3 tools/disasm.py path/to/tmnt3.nes --cdl cdl/tmnt3.cdl --out . --report docs/disasm_report.md
 make
 ```
 

@@ -5,13 +5,18 @@ builds the cartridge byte for byte from `src/` and `assets/`. Every PRG bank
 is a generated source file; every reference the analysis could resolve is a
 label.
 
-What is left before milestone 2:
+It has been checked against the emulator's code/data log
+(`cdl/tmnt3.cdl`): every byte the game executed in the traces is decoded as
+code, and nothing decoded as code was only read as data.
 
-- the emulator's code/data log (CDL), to find the code the static analysis
-  can't reach (most of the rest is reached only through data: object and
-  stage scripts, pointers loaded from tables) and to confirm what it found;
-- then real names (milestone 2) and the remaining number operands and data
-  pointers (milestone 3).
+What is left:
+
+- longer traces (whole stages, every boss, the ending) to confirm the code
+  the static analysis found but the traces never ran, and to find code only
+  reached through data;
+- real names (milestone 2; see [Related disassemblies](references.md) for
+  candidates) and the remaining number operands and pointers in data
+  (milestone 3).
 
 The rest of this page is `docs/disasm_report.md`, as the generator wrote it.
 

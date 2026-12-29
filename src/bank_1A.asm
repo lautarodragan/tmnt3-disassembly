@@ -174,6 +174,7 @@ loc_1AA132:
     lda #$1B
     bne loc_1AA13C
 loc_1AA13A:
+; (not executed in the CDL traces)
     lda #$1A
 loc_1AA13C:
     sta ram_0112
@@ -183,6 +184,7 @@ loc_1AA13C:
     lda #$03
     sta ram_011A
     jmp loc_1AA076
+; CDL: read by sub_1AA001
 data_1AA150:
     .byte $DA,$B0
 sub_1AA152:
@@ -277,6 +279,7 @@ loc_1AA1F9:
 loc_1AA1FF:
     lda data_1AA205,x
     jmp loc_1AA1DE
+; CDL: read by sub_1AA1A1
 data_1AA205:
     .byte $00,$04,$08,$0C,$00,$0C
 sub_1AA20B:
@@ -447,7 +450,9 @@ loc_1AA360:
 loc_1AA361:
     lda zp_DA,x
     bpl loc_1AA369
+; (not executed in the CDL traces)
     and #$7F
+; (not executed in the CDL traces)
     sta zp_DA,x
 loc_1AA369:
     lda ram_0118,x
@@ -523,6 +528,7 @@ loc_1AA3ED:
     bcc loc_1AA3FE
     jsr sub_1AA412
     bcc loc_1AA40F
+; (not executed in the CDL traces)
     bcs loc_1AA3ED
 loc_1AA3FE:
     inc ram_0153,x
@@ -563,8 +569,11 @@ loc_1AA42F:
     lda (zp_D2),y
     cmp ram_015F,x
     bne loc_1AA445
+; (not executed in the CDL traces)
     inc ram_0153,x
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     rts
 loc_1AA445:
     lda ram_0159,x
@@ -604,7 +613,10 @@ loc_1AA474:
     lsr a
     sta ram_0150,x
 loc_1AA485:
-    lda ram_0168,x
+    .byte $BD ; lda (overlapping code)
+    .byte $68
+loc_1AA487:
+    .byte $01 ; ora (overlapping code)
     and #$0F
     beq loc_1AA4A9
     lda (zp_D2),y
@@ -652,7 +664,10 @@ sub_1AA4D0:
     lda ram_019C,x
     bpl loc_1AA4E7
     lda ram_018F,x
-    cmp ram_0106,x
+    .byte $DD ; cmp (overlapping code)
+sub_1AA4D9:
+; (not executed in the CDL traces)
+    asl zp_01
     beq loc_1AA4E8
     bcs loc_1AA4E2
     jmp sub_1AA4F1
@@ -706,9 +721,13 @@ sub_1AA526:
     pha
     and #$0C
     beq loc_1AA53C
+; (not executed in the CDL traces)
     pla
+; (not executed in the CDL traces)
     and #$08
+; (not executed in the CDL traces)
     bne loc_1AA551
+; (not executed in the CDL traces)
     beq loc_1AA541
 loc_1AA53C:
     pla
@@ -736,6 +755,7 @@ loc_1AA561:
     lda ram_0177,x
     lsr a
     bcs loc_1AA56A
+; (not executed in the CDL traces)
     jmp loc_1AA541
 loc_1AA56A:
     jmp loc_1AA551
@@ -1038,18 +1058,31 @@ sub_1AA769:
     sta ram_0147,x
     rts
 loc_1AA784:
+; (not executed in the CDL traces)
     clc
+; (not executed in the CDL traces)
     adc #$18
+; (not executed in the CDL traces)
     tax
+; (not executed in the CDL traces)
     lda data_1AAEF2,x
+; (not executed in the CDL traces)
     sta zp_D8
+; (not executed in the CDL traces)
     pha
+; (not executed in the CDL traces)
     lda data_1AAEF2+1,x
+; (not executed in the CDL traces)
     sta zp_D9
+; (not executed in the CDL traces)
     ldx ram_011B
+; (not executed in the CDL traces)
     sta ram_014A,x
+; (not executed in the CDL traces)
     pla
+; (not executed in the CDL traces)
     sta ram_0147,x
+; (not executed in the CDL traces)
     rts
 loc_1AA79E:
     lda ram_0144,x
@@ -1154,51 +1187,90 @@ loc_1AA852:
     sta ram_0177,x
     and #$03
     beq loc_1AA8C0
+; (not executed in the CDL traces)
     cmp #$01
+; (not executed in the CDL traces)
     beq loc_1AA8A9
+; (not executed in the CDL traces)
     lda ram_0177,x
+; (not executed in the CDL traces)
     and #$40
+; (not executed in the CDL traces)
     beq loc_1AA878
+; (not executed in the CDL traces)
     lda ram_0177,x
+; (not executed in the CDL traces)
     and #$BF
+; (not executed in the CDL traces)
     sta ram_0177,x
+; (not executed in the CDL traces)
     jmp loc_1AA8A2
 loc_1AA878:
+; (not executed in the CDL traces)
     lda ram_0123,x
+; (not executed in the CDL traces)
     cmp ram_014A,x
+; (not executed in the CDL traces)
     beq loc_1AA896
+; (not executed in the CDL traces)
     bcc loc_1AA88B
 loc_1AA882:
+; (not executed in the CDL traces)
     lda ram_0177,x
+; (not executed in the CDL traces)
     ora #$04
+; (not executed in the CDL traces)
     sta ram_0177,x
+; (not executed in the CDL traces)
     rts
 loc_1AA88B:
+; (not executed in the CDL traces)
     lda ram_0177,x
+; (not executed in the CDL traces)
     ora #$0C
+; (not executed in the CDL traces)
     sta ram_0177,x
+; (not executed in the CDL traces)
     jmp loc_1AA8A9
 loc_1AA896:
+; (not executed in the CDL traces)
     lda ram_0128,x
+; (not executed in the CDL traces)
     cmp ram_0147,x
+; (not executed in the CDL traces)
     beq loc_1AA8A2
+; (not executed in the CDL traces)
     bcs loc_1AA882
+; (not executed in the CDL traces)
     bcc loc_1AA88B
 loc_1AA8A2:
+; (not executed in the CDL traces)
     lda ram_0177,x
+; (not executed in the CDL traces)
     and #$01
+; (not executed in the CDL traces)
     beq loc_1AA8C0
 loc_1AA8A9:
+; (not executed in the CDL traces)
     lda #$00
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_016E,x
+; (not executed in the CDL traces)
     sta ram_016E,x
+; (not executed in the CDL traces)
     bne loc_1AA8B7
+; (not executed in the CDL traces)
     dec ram_0174,x
 loc_1AA8B7:
+; (not executed in the CDL traces)
     lda #$FF
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc ram_0174,x
+; (not executed in the CDL traces)
     sta ram_0174,x
 loc_1AA8C0:
     rts
@@ -1262,6 +1334,7 @@ sub_1AA926:
     adc zp_D8
     sta zp_D8
     bcc loc_1AA934
+; (not executed in the CDL traces)
     inc zp_D9
 loc_1AA934:
     rts
@@ -1274,7 +1347,9 @@ loc_1AA93E:
     lda #$90
     bne loc_1AA945
 loc_1AA942:
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc #$10
 loc_1AA945:
     sta TRI_LINEAR
@@ -1300,6 +1375,7 @@ loc_1AA966:
     jsr sub_1AA97C
     ldx ram_011B
     jmp loc_1AAE73
+; CDL: read by sub_1AA935
 data_1AA96F:
     .byte $01,$01,$02,$03,$B7,$BA,$B3,$B4,$B5,$B6,$B8,$B9,$0B
 sub_1AA97C:
@@ -1325,6 +1401,7 @@ loc_1AA9A5:
     sec
     sbc #$E0
     jsr sub_1AAED4
+; CDL: read by sub_1AAED4
 tbl_1AA9AB:
     .addr sub_1AA9CB
     .addr sub_1AAA03
@@ -1389,6 +1466,7 @@ loc_1AAA18:
     sta ram_0196,x
     jmp loc_1AA5BB
 sub_1AAA1E:
+; (not executed in the CDL traces)
     iny
 loc_1AAA1F:
     lda (zp_D0),y
@@ -1421,7 +1499,9 @@ sub_1AAA4A:
     lda (zp_D0),y
     sta ram_0189,x
     bmi loc_1AAA56
+; (not executed in the CDL traces)
     asl a
+; (not executed in the CDL traces)
     sta ram_0189,x
 loc_1AAA56:
     lda #$00
@@ -1579,8 +1659,11 @@ loc_1AAB60:
     beq loc_1AAB57
     bne loc_1AAB4E
 loc_1AAB69:
+; (not executed in the CDL traces)
     lda (zp_D0),y
+; (not executed in the CDL traces)
     sta ram_018C,x
+; (not executed in the CDL traces)
     jmp loc_1AAB13
 loc_1AAB71:
     lda (zp_D0),y
@@ -1590,8 +1673,10 @@ loc_1AAB71:
     beq loc_1AAB82
     cmp #$20
     bne loc_1AAB83
+; (not executed in the CDL traces)
     jmp loc_1AAC75
 loc_1AAB82:
+; (not executed in the CDL traces)
     iny
 loc_1AAB83:
     lda ram_0100,x
@@ -1609,7 +1694,9 @@ loc_1AAB90:
     sta ram_0118,x
     bne loc_1AABA3
 loc_1AAB9D:
+; (not executed in the CDL traces)
     lda ram_018C,x
+; (not executed in the CDL traces)
     sta TRI_LINEAR
 loc_1AABA3:
     lda zp_DA,x
@@ -1669,6 +1756,7 @@ loc_1AAC0E:
     sec
     sbc #$E8
     jsr sub_1AAED4
+; CDL: read by sub_1AAED4
 tbl_1AAC14:
     .addr sub_1AAA03
     .addr sub_1AAA1E
@@ -1696,38 +1784,66 @@ loc_1AAC3C:
     sta ram_0123,x
     jmp loc_1AAB13
 loc_1AAC49:
+; (not executed in the CDL traces)
     and #$7F
+; (not executed in the CDL traces)
     sta zp_D2
+; (not executed in the CDL traces)
     lda zp_D8
+; (not executed in the CDL traces)
     sec
+; (not executed in the CDL traces)
     sbc zp_D2
+; (not executed in the CDL traces)
     sta zp_D8
+; (not executed in the CDL traces)
     bcs loc_1AAC3C
+; (not executed in the CDL traces)
     dec zp_D9
+; (not executed in the CDL traces)
     jmp loc_1AAC3C
 sub_1AAC5B:
+; (not executed in the CDL traces)
     iny
+; (not executed in the CDL traces)
     lda (zp_D0),y
+; (not executed in the CDL traces)
     sta ram_0137,x
+; (not executed in the CDL traces)
     jmp loc_1AAB13
 sub_1AAC64:
+; (not executed in the CDL traces)
     lda zp_DA,x
+; (not executed in the CDL traces)
     and #$FE
+; (not executed in the CDL traces)
     sta zp_DA,x
+; (not executed in the CDL traces)
     lda #$7F
+; (not executed in the CDL traces)
     jsr sub_1AAC95
+; (not executed in the CDL traces)
     sta ram_013C,x
+; (not executed in the CDL traces)
     jmp loc_1AA5BB
 loc_1AAC75:
+; (not executed in the CDL traces)
     lda zp_DA,x
+; (not executed in the CDL traces)
     bmi loc_1AAC80
+; (not executed in the CDL traces)
     ora #$80
 loc_1AAC7B:
+; (not executed in the CDL traces)
     sta zp_DA,x
+; (not executed in the CDL traces)
     jmp loc_1AAB13
 loc_1AAC80:
+; (not executed in the CDL traces)
     lda zp_DA,x
+; (not executed in the CDL traces)
     and #$7F
+; (not executed in the CDL traces)
     bpl loc_1AAC7B
 sub_1AAC86:
     ora ram_011E,x
@@ -1818,8 +1934,11 @@ loc_1AAD16:
     pha
     lda zp_DA,x
     bpl loc_1AAD29
+; (not executed in the CDL traces)
     pla
+; (not executed in the CDL traces)
     ora #$80
+; (not executed in the CDL traces)
     bne loc_1AAD2A
 loc_1AAD29:
     pla
@@ -1844,6 +1963,7 @@ loc_1AAD41:
     sec
     sbc #$FB
     jsr sub_1AAED4
+; CDL: read by sub_1AAED4
 tbl_1AAD47:
     .addr sub_1AAD51
     .addr sub_1AAD70
@@ -1953,6 +2073,7 @@ loc_1AAE13:
     sta ram_010C,x
     txa
     jsr sub_1AAED4
+; CDL: read by sub_1AAED4
 tbl_1AAE1C:
     .addr sub_1AAE28
     .addr sub_1AAE28
@@ -2071,9 +2192,11 @@ sub_1AAED4:
     ldx zp_D4
     ldy zp_D5
     jmp (zp_D2)
+; CDL: not read in the traces
 data_1AAEF2:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04,$75,$04
     .byte $35,$04,$F2,$07,$80,$07,$14,$07
+; CDL: read by sub_1AA769
 data_1AAF0A:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04,$75,$04
     .byte $35,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
@@ -2086,6 +2209,7 @@ data_1AAF0A:
     .byte $2A,$00,$28,$00,$25,$00,$23,$00,$21,$00,$1F,$00,$1D,$00,$1B,$00
     .byte $1A,$00,$19,$00,$17,$00,$16,$00,$15,$00,$14,$00,$13,$00,$12,$00
     .byte $11,$00,$10,$00,$0F,$00
+; CDL: read by sub_1AA001
 data_1AAFB0:
     .byte $0E,$00,$DC,$B1,$DF,$B1,$E2,$B1,$E5,$B1,$E8,$B1,$EB,$B1,$F1,$B1
     .byte $F7,$B1,$FD,$B1,$03,$B2,$06,$B2,$09,$B2,$0C,$B2,$0F,$B2,$12,$B2
@@ -2103,6 +2227,7 @@ data_1AAFB0:
     .byte $C8,$B3,$CE,$B3,$D4,$B3,$D7,$B3,$DA,$B3,$DD,$B3,$E0,$B3,$E6,$B3
     .byte $EC,$B3,$F2,$B3,$F8,$B3,$FE,$B3,$04,$B4,$0A,$B4,$10,$B4,$16,$B4
     .byte $1F,$B4,$22,$B4,$25,$B4,$28,$B4,$31,$B4,$3A,$B4,$40,$B4,$46,$B4
+; CDL: read by sub_1AA001
 data_1AB0B0:
     .byte $4C,$B4,$52,$B4,$58,$B4,$5B,$B4,$61,$B4,$67,$B4,$6A,$B4,$6D,$B4
     .byte $70,$B4,$76,$B4,$7F,$B4,$88,$B4,$8E,$B4,$97,$B4,$9D,$B4,$A0,$B4
@@ -2169,8 +2294,10 @@ data_1AB0B0:
     .byte $D3,$01,$D6,$D3,$05,$EA,$D3,$11,$29,$DA,$02,$44,$DA,$05,$C4,$D0
     .byte $04,$14,$CB,$04,$D0,$CB,$01,$DC,$CB,$14,$B5,$D5,$01,$C2,$D5,$04
     .byte $2E,$CB,$14,$88,$CB,$05,$B1,$CB,$04,$5E,$DA
+; CDL: read by sub_1AA3DD
 data_1AB4BB:
     .byte $D3,$B4,$D3,$B4,$D7,$B4
+; CDL: read by sub_1AA44D
 data_1AB4C1:
     .byte $DB,$B4,$E5,$B4,$E9,$B4,$F0,$B4,$F5,$B4,$04,$B5,$09,$B5,$10,$B5
     .byte $12,$B5,$14,$15,$14,$FF,$16,$15,$14,$FF,$FB,$11,$12,$10,$1F,$1E
@@ -2178,6 +2305,7 @@ data_1AB4C1:
     .byte $11,$12,$13,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F
     .byte $10,$FE,$FF,$11,$22,$11,$10,$FF,$FB,$21,$20,$2F,$20,$FE,$FF,$16
     .byte $FF,$FB,$41,$4F,$FE,$FF
+; CDL: read by sub_1AA97C
 data_1AB517:
 ; DMC samples: rate ($4010), level ($4011), address ($4012: (sample - $C000) / 64),
 ; length ($4013: (bytes - 1) / 16)
@@ -2199,167 +2327,192 @@ data_1AB517:
     .byte $31,$31,$E5,$1E,$F1,$31,$31,$E5,$16,$F2,$D3,$E2,$30,$E4,$80,$F1
     .byte $E5,$00,$E7,$50,$27,$EB,$40,$10,$05,$84,$EB,$00,$E4,$84,$E5,$16
     .byte $E2,$70,$F1,$D0,$81,$81,$81,$31,$81,$E5,$12,$60,$E2,$30,$E2,$7B
-    .byte $EA,$02,$E5,$26,$E4,$84,$E3,$09,$61,$D3,$81,$61,$31,$F0,$A1,$F1
-    .byte $11,$21,$D1,$31,$31,$FF,$E0,$01,$01,$EC,$10,$11,$0F,$F3,$A3,$A4
-    .byte $A7,$A7,$33,$34,$37,$37,$F2,$C7,$C7,$EC,$00,$E0,$07,$06,$F1,$81
-    .byte $81,$02,$E3,$00,$B4,$E3,$06,$81,$B1,$F2,$11,$F1,$81,$F2,$11,$E3
-    .byte $00,$30,$E3,$06,$F1,$81,$81,$61,$61,$61,$71,$71,$F1,$81,$81,$FF
-    .byte $E0,$01,$A3,$A4,$A7,$A7,$93,$94,$97,$97,$E1,$07,$81,$81,$C1,$C1
-    .byte $11,$C1,$B1,$31,$11,$11,$E1,$03,$91,$E1,$04,$91,$E1,$07,$81,$81
-    .byte $71,$B1,$B3,$04,$11,$81,$71,$11,$82,$81,$71,$11,$91,$81,$71,$81
-    .byte $81,$71,$71,$B1,$B1,$FF,$EF,$08,$E0,$05,$37,$82,$16,$E2,$B7,$EB
-    .byte $0A,$10,$03,$F3,$13,$EB,$00,$41,$93,$F2,$93,$F3,$73,$F2,$73,$F3
-    .byte $63,$F2,$62,$F3,$14,$43,$E5,$13,$22,$E5,$16,$11,$E5,$13,$22,$E5
-    .byte $16,$41,$E2,$B1,$E1,$01,$13,$E2,$00,$23,$E2,$B6,$14,$E2,$B7,$E1
-    .byte $05,$F2,$92,$E5,$1B,$73,$E5,$16,$74,$93,$E7,$56,$0A,$E2,$00,$E2
-    .byte $30,$D2,$F2,$93,$FF,$E0,$05,$B5,$82,$14,$D1,$E2,$37,$04,$E7,$50
-    .byte $14,$F2,$92,$91,$93,$72,$71,$73,$62,$61,$62,$54,$13,$E5,$13,$D0
-    .byte $F4,$22,$11,$22,$41,$E1,$01,$13,$23,$14,$E1,$05,$F3,$92,$73,$E2
-    .byte $B7,$E2,$30,$E7,$00,$D0,$F2,$24,$43,$E2,$00,$E2,$30,$E1,$01,$02
-    .byte $E1,$05,$E9,$81,$EC,$0A,$11,$00,$D4,$F1,$93,$FF,$E0,$05,$05,$04
-    .byte $F2,$92,$D1,$93,$72,$D1,$73,$62,$D1,$62,$54,$D3,$F1,$42,$01,$0A
-    .byte $F2,$74,$93,$FF,$E0,$05,$04,$FB,$11,$11,$11,$33,$FE,$02,$11,$11
-    .byte $11,$32,$12,$11,$11,$33,$C1,$0C,$E0,$01,$B1,$30,$03,$B1,$30,$FF
-    .byte $FD,$6E,$BB,$FD,$C3,$BB,$FD,$6E,$BB,$FD,$E1,$BB,$E5,$00,$E2,$31
-    .byte $83,$E2,$00,$D3,$E1,$02,$61,$51,$D4,$31,$11,$D5,$F2,$C1,$A1,$81
-    .byte $E1,$07,$03,$D0,$FD,$00,$BC,$12,$F2,$C2,$F3,$12,$F2,$E5,$12,$C2
-    .byte $E5,$16,$A1,$83,$A4,$E5,$12,$E7,$50,$31,$C8,$E5,$16,$E2,$76,$E2
-    .byte $30,$EB,$00,$61,$61,$D3,$61,$D0,$61,$D3,$61,$EB,$06,$10,$05,$D0
-    .byte $83,$EB,$00,$81,$D3,$81,$81,$81,$D0,$61,$81,$D3,$61,$81,$D0,$F3
-    .byte $11,$F2,$C1,$D3,$F3,$11,$F2,$C1,$D0,$81,$A1,$FD,$00,$BC,$52,$32
-    .byte $52,$33,$13,$E5,$11,$F2,$CC,$E5,$13,$81,$87,$31,$37,$C1,$E5,$00
-    .byte $C2,$A1,$E5,$15,$82,$E0,$07,$37,$83,$12,$E6,$61,$EB,$05,$10,$04
-    .byte $E2,$77,$EA,$02,$F3,$33,$E5,$16,$EB,$00,$11,$D4,$11,$D0,$F2,$C1
-    .byte $D4,$C1,$D0,$F3,$15,$11,$D4,$11,$D0,$32,$EB,$04,$10,$02,$62,$EB
-    .byte $00,$51,$D4,$51,$D0,$31,$52,$39,$E5,$13,$53,$13,$52,$83,$A3,$52
-    .byte $E1,$01,$72,$8C,$E1,$07,$71,$D4,$71,$D0,$51,$71,$D4,$71,$D0,$71
-    .byte $D4,$71,$D0,$34,$F2,$C1,$F3,$11,$31,$E0,$07,$37,$83,$12,$E6,$61
-    .byte $EB,$05,$10,$04,$E2,$77,$EA,$02,$F3,$33,$E5,$16,$EB,$00,$11,$D4
-    .byte $11,$D0,$F2,$C1,$D4,$C1,$D0,$F3,$15,$11,$D4,$11,$D0,$32,$EB,$04
-    .byte $10,$02,$62,$EB,$00,$51,$D4,$51,$D0,$31,$52,$39,$E5,$13,$53,$13
-    .byte $52,$83,$A3,$52,$E5,$17,$32,$32,$52,$52,$62,$62,$E5,$11,$73,$FD
-    .byte $32,$BC,$E0,$07,$36,$83,$18,$E2,$77,$F2,$62,$81,$81,$62,$81,$81
-    .byte $62,$81,$E7,$50,$05,$E5,$11,$B1,$E7,$00,$E0,$07,$78,$83,$16,$EB
-    .byte $01,$10,$02,$E2,$37,$EA,$02,$F3,$81,$E5,$00,$82,$E2,$00,$E4,$80
-    .byte $D4,$E1,$01,$61,$51,$D5,$31,$11,$F2,$D6,$C1,$A1,$81,$D0,$E0,$07
-    .byte $36,$83,$18,$E2,$77,$F2,$62,$81,$81,$62,$81,$81,$62,$81,$E7,$50
-    .byte $06,$E5,$14,$EC,$03,$10,$0A,$F3,$22,$EC,$00,$E7,$00,$FD,$32,$BC
-    .byte $E0,$07,$36,$83,$18,$E2,$77,$F2,$62,$81,$81,$62,$81,$81,$62,$81
-    .byte $E7,$50,$05,$E5,$11,$B1,$E7,$00,$FD,$32,$BC,$E0,$07,$35,$83,$18
-    .byte $E2,$77,$F0,$EA,$00,$E9,$03,$01,$32,$32,$32,$32,$E9,$00,$FD,$6E
-    .byte $BB,$FD,$C3,$BB,$FD,$6E,$BB,$FD,$E1,$BB,$EA,$00,$E2,$31,$E5,$28
-    .byte $EC,$10,$11,$07,$84,$FF,$E8,$04,$FD,$54,$BC,$FD,$A8,$BC,$FD,$54
-    .byte $BC,$FD,$CA,$BC,$E5,$00,$E2,$31,$33,$E2,$00,$D3,$E1,$02,$11,$F2
-    .byte $C1,$D4,$A1,$81,$D5,$61,$51,$31,$E1,$07,$03,$D0,$E0,$07,$74,$82
-    .byte $11,$E2,$76,$F2,$38,$F1,$83,$A3,$C2,$F2,$18,$58,$3A,$E0,$07,$35
-    .byte $82,$16,$EA,$02,$E2,$76,$EB,$00,$11,$11,$D5,$11,$D0,$11,$D4,$11
-    .byte $EB,$08,$10,$05,$D0,$33,$EB,$00,$31,$D3,$31,$31,$31,$D0,$11,$31
-    .byte $D3,$11,$31,$D0,$81,$61,$D3,$81,$61,$D0,$31,$51,$E0,$07,$74,$82
-    .byte $11,$E2,$76,$FB,$F2,$38,$F1,$83,$A3,$C2,$F2,$18,$58,$FE,$02,$FD
-    .byte $ED,$BC,$E5,$11,$58,$78,$FD,$ED,$BC,$E5,$17,$A2,$A2,$C2,$C2,$F3
-    .byte $12,$12,$E5,$00,$23,$E6,$00,$FD,$02,$BD,$82,$82,$82,$EB,$05,$10
-    .byte $07,$83,$EB,$00,$63,$E0,$07,$76,$83,$16,$EB,$01,$10,$02,$E2,$37
-    .byte $EA,$02,$F3,$11,$E5,$00,$12,$E2,$00,$E4,$80,$D4,$E1,$01,$F2,$C1
-    .byte $A1,$D5,$81,$61,$D6,$51,$31,$11,$D0,$E0,$07,$37,$83,$16,$E2,$77
-    .byte $EA,$00,$F0,$82,$82,$82,$EB,$05,$10,$07,$83,$EB,$00,$63,$E5,$00
-    .byte $81,$FD,$02,$BD,$82,$82,$82,$EB,$05,$10,$05,$83,$EB,$00,$63,$FD
-    .byte $02,$BD,$01,$32,$32,$32,$32,$FD,$54,$BC,$FD,$A8,$BC,$FD,$54,$BC
-    .byte $FD,$CA,$BC,$EA,$00,$E2,$31,$E5,$28,$EC,$13,$11,$07,$34,$FF,$E8
-    .byte $04,$E0,$07,$05,$F2,$31,$01,$61,$82,$F1,$85,$84,$34,$34,$54,$54
-    .byte $64,$64,$14,$14,$34,$34,$54,$54,$62,$31,$01,$61,$82,$85,$84,$34
-    .byte $34,$54,$54,$64,$64,$F0,$A4,$A4,$C4,$E3,$00,$C3,$E1,$01,$B1,$A1
-    .byte $91,$81,$71,$61,$51,$E0,$07,$05,$F1,$81,$81,$F2,$82,$01,$62,$01
-    .byte $84,$04,$E0,$07,$04,$F1,$FB,$84,$84,$54,$54,$64,$64,$34,$34,$FE
-    .byte $04,$E0,$07,$04,$F1,$14,$14,$14,$14,$34,$34,$34,$34,$54,$54,$24
-    .byte $24,$34,$34,$34,$34,$14,$14,$14,$14,$34,$34,$34,$34,$54,$54,$24
-    .byte $24,$32,$32,$32,$32,$32,$32,$33,$E0,$07,$00,$F3,$82,$E1,$01,$61
-    .byte $51,$31,$11,$F2,$C1,$A1,$81,$E0,$07,$05,$F1,$82,$82,$82,$EB,$05
-    .byte $10,$07,$83,$EB,$00,$63,$81,$83,$82,$82,$82,$EB,$05,$10,$07,$83
-    .byte $EB,$00,$63,$84,$82,$82,$82,$EB,$05,$10,$07,$83,$EB,$00,$63,$84
-    .byte $32,$32,$32,$32,$E0,$07,$05,$F2,$31,$01,$61,$82,$F1,$85,$84,$34
-    .byte $34,$54,$54,$64,$64,$14,$14,$34,$34,$54,$54,$62,$F2,$31,$01,$61
-    .byte $82,$F1,$85,$84,$34,$34,$54,$54,$64,$64,$F0,$A4,$A4,$C4,$E3,$00
+    .byte $EA,$02,$E5
+sub_1AB5CE:
+; (not executed in the CDL traces)
+    rol zp_E4
+; (not executed in the CDL traces)
+    sty zp_E3
+; (not executed in the CDL traces)
+    ora #$61
+    .byte $D3,$81,$61,$31,$F0,$A1,$F1,$11,$21,$D1,$31,$31,$FF,$E0,$01,$01
+    .byte $EC,$10,$11,$0F,$F3,$A3,$A4,$A7,$A7,$33,$34,$37,$37,$F2,$C7,$C7
+    .byte $EC,$00,$E0,$07,$06,$F1,$81,$81,$02,$E3,$00,$B4,$E3,$06,$81,$B1
+    .byte $F2,$11,$F1,$81,$F2,$11,$E3,$00,$30,$E3,$06,$F1,$81,$81,$61,$61
+    .byte $61,$71,$71,$F1,$81,$81,$FF,$E0,$01,$A3,$A4,$A7,$A7,$93,$94,$97
+    .byte $97,$E1,$07,$81,$81,$C1,$C1,$11,$C1,$B1,$31,$11,$11,$E1,$03,$91
+    .byte $E1,$04,$91,$E1,$07,$81,$81,$71,$B1,$B3,$04,$11,$81,$71,$11,$82
+    .byte $81,$71,$11,$91,$81,$71,$81,$81,$71,$71,$B1,$B1,$FF,$EF,$08,$E0
+    .byte $05,$37,$82,$16,$E2,$B7,$EB,$0A,$10,$03,$F3,$13,$EB,$00,$41,$93
+    .byte $F2,$93,$F3,$73,$F2,$73,$F3,$63,$F2,$62,$F3,$14,$43,$E5,$13,$22
+    .byte $E5,$16,$11,$E5,$13,$22,$E5,$16,$41,$E2,$B1,$E1,$01,$13,$E2,$00
+    .byte $23,$E2,$B6,$14,$E2,$B7,$E1,$05,$F2,$92,$E5,$1B,$73,$E5,$16,$74
+    .byte $93,$E7,$56,$0A,$E2,$00,$E2,$30,$D2,$F2,$93,$FF,$E0,$05,$B5,$82
+    .byte $14,$D1,$E2,$37,$04,$E7,$50,$14,$F2,$92,$91,$93,$72,$71,$73,$62
+    .byte $61,$62,$54,$13,$E5,$13,$D0,$F4,$22,$11,$22,$41,$E1,$01,$13,$23
+    .byte $14,$E1,$05,$F3,$92,$73,$E2,$B7,$E2,$30,$E7,$00,$D0,$F2,$24,$43
+    .byte $E2,$00,$E2,$30,$E1,$01,$02,$E1,$05,$E9,$81,$EC,$0A,$11,$00,$D4
+    .byte $F1,$93,$FF,$E0,$05,$05,$04,$F2,$92,$D1,$93,$72,$D1,$73,$62,$D1
+    .byte $62,$54,$D3,$F1,$42,$01,$0A,$F2,$74,$93,$FF,$E0,$05,$04,$FB,$11
+    .byte $11,$11,$33,$FE,$02,$11,$11,$11,$32,$12,$11,$11,$33,$C1,$0C,$E0
+    .byte $01,$B1,$30,$03,$B1,$30,$FF,$FD,$6E,$BB,$FD,$C3,$BB,$FD,$6E,$BB
+    .byte $FD,$E1,$BB,$E5,$00,$E2,$31,$83,$E2,$00,$D3,$E1,$02,$61,$51,$D4
+    .byte $31,$11,$D5,$F2,$C1,$A1,$81,$E1,$07,$03,$D0,$FD,$00,$BC,$12,$F2
+    .byte $C2,$F3,$12,$F2,$E5,$12,$C2,$E5,$16,$A1,$83,$A4,$E5,$12,$E7,$50
+    .byte $31,$C8,$E5,$16,$E2,$76,$E2,$30,$EB,$00,$61,$61,$D3,$61,$D0,$61
+    .byte $D3,$61,$EB,$06,$10,$05,$D0,$83,$EB,$00,$81,$D3,$81,$81,$81,$D0
+    .byte $61,$81,$D3,$61,$81,$D0,$F3,$11,$F2,$C1,$D3,$F3,$11,$F2,$C1,$D0
+    .byte $81,$A1,$FD,$00,$BC,$52,$32,$52,$33,$13,$E5,$11
+; CDL: not read in the traces
+sub_1AB790:
+    .byte $F2,$CC,$E5,$13,$81,$87,$31,$37,$C1,$E5,$00,$C2,$A1,$E5,$15,$82
+    .byte $E0,$07,$37,$83,$12,$E6,$61,$EB,$05,$10,$04,$E2,$77,$EA,$02,$F3
+    .byte $33,$E5,$16,$EB,$00,$11,$D4,$11,$D0,$F2,$C1,$D4,$C1,$D0,$F3,$15
+    .byte $11,$D4,$11,$D0,$32,$EB,$04,$10,$02,$62,$EB,$00,$51,$D4,$51,$D0
+    .byte $31,$52,$39,$E5,$13,$53,$13,$52,$83,$A3,$52,$E1,$01,$72,$8C,$E1
+    .byte $07,$71,$D4,$71,$D0,$51,$71,$D4,$71,$D0,$71,$D4,$71,$D0,$34,$F2
+    .byte $C1,$F3,$11,$31,$E0,$07,$37,$83,$12,$E6,$61,$EB,$05,$10,$04,$E2
+    .byte $77,$EA,$02,$F3,$33,$E5,$16,$EB,$00,$11,$D4,$11,$D0,$F2,$C1,$D4
+    .byte $C1,$D0,$F3,$15,$11,$D4,$11,$D0,$32,$EB,$04,$10,$02,$62,$EB,$00
+    .byte $51,$D4,$51,$D0,$31,$52,$39,$E5,$13,$53,$13,$52,$83,$A3,$52,$E5
+    .byte $17,$32,$32,$52,$52,$62,$62,$E5,$11,$73,$FD,$32,$BC,$E0,$07,$36
+    .byte $83,$18,$E2,$77,$F2,$62,$81,$81,$62,$81,$81,$62,$81,$E7,$50,$05
+    .byte $E5,$11,$B1,$E7,$00,$E0,$07,$78,$83,$16,$EB,$01,$10,$02,$E2,$37
+    .byte $EA,$02,$F3,$81,$E5,$00,$82,$E2,$00,$E4,$80,$D4,$E1,$01,$61,$51
+    .byte $D5,$31,$11,$F2,$D6,$C1,$A1,$81,$D0,$E0,$07,$36,$83,$18,$E2,$77
+    .byte $F2,$62,$81,$81,$62,$81,$81,$62,$81,$E7,$50,$06,$E5,$14,$EC,$03
+    .byte $10,$0A,$F3,$22,$EC,$00,$E7,$00,$FD,$32,$BC,$E0,$07,$36,$83,$18
+    .byte $E2,$77,$F2,$62,$81,$81,$62,$81,$81,$62,$81,$E7,$50,$05,$E5,$11
+    .byte $B1,$E7,$00,$FD,$32,$BC,$E0,$07,$35,$83,$18,$E2,$77,$F0,$EA,$00
+    .byte $E9,$03,$01,$32,$32,$32,$32,$E9,$00,$FD,$6E,$BB,$FD,$C3,$BB,$FD
+    .byte $6E,$BB,$FD,$E1,$BB
+sub_1AB8D5:
+; (not executed in the CDL traces)
+    nop
+    .byte $00,$E2,$31,$E5,$28,$EC,$10,$11,$07,$84,$FF,$E8,$04,$FD,$54,$BC
+    .byte $FD,$A8,$BC,$FD,$54,$BC,$FD,$CA,$BC,$E5,$00,$E2,$31,$33,$E2,$00
+    .byte $D3,$E1,$02,$11,$F2,$C1,$D4,$A1,$81,$D5,$61,$51,$31,$E1,$07,$03
+    .byte $D0,$E0,$07,$74,$82,$11,$E2,$76,$F2,$38,$F1,$83,$A3,$C2,$F2,$18
+    .byte $58,$3A,$E0,$07,$35,$82,$16,$EA,$02,$E2
+sub_1AB920:
+; (not executed in the CDL traces)
+    ror zp_EB,x
+    .byte $00,$11,$11,$D5,$11,$D0,$11,$D4,$11,$EB,$08,$10,$05,$D0,$33,$EB
+    .byte $00,$31,$D3,$31,$31,$31,$D0,$11,$31,$D3,$11,$31,$D0,$81,$61,$D3
+    .byte $81,$61,$D0,$31,$51,$E0,$07,$74,$82,$11,$E2,$76,$FB,$F2,$38,$F1
+    .byte $83,$A3,$C2,$F2,$18,$58,$FE,$02,$FD,$ED,$BC,$E5,$11,$58,$78,$FD
+    .byte $ED,$BC,$E5,$17,$A2,$A2,$C2,$C2,$F3,$12,$12,$E5,$00,$23,$E6,$00
+    .byte $FD,$02,$BD,$82,$82,$82,$EB,$05,$10,$07,$83,$EB,$00,$63,$E0,$07
+sub_1AB982:
+; (not executed in the CDL traces)
+    ror zp_83,x
+; (not executed in the CDL traces)
+    asl zp_EB,x
+; (not executed in the CDL traces)
+    ora (zp_10,x)
+    .byte $02,$E2,$37,$EA,$02,$F3,$11,$E5,$00,$12,$E2,$00,$E4,$80,$D4,$E1
+    .byte $01,$F2,$C1,$A1,$D5,$81,$61,$D6,$51,$31,$11,$D0,$E0,$07,$37,$83
+    .byte $16,$E2,$77,$EA,$00,$F0,$82,$82,$82,$EB,$05,$10,$07,$83
+; CDL: not read in the traces
+sub_1AB9B6:
+    .byte $EB,$00,$63,$E5,$00,$81,$FD,$02,$BD,$82,$82,$82,$EB,$05,$10,$05
+    .byte $83,$EB,$00,$63,$FD,$02,$BD,$01,$32,$32,$32,$32,$FD,$54,$BC,$FD
+    .byte $A8,$BC,$FD,$54,$BC,$FD,$CA,$BC,$EA,$00,$E2,$31,$E5,$28,$EC,$13
+    .byte $11,$07,$34,$FF,$E8,$04,$E0,$07,$05,$F2,$31,$01,$61,$82,$F1,$85
+    .byte $84,$34,$34,$54,$54,$64,$64,$14,$14,$34,$34,$54,$54,$62,$31,$01
+    .byte $61,$82,$85,$84,$34,$34,$54,$54,$64,$64,$F0,$A4,$A4,$C4,$E3,$00
     .byte $C3,$E1,$01,$B1,$A1,$91,$81,$71,$61,$51,$E0,$07,$05,$F1,$81,$81
-    .byte $F2,$82,$01,$62,$01,$84,$FF,$E0,$01,$BE,$B7,$BE,$B1,$36,$FB,$C1
-    .byte $1D,$1E,$BE,$1E,$FE,$07,$CE,$BE,$B7,$BE,$B1,$36,$FB,$C1,$1D,$1E
-    .byte $BE,$1E,$FE,$06,$FB,$17,$17,$B7,$FE,$03,$0E,$B7,$BE,$71,$3D,$E0
-    .byte $07,$FB,$C2,$11,$11,$B2,$11,$11,$FE,$10,$E0,$07,$FB,$C1,$11,$32
-    .byte $B1,$11,$32,$C1,$11,$32,$B2,$32,$FE,$06,$FB,$B1,$11,$C1,$11,$FE
-    .byte $04,$FB,$B1,$C1,$11,$C1,$FE,$03,$B2,$B1,$E1,$01,$B1,$3D,$07,$E1
-    .byte $07,$C2,$FB,$B1,$11,$C1,$11,$FE,$0B,$C2,$C2,$C2,$C2,$C2,$E0,$01
-    .byte $BE,$B7,$BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$07,$CE,$BE,$B7
-    .byte $BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$06,$FB,$17,$17,$B7,$FE
-    .byte $03,$0E,$FF,$E8,$04,$E0,$07,$78,$83,$16,$EB,$01,$10,$02,$E2,$37
-    .byte $F3,$31,$D5,$31,$D0,$61,$81,$D4,$81,$D0,$E5,$00,$82,$E2,$00,$E4
-    .byte $80,$D5,$E1,$02,$61,$51,$D6,$31,$11,$F2,$D7,$C1,$A1,$84,$E2,$37
-    .byte $E1,$01,$01,$D0,$E0,$07,$77,$83,$16,$F3,$82,$D4,$82,$D0,$EB,$02
-    .byte $10,$05,$E5,$13,$63,$EB,$02,$10,$01,$E5,$16,$52,$D4,$51,$D0,$16
-    .byte $51,$D4,$51,$D0,$34,$F2,$84,$FF,$F3,$13,$F2,$C1,$F3,$11,$31,$F2
-    .byte $C1,$81,$61,$81,$D4,$81,$D0,$31,$51,$62,$A1,$F3,$11,$F2,$C2,$F3
-    .byte $11,$E7,$50,$31,$38,$FF,$E5,$14,$A3,$81,$A1,$C1,$D4,$C1,$D0,$F3
-    .byte $12,$31,$51,$31,$41,$51,$D4,$51,$D0,$75,$E3,$08,$E4,$83,$81,$D6
-    .byte $81,$81,$D0,$63,$FF,$E0,$07,$77,$83,$12,$EB,$01,$10,$02,$E2,$36
-    .byte $EA,$02,$F2,$C2,$E5,$16,$82,$A2,$C2,$E5,$12,$EB,$05,$10,$04,$F3
-    .byte $13,$EB,$01,$10,$02,$F2,$C1,$D5,$C2,$EB,$07,$10,$03,$D0,$F3,$34
-    .byte $EB,$02,$10,$01,$E5,$16,$FF,$E0,$07,$78,$83,$00,$EB,$01,$10,$02
-    .byte $E2,$37,$EA,$02,$F3,$82,$E2,$00,$E4,$80,$D4,$E1,$01,$61,$51,$D5
-    .byte $31,$11,$F2,$D6,$C1,$A1,$81,$D0,$FF,$E0,$07,$78,$83,$16,$EB,$01
-    .byte $10,$02,$E2,$37,$F2,$31,$D5,$31,$D0,$61,$81,$D4,$81,$D0,$E5,$00
-    .byte $82,$E2,$00,$E4,$80,$D4,$E1,$02,$61,$51,$D5,$31,$11,$F1,$D6,$C1
-    .byte $A1,$D7,$84,$E2,$37,$E1,$01,$01,$D0,$E0,$07,$77,$83,$16,$D1,$F3
-    .byte $32,$D4,$32,$D0,$EB,$02,$10,$05,$E5,$13,$13,$EB,$02,$10,$01,$E5
-    .byte $16,$F2,$C2,$D4,$C1,$D0,$86,$C1,$D4,$C1,$D0,$A4,$FF,$D1,$F2,$34
-    .byte $D0,$F1,$13,$F0,$C1,$F1,$11,$31,$F0,$C1,$81,$61,$81,$D4,$81,$D0
-    .byte $31,$51,$62,$A1,$F1,$11,$F0,$C2,$F1,$11,$E7,$50,$32,$38,$FF,$34
-    .byte $E5,$14,$F0,$A3,$81,$A1,$C1,$D4,$C1,$D0,$F1,$12,$31,$51,$31,$41
-    .byte $51,$D4,$51,$D0,$75,$D2,$E3,$08,$E4,$83,$F3,$31,$D6,$31,$31,$D0
-    .byte $13,$FF,$E0,$07,$75,$82,$11,$E6,$31,$F2,$58,$18,$38,$78,$E5,$13
-    .byte $83,$83,$82,$A3,$A3,$A2,$FF,$E0,$07,$76,$83,$00,$EB,$01,$10,$02
-    .byte $E2,$37,$EA,$02,$F3,$12,$E2,$00,$E4,$80,$D4,$E1,$01,$F2,$C1,$A1
-    .byte $D5,$81,$61,$D6,$51,$31,$11,$D0,$E0,$07,$37,$83,$16,$E2,$77,$EA
-    .byte $00,$F0,$FF,$E0,$07,$B1,$80,$00,$E7,$59,$02,$03,$F1,$44,$43,$65
-    .byte $F0,$B3,$B3,$F1,$14,$F0,$92,$93,$65,$F1,$44,$43,$65,$F0,$B3,$B3
-    .byte $F1,$1B,$FD,$D3,$BE,$E9,$01,$E0,$07,$34,$82,$16,$EA,$02,$E2,$35
-    .byte $FB,$F2,$41,$61,$F3,$61,$F2,$61,$91,$F3,$41,$F2,$41,$61,$F3,$32
-    .byte $12,$F2,$B2,$61,$F3,$11,$F2,$61,$41,$61,$F3,$61,$F2,$61,$B1,$F3
-    .byte $42,$32,$12,$F2,$B2,$F1,$B1,$F2,$B1,$FE,$04,$E9,$00,$E0,$07,$34
-    .byte $82,$16,$EA,$02,$E2,$75,$FB,$F2,$41,$61,$F3,$61,$F2,$61,$91,$F3
-    .byte $41,$F2,$41,$61,$F3,$32,$12,$F2,$B4,$E9,$01,$E0,$07,$34,$85,$00
-    .byte $E7,$00,$F4,$61,$61,$F5,$61,$F4,$61,$FD,$D3,$BE,$E8,$0C,$E9,$01
-    .byte $E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FB,$FD,$FD,$BE,$D0,$F2,$42
-    .byte $D2,$F4,$41,$D0,$F2,$91,$81,$D2,$F4,$41,$41,$D0,$F3,$21,$11,$FE
-    .byte $04,$E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FD,$FD,$BE,$EA,$00,$D0
-    .byte $F2,$42,$FF,$E0,$07,$B5,$82,$A6,$E2,$71,$E6,$41,$F1,$42,$02,$43
-    .byte $62,$03,$F0,$B2,$01,$B3,$F1,$12,$02,$F0,$92,$93,$65,$F1,$42,$02
-    .byte $43,$62,$03,$F0,$B2,$01,$B3,$F1,$1E,$F1,$42,$D4,$42,$D0,$43,$62
-    .byte $D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$12,$D4,$12,$D0,$F0,$92
-    .byte $93,$65,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1
-    .byte $D0,$B3,$F1,$1E,$FD,$2E,$BF,$E2,$00,$E1,$07,$EA,$00,$00,$04,$E0
-    .byte $07,$B5,$82,$A6,$E6,$41,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0
+    .byte $F2,$82,$01,$62,$01,$84,$04,$E0,$07,$04,$F1,$FB,$84,$84,$54,$54
+    .byte $64,$64,$34,$34,$FE,$04,$E0,$07,$04,$F1,$14,$14,$14,$14,$34,$34
+    .byte $34,$34,$54,$54,$24,$24,$34,$34,$34,$34,$14,$14,$14,$14,$34,$34
+    .byte $34,$34,$54,$54,$24,$24,$32,$32,$32,$32,$32,$32,$33,$E0,$07,$00
+    .byte $F3,$82,$E1,$01,$61,$51,$31,$11,$F2,$C1,$A1,$81,$E0,$07,$05,$F1
+    .byte $82,$82,$82,$EB,$05,$10,$07,$83,$EB,$00,$63,$81,$83,$82,$82,$82
+    .byte $EB,$05,$10,$07,$83,$EB,$00,$63,$84,$82,$82,$82,$EB,$05,$10,$07
+    .byte $83,$EB,$00,$63,$84,$32,$32,$32,$32,$E0,$07,$05,$F2,$31,$01,$61
+    .byte $82,$F1,$85,$84,$34,$34,$54,$54,$64,$64,$14,$14,$34,$34,$54,$54
+    .byte $62,$F2,$31,$01,$61,$82,$F1,$85,$84,$34,$34,$54,$54,$64,$64,$F0
+    .byte $A4,$A4,$C4,$E3,$00,$C3,$E1,$01,$B1,$A1,$91,$81,$71,$61,$51,$E0
+    .byte $07,$05,$F1,$81,$81,$F2,$82,$01,$62,$01,$84,$FF,$E0,$01,$BE,$B7
+    .byte $BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$07,$CE,$BE,$B7,$BE,$B1
+    .byte $36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$06,$FB,$17,$17,$B7,$FE,$03,$0E
+    .byte $B7,$BE,$71,$3D,$E0,$07,$FB,$C2,$11,$11,$B2,$11,$11,$FE,$10,$E0
+    .byte $07,$FB,$C1,$11,$32,$B1,$11,$32,$C1,$11,$32,$B2,$32,$FE,$06,$FB
+    .byte $B1,$11,$C1,$11,$FE,$04,$FB,$B1,$C1,$11,$C1,$FE,$03,$B2,$B1,$E1
+    .byte $01,$B1,$3D,$07,$E1,$07,$C2,$FB,$B1,$11,$C1,$11,$FE,$0B,$C2,$C2
+    .byte $C2,$C2,$C2,$E0,$01,$BE,$B7,$BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E
+    .byte $FE,$07,$CE,$BE,$B7,$BE,$B1,$36,$FB,$C1,$1D,$1E,$BE,$1E,$FE,$06
+    .byte $FB,$17,$17,$B7,$FE,$03,$0E,$FF,$E8,$04,$E0,$07,$78,$83,$16,$EB
+    .byte $01,$10,$02,$E2,$37,$F3,$31,$D5,$31,$D0,$61,$81,$D4,$81,$D0,$E5
+    .byte $00,$82,$E2,$00,$E4,$80,$D5,$E1,$02,$61,$51,$D6,$31,$11,$F2,$D7
+    .byte $C1,$A1,$84,$E2,$37,$E1,$01,$01,$D0,$E0,$07,$77,$83,$16,$F3,$82
+    .byte $D4,$82,$D0,$EB,$02,$10,$05,$E5,$13,$63,$EB,$02,$10,$01,$E5,$16
+    .byte $52,$D4,$51,$D0,$16,$51,$D4,$51,$D0,$34,$F2,$84,$FF,$F3,$13,$F2
+    .byte $C1,$F3,$11,$31,$F2,$C1,$81,$61,$81,$D4,$81,$D0,$31,$51,$62,$A1
+    .byte $F3,$11,$F2,$C2,$F3,$11,$E7,$50,$31,$38,$FF,$E5,$14,$A3,$81,$A1
+    .byte $C1,$D4,$C1,$D0,$F3,$12,$31,$51,$31,$41,$51,$D4,$51,$D0,$75,$E3
+    .byte $08,$E4,$83,$81,$D6,$81,$81,$D0,$63,$FF,$E0,$07,$77,$83,$12,$EB
+    .byte $01,$10,$02,$E2,$36,$EA,$02,$F2,$C2,$E5,$16,$82,$A2,$C2,$E5,$12
+    .byte $EB,$05,$10,$04,$F3,$13,$EB,$01,$10,$02,$F2,$C1,$D5,$C2,$EB,$07
+    .byte $10,$03,$D0,$F3,$34,$EB,$02,$10,$01,$E5,$16,$FF,$E0,$07,$78,$83
+    .byte $00,$EB,$01,$10,$02,$E2,$37,$EA,$02,$F3,$82,$E2,$00,$E4,$80,$D4
+    .byte $E1,$01,$61,$51,$D5,$31,$11,$F2,$D6,$C1,$A1,$81,$D0,$FF,$E0,$07
+    .byte $78,$83,$16,$EB,$01,$10,$02,$E2,$37,$F2,$31,$D5,$31,$D0,$61,$81
+    .byte $D4,$81,$D0,$E5,$00,$82,$E2,$00,$E4,$80,$D4,$E1,$02,$61,$51,$D5
+    .byte $31,$11,$F1,$D6,$C1,$A1,$D7,$84,$E2,$37,$E1,$01,$01,$D0,$E0,$07
+    .byte $77,$83,$16,$D1,$F3,$32,$D4,$32,$D0,$EB,$02,$10,$05,$E5,$13,$13
+    .byte $EB,$02,$10,$01,$E5,$16,$F2,$C2,$D4,$C1,$D0,$86,$C1,$D4,$C1,$D0
+    .byte $A4,$FF,$D1,$F2,$34,$D0,$F1,$13,$F0,$C1,$F1,$11,$31,$F0,$C1,$81
+    .byte $61,$81,$D4,$81,$D0,$31,$51,$62,$A1,$F1,$11,$F0,$C2,$F1,$11,$E7
+    .byte $50,$32,$38,$FF,$34,$E5,$14,$F0,$A3,$81,$A1,$C1,$D4,$C1,$D0,$F1
+    .byte $12,$31,$51,$31,$41,$51,$D4,$51,$D0,$75,$D2,$E3,$08,$E4,$83,$F3
+    .byte $31,$D6,$31,$31,$D0,$13,$FF,$E0,$07,$75,$82,$11,$E6,$31,$F2,$58
+    .byte $18,$38,$78,$E5,$13,$83,$83,$82,$A3,$A3,$A2,$FF,$E0,$07,$76,$83
+    .byte $00,$EB,$01,$10,$02,$E2,$37,$EA,$02,$F3,$12,$E2,$00,$E4,$80,$D4
+    .byte $E1,$01,$F2,$C1,$A1,$D5,$81,$61,$D6,$51,$31,$11,$D0,$E0,$07,$37
+    .byte $83,$16,$E2,$77,$EA,$00,$F0,$FF,$E0,$07,$B1,$80,$00,$E7,$59,$02
+    .byte $03,$F1,$44,$43,$65,$F0,$B3,$B3,$F1,$14,$F0,$92,$93,$65,$F1,$44
+    .byte $43,$65,$F0,$B3,$B3,$F1,$1B,$FD,$D3,$BE,$E9,$01,$E0,$07,$34,$82
+    .byte $16,$EA,$02,$E2,$35,$FB,$F2,$41,$61,$F3,$61,$F2,$61,$91,$F3,$41
+    .byte $F2,$41,$61,$F3,$32,$12,$F2,$B2,$61,$F3,$11,$F2,$61,$41,$61,$F3
+    .byte $61,$F2,$61,$B1,$F3,$42,$32,$12,$F2,$B2,$F1,$B1,$F2,$B1,$FE,$04
+    .byte $E9,$00,$E0,$07,$34,$82,$16,$EA,$02,$E2,$75,$FB,$F2,$41,$61,$F3
+    .byte $61,$F2,$61,$91,$F3,$41,$F2,$41,$61,$F3,$32,$12,$F2,$B4,$E9,$01
+    .byte $E0,$07,$34,$85,$00,$E7,$00,$F4,$61,$61,$F5,$61,$F4,$61,$FD,$D3
+    .byte $BE,$E8,$0C,$E9,$01,$E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FB,$FD
+    .byte $FD,$BE,$D0,$F2,$42,$D2,$F4,$41,$D0,$F2,$91,$81,$D2,$F4,$41,$41
+    .byte $D0,$F3,$21,$11,$FE,$04,$E0,$07,$35,$83,$14,$EA,$02,$E2,$35,$FD
+    .byte $FD,$BE,$EA,$00,$D0,$F2,$42,$FF,$E0,$07,$B5,$82,$A6,$E2,$71,$E6
+    .byte $41,$F1,$42,$02,$43,$62,$03,$F0,$B2,$01,$B3,$F1,$12,$02,$F0,$92
+    .byte $93,$65,$F1,$42,$02,$43,$62,$03,$F0,$B2,$01,$B3,$F1,$1E,$F1,$42
+    .byte $D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$12
+    .byte $D4,$12,$D0,$F0,$92,$93,$65,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63
+    .byte $D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$1E,$FD,$2E,$BF,$E2,$00,$E1,$07
+    .byte $EA,$00,$00,$04,$E0,$07,$B5,$82,$A6,$E6,$41,$F1,$42,$D4,$42,$D0
+    .byte $43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$12,$D4,$12,$D0
+    .byte $F0,$92,$93,$65,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2
+    .byte $D4,$B1,$D0,$B3,$F1,$1E,$FD,$2E,$BF,$FF,$E0,$07,$03,$E7,$50,$31
+    .byte $FB,$FD,$6A,$BF,$FE,$04,$E0,$07,$08,$EC,$30,$12,$0F,$FB,$F3,$81
+    .byte $81,$01,$81,$02,$FE,$02,$08,$E0,$07,$03,$FB,$FD,$6A,$BF,$FE,$03
+    .byte $E0,$07,$08,$EC,$30,$12,$0F,$F3,$81,$81,$01,$81,$02,$FF,$E0,$07
+    .byte $C0,$00,$00,$08,$E1,$01,$53,$54,$E1,$07,$52,$51,$51,$C1,$C1,$C1
+    .byte $FD,$93,$BF,$FD,$A3,$BF,$FD,$93,$BF,$FD,$A3,$BF,$FF,$E9,$01,$E0
+    .byte $07,$34,$85,$00,$E7,$00,$FB,$F4,$61,$F5,$61,$F4,$61,$F5,$61,$F4
+    .byte $61,$61,$F5,$61,$F4,$61,$F5,$61,$F4,$61,$61,$F5,$61,$F4,$61,$61
+    .byte $F5,$61,$F4,$61,$FE,$04,$FF,$D2,$F4,$61,$D0,$F2,$61,$91,$B1,$91
+    .byte $D2,$F4,$61,$D0,$F2,$61,$D2,$F4,$61,$D0,$F2,$41,$61,$D2,$F4,$41
+    .byte $D0,$F2,$42,$61,$91,$B1,$91,$D2,$F4,$61,$D0,$F2,$61,$D2,$F4,$61
+    .byte $D0,$F2,$41,$61,$D2,$F4,$41,$FF,$E0,$07,$35,$82,$A5,$EB,$10,$11
+    .byte $01,$E2,$B6,$E6,$00,$FB,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0
     .byte $F0,$B2,$D4,$B1,$D0,$B3,$F1,$12,$D4,$12,$D0,$F0,$92,$93,$65,$F1
     .byte $42,$D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1
-    .byte $1E,$FD,$2E,$BF,$FF,$E0,$07,$03,$E7,$50,$31,$FB,$FD,$6A,$BF,$FE
-    .byte $04,$E0,$07,$08,$EC,$30,$12,$0F,$FB,$F3,$81,$81,$01,$81,$02,$FE
-    .byte $02,$08,$E0,$07,$03,$FB,$FD,$6A,$BF,$FE,$03,$E0,$07,$08,$EC,$30
-    .byte $12,$0F,$F3,$81,$81,$01,$81,$02,$FF,$E0,$07,$C0,$00,$00,$08,$E1
-    .byte $01,$53,$54,$E1,$07,$52,$51,$51,$C1,$C1,$C1,$FD,$93,$BF,$FD,$A3
-    .byte $BF,$FD,$93,$BF,$FD,$A3,$BF,$FF,$E9,$01,$E0,$07,$34,$85,$00,$E7
-    .byte $00,$FB,$F4,$61,$F5,$61,$F4,$61,$F5,$61,$F4,$61,$61,$F5,$61,$F4
-    .byte $61,$F5,$61,$F4,$61,$61,$F5,$61,$F4,$61,$61,$F5,$61,$F4,$61,$FE
-    .byte $04,$FF,$D2,$F4,$61,$D0,$F2,$61,$91,$B1,$91,$D2,$F4,$61,$D0,$F2
-    .byte $61,$D2,$F4,$61,$D0,$F2,$41,$61,$D2,$F4,$41,$D0,$F2,$42,$61,$91
-    .byte $B1,$91,$D2,$F4,$61,$D0,$F2,$61,$D2,$F4,$61,$D0,$F2,$41,$61,$D2
-    .byte $F4,$41,$FF,$E0,$07,$35,$82,$A5,$EB,$10,$11,$01,$E2,$B6,$E6,$00
-    .byte $FB,$F1,$42,$D4,$42,$D0,$43,$62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0
-    .byte $B3,$F1,$12,$D4,$12,$D0,$F0,$92,$93,$65,$F1,$42,$D4,$42,$D0,$43
-    .byte $62,$D4,$63,$D0,$F0,$B2,$D4,$B1,$D0,$B3,$F1,$1E,$FE,$02,$FF,$EB
-    .byte $A0,$21,$01,$F2,$42,$02,$43,$62,$03,$F1,$B2,$01,$B3,$F2,$12,$02
-    .byte $F1,$92,$93,$65,$F2,$42,$02,$43,$62,$03,$F1,$B2,$01,$B3,$F2,$1B
-    .byte $EB,$F0,$21,$01,$11,$11,$11,$FF,$E0,$07,$FB,$11,$C1,$C1,$C1,$13
-    .byte $C1,$11,$C1,$C2,$14,$FE,$04,$FF,$E0,$07,$FB,$11,$C1,$C1,$C1,$52
-    .byte $11,$51,$11,$51,$C1,$C1,$52,$11,$C1,$FE,$08,$00,$04,$FF,$FF,$FF
+    .byte $1E,$FE,$02,$FF,$EB,$A0,$21,$01,$F2,$42,$02,$43,$62,$03,$F1,$B2
+    .byte $01,$B3,$F2,$12,$02,$F1,$92,$93,$65,$F2,$42,$02,$43,$62,$03,$F1
+    .byte $B2,$01,$B3,$F2,$1B,$EB,$F0,$21,$01,$11,$11,$11,$FF,$E0,$07,$FB
+    .byte $11,$C1,$C1,$C1,$13,$C1,$11,$C1,$C2,$14,$FE,$04,$FF,$E0,$07,$FB
+    .byte $11,$C1,$C1,$C1,$52,$11,$51,$11,$51,$C1,$C1,$52,$11,$C1,$FE,$08
+    .byte $00,$04,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF,$FF,$FF,$FF,$FF
+    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
