@@ -93,11 +93,12 @@ tbl_stage_object_types:
     .addr tbl_enemy_FD_states
 ; CDL: not read in the traces
 tbl_enemy_C0_states:
-    .addr sub_0AA0A9
-    .addr sub_0AA0D7
-    .addr sub_0AA0EA
-    .addr sub_0AA159
-sub_0AA0A9:
+    .addr falling_sign_start
+    .addr falling_sign_wait
+    .addr falling_sign_tip
+    .addr falling_sign_fall
+; type $C0 (a "Beach" sign of area 0, emulator), state 1: CHR 8, palette 6, animation $1B, contact hit kind $0F (hit_kind_flattened), attack depth $1E; waits X / 2 frames; state 2
+falling_sign_start:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -136,7 +137,8 @@ sub_0AA0A9:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA0D7:
+; state 2: after enemy_timer, state 3
+falling_sign_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -154,9 +156,10 @@ sub_0AA0D7:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_0AA0EA:
+; state 3: the sign's map blocks cleared (draw_sign_blocks), an enemy of type $88 spawned behind it; the sign itself shown as a sprite and falling (set_stage_object_velocity); state 4
+falling_sign_tip:
 ; (not executed in the CDL traces)
-    jsr sub_0AA12A
+    jsr draw_sign_blocks
 ; (not executed in the CDL traces)
     bcs loc_0AA129
 ; (not executed in the CDL traces)
@@ -210,7 +213,8 @@ sub_0AA0EA:
 loc_0AA129:
 ; (not executed in the CDL traces)
     rts
-sub_0AA12A:
+; one map block of the sign (data_0AA194 by enemy_resume_type and enemy_var_1; 0 none); carry set when the queue is full
+draw_sign_blocks:
 ; (not executed in the CDL traces)
     lda enemy_resume_type,x
 ; (not executed in the CDL traces)
@@ -251,11 +255,12 @@ sub_0AA12A:
 ; (not executed in the CDL traces)
     dec enemy_var_1,x
 ; (not executed in the CDL traces)
-    bpl sub_0AA12A
+    bpl draw_sign_blocks
 loc_0AA158:
 ; (not executed in the CDL traces)
     rts
-sub_0AA159:
+; state 4: unhittable, attack box 3, until it lands: hidden, sound $55, the area's screen data changed (map_screens from data_0AA198: the fallen sign), removed
+falling_sign_fall:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -275,7 +280,7 @@ sub_0AA159:
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    jsr sub_0AA12A
+    jsr draw_sign_blocks
 ; (not executed in the CDL traces)
     bcs loc_0AA158
 ; (not executed in the CDL traces)
@@ -492,15 +497,16 @@ cannon_shot_y_vel:
     .byte $1F,$02,$00,$03,$1F,$02
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C2_states:
-    .addr sub_0AA312
-    .addr sub_0AA325
-    .addr sub_0AA361
-    .addr sub_0AA3C4
-    .addr sub_0AA414
-    .addr sub_0AA45D
+    .addr deck_gun_start
+    .addr deck_gun_wait
+    .addr deck_gun_rise
+    .addr deck_gun_fire
+    .addr deck_gun_sink
+    .addr deck_gun_wreck
     .addr stage_object_explode
     .addr stage_object_defeated
-sub_0AA312:
+; type $C2 (on the battleship's deck, area 2, emulator), state 1: once on screen, CHR 9, contact hit kind 6; state 2
+deck_gun_start:
     lda enemy_x_hi,x
     bne loc_0AA324
     lda #$09
@@ -510,7 +516,8 @@ sub_0AA312:
     inc enemy_state,x
 loc_0AA324:
     rts
-sub_0AA325:
+; state 2: until a player on its row is to its left; state 3
+deck_gun_wait:
     lda obj_x+2,x
     clc
     adc #$20
@@ -543,13 +550,14 @@ sub_0AA325:
     inc enemy_state,x
 loc_0AA360:
     rts
-sub_0AA361:
+; state 3: unhittable, attack box 0; two map blocks every 5 frames (deck_gun_step) up to step 8: it comes out of the deck; state 4
+deck_gun_rise:
     inc enemy_invuln_timer,x
     lda #$00
     jsr set_stage_object_attack_box
     lda enemy_timer,x
     bpl loc_0AA360
-    jsr sub_0AA38E
+    jsr deck_gun_step
     bcs @return
     lda enemy_var_1,x
     cmp #$08
@@ -565,13 +573,14 @@ sub_0AA361:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-sub_0AA38E:
-    jsr sub_0AA3AB
+; draws the blocks of step enemy_var_1 and the next (draw_deck_gun_block); carry set when the queue was full
+deck_gun_step:
+    jsr draw_deck_gun_block
     bcs loc_0AA3A7
     inc enemy_var_1,x
     ldy enemy_var_1,x
     lda #$08
-    jsr sub_0AA3AB
+    jsr draw_deck_gun_block
     bcs loc_0AA3A4
     inc enemy_var_1,x
     rts
@@ -580,18 +589,20 @@ loc_0AA3A4:
 loc_0AA3A7:
     inc enemy_timer,x
     rts
-sub_0AA3AB:
+; map block enemy_var_1 of the gun (deck_gun_blocks) at its X, Y + deck_gun_block_dy
+draw_deck_gun_block:
     ldy enemy_var_1,x
-    lda data_0AA470,y
+    lda deck_gun_block_dy,y
     clc
     adc obj_y+2,x
     sta zp_02
     lda obj_x+2,x
     sta zp_00
-    lda data_0AA47C,y
+    lda deck_gun_blocks,y
     sta zp_08
     jmp far_draw_map_block
-sub_0AA3C4:
+; state 4: every 16 frames a shot (aux type $15, sound $23), its blocks animating; once scrolled left of X $60, state 5
+deck_gun_fire:
     jsr check_stage_object_hit
     lda #$00
     jsr set_stage_object_attack_box
@@ -602,7 +613,7 @@ sub_0AA3C4:
     beq loc_0AA40B
     and #$0F
     bne loc_0AA3F3
-    jsr sub_0AA38E
+    jsr deck_gun_step
     bcs loc_0AA413
     lda #$F0
     sta zp_10
@@ -620,7 +631,7 @@ loc_0AA3F3:
     bne loc_0AA413
     lda #$06
     sta enemy_var_1,x
-    jmp sub_0AA38E
+    jmp deck_gun_step
 loc_0AA406:
     lda #$00
     sta enemy_timer,x
@@ -630,13 +641,14 @@ loc_0AA40B:
     inc enemy_state,x
 loc_0AA413:
     rts
-sub_0AA414:
+; state 5: unhittable; its blocks stepped back down; then back to state 3, or removed left of X $60
+deck_gun_sink:
     inc enemy_invuln_timer,x
     lda #$00
     jsr set_stage_object_attack_box
     lda enemy_timer,x
     bpl loc_0AA459
-    jsr sub_0AA38E
+    jsr deck_gun_step
     bcs loc_0AA459
     lda enemy_var_1,x
     cmp #$03
@@ -664,13 +676,14 @@ loc_0AA459:
     rts
 loc_0AA45A:
     jmp remove_stage_object
-sub_0AA45D:
+; state 6 (defeated): the blocks of step $0A (the wreck); state 7
+deck_gun_wreck:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    jsr sub_0AA38E
+    jsr deck_gun_step
 ; (not executed in the CDL traces)
     bcs loc_0AA459
 ; (not executed in the CDL traces)
@@ -681,20 +694,21 @@ sub_0AA45D:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_0AA3AB
-data_0AA470:
+; CDL: read by draw_deck_gun_block
+deck_gun_block_dy:
     .byte $E8,$08,$E8,$08,$E8,$08,$E8,$08,$E8,$08,$E8,$08
-; CDL: read by sub_0AA3AB
-data_0AA47C:
+; CDL: read by draw_deck_gun_block
+deck_gun_blocks:
     .byte $2F,$13,$2F,$56,$50,$54,$51,$55,$52,$55,$53
 ; CDL: not read in the traces
     .byte $57
 ; CDL: not read in the traces
 tbl_enemy_C8_states:
-    .addr sub_0AA48E
-    .addr sub_0AA4A1
-    .addr sub_0AA4BE
-sub_0AA48E:
+    .addr surfer_spawner_start
+    .addr surfer_spawner_wait
+    .addr surfer_spawner_spawn
+; type $C8 (area 1, emulator; invisible), state 1: CHR 3, palette 6, four rounds; state 2
+surfer_spawner_start:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -712,7 +726,8 @@ sub_0AA48E:
 loc_0AA4A0:
 ; (not executed in the CDL traces)
     rts
-sub_0AA4A1:
+; state 2: with fewer than 3 in the wave, $80 frames; state 3
+surfer_spawner_wait:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -741,7 +756,8 @@ loc_0AA4BA:
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA4BE:
+; state 3: a surfer (enemy type $70) every $20 frames ($0A with bit 0 of enemy_flags) until enemy_timer; then the next round (state 2), removed after the fourth
+surfer_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)

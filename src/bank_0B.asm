@@ -326,9 +326,10 @@ loc_0BC1C0:
     rts
 ; CDL: not read in the traces
 tbl_enemy_C3_states:
-    .addr sub_0BC1C5
-    .addr sub_0BC1D7
-sub_0BC1C5:
+    .addr type_84_spawner_start
+    .addr type_84_spawner_spawn
+; type $C3 (area 0, emulator; invisible), state 1: palette 6, CHR $3C, enemy_var_3 = 6; state 2
+type_84_spawner_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -343,7 +344,8 @@ sub_0BC1C5:
     ldy #$3C
 ; (not executed in the CDL traces)
     jmp set_object_chr
-sub_0BC1D7:
+; state 2: every 64 frames, with fewer than 4 other enemies, an enemy of type $84 at height $7F, at random facing; removed after the fifth
+type_84_spawner_spawn:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -424,11 +426,12 @@ loc_0BC223:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D6_states:
-    .addr sub_0BC22E
-    .addr sub_0BC24C
-    .addr sub_0BC274
-    .addr sub_0BC294
-sub_0BC22E:
+    .addr ship_door_start
+    .addr ship_door_open
+    .addr ship_door_wait
+    .addr ship_door_close
+; type $D6 (a door of the battleship, area 2, emulator), state 1: sound $37, its blocks start; state 2
+ship_door_start:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -453,7 +456,8 @@ sub_0BC22E:
     lda #$37
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BC24C:
+; state 2: draws its blocks step by step (sub_0BC303); state 3
+ship_door_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -489,7 +493,8 @@ loc_0BC26B:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0BC274:
+; state 3: (sub_0BC2F3) for $27 frames; sound $14; state 4
+ship_door_wait:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
@@ -517,7 +522,8 @@ sub_0BC274:
 loc_0BC293:
 ; (not executed in the CDL traces)
     rts
-sub_0BC294:
+; state 4: draws the other blocks step by step, then removed
+ship_door_close:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -679,12 +685,13 @@ data_0BC335:
     .byte $EF,$FF,$F0,$E0,$00,$10,$E0,$F1,$F0,$00,$00,$10,$00,$EF,$FF
 ; CDL: not read in the traces
 tbl_enemy_C6_states:
-    .addr sub_0BC3AE
-    .addr sub_0BC3DB
-    .addr sub_0BC41A
-    .addr sub_0BC41A
-    .addr sub_0BC42D
-sub_0BC3AE:
+    .addr board_holes_start
+    .addr board_holes_open
+    .addr board_holes_next
+    .addr board_holes_next
+    .addr board_holes_done
+; type $C6 (the boardwalk of area 0, emulator), state 1: a delay by slot, palette 6, CHR $3B; sound $4F (variant 0); state 2
+board_holes_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -716,7 +723,8 @@ sub_0BC3AE:
 ; CDL: not read in the traces
 data_0BC3D3:
     .byte $40,$38,$30,$28,$20,$18,$10,$08
-sub_0BC3DB:
+; states 2-4: map blocks of holes drawn into the boardwalk in steps (draw_board_hole), four frames apart
+board_holes_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -734,7 +742,7 @@ sub_0BC3DB:
 ; (not executed in the CDL traces)
     bcs loc_0BC415
 ; (not executed in the CDL traces)
-    jsr sub_0BC447
+    jsr draw_board_hole
 ; (not executed in the CDL traces)
     bcs loc_0BC415
 ; (not executed in the CDL traces)
@@ -770,13 +778,13 @@ loc_0BC415:
 ; CDL: not read in the traces
 data_0BC416:
     .byte $04,$04,$04,$04
-sub_0BC41A:
+board_holes_next:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_0BC415
 ; (not executed in the CDL traces)
-    jsr sub_0BC3DB
+    jsr board_holes_open
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -787,7 +795,8 @@ sub_0BC41A:
     lda #$04
 ; (not executed in the CDL traces)
     bne loc_0BC412
-sub_0BC42D:
+; state 5: (variant 0) an enemy of type $86; then resume_enemy
+board_holes_done:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
@@ -811,7 +820,8 @@ loc_0BC43F:
     jsr sub_0BCE2C
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_0BC447:
+; one map block (data_0BC477 by variant and step) at its X, Y - Z - $17
+draw_board_hole:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -1145,11 +1155,12 @@ jumper_pattern_3:
     .byte $01,$20,$DA,$00
 ; CDL: read by dispatch_stage_object
 tbl_enemy_D1_states:
-    .addr sub_0BC747
-    .addr sub_0BC75E
-    .addr sub_0BC783
-    .addr sub_0BC7A3
-sub_0BC747:
+    .addr hatch_start
+    .addr hatch_open
+    .addr hatch_spawn
+    .addr hatch_close
+; type $D1 (a hatch in the battleship's deck, area 2, emulator), state 1: three times, $40 frames, palette 6, CHR $20; state 2
+hatch_start:
     inc enemy_state,x
     lda #$02
     sta enemy_var_3,x
@@ -1159,7 +1170,8 @@ sub_0BC747:
     jsr set_sprite_palette_3
     ldy #$20
     jmp set_object_chr
-sub_0BC75E:
+; state 2: map block $34 (open), sound $37; state 3
+hatch_open:
     lda enemy_timer,x
     bne loc_0BC7C8
     lda obj_x+2,x
@@ -1175,7 +1187,8 @@ sub_0BC75E:
     inc enemy_state,x
     lda #$37
     jmp play_sound
-sub_0BC783:
+; state 3: an enemy of type $87 out of it; state 4
+hatch_spawn:
     lda enemy_timer,x
     bne loc_0BC7C8
     inc enemy_state,x
@@ -1190,7 +1203,8 @@ sub_0BC783:
     ldy #$00
     lda #$87
     jmp far_spawn_enemy_from_enemy
-sub_0BC7A3:
+; state 4: map block $33 (closed); again (state 2) or removed
+hatch_close:
     lda enemy_timer,x
     bne loc_0BC7C8
     lda obj_x+2,x
@@ -2071,11 +2085,12 @@ data_0BCBA1:
     .byte $E8,$E9,$E6,$E7,$E4,$E5
 ; CDL: not read in the traces
 tbl_enemy_EB_states:
-    .addr sub_0BCBAF
-    .addr sub_0BCBE5
-    .addr sub_0BCC43
-    .addr sub_0BCC53
-sub_0BCBAF:
+    .addr shutter_start
+    .addr shutter_open
+    .addr shutter_wait
+    .addr shutter_close
+; type $EB (a doorway of area 4, emulator), state 1: three enemies, the shutter's rows from VRAM $2556 down; state 2
+shutter_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2098,7 +2113,8 @@ sub_0BCBAF:
     lda #$00
 ; (not executed in the CDL traces)
     sta ram_07A7
-sub_0BCBCB:
+; the rows: 6 tiles, 6 steps, 8 frames apart, sound $7B
+shutter_reset:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -2119,19 +2135,20 @@ sub_0BCBCB:
     lda #$7B
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BCBE5:
+; state 2: a row every 8 frames (shutter_draw_row); at the end three enemies of type $31 (their side from enemy_flags_3), sound $7C; state 3
+shutter_open:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta ram_07A1
 ; (not executed in the CDL traces)
-    jsr sub_0BCC60
+    jsr shutter_draw_row
 ; (not executed in the CDL traces)
     bpl loc_0BCC42
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_0BCBCB
+    jsr shutter_reset
 ; (not executed in the CDL traces)
     lda ram_07A4
 ; (not executed in the CDL traces)
@@ -2200,7 +2217,8 @@ sub_0BCBE5:
 loc_0BCC42:
 ; (not executed in the CDL traces)
     rts
-sub_0BCC43:
+; state 3: after enemy_timer $80 frames; state 4
+shutter_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2213,18 +2231,20 @@ sub_0BCC43:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp sub_0ABADE
-sub_0BCC53:
+; state 4: the rows drawn back up; then removed
+shutter_close:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     sta ram_07A1
 ; (not executed in the CDL traces)
-    jsr sub_0BCC60
+    jsr shutter_draw_row
 ; (not executed in the CDL traces)
     bpl loc_0BCC42
 ; (not executed in the CDL traces)
     jmp remove_stage_object
-sub_0BCC60:
+; queues one row of the shutter (data_0BCCC9) at ram_07A4/5 and steps the address; minus when done
+shutter_draw_row:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
