@@ -16,11 +16,12 @@
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05C011:
+; state 9: attack box $17 from animation frame 2
+shredder_attack_2:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -29,11 +30,14 @@ sub_05C011:
 ; (not executed in the CDL traces)
     lda #$17
     .byte $D0, <(loc_04BFFA - * - 1) ; bne loc_04BFFA (into bank 4)
-sub_05C022:
+; state 10: a dash (animation $54, velocity 3) with attack box $16 up to
+; frame 2; a player it catches (bit 7 of enemy_flags_3) is put $28 in front of
+; it, facing it
+shredder_dash:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -126,11 +130,12 @@ loc_05C080:
     ror enemy_flags_3,x
 ; (not executed in the CDL traces)
     jmp loc_04BFFD
-sub_05C08A:
+; state 12: in the jump (animation $53) until it reaches an edge of the screen; animation $57; state 13
+shredder_wall_jump:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -174,11 +179,12 @@ loc_05C0AB:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_05C0BF:
+; state 13: after enemy_timer turns around and jumps off at the target (speed class 3); state 14
+shredder_wall_turn:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -203,11 +209,12 @@ sub_05C0BF:
     jsr boss_approach_target
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
-sub_05C0E5:
+; states 14 and 16: attack box $18 until it lands; then resume_enemy
+shredder_dive:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
@@ -232,11 +239,12 @@ sub_05C0E5:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05C109:
+; state 15: a leap (animation $58), attack box $18 up to frame 2; state 16
+shredder_leap:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
@@ -256,7 +264,9 @@ sub_05C109:
 @return:
 ; (not executed in the CDL traces)
     rts
-    .byte $20,$76,$BC
+; state 17 (decoded by hand: it was bytes)
+shredder_hurt:
+    jsr shredder_animate_blocks
 sub_05C126:
 ; (not executed in the CDL traces)
     lda #$10
@@ -266,17 +276,25 @@ sub_05C126:
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
     beq loc_05C146
+shredder_recover:
 ; (not executed in the CDL traces)
     jsr clear_enemy_hit
 ; (not executed in the CDL traces)
     jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp resume_enemy
-    .byte $20,$76,$BC,$A9,$10,$9D,$29,$06,$20,$35,$9A,$B0,$EA
+; state 18 (decoded by hand: it was bytes): unhittable until it lands
+shredder_fall:
+    jsr shredder_animate_blocks
+    lda #$10
+    sta enemy_invuln_timer,x
+    jsr check_enemy_landed
+    bcs shredder_recover
 loc_05C146:
 ; (not executed in the CDL traces)
     rts
-sub_05C147:
+; as check_boss_hit for boss 9
+check_shredder_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)

@@ -5954,28 +5954,29 @@ loc_04BC40:
 ; CDL: not read in the traces
 ; boss 9: Shredder (the ending's cast roll; book: Enemies)
 tbl_boss_09_states:
-    .addr sub_04BCC3
-    .addr sub_04BCFB
-    .addr sub_04BD6C
-    .addr sub_04BD99
-    .addr sub_04BDAF
-    .addr sub_04BDDE
-    .addr sub_04BDFD
-    .addr sub_04BE1A
-    .addr sub_04BFDF
-    .addr sub_05C011
-    .addr sub_05C022
-    .addr sub_04BE13
-    .addr sub_05C08A
-    .addr sub_05C0BF
-    .addr sub_05C0E5
-    .addr sub_05C109
-    .addr sub_05C0E5
-    .addr sub_05C109+26
-    .addr sub_05C126+19
+    .addr shredder_start
+    .addr shredder_build_machine
+    .addr shredder_fade_bg
+    .addr shredder_intro_wait
+    .addr shredder_fade_in
+    .addr shredder_descend
+    .addr shredder_move_in
+    .addr shredder_main
+    .addr shredder_attack
+    .addr shredder_attack_2
+    .addr shredder_dash
+    .addr shredder_main_far
+    .addr shredder_wall_jump
+    .addr shredder_wall_turn
+    .addr shredder_dive
+    .addr shredder_leap
+    .addr shredder_dive
+    .addr shredder_hurt
+    .addr shredder_fall
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-sub_04BC76:
+; every 16 frames redraws four map blocks of the background from shredder_anim_blocks, one per frame (the machine behind Shredder moving)
+shredder_animate_blocks:
 ; (not executed in the CDL traces)
     dec ram_07A3
 ; (not executed in the CDL traces)
@@ -6008,7 +6009,7 @@ loc_04BC7B:
 ; (not executed in the CDL traces)
     ldy ram_07A2
 ; (not executed in the CDL traces)
-    lda data_04BCBB,y
+    lda shredder_anim_blocks,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
@@ -6045,9 +6046,10 @@ loc_04BCBA:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_04BCBB:
+shredder_anim_blocks:
     .byte $25,$26,$27,$28,$29,$2A,$2B,$2C
-sub_04BCC3:
+; boss 9 (Shredder), state 0: palette $7F, CHR $16, behind the background (obj_attr $20), animation $7D; state 1
+shredder_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -6092,7 +6094,8 @@ sub_04BCC3:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_04BCFB:
+; state 1: draws map blocks (shredder_machine_blocks), six per row, four rows, one row every 8 frames; state 2
+shredder_build_machine:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6139,7 +6142,7 @@ sub_04BCFB:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_04BD4E,y
+    lda shredder_machine_blocks,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
@@ -6149,7 +6152,7 @@ sub_04BCFB:
 ; (not executed in the CDL traces)
     dec ram_07A0
 ; (not executed in the CDL traces)
-    bpl sub_04BCFB
+    bpl shredder_build_machine
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -6177,10 +6180,11 @@ loc_04BD4D:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_04BD4E:
+shredder_machine_blocks:
     .byte $44,$45,$25,$26,$27,$28,$40,$41,$00,$00,$33,$37,$03,$10,$3A,$3B
     .byte $3E,$3F,$03,$10,$38,$39,$3C,$3D,$03,$10,$31,$32,$35,$36
-sub_04BD6C:
+; state 2: background palette 3 through shredder_bg_fade, one step every 16 frames; state 3
+shredder_fade_bg:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6188,7 +6192,7 @@ sub_04BD6C:
 ; (not executed in the CDL traces)
     ldy ram_07A1
 ; (not executed in the CDL traces)
-    lda data_04BD91,y
+    lda shredder_bg_fade,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
@@ -6210,14 +6214,15 @@ sub_04BD6C:
 ; (not executed in the CDL traces)
     bne loc_04BD47
 ; CDL: not read in the traces
-data_04BD91:
+shredder_bg_fade:
     .byte $A7,$C0,$BF,$7F
 ; CDL: not read in the traces
-data_04BD95:
+shredder_sprite_fade:
     .byte $57,$C2,$C1,$7F
-sub_04BD99:
+; state 3: (blocks animated) until enemy_timer; state 4
+shredder_intro_wait:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6235,7 +6240,8 @@ sub_04BD99:
 loc_04BDAE:
 ; (not executed in the CDL traces)
     rts
-sub_04BDAF:
+; state 4: sprite palette 3 through shredder_sprite_fade, then in front (obj_attr 0); state 5
+shredder_fade_in:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6243,7 +6249,7 @@ sub_04BDAF:
 ; (not executed in the CDL traces)
     ldy ram_07A1
 ; (not executed in the CDL traces)
-    lda data_04BD95,y
+    lda shredder_sprite_fade,y
 ; (not executed in the CDL traces)
     sta palette_numbers+7
 ; (not executed in the CDL traces)
@@ -6273,7 +6279,8 @@ sub_04BDAF:
 loc_04BDDD:
 ; (not executed in the CDL traces)
     rts
-sub_04BDDE:
+; state 5: after enemy_timer moves down (Y velocity 2), CHR $0C, animation $4F; state 6
+shredder_descend:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6298,7 +6305,8 @@ sub_04BDDE:
     lda #$4F
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_04BDFD:
+; state 6: until enemy_timer, then body box; state 7
+shredder_move_in:
 ; (not executed in the CDL traces)
     jsr move_boss
 ; (not executed in the CDL traces)
@@ -6315,16 +6323,22 @@ sub_04BDFD:
     jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_04BE13:
+shredder_main_far:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
     bne loc_04BE1F
-sub_04BE1A:
+; states 7 and 11 (shredder_main_far keeps a target distance of 3): walks at
+; the target. At the edges, or at random, a leap (state 15); against a jump
+; kick (player_attack $x3) or by timer the wall jump (state 12); close up an
+; attack (state 8, animation $50, or 9, animations $51/$52); at a distance and
+; below $30 health more often, the dash (state 10). Every 256 frames it
+; switches between states 7 and 11 (set_boss_resume $0E / $0D)
+shredder_main:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
     lda #$01
 loc_04BE1F:
@@ -6358,7 +6372,7 @@ loc_04BE1F:
     inc enemy_anim_timer,x
 loc_04BE44:
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     bcc @check_p1_lives
 @return:
@@ -6740,11 +6754,12 @@ loc_04BFC0:
 loc_04BFDE:
 ; (not executed in the CDL traces)
     rts
-sub_04BFDF:
+; state 8: attack box $15 from animation frame 2 until the animation ends
+shredder_attack:
 ; (not executed in the CDL traces)
-    jsr sub_04BC76
+    jsr shredder_animate_blocks
 ; (not executed in the CDL traces)
-    jsr sub_05C147
+    jsr check_shredder_hit
 ; (not executed in the CDL traces)
     bcs loc_04BFDE
 ; (not executed in the CDL traces)
