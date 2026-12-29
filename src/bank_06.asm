@@ -581,12 +581,12 @@ apply_player_damage:
 ; (not executed in the CDL traces)
     sta p1_lives,x
 loc_06A454:
-    lda zp_74,x
+    lda hud_redraw,x
     ora #$01
-    sta zp_74,x
-    lda zp_76,x
+    sta hud_redraw,x
+    lda hud_redraw_2,x
     ora #$01
-    sta zp_76,x
+    sta hud_redraw_2,x
     lda #$00
     sta player_damage,x
     sta ram_050D,x
@@ -599,17 +599,17 @@ loc_06A454:
     jmp $DDEC                            ; bank depends on the caller
 loc_06A47B:
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 loc_06A487:
 ; (not executed in the CDL traces)
     lda #$00
@@ -1570,17 +1570,17 @@ sub_06AA2B:
     sta p1_lives,x
 loc_06AA4F:
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 loc_06AA5B:
 ; (not executed in the CDL traces)
     lda #$00
@@ -2059,17 +2059,17 @@ loc_06AD17:
 ; (not executed in the CDL traces)
     bne loc_06AD29
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 loc_06AD29:
 ; (not executed in the CDL traces)
     lda player_input_new,x
@@ -3164,12 +3164,12 @@ sub_06B21C:
     lda frame_counter
     and #$0F
     bne loc_06B23B
-    lda zp_74,x
+    lda hud_redraw,x
     ora #$01
-    sta zp_74,x
-    lda zp_76,x
+    sta hud_redraw,x
+    lda hud_redraw_2,x
     ora #$01
-    sta zp_76,x
+    sta hud_redraw_2,x
     dec player_hp,x
     bpl loc_06B23B
 ; (not executed in the CDL traces)
@@ -3865,59 +3865,59 @@ loc_06B4ED:
 ; (not executed in the CDL traces)
     bne loc_06B53D
 ; (not executed in the CDL traces)
-    lda a:zp_74,y
+    lda a:hud_redraw,y
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta a:zp_74,y
+    sta a:hud_redraw,y
 ; (not executed in the CDL traces)
-    lda a:zp_76,y
+    lda a:hud_redraw_2,y
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta a:zp_76,y
+    sta a:hud_redraw_2,y
 loc_06B53D:
 ; (not executed in the CDL traces)
-    lda a:zp_74,y
+    lda a:hud_redraw,y
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta a:zp_74,y
+    sta a:hud_redraw,y
 ; (not executed in the CDL traces)
-    lda a:zp_76,y
+    lda a:hud_redraw_2,y
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta a:zp_76,y
+    sta a:hud_redraw_2,y
 loc_06B54D:
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     lda #$C1
 ; (not executed in the CDL traces)
     sta p1_lives,x
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)

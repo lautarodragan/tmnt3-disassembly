@@ -668,26 +668,26 @@ add_score:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$06
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$06
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     rts
 loc_1E837E:
-    lda zp_74,x
+    lda hud_redraw,x
     ora #$02
-    sta zp_74,x
-    lda zp_76,x
+    sta hud_redraw,x
+    lda hud_redraw_2,x
     ora #$02
-    sta zp_76,x
+    sta hud_redraw_2,x
     rts
 ; A = A >> 4
 get_high_nibble:
@@ -1001,13 +1001,13 @@ sub_1E8529:
     plp
 ; (not executed in the CDL traces)
     rts
-sub_1E8535:
+far_place_players_for_area:
     jsr push_bank_pair_06
-    jsr sub_07CA7F
+    jsr place_players_for_area
     jmp pop_bank_pair
-sub_1E853E:
+far_move_waiting_player_to_partner:
     jsr push_bank_pair_06
-    jsr sub_07CBFD
+    jsr move_waiting_player_to_partner
     jmp pop_bank_pair
 ; update_players and sub_07C12F, banks 6/7 mapped (from update_stage)
 far_update_players:
@@ -1044,18 +1044,18 @@ far_setup_area:
     jsr setup_area
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8579:
+far_clear_area_objects:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_08
 ; (not executed in the CDL traces)
-    jsr sub_08B20F
+    jsr clear_area_objects
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8582:
+far_dispatch_stage_object:
     pha
     jsr push_bank_pair_0A
     pla
-    jsr sub_0AA001
+    jsr dispatch_stage_object
     jmp pop_bank_pair
 sub_1E858D:
     jsr push_bank_pair_0A
@@ -1069,9 +1069,9 @@ far_draw_text:
     pla
     jsr draw_text
     jmp pop_bank_a000
-sub_1E85A3:
+far_update_hud:
     jsr push_bank_pair_0C
-    jsr sub_0CA769
+    jsr update_hud
     jmp pop_bank_pair
 loc_1E85AC:
 ; (not executed in the CDL traces)

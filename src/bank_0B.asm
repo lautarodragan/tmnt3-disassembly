@@ -869,7 +869,7 @@ sub_0BC498:
 ; (not executed in the CDL traces)
     pla
     .byte $F9,$69
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0BC49B:
     .addr sub_0BC49F
     .addr sub_0BC4B4
@@ -929,7 +929,7 @@ loc_0BC4FC:
     sta enemy_body_box,x
     lda #$01
     jmp sub_0BCDAF
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0BC506:
     .addr sub_0BC50E
     .addr sub_0BC529
@@ -965,12 +965,12 @@ loc_0BC539:
     tay
     lda #$7F
     sta player_hp,y
-    lda a:zp_74,y
+    lda a:hud_redraw,y
     ora #$01
-    sta a:zp_74,y
-    lda a:zp_76,y
+    sta a:hud_redraw,y
+    lda a:hud_redraw_2,y
     ora #$01
-    sta a:zp_76,y
+    sta a:hud_redraw_2,y
     jmp sub_0BCF29
 ; CDL: not read in the traces
 tbl_0BC556:
@@ -1058,7 +1058,7 @@ data_0BC5A9:
 ; CDL: not read in the traces
 data_0BC5AC:
     .byte $FF,$FF,$FF
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0BC5AF:
     .addr sub_0BC5B3
     .addr sub_0BC5D2
@@ -1126,7 +1126,7 @@ data_0BC60B:
     .byte $00,$70,$00,$01,$01,$90,$C2,$01,$00,$70,$C2,$01,$01,$90,$F0,$20
     .byte $00,$70,$F0,$01,$00,$E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01
     .byte $01,$20,$DA,$00
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0BC73F:
     .addr sub_0BC747
     .addr sub_0BC75E

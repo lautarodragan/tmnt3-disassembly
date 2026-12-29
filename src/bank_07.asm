@@ -593,17 +593,17 @@ loc_07C2BA:
 ; (not executed in the CDL traces)
     sta p1_turtle,x
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
@@ -691,29 +691,29 @@ loc_07C319:
 ; (not executed in the CDL traces)
     sta player_hp,x
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
-    lda zp_74,x
-; (not executed in the CDL traces)
-    ora #$04
-; (not executed in the CDL traces)
-    sta zp_74,x
-; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw,x
+; (not executed in the CDL traces)
+    lda hud_redraw_2,x
+; (not executed in the CDL traces)
+    ora #$04
+; (not executed in the CDL traces)
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -805,17 +805,17 @@ loc_07C393:
 ; (not executed in the CDL traces)
     sta p1_turtle,x
 ; (not executed in the CDL traces)
-    lda zp_74,x
+    lda hud_redraw,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    sta zp_74,x
+    sta hud_redraw,x
 ; (not executed in the CDL traces)
-    lda zp_76,x
+    lda hud_redraw_2,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; (not executed in the CDL traces)
     rts
 loc_07C3A2:
@@ -882,30 +882,30 @@ loc_07C3CA:
 ; (not executed in the CDL traces)
     dec p1_lives
 ; (not executed in the CDL traces)
-    lda zp_74
+    lda hud_redraw
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_74
+    sta hud_redraw
 ; (not executed in the CDL traces)
-    lda zp_76
+    lda hud_redraw_2
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_76
+    sta hud_redraw_2
 loc_07C3EA:
 ; (not executed in the CDL traces)
-    lda zp_75
+    lda hud_redraw+1
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_75
+    sta hud_redraw+1
 ; (not executed in the CDL traces)
-    lda zp_77
+    lda hud_redraw_2+1
 ; (not executed in the CDL traces)
     ora #$04
 ; (not executed in the CDL traces)
-    sta zp_77
+    sta hud_redraw_2+1
 ; (not executed in the CDL traces)
     lda p1_turtle
 ; (not executed in the CDL traces)
@@ -1337,10 +1337,11 @@ data_07CA48:
     .byte $00,$04,$04,$18,$16,$00,$00,$00,$00,$18,$18,$05,$20,$18,$00,$00
     .byte $00,$00,$10,$18,$06,$05,$04,$02,$18,$16,$00,$18,$14,$00,$18,$16
     .byte $00,$18,$18,$00,$08,$10,$00
-sub_07CA7F:
+; play_state 8: both players at the area's start position (place_player_for_area); player 2 hidden without a second player
+place_players_for_area:
     ldx #$00
     ldy #$00
-    jsr sub_07CAAE
+    jsr place_player_for_area
     ldx #$01
     ldy #$01
     lda game_type
@@ -1358,7 +1359,8 @@ loc_07CA99:
     lda #$40
     sta obj_flags,x
     jmp loc_07CABC
-sub_07CAAE:
+; player X at the area's start (by area); hidden and unhittable while dying or waiting (states 2, 10-12)
+place_player_for_area:
     lda #$00
     sta player_body_box,x
     sta obj_attr,x
@@ -1473,10 +1475,10 @@ loc_07CB83:
 loc_07CB95:
     sta obj_sprite+SLOT_SHADOWS,x
     rts
-; CDL: read by sub_07CAAE
+; CDL: read by place_player_for_area
 data_07CB99:
     .byte $00,$00
-; CDL: read by sub_07CAAE
+; CDL: read by place_player_for_area
 data_07CB9B:
     .byte $80,$A0,$60,$B0,$00,$00,$80,$A0,$60,$B0,$00,$00,$48,$78,$2C,$8C
     .byte $20,$00,$80,$A0,$60,$B0,$00,$00,$5C,$6C,$2C,$78,$20,$00,$38,$80
@@ -1490,7 +1492,8 @@ data_07CBF3:
 ; CDL: not read in the traces
 data_07CBF8:
     .byte $04,$04,$01,$06,$03
-sub_07CBFD:
+; play_state 8, two players: a player choosing a turtle (state 11) is put at the other player's position
+move_waiting_player_to_partner:
     ldy game_type
     beq loc_07CC3B
     ldx #$00
@@ -2354,12 +2357,12 @@ pay_special_health:
     lda #$00
 loc_07D214:
     sta player_hp,x
-    lda zp_74,x
+    lda hud_redraw,x
     ora #$01
-    sta zp_74,x
-    lda zp_76,x
+    sta hud_redraw,x
+    lda hud_redraw_2,x
     ora #$01
-    sta zp_76,x
+    sta hud_redraw_2,x
 ; player_state 3, bits 1-2 of player_action set
 enter_special_state:
     lda #$03
@@ -3281,12 +3284,12 @@ player_fell_off_screen:
     sta p1_lives,x
     lda #$01
     sta ram_07BE,x
-    lda zp_74,x
+    lda hud_redraw,x
     ora #$01
-    sta zp_74,x
-    lda zp_76,x
+    sta hud_redraw,x
+    lda hud_redraw_2,x
     ora #$01
-    sta zp_76,x
+    sta hud_redraw_2,x
     lda player_hp,x
     sec
     sbc #$10

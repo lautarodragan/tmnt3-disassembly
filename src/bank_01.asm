@@ -2271,7 +2271,7 @@ loc_01DB7F:
     jsr start_enemy_entrance
     jmp loc_01DA4E
 loc_01DB8A:
-    jsr sub_1E8582
+    jsr far_dispatch_stage_object
     jsr far_update_enemy_common
     jsr update_enemy_shadow
     jsr sub_1E858D

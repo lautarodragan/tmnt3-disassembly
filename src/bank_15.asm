@@ -2531,7 +2531,7 @@ sub_15DD84:
 ; (not executed in the CDL traces)
     sta mode_timer+1
 ; (not executed in the CDL traces)
-    jsr sub_1E8579
+    jsr far_clear_area_objects
 ; (not executed in the CDL traces)
     jmp loc_1FFAE4
 @return:

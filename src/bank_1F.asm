@@ -288,10 +288,10 @@ loc_1FE8BF:
     lda #$FF
     sta hud_draw_step
     lda #$87
-    sta zp_76
+    sta hud_redraw_2
     ldy game_type
     beq loc_1FE8B2
-    sta zp_77
+    sta hud_redraw_2+1
     bne loc_1FE8B2
 @draw_row:
     lda hud_tiles,x
@@ -2934,8 +2934,8 @@ sub_1FFA3C:
 sub_1FFA4B:
     jsr map_bank_pair_08
     jsr setup_area
-    jsr sub_1E8535
-    jsr sub_1E853E
+    jsr far_place_players_for_area
+    jsr far_move_waiting_player_to_partner
     jmp far_load_area_map
 sub_1FFA5A:
     jsr map_bank_pair_08
@@ -3008,7 +3008,7 @@ update_stage:
     jsr update_stage_objects
     jsr update_hit_sparks
     jsr far_check_object_hits
-    jsr sub_1E85A3
+    jsr far_update_hud
     lda #$2C
     jsr map_bank_pair
     jsr sub_0CADA7

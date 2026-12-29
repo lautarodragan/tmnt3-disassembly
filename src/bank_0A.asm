@@ -4,14 +4,17 @@
 .segment "BANK_0A"
 
     .byte $2A
-sub_0AA001:
+; the handler of an enemy slot with type $C0-$FF (update_enemies: stage
+; objects such as the ship's cannons $C1): table by type & $3F
+; (tbl_stage_object_types), handler enemy_state - 1
+dispatch_stage_object:
     lda enemy_type,x
     and #$3F
     asl a
     tay
-    lda tbl_0AA025,y
+    lda tbl_stage_object_types,y
     sta zp_08
-    lda tbl_0AA025+1,y
+    lda tbl_stage_object_types+1,y
     sta zp_09
     lda enemy_state,x
     asl a
@@ -24,8 +27,8 @@ sub_0AA001:
     lda (zp_08),y
     sta zp_0B
     jmp (zp_0A)
-; CDL: read by sub_0AA001
-tbl_0AA025:
+; CDL: read by dispatch_stage_object
+tbl_stage_object_types:
     .addr tbl_0AA0A1
     .addr tbl_0AA19A
     .addr tbl_0AA302
@@ -82,10 +85,10 @@ tbl_0AA025:
     .addr tbl_0AADBE
     .addr tbl_0AB1D7
     .addr tbl_0AB1CD
-    .addr sub_0AA001
-    .addr sub_0AA001
-    .addr sub_0AA001
-    .addr sub_0AA001
+    .addr dispatch_stage_object
+    .addr dispatch_stage_object
+    .addr dispatch_stage_object
+    .addr dispatch_stage_object
     .addr tbl_0BC506
     .addr tbl_0BC50A
 ; CDL: not read in the traces
@@ -305,7 +308,7 @@ data_0AA194:
 ; CDL: not read in the traces
 data_0AA198:
     .byte $19,$A0
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AA19A:
     .addr sub_0AA1AA
     .addr sub_0AA1C5
@@ -467,7 +470,7 @@ data_0AA2F6:
 ; CDL: read by sub_0AA213
 data_0AA2FC:
     .byte $1F,$02,$00,$03,$1F,$02
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AA302:
     .addr sub_0AA312
     .addr sub_0AA325
@@ -2227,7 +2230,7 @@ loc_0AAB0D:
 ; CDL: not read in the traces
 data_0AAB10:
     .byte $45,$84,$85,$00,$86,$85,$84
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AAB17:
     .addr sub_0AAB25
     .addr sub_0AAB3C
@@ -2752,7 +2755,7 @@ loc_0AAD9B:
 loc_0AAD9C:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AAD9F:
     .addr sub_0AADA1
 sub_0AADA1:
@@ -3000,7 +3003,7 @@ sub_0AB1CF:
     jsr play_sound
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AB1D7:
     .addr sub_0AB1DB
     .addr sub_0AB1EC
@@ -4506,7 +4509,7 @@ loc_0AB9DD:
 ; CDL: not read in the traces
 data_0AB9E2:
     .byte $28,$E0,$00,$20
-; CDL: read by sub_0AA001
+; CDL: read by dispatch_stage_object
 tbl_0AB9E6:
     .addr sub_0AB9EC
     .addr sub_0ABA0F

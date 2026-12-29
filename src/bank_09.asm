@@ -5143,7 +5143,7 @@ loc_09D74D:
 ; (not executed in the CDL traces)
     jsr update_hud_location
 ; (not executed in the CDL traces)
-    jsr sub_1E85A3
+    jsr far_update_hud
 ; (not executed in the CDL traces)
     lda zp_42
 ; (not executed in the CDL traces)
@@ -5287,7 +5287,7 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     jsr update_hud_location
 ; (not executed in the CDL traces)
-    jsr sub_1E85A3
+    jsr far_update_hud
 ; (not executed in the CDL traces)
     jmp loc_09D7F1
 loc_09D7EB:

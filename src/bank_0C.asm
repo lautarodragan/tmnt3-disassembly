@@ -994,7 +994,7 @@ loc_0CA5BF:
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
-    jmp sub_1E85A3
+    jmp far_update_hud
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -1104,7 +1104,8 @@ debug_sprite_chr_banks:
     .byte $18,$18,$18,$18,$18,$18,$12,$01,$01,$1A,$17,$17,$17,$17,$17,$17
     .byte $17,$17,$17,$1A,$19,$19,$19,$1A,$1A,$1B,$1B,$14,$14,$1B,$1B,$1B
     .byte $1C,$1C,$19,$00,$00,$00,$00,$00,$00,$00,$60
-sub_0CA769:
+; redraws the parts of the HUD flagged in hud_redraw-hud_redraw_2+1 (health, lives, the turtle's portrait) through ppu_queue
+update_hud:
     lda zp_5E
     bmi loc_0CA776
 ; (not executed in the CDL traces)
@@ -1117,26 +1118,26 @@ sub_0CA769:
     jsr sub_0CA9D6
 loc_0CA776:
     ldy #$00
-    lda zp_74
-    ora zp_75
+    lda hud_redraw
+    ora hud_redraw+1
     bne loc_0CA78A
     lda zp_96
     bmi loc_0CA7EE
-    lda zp_76
-    ora zp_77
+    lda hud_redraw_2
+    ora hud_redraw_2+1
     beq loc_0CA7EE
     ldy #$02
 loc_0CA78A:
     sty zp_00
     ldx ppu_queue_end
-    lda a:zp_74,y
+    lda a:hud_redraw,y
     sta zp_10
     bpl loc_0CA79C
     cpx #$40
     bcs loc_0CA79C
     jsr sub_0CA7F3
 loc_0CA79C:
-    lda a:zp_75,y
+    lda a:hud_redraw+1,y
     sta zp_11
     bpl loc_0CA7AA
     cpx #$40
@@ -1266,9 +1267,9 @@ loc_0CA878:
     lda zp_00
     ora zp_01
     tay
-    lda a:zp_74,y
+    lda a:hud_redraw,y
     and zp_02
-    sta a:zp_74,y
+    sta a:hud_redraw,y
     rts
 sub_0CA88E:
     lda #$01

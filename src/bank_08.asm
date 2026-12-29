@@ -1449,7 +1449,7 @@ sub_08AA78:
 ; (not executed in the CDL traces)
     sta play_substate
 ; (not executed in the CDL traces)
-    jmp sub_1E853E
+    jmp far_move_waiting_player_to_partner
 area_cutscene_04:
     lda play_substate
     jsr dispatch_jump_table
@@ -1768,7 +1768,7 @@ loc_08ACB1:
 ; (not executed in the CDL traces)
     rts
 ; play_state 5: per-area settings (zp_A2, zp_A3, zp_A1, zp_AF, zp_AE from the
-; tables after it, by area), the HUD flags zp_74-zp_77
+; tables after it, by area), the HUD flags hud_redraw-hud_redraw_2+1
 init_area_state:
     jsr stop_irq_splits
     lda #$00
@@ -1782,15 +1782,15 @@ init_area_state:
     sta zp_A9
     sta zp_AA
     lda #$87
-    sta zp_74
+    sta hud_redraw
     ldy game_type
     bne loc_08ACD9
     lda #$00
 loc_08ACD9:
-    sta zp_75
+    sta hud_redraw+1
     lda #$00
-    sta zp_76
-    sta zp_77
+    sta hud_redraw_2
+    sta hud_redraw_2+1
     ldy area
     lda data_08AD18,y
     sta zp_A2
@@ -1933,23 +1933,23 @@ loc_08AE71:
     inc play_state
     rts
 loc_08AE84:
-    jmp sub_1E85A3
+    jmp far_update_hud
 sub_08AE87:
-    lda zp_74
-    ora zp_75
+    lda hud_redraw
+    ora hud_redraw+1
     bne @return
     lda camera_y+1
     and #$01
     eor #$01
     beq @return
-    lda zp_76
-    ora zp_77
+    lda hud_redraw_2
+    ora hud_redraw_2+1
 @return:
     rts
 ; play_state 11: starts the area's sound (area_music) and its palette
 ; (sub_1FF97E)
 start_area_music:
-    jsr sub_1E85A3
+    jsr far_update_hud
     jsr sub_08AE87
     bne loc_08AEBF
     ldx area
@@ -2695,7 +2695,8 @@ sub_08B1F2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08B20F:
+; empties the enemy and aux slots and the stage variables $0760-$07AE before an area
+clear_area_objects:
 ; (not executed in the CDL traces)
     jsr sub_08B223
 ; (not executed in the CDL traces)
