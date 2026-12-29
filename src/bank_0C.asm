@@ -2368,7 +2368,7 @@ title_intro_step_1:
     jsr far_draw_map_rows_to_d0
     bcc loc_0CB45F
     ldx #$00
-    jsr sub_0CB923
+    jsr place_intro_sprites
     lda #$00
     sta sequence_index
     sta ram_0381
@@ -2500,7 +2500,7 @@ sub_0CB561:
     jmp far_update_map_drawing
 title_intro_step_7:
     ldx #$04
-    jsr sub_0CB923
+    jsr place_intro_sprites
     lda #$00
     sta ram_0383
     lda #$03
@@ -2670,7 +2670,7 @@ title_intro_step_11:
     jsr far_set_palette_set
     jsr sub_0CB871
     ldx #$02
-    jsr sub_0CB923
+    jsr place_intro_sprites
     lda #$A8
     sta ppu_ctrl_copy
     ldy sequence_index
@@ -2735,7 +2735,7 @@ loc_0CB750:
     lda data_0CB795,y
     sta ram_0383
     ldx data_0CB799,y
-    jsr sub_0CB923
+    jsr place_intro_sprites
     lda #$08
     sta ram_0381
     inc game_submode
@@ -2799,7 +2799,7 @@ title_intro_step_15:
     clc
     adc #$08
     tax
-    jsr sub_0CB923
+    jsr place_intro_sprites
     inc ram_0384
     jmp draw_intro_tiles
 loc_0CB7F3:
@@ -2967,10 +2967,13 @@ draw_intro_tiles:
 sub_0CB920:
     sta ppu_queue_end
     rts
-sub_0CB923:
-    lda data_0CBC04,x
+; X: a sprite set of the title intro (ptrs_intro_sprites): records of 4 bytes
+; (slot in bits 0-3 and its attributes in bits 4-6, metasprite, X, Y) up to
+; a byte with bit 7 set
+place_intro_sprites:
+    lda ptrs_intro_sprites,x
     sta zp_08
-    lda data_0CBC04+1,x
+    lda ptrs_intro_sprites+1,x
     sta zp_09
     ldy #$00
 @loop:
@@ -3076,17 +3079,48 @@ title_intro_obj_sprite_table:
     .byte $02,$21,$20,$1C,$1C,$04,$00,$00,$01,$21,$21,$1C,$1C,$04,$04,$02
     .byte $02,$21,$21,$1C,$1C,$00,$03,$01,$01,$21,$21,$1C,$1C,$00,$00,$00
     .byte $00,$21,$21,$1C,$1C
-; CDL: read by sub_0CB923
-data_0CBC04:
-    .byte $1C,$BC,$31,$BC,$4A,$BC,$6B,$BC,$70,$BC,$75,$BC,$7A,$BC,$7F,$BC
-    .byte $84,$BC,$89,$BC,$8E,$BC,$1C,$BC,$00,$07,$80,$2E,$01,$06,$28,$46
-    .byte $02,$08,$68,$5E,$03,$07,$B0,$86,$04,$07,$52,$96,$FF,$00,$11,$88
+; CDL: read by place_intro_sprites
+ptrs_intro_sprites:
+    .addr intro_sprites_0
+    .addr intro_sprites_1
+    .addr intro_sprites_2
+    .addr intro_sprites_3
+    .addr intro_sprites_4
+    .addr intro_sprites_5
+    .addr intro_sprites_6
+    .addr intro_sprites_7
+    .addr intro_sprites_8
+    .addr intro_sprites_9
+    .addr intro_sprites_10
+    .addr intro_sprites_0
+intro_sprites_0:
+    .byte $00,$07,$80,$2E,$01,$06,$28,$46
+    .byte $02,$08,$68,$5E,$03,$07,$B0,$86,$04,$07,$52,$96,$FF
+intro_sprites_1:
+    .byte $00,$11,$88
     .byte $8F,$01,$12,$9C,$8F,$02,$10,$A8,$67,$03,$13,$B0,$6F,$04,$14,$D6
-    .byte $7F,$05,$15,$D8,$8F,$FF,$00,$00,$70,$92,$41,$00,$90,$92,$02,$00
+    .byte $7F,$05,$15,$D8,$8F,$FF
+intro_sprites_2:
+    .byte $00,$00,$70,$92,$41,$00,$90,$92,$02,$00
     .byte $61,$4D,$43,$00,$9A,$5D,$04,$00,$80,$8D,$45,$00,$80,$8D,$06,$16
-    .byte $80,$8D,$47,$00,$80,$8D,$FF,$00,$09,$EF,$02,$FF,$00,$0B,$13,$F9
-    .byte $FF,$00,$0D,$14,$FE,$FF,$00,$0F,$06,$01,$FF,$00,$0A,$6F,$82,$FF
-    .byte $00,$0C,$95,$79,$FF,$00,$0E,$94,$7E,$FF,$00,$0F,$86,$81,$FF
+    .byte $80,$8D,$47,$00,$80,$8D,$FF
+intro_sprites_3:
+    .byte $00,$09,$EF,$02,$FF
+intro_sprites_4:
+    .byte $00,$0B,$13,$F9
+    .byte $FF
+intro_sprites_5:
+    .byte $00,$0D,$14,$FE,$FF
+intro_sprites_6:
+    .byte $00,$0F,$06,$01,$FF
+intro_sprites_7:
+    .byte $00,$0A,$6F,$82,$FF
+intro_sprites_8:
+    .byte $00,$0C,$95,$79,$FF
+intro_sprites_9:
+    .byte $00,$0E,$94,$7E,$FF
+intro_sprites_10:
+    .byte $00,$0F,$86,$81,$FF
 map_screens_area16:
     .byte $AB
     .byte $BC,$EB,$BC,$2B,$BD,$2B,$BD,$2B,$BD,$2B,$BD,$2B,$BD,$6B,$BD,$AB
