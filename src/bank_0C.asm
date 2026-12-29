@@ -2930,10 +2930,7 @@ sub_0CB87C:
     lda #$20
     jsr add_to_zp_word
     dec zp_04
-    .byte $10 ; bpl (overlapping code)
-sub_0CB8D5:
-; (not executed in the CDL traces)
-    dex
+    bpl @load_ppu_queue_end
     ldx ppu_queue_end
     ldy zp_07
     lda #$03
@@ -2994,10 +2991,10 @@ sub_0CB923:
     jmp @loop
 @return:
     rts
-; CDL: read by sub_0CB8D5
+; CDL: read by sub_0CB87C
 data_0CB954:
     .byte $00,$F0
-; CDL: read by sub_0CB8D5
+; CDL: read by sub_0CB87C
 data_0CB956:
     .byte $B4,$FF,$00,$F0,$94,$FF,$5F,$5F,$07,$41,$77,$5F,$07,$11,$7F,$EF
     .byte $AB,$AA,$9F,$FF,$AA,$AA,$66,$55,$55,$95,$66,$55,$55,$95

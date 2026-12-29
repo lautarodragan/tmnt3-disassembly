@@ -3090,11 +3090,7 @@ sub_09CCF6:
     cmp #$88
 ; (not executed in the CDL traces)
     bcc loc_09CD21
-    .byte $A9 ; lda (overlapping code)
-loc_09CD1A:
-; (not executed in the CDL traces)
-    php
-; (not executed in the CDL traces)
+    lda #$08
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
@@ -3162,12 +3158,8 @@ loc_09CD53:
     lda obj_z,x
 ; (not executed in the CDL traces)
     bpl loc_09CD71
-    .byte $C9 ; cmp (overlapping code)
-loc_09CD68:
-    .byte $B0 ; bcs (overlapping code)
-    .byte $B0 ; bcs (overlapping code)
-    .byte $06 ; asl (overlapping code)
-; (not executed in the CDL traces)
+    cmp #$B0
+    bcs loc_09CD71
     jsr sub_08B4C2
 ; (not executed in the CDL traces)
     jmp loc_09CC59
@@ -3269,10 +3261,8 @@ sub_09CDBB:
     lda zp_42
 ; (not executed in the CDL traces)
     bne loc_09CDDF
-    .byte $A9 ; lda (overlapping code)
-loc_09CDD9:
-    .byte $10 ; bpl (overlapping code)
 ; (not executed in the CDL traces)
+    lda #$10
     sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate

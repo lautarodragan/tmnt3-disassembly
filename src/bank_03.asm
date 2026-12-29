@@ -920,14 +920,10 @@ sub_03C491:
     jsr face_target_player
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
-    .byte $20 ; jsr (overlapping code)
-sub_03C498:
-    .byte $2C ; bit (overlapping code)
-    .byte $9B
-    .byte $BD ; lda (overlapping code)
-    .byte $39 ; and (overlapping code)
-    .byte $05
 ; (not executed in the CDL traces)
+    jsr lock_enemy_facing
+; (not executed in the CDL traces)
+    lda enemy_x_hi,x
     bpl loc_03C4A2
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
@@ -1004,13 +1000,9 @@ sub_03C4CA:
     lda #$3B
 ; (not executed in the CDL traces)
     ldy #$10
-    .byte $4C ; jmp (overlapping code)
-loc_03C4F6:
 ; (not executed in the CDL traces)
-    cli
-    .byte $CB
+    jmp sub_03CB58
 loc_03C4F8:
-; (not executed in the CDL traces)
     jsr get_target_dx
 ; (not executed in the CDL traces)
     cmp #$20
@@ -2816,13 +2808,10 @@ sub_03CDC8:
     lda obj_z+2,x
 ; (not executed in the CDL traces)
     cmp #$20
-    .byte $90 ; bcc (overlapping code)
-loc_03CDD9:
-    .byte $11 ; ora (overlapping code)
-    .byte $29 ; and (overlapping code)
 ; (not executed in the CDL traces)
-    clc
+    bcc @call_check_enemy_landed
 ; (not executed in the CDL traces)
+    and #$18
     bne @call_check_enemy_landed
 ; (not executed in the CDL traces)
     ldy #$00

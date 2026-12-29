@@ -873,14 +873,8 @@ loc_02A4D3:
 ; (not executed in the CDL traces)
     bne loc_02A4F6
 loc_02A4D7:
-    .byte $BD ; lda (overlapping code)
-    .byte $69
-sub_02A4D9:
-    .byte $05 ; ora (overlapping code)
-    .byte $1D ; ora (overlapping code)
-; (not executed in the CDL traces)
-    adc (zp_05),y
-; (not executed in the CDL traces)
+    lda enemy_x_vel,x
+    ora enemy_x_vel_frac,x
     beq loc_02A4F4
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
@@ -4219,14 +4213,8 @@ sub_02B781:
     sta zp_01
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
-    .byte $BD ; lda (overlapping code)
-    .byte $C9
-sub_02B790:
-    .byte $05 ; ora (overlapping code)
-    .byte $29 ; and (overlapping code)
-; (not executed in the CDL traces)
-    rti
-; (not executed in the CDL traces)
+    lda enemy_flags,x
+    and #$40
     beq @check_obj_attr
 ; (not executed in the CDL traces)
     lda #$0E
@@ -4456,13 +4444,8 @@ sub_02B917:
     lda #$02
     jsr set_enemy_attack_box
     jsr check_enemy_landed
-    .byte $90 ; bcc (overlapping code)
-sub_02B920:
-    .byte $06 ; asl (overlapping code)
-    .byte $20 ; jsr (overlapping code)
-; (not executed in the CDL traces)
-    sec
-    .byte $9B
+    bcc loc_02B927
+    jsr unlock_enemy_facing
     jmp resume_enemy
 loc_02B927:
     rts

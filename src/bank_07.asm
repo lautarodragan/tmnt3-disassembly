@@ -3677,22 +3677,15 @@ special_raphael:
     sbc #$04
     sta zp_00
 @wall_check:
-    .byte $BD ; lda (overlapping code)
-sub_07DA45:
-; (not executed in the CDL traces)
-    stx zp_04,y
+    lda obj_y,x
     sec
     sbc obj_z+SLOT_SHADOWS,x
     sta zp_02
     lda player_x_vel,x
     sta zp_08
     lda #$00
-    .byte $85 ; sta (overlapping code)
-sub_07DA55:
-    .byte $09 ; ora (overlapping code)
-    .byte $20 ; jsr (overlapping code)
-; (not executed in the CDL traces)
-    eor (map_screens,x)
+    sta zp_09
+    jsr far_get_bg_collision
     lda bg_collision
     bpl @sound
 ; (not executed in the CDL traces)

@@ -468,10 +468,7 @@ type_story_text:
     sta scene_vars+$20
     lda #$00
     sta scene_vars+$2A
-    .byte $EE ; inc (overlapping code)
-    .byte $CC
-sub_08A3AD:
-    .byte $06 ; asl (overlapping code)
+    inc scene_vars+$29
     rts
 loc_08A3AF:
     dec scene_vars+$24
@@ -3108,21 +3105,17 @@ sub_08B5AC:
     jmp far_queue_bg_palettes
 ; CDL: not read in the traces
 data_08B5C3:
-    .byte $06,$16,$26,$16,$26,$36,$26,$36,$20,$36,$20
-sub_08B5CE:
-    .byte $20 ; jsr (overlapping code)
+    .byte $06,$16,$26,$16,$26,$36,$26,$36,$20,$36,$20,$20
 sub_08B5CF:
-    .byte $AD ; lda (overlapping code)
-    .byte $A3
-    .byte $06 ; asl (overlapping code)
-    .byte $D0 ; bne (overlapping code)
-    .byte $29 ; and (overlapping code)
-    .byte $A2 ; ldx (overlapping code)
-    .byte $01 ; ora (overlapping code)
-loc_08B5D6:
-    .byte $BD ; lda (overlapping code)
-    .byte $1E ; asl (overlapping code)
-    .byte $04
+; (not executed in the CDL traces)
+    lda scene_vars
+; (not executed in the CDL traces)
+    bne @count
+; (not executed in the CDL traces)
+    ldx #$01
+@loop:
+; (not executed in the CDL traces)
+    lda obj_sprite,x
 ; (not executed in the CDL traces)
     beq @next_player
 ; (not executed in the CDL traces)
@@ -3142,7 +3135,7 @@ loc_08B5D6:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bpl loc_08B5D6
+    bpl @loop
 ; (not executed in the CDL traces)
     lda obj_x
 ; (not executed in the CDL traces)
@@ -3535,10 +3528,8 @@ sub_08B72E:
     lda scene_vars
 ; (not executed in the CDL traces)
     cmp #$1A
-    .byte $F0 ; beq (overlapping code)
-sub_08B790:
-    .byte $6D ; adc (overlapping code)
 ; (not executed in the CDL traces)
+    beq @palettes
     cmp #$1E
 ; (not executed in the CDL traces)
     beq @queue
@@ -3829,18 +3820,11 @@ sub_08B882:
     sbc data_1FFFEF
 ; (not executed in the CDL traces)
     sta zp_00
-    .byte $AD ; lda (overlapping code)
-sub_08B8D5:
 ; (not executed in the CDL traces)
-    bcc @clear_overflow
-; (not executed in the CDL traces)
+    lda ram_0390
     clc
-    .byte $79 ; adc (overlapping code)
-    .byte $E5
-@clear_overflow:
 ; (not executed in the CDL traces)
-    clv
-; (not executed in the CDL traces)
+    adc data_08B8E5,y
     sta ram_0390
 ; (not executed in the CDL traces)
     cmp zp_00
@@ -3983,10 +3967,8 @@ sub_08B963:
     lda #$F0
 ; (not executed in the CDL traces)
     sta obj_sprite+3
-    .byte $A9 ; lda (overlapping code)
-sub_08B982:
-    .byte $F1 ; sbc (overlapping code)
 ; (not executed in the CDL traces)
+    lda #$F1
     sta obj_sprite+4
 ; (not executed in the CDL traces)
     lda #$00

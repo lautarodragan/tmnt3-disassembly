@@ -918,10 +918,7 @@ loc_0BC4DA:
     clc
     adc #$07
     sta obj_y,y
-    .byte $BD ; lda (overlapping code)
-    .byte $D9
-loc_0BC4F6:
-    .byte $05 ; ora (overlapping code)
+    lda enemy_flags_3,x
     and #$3F
     sta enemy_flags_3,x
 loc_0BC4FC:

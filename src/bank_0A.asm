@@ -3824,11 +3824,8 @@ sub_0AB5C5:
     bne loc_0AB5C4
 ; (not executed in the CDL traces)
     jsr sub_0AB5F5
-    .byte $DE ; dec (overlapping code)
-sub_0AB5CE:
 ; (not executed in the CDL traces)
-    ora (zp_06,x)
-; (not executed in the CDL traces)
+    dec enemy_var_3,x
     bne loc_0AB5C4
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -4421,11 +4418,7 @@ loc_0AB911:
     lda data_0AB95C+1,y
 ; (not executed in the CDL traces)
     sta zp_01
-    .byte $BD ; lda (overlapping code)
-    .byte $01
-sub_0AB920:
-    .byte $06 ; asl (overlapping code)
-; (not executed in the CDL traces)
+    lda enemy_var_3,x
     asl a
 ; (not executed in the CDL traces)
     sta zp_02
@@ -4508,11 +4501,7 @@ sub_0AB9B0:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     lda #$03
-    .byte $9D ; sta (overlapping code)
-sub_0AB9B6:
-; (not executed in the CDL traces)
-    ora (zp_06,x)
-; (not executed in the CDL traces)
+    sta enemy_var_3,x
     ldy #$38
 ; (not executed in the CDL traces)
     jmp sub_0BCEDA

@@ -645,10 +645,7 @@ vibrato_next:
     lsr a
     sta sound_vib_delay,x
 loc_1AA485:
-    .byte $BD ; lda (overlapping code)
-    .byte $68
-loc_1AA487:
-    .byte $01 ; ora (overlapping code)
+    lda sound_vib_depth,x
     and #$0F
     beq loc_1AA4A9
     lda (sound_temp),y
@@ -697,10 +694,7 @@ sub_1AA4D0:
     lda sound_echo_flags,x
     bpl loc_1AA4E7
     lda sound_release_timer,x
-    .byte $DD ; cmp (overlapping code)
-sub_1AA4D9:
-; (not executed in the CDL traces)
-    asl zp_01
+    cmp sound_timer,x
     beq loc_1AA4E8
     bcs loc_1AA4E2
     jmp sub_1AA4F1

@@ -2720,10 +2720,8 @@ sub_15DDB4:
 ; (not executed in the CDL traces)
     rts
 loc_15DDEB:
-    .byte $A5 ; lda (overlapping code)
-sub_15DDEC:
-    .byte $01 ; ora (overlapping code)
 ; (not executed in the CDL traces)
+    lda zp_01
     cmp zp_3F
 ; (not executed in the CDL traces)
     bcc loc_15DDF3
