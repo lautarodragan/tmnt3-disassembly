@@ -2779,23 +2779,24 @@ data_04AE34:
 ; CDL: not read in the traces
 ; boss 3: Slash (the ending's cast roll; book: Enemies)
 tbl_boss_03_states:
-    .addr sub_04AE64
-    .addr sub_04AE9B
-    .addr sub_04AEF7
-    .addr sub_04AF16
-    .addr sub_04AF29
-    .addr sub_04AFE3
-    .addr sub_04AFFC
-    .addr sub_04B013
-    .addr sub_04B047
-    .addr sub_04B062
-    .addr sub_04B0A5
+    .addr slash_start
+    .addr slash_ride_in
+    .addr slash_jump_off
+    .addr slash_ready
+    .addr slash_main
+    .addr slash_attack
+    .addr slash_leap
+    .addr slash_to_edge
+    .addr slash_roll_start
+    .addr slash_roll_attack
+    .addr slash_roll
     .addr sub_04B126
     .addr sub_04B142
     .addr sub_04B153
     .addr boss_state_thrown_back
     .addr sub_04B15E
-sub_04AE64:
+; state 0: palette $33, spawns the truck (enemy type $D3) beside it, sound $BC; state 1 (emulator: the truck drives in first)
+slash_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2842,7 +2843,8 @@ sub_04AE64:
     lda #$BC
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04AE9B:
+; state 1: moves with the truck (ram_0394/ram_0395) until X $80, then jumps off (animation $13, music $9A); state 2
+slash_ride_in:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2916,7 +2918,8 @@ sub_04AE9B:
     lda #$9A
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04AEF7:
+; state 2: until it lands; state 3
+slash_jump_off:
 ; (not executed in the CDL traces)
     jsr sub_04B1C8
 ; (not executed in the CDL traces)
@@ -2944,7 +2947,8 @@ sub_04AEF7:
 loc_04AF15:
 ; (not executed in the CDL traces)
     rts
-sub_04AF16:
+; state 3: waits enemy_timer, then resume_enemy (state 4)
+slash_ready:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2959,7 +2963,10 @@ sub_04AF16:
     jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04AF29:
+; state 4: walks at the target; close up it attacks (state 5, sound $2F), now
+; and then it leaps at the player (state 6); every 128 frames (enemy_timer2)
+; it goes to the edge of the screen to roll (state 7)
+slash_main:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
@@ -3114,7 +3121,8 @@ sub_04AF29:
 loc_04AFE2:
 ; (not executed in the CDL traces)
     rts
-sub_04AFE3:
+; state 5: attack box 6 until the animation ends
+slash_attack:
 ; (not executed in the CDL traces)
     jsr sub_04B177
 ; (not executed in the CDL traces)
@@ -3135,7 +3143,8 @@ sub_04AFE3:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04AFFC:
+; state 6: the leap, until it lands
+slash_leap:
 ; (not executed in the CDL traces)
     jsr sub_04B1C8
 ; (not executed in the CDL traces)
@@ -3154,7 +3163,8 @@ sub_04AFFC:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04B013:
+; state 7: walks to the nearest screen edge (X $00 or $FF on its line), then state 8
+slash_to_edge:
 ; (not executed in the CDL traces)
     jsr sub_04B177
 ; (not executed in the CDL traces)
@@ -3203,7 +3213,8 @@ sub_04B013:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     rts
-sub_04B047:
+; state 8: after enemy_timer, curls up (animation $15, attack hit kind 6, 3 damage); state 9
+slash_roll_start:
 ; (not executed in the CDL traces)
     jsr sub_04B177
 ; (not executed in the CDL traces)
@@ -3226,7 +3237,8 @@ sub_04B047:
     ldy #$03
 ; (not executed in the CDL traces)
     jmp set_boss_attack
-sub_04B062:
+; state 9: attack box 7 until the animation ends, then the roll (animation $16, speed class 2, heading for the target); state 10
+slash_roll_attack:
 ; (not executed in the CDL traces)
     jsr sub_04B177
 ; (not executed in the CDL traces)
@@ -3282,7 +3294,8 @@ sub_04B062:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_04B0A5:
+; state 10: rolling (sound $1C every 7 frames) for enemy_timer frames
+slash_roll:
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
