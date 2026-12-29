@@ -58,6 +58,9 @@ class Cdl:
     B_PTRTAB, B_RTSDISP, B_INDDATA, B_OAMDMA = 0x10, 0x20, 0x40, 0x80
     # CHR plane
     C_BG, C_SPRITE, C_CPU = 0x01, 0x02, 0x04
+    # context window use: one nibble per kind, bit w of a nibble = window
+    # $8000 + w * $2000 (docs/cdl-format.md, "contexts")
+    USE_KINDS = ("code", "data", "dmc", "oamdma")
 
     def __init__(self, prg_size, chr_size, rom=None, sha1=None, sha1_noheader=None):
         self.prg_size = prg_size
@@ -76,6 +79,7 @@ class Cdl:
         self.flows = {}       # (kind, src, dst, ptr) -> count
         self.xdata = {}       # (reader_loc, bank) -> count
         self.contexts = {}    # (b8000, bA000, bC000, bE000) -> instructions
+        self.context_use = {} # same key -> USE_* window mask (contexts traced with it)
         self.stats = {}
         self.scenarios = {}   # name -> frames, merged from the tracer
 
@@ -88,9 +92,29 @@ class Cdl:
     def add_xdata(self, loc, bank, count):
         self.xdata[(loc, bank)] = self.xdata.get((loc, bank), 0) + count
 
+    @staticmethod
+    def context_key(banks):
+        return tuple((banks >> (8 * w)) & 0xFF for w in range(4)) if isinstance(banks, int) else tuple(banks)
+
     def add_context(self, banks, count):
-        key = tuple((banks >> (8 * w)) & 0xFF for w in range(4)) if isinstance(banks, int) else tuple(banks)
+        key = self.context_key(banks)
         self.contexts[key] = self.contexts.get(key, 0) + count
+
+    def add_context_use(self, banks, use):
+        key = self.context_key(banks)
+        self.context_use[key] = self.context_use.get(key, 0) | use
+
+    @classmethod
+    def use_windows(cls, use, kind):
+        """CPU windows (0x8000 ... 0xE000) of one kind ('code', 'data',
+        'dmc', 'oamdma') in a context use mask."""
+        nib = use >> (4 * cls.USE_KINDS.index(kind)) & 0xF
+        return [0x8000 + 0x2000 * w for w in range(4) if nib >> w & 1]
+
+    @classmethod
+    def use_mask(cls, kind, windows):
+        k = cls.USE_KINDS.index(kind)
+        return sum(1 << (4 * k + ((w - 0x8000) >> 13 & 3)) for w in windows)
 
     # -- helpers ----------------------------------------------------------------
 
@@ -174,6 +198,8 @@ class Cdl:
                 out.xdata[k] = out.xdata.get(k, 0) + n
             for k, n in src.contexts.items():
                 out.contexts[k] = out.contexts.get(k, 0) + n
+            for k, u in src.context_use.items():
+                out.context_use[k] = out.context_use.get(k, 0) | u
             for k, v in src.stats.items():
                 out.stats[k] = out.stats.get(k, 0) + v
             for k, v in src.scenarios.items():
@@ -205,14 +231,23 @@ class Cdl:
                       for (k, s, d, p), n in sorted(self.flows.items())],
             "xdata": [{"reader": loc_str(l), "bank": b, "count": n}
                       for (l, b), n in sorted(self.xdata.items())],
-            "contexts": [{"banks": list(k), "count": n}
-                         for k, n in sorted(self.contexts.items(), key=lambda kv: -kv[1])],
+            "contexts": [self._context_json(k, self.contexts.get(k, 0))
+                         for k in sorted(set(self.contexts) | set(self.context_use),
+                                         key=lambda k: (-self.contexts.get(k, 0), k))],
             "stats": self.stats,
             "scenarios": dict(sorted(self.scenarios.items())),
         }
         with open(path + ".json", "w") as f:
             json.dump(side, f, indent=0, sort_keys=False)
             f.write("\n")
+
+    def _context_json(self, key, count):
+        out = {"banks": list(key), "count": count}
+        if key in self.context_use:
+            use = self.context_use[key]
+            for kind in self.USE_KINDS:
+                out[kind] = ["%04X" % w for w in self.use_windows(use, kind)]
+        return out
 
     @classmethod
     def load(cls, path):
@@ -242,6 +277,10 @@ class Cdl:
                 cdl.add_xdata(parse_loc(x["reader"]), x["bank"], x["count"])
             for ctx in side.get("contexts", []):
                 cdl.add_context(ctx["banks"], ctx["count"])
+                if "code" in ctx:
+                    cdl.add_context_use(ctx["banks"], sum(
+                        cls.use_mask(kind, [int(w, 16) for w in ctx.get(kind, [])])
+                        for kind in cls.USE_KINDS))
             cdl.stats = side.get("stats", {})
             cdl.scenarios = side.get("scenarios", {})
         return cdl

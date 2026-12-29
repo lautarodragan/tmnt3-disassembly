@@ -127,7 +127,9 @@ the code used.
   "flows": [{"kind": "jmp_ind", "src": "prg:03C295@8295",
              "dst": "prg:03C026@8026", "ptr": "000A", "count": 258}, ...],
   "xdata": [{"reader": "prg:03E1C4@E1C4", "bank": 12, "count": 5120}, ...],
-  "contexts": [{"banks": [30, 12, 13, 31], "count": 10587391}, ...],
+  "contexts": [{"banks": [30, 12, 13, 31], "count": 10587391,
+                "code": ["8000", "A000", "E000"], "data": ["8000", "A000", "C000", "E000"],
+                "dmc": ["E000"], "oamdma": []}, ...],
   "stats": {"rom_instructions": ..., "ram_instructions": ..., ...},
   "scenarios": {"attract": 3000, "play_stage2_2p": 30000, ...}
 }
@@ -153,7 +155,14 @@ the code used.
   was mapped from.
 * **contexts**: the MMC3 PRG mapping (bank number in the `$8000`, `$A000`,
   `$C000`, `$E000` windows; 255 = not ROM) and the number of instructions
-  executed under it.
+  executed under it. `code`, `data`, `dmc`, `oamdma`: the CPU windows that
+  context used, by kind: executed (opcode or operand fetch), read by the
+  CPU as data (vector fetches included), fetched by the DMC, read by OAM
+  DMA (`cores/patches/mesen-windows.patch`, core API
+  `retro_cdl_context_use`; `Cdl.context_use`, a mask with one nibble per
+  kind). Contexts traced before that patch have no such fields. This is
+  what the SNES port's view set is computed from (`tools/snes/views.py`,
+  `snes/views.txt`).
 * **stats**: instructions executed from PRG ROM, internal RAM, PRG RAM,
   elsewhere.
 * **scenarios**: name → emulated frames of every tracer scenario merged in.

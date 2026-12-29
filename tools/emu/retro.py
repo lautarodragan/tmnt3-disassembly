@@ -500,6 +500,11 @@ class Console:
             cdl.add_xdata(loc, bank, lo | hi << 32)
         for banks, lo, hi in self._records(L.retro_cdl_contexts, 3):
             cdl.add_context(banks, lo | hi << 32)
+        if hasattr(L, "retro_cdl_context_use"):     # cores/patches/mesen-windows.patch
+            L.retro_cdl_context_use.restype = ctypes.c_size_t
+            L.retro_cdl_context_use.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+            for banks, use in self._records(L.retro_cdl_context_use, 2):
+                cdl.add_context_use(banks, use)
         cdl.stats = {"rom_instructions": L.retro_cdl_stat(0),
                      "ram_instructions": L.retro_cdl_stat(1),
                      "wram_instructions": L.retro_cdl_stat(2),
