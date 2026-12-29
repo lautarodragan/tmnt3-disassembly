@@ -2777,7 +2777,7 @@ data_1FF9A3:
 data_1FF9AA:
     .byte $E0,$21,$60,$28,$E0,$2A
 sub_1FF9B0:
-    jsr sub_1E86E9
+    jsr map_bank_pair_0A
     jsr sub_0BD7F6
     lda zp_47
     beq update_game
@@ -2820,7 +2820,7 @@ tbl_play_states:
     .addr sub_1FFB30
     .addr sub_1FFA1E
 loc_1FF9F8:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     lda pause_step
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
@@ -2835,25 +2835,25 @@ sub_1FFA0A:
     jsr sub_1E85F0
     ldx #$00
     jsr sub_1E85F9
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AC20
 sub_1FFA18:
-    jsr sub_1E86E1
+    jsr map_bank_pair_06
     jmp loc_06A001
 sub_1FFA1E:
-    jsr sub_1E86F1
+    jsr map_bank_pair_12
     jmp loc_13D7C5
 sub_1FFA24:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08A001
 sub_1FFA2A:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AC67
 sub_1FFA30:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08ACB6
 sub_1FFA36:
-    jsr sub_1E86F5
+    jsr map_bank_pair_14
     jmp loc_15CEC1
 sub_1FFA3C:
     lda area
@@ -2863,26 +2863,26 @@ sub_1FFA3C:
     rts
 loc_1FFA45:
 ; (not executed in the CDL traces)
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
 ; (not executed in the CDL traces)
     jmp sub_08A6F1
 sub_1FFA4B:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jsr sub_08AD68
     jsr sub_1E8535
     jsr sub_1E853E
     jmp sub_1E8638
 sub_1FFA5A:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AE52
 sub_1FFA60:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AE71
 sub_1FFA66:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AE9A
 sub_1FFA6C:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp loc_08AEE0
 sub_1FFA72:
     lda area
@@ -2896,14 +2896,14 @@ loc_1FFA80:
     inc play_state
     lda #$00
     sta zp_41
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     jmp loc_0CA2E6
 loc_1FFA8C:
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
     jmp sub_08A6F1
 loc_1FFA92:
 ; (not executed in the CDL traces)
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
 ; (not executed in the CDL traces)
     jsr sub_08A6F1
 ; (not executed in the CDL traces)
@@ -2935,7 +2935,7 @@ update_stage:
     beq loc_1FFAC0
     dec zp_53
 loc_1FFAC0:
-    jsr sub_1E8547
+    jsr far_update_players
     jsr sub_1FFB4E
     jsr sub_1FF944
     jsr sub_1E8BD9
@@ -2964,14 +2964,14 @@ sub_1FFAF4:
 ; (not executed in the CDL traces)
     jsr update_stage
 ; (not executed in the CDL traces)
-    jmp sub_1E86E5
+    jmp map_bank_pair_08
 sub_1FFAFA:
 ; (not executed in the CDL traces)
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
     jsr sub_0CADA7
 ; (not executed in the CDL traces)
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
 ; (not executed in the CDL traces)
     jmp loc_08AF41
 sub_1FFB06:
@@ -2983,11 +2983,11 @@ sub_1FFB06:
     beq loc_1FFB18
 loc_1FFB0C:
 ; (not executed in the CDL traces)
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
     jsr sub_0CADA7
 ; (not executed in the CDL traces)
-    jsr sub_1E86E5
+    jsr map_bank_pair_08
 ; (not executed in the CDL traces)
     jmp loc_08B519
 loc_1FFB18:
@@ -3009,12 +3009,12 @@ loc_1FFB18:
     jmp loc_08B519
 sub_1FFB2A:
 ; (not executed in the CDL traces)
-    jsr sub_1E86F5
+    jsr map_bank_pair_14
 ; (not executed in the CDL traces)
     jmp loc_15D5F4
 sub_1FFB30:
 ; (not executed in the CDL traces)
-    jsr sub_1E86F5
+    jsr map_bank_pair_14
 ; (not executed in the CDL traces)
     jmp loc_15DAB2
 sub_1FFB36:
@@ -3362,7 +3362,7 @@ loc_1FFE35:
     rts
 loc_1FFE3B:
 ; (not executed in the CDL traces)
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
     jmp loc_0CA4A7
 ; update stage_pos_x/stage_pos_y, then spawn_stage_objects, update_enemies

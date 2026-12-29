@@ -2863,8 +2863,8 @@ loc_0AAE32:
     and #$7F
     eor #$FF
     sec
-    adc ram_0621,x
-    sta ram_0621,x
+    adc enemy_hp,x
+    sta enemy_hp,x
     bmi loc_0AAE56
     lda #$00
     sta enemy_hit,x

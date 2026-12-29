@@ -858,7 +858,7 @@ sub_04A5E8:
 ; (not executed in the CDL traces)
     beq loc_04A610
 ; (not executed in the CDL traces)
-    jsr sub_1E82E4
+    jsr add_score
 ; (not executed in the CDL traces)
     jmp loc_04A613
 loc_04A610:
@@ -1195,7 +1195,7 @@ sub_04A79E:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    ldy ram_0621,x
+    ldy enemy_hp,x
 ; (not executed in the CDL traces)
     cpy #$20
 ; (not executed in the CDL traces)
@@ -1283,7 +1283,7 @@ loc_04A7F5:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$20
 ; (not executed in the CDL traces)
@@ -1299,7 +1299,7 @@ loc_04A817:
 ; (not executed in the CDL traces)
     ldy #$05
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$20
 ; (not executed in the CDL traces)
@@ -1842,7 +1842,7 @@ sub_04AA85:
 ; (not executed in the CDL traces)
     bcs loc_04AA84
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$60
 ; (not executed in the CDL traces)
@@ -6436,7 +6436,7 @@ loc_04BF31:
     jmp sub_1E999C
 loc_04BF63:
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)

@@ -129,7 +129,7 @@ loc_00A0AE:
     tya
     pha
     lda zp_13
-    jsr sub_00A386
+    jsr spawn_enemy
     pla
     tay
     iny
@@ -248,7 +248,7 @@ loc_00A16E:
     pha
     ldx #$07
     lda ram_0788
-    jsr sub_00A386
+    jsr spawn_enemy
     lda ram_0788
     tay
     lda loc_00A211+1,y
@@ -522,15 +522,19 @@ loc_00A35E:
     lda ram_07AB
     sta ram_05E1,x
     lda ram_076B
-    jsr sub_00A386
+    jsr spawn_enemy
     dec ram_076D
     bne loc_00A320
 loc_00A385:
     rts
-sub_00A386:
-    jsr sub_00A38C
+; init_enemy_type, then clear_enemy_position and clear_enemy_velocity (banks
+; 2/3)
+spawn_enemy:
+    jsr init_enemy_type
     jmp loc_1E846C
-sub_00A38C:
+; enemy_type,x = A, enemy_hp from the table of its type range; types >= $C0
+; start hidden and undamageable (obj_flags $A0)
+init_enemy_type:
     sta enemy_type,x
     cmp #$C0
     bcc loc_00A3A8
@@ -542,7 +546,7 @@ sub_00A38C:
 ; (not executed in the CDL traces)
     lsr a
 loc_00A39D:
-    sta ram_0621,x
+    sta enemy_hp,x
     lda #$A0
     sta obj_flags+2,x
     jmp loc_00A46A
@@ -561,7 +565,7 @@ loc_00A3A8:
 ; (not executed in the CDL traces)
     lda #$01
 loc_00A3BA:
-    sta ram_0621,x
+    sta enemy_hp,x
     lda #$00
     sta obj_flags+2,x
     jmp loc_00A46A
@@ -582,7 +586,7 @@ loc_00A3C5:
     lsr a
 loc_00A3D3:
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -610,7 +614,7 @@ loc_00A3DE:
     adc #$01
 loc_00A3EF:
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -641,7 +645,7 @@ loc_00A40D:
 ; (not executed in the CDL traces)
     adc #$01
 loc_00A414:
-    sta ram_0621,x
+    sta enemy_hp,x
     lda #$00
     sta obj_flags+2,x
     jmp loc_00A46A
@@ -654,7 +658,7 @@ loc_00A41F:
     ora p2_lives
     bpl loc_00A43A
     lda data_00A590+1,y
-    sta ram_0621,x
+    sta enemy_hp,x
     lda data_00A590,y
     sta ram_05C9,x
     jmp loc_00A46A
@@ -662,7 +666,7 @@ loc_00A43A:
 ; (not executed in the CDL traces)
     lda data_00A5A8+1,y
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda data_00A5A8,y
 ; (not executed in the CDL traces)
@@ -679,7 +683,7 @@ loc_00A449:
 ; (not executed in the CDL traces)
     lda data_00A5C0+1,y
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda data_00A5C0,y
 ; (not executed in the CDL traces)
@@ -690,7 +694,7 @@ loc_00A45E:
 ; (not executed in the CDL traces)
     lda data_00A5D8+1,y
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda data_00A5D8,y
 ; (not executed in the CDL traces)
@@ -755,7 +759,7 @@ loc_00A4DF:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_00A38C
+; CDL: read by init_enemy_type
 data_00A590:
     .byte $00,$00,$00,$40,$00,$80,$00,$40,$00,$A0,$00,$A0,$00,$50,$00,$C0
     .byte $00,$C0,$01,$00,$00,$D0,$01,$80

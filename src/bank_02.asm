@@ -9,13 +9,16 @@ tbl_02A001:
     .addr sub_02A265
     .addr sub_02A2D9
 ; CDL: read by sub_1E84DB
-tbl_02A005:
+; handlers of type 3, which any enemy becomes while hurt (take_enemy_damage)
+tbl_enemy_hurt:
     .addr sub_02A2E5
     .addr sub_02A35E
     .addr sub_02A391
     .addr sub_02A639
 ; CDL: read by sub_1E84DB
-tbl_02A00D:
+; handlers of type 4, which any enemy becomes when its enemy_hp runs out
+; (take_enemy_damage, and update_enemies when bit 6 of ram_05D1 is set)
+tbl_enemy_defeated:
     .addr sub_02A3B3
     .addr sub_02A506
     .addr sub_02A597
@@ -740,7 +743,7 @@ sub_02A3B3:
     cmp #$40
     bcc loc_02A41A
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     beq loc_02A404
 ; (not executed in the CDL traces)
@@ -776,7 +779,7 @@ loc_02A41A:
     cmp #$3F
     beq loc_02A43E
     lda #$00
-    sta ram_0621,x
+    sta enemy_hp,x
     lda #$02
     jmp loc_02A4F6
 loc_02A43E:
@@ -989,7 +992,7 @@ loc_02A5B1:
     sta ram_0776
     jsr sub_1E9A35
     bcc loc_02A5F2
-    lda ram_0621,x
+    lda enemy_hp,x
     beq loc_02A5DA
 ; (not executed in the CDL traces)
     lda chr_banks_1000+3
@@ -1177,7 +1180,7 @@ loc_02A6FC:
     cmp #$3F
     bne loc_02A716
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     beq loc_02A716
 ; (not executed in the CDL traces)

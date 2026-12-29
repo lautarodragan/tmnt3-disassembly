@@ -3292,7 +3292,10 @@ sub_03D003:
     bne loc_03CF89
 ; (not executed in the CDL traces)
     jmp sub_1E842B
-sub_03D00B:
+; after the type's handler (far_update_enemy_common): faces the target player
+; (unless bits 2-4 of ram_05C9), takes the damage of the frame
+; (take_enemy_damage), moves (loc_03D1E9)
+update_enemy_common:
     lda enemy_type,x
     beq loc_03D04A
     lda ram_05C9,x
@@ -3315,7 +3318,7 @@ loc_03D034:
     lda obj_flags+2,x
     and #$20
     bne loc_03D03E
-    jsr sub_03D0E5
+    jsr take_enemy_damage
 loc_03D03E:
     lda ram_05D1,x
     and #$30
@@ -3324,7 +3327,7 @@ loc_03D03E:
     jmp loc_03D1E9
 loc_03D04A:
     rts
-; CDL: read by sub_03D00B
+; CDL: read by update_enemy_common
 data_03D04B:
     .byte $80,$80,$80,$80,$00,$00,$00,$00,$00,$80,$80,$80,$80,$00,$00,$00
     .byte $00,$00,$80,$80,$80,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$80
@@ -3369,7 +3372,11 @@ loc_03D0D4:
     lda enemy_y_hi,x
     sta zp_1F
     jmp sub_03D7D4
-sub_03D0E5:
+; from update_enemy_common, unless bit 5 of obj_flags (no damage): subtracts
+; the damage of enemy_hit from enemy_hp; the enemy becomes type 3 (hurt) or, at
+; 0, type 4 (defeated), with the killing attack in ram_0659 (player_attack, or
+; 5 for a thrown enemy)
+take_enemy_damage:
     lda ram_05C9,x
     bpl loc_03D0EB
 loc_03D0EA:
@@ -3389,7 +3396,7 @@ loc_03D0EB:
     cmp #$C0
     bcs loc_03D0EA
 loc_03D109:
-    lda ram_0621,x
+    lda enemy_hp,x
     beq loc_03D115
     lda enemy_hit,x
     and #$7F
@@ -3422,12 +3429,12 @@ loc_03D136:
     lda enemy_hit,x
     and #$7F
     sta zp_10
-    lda ram_0621,x
+    lda enemy_hp,x
     sec
     sbc zp_10
     bcc loc_03D19A
     beq loc_03D19A
-    sta ram_0621,x
+    sta enemy_hp,x
     lda enemy_hit,x
     rol a
     rol a
@@ -3451,7 +3458,7 @@ loc_03D136:
     sta obj_z+18,x
     jmp loc_03D19A
 loc_03D184:
-    lda #$03
+    lda #ENEMY_TYPE_HURT
     jsr set_enemy_type
     lda enemy_hit,x
     and #$80
@@ -3463,14 +3470,14 @@ loc_03D199:
     rts
 loc_03D19A:
     lda #$00
-    sta ram_0621,x
+    sta enemy_hp,x
 loc_03D19F:
-    lda #$04
+    lda #ENEMY_TYPE_DEFEATED
     jsr set_enemy_type
     lda enemy_hit,x
     and #$80
     sta enemy_hit,x
-    ldy ram_0621,x
+    ldy enemy_hp,x
     bne loc_03D199
     rol a
     rol a

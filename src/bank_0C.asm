@@ -1267,7 +1267,7 @@ loc_0CA905:
     lda zp_01
     asl a
     tay
-    lda a:zp_6C,y
+    lda a:p1_score,y
     lsr a
     lsr a
     lsr a
@@ -1279,7 +1279,7 @@ loc_0CA905:
     dec zp_03
 loc_0CA939:
     sta ppu_queue+3,x
-    lda a:zp_6C,y
+    lda a:p1_score,y
     and #$0F
     bne loc_0CA947
     bit zp_03
@@ -1291,7 +1291,7 @@ loc_0CA947:
     dec zp_03
 loc_0CA94B:
     sta ppu_queue+4,x
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
     lsr a
     lsr a
     lsr a
@@ -1304,7 +1304,7 @@ loc_0CA95B:
     dec zp_03
 loc_0CA95F:
     sta ppu_queue+5,x
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
     and #$0F
     bne loc_0CA96D
     bit zp_03

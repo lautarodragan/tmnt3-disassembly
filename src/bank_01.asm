@@ -1372,7 +1372,10 @@ loc_01D4F8:
     sty zp_10
     clc
     rts
-sub_01D55E:
+; points for a defeated enemy (ptrs_enemy_points by the killing attack in
+; ram_0659 and by zp_60; the amount by enemy type range, data_01D5AD) to the
+; player in bit 7 of enemy_hit (add_score)
+award_enemy_points:
     lda ram_0659,x
     and #$07
     cmp #$06
@@ -1388,9 +1391,9 @@ loc_01D569:
     adc #$0C
 loc_01D571:
     tay
-    lda data_1E9F10,y
+    lda ptrs_enemy_points,y
     sta zp_02
-    lda data_1E9F10+1,y
+    lda ptrs_enemy_points+1,y
     sta zp_03
     ldy #$00
 loc_01D57E:
@@ -1416,12 +1419,12 @@ loc_01D589:
     and #$01
     sta zp_02
     stx ram_0760
-    jsr sub_1E82E4
+    jsr add_score
     ldx ram_0760
     lda #$00
     sta ram_0659,x
     rts
-; CDL: read by sub_01D55E
+; CDL: read by award_enemy_points
 data_01D5AD:
     .byte $4F,$6F,$7F,$BF,$FC,$FF
 sub_01D5B3:
@@ -1482,7 +1485,7 @@ sub_01D61C:
     sta obj_sprite+10,x
     rts
 sub_01D625:
-    jsr sub_01D55E
+    jsr award_enemy_points
     lda ram_076D
     bne loc_01D63A
     jsr sub_01D5B3
@@ -1973,13 +1976,13 @@ loc_01D9E6:
     pha
     cmp #$70
     bcs loc_01DA0D
-    cmp #$04
+    cmp #ENEMY_TYPE_DEFEATED
     beq loc_01DA0D
     lda ram_05D1,x
     and #$40
     beq loc_01DA0D
     pla
-    lda #$04
+    lda #ENEMY_TYPE_DEFEATED
     pha
     sta enemy_type,x
     lda #$01
@@ -2018,7 +2021,7 @@ loc_01DA31:
     lda ram_076C
     beq loc_01DA4B
 loc_01DA48:
-    jsr sub_1E8478
+    jsr far_update_enemy_common
 loc_01DA4B:
     jsr sub_01DCD1
 loc_01DA4E:
@@ -2078,7 +2081,7 @@ loc_01DABA:
     bcs loc_01DADF
     cmp #$04
     beq loc_01DADF
-    lda ram_0621,x
+    lda enemy_hp,x
     bne loc_01DADF
 ; (not executed in the CDL traces)
     asl enemy_body_box,x
@@ -2193,7 +2196,7 @@ loc_01DB7F:
     jmp loc_01DA4E
 loc_01DB8A:
     jsr sub_1E8582
-    jsr sub_1E8478
+    jsr far_update_enemy_common
     jsr sub_01DCD1
     jsr sub_1E858D
     jmp loc_01DA4E
@@ -2665,8 +2668,8 @@ tbl_enemy_types:
     .addr $0002
     .addr tbl_02A001
     .addr tbl_02A001
-    .addr tbl_02A005
-    .addr tbl_02A00D
+    .addr tbl_enemy_hurt
+    .addr tbl_enemy_defeated
     .addr tbl_02A01D
     .addr tbl_02A02B
     .addr tbl_02A039
@@ -2749,7 +2752,7 @@ tbl_enemy_types_50:
 ptrs_enemy_types_70:
     .byte $69,$C8,$AC,$CA,$F2,$CC,$DB,$CE,$F8,$CF,$41,$D1,$4E,$D2,$95,$D4
     .byte $78,$D5,$07,$D6,$33,$D6,$FA,$D8,$5C,$D8,$83,$D9,$44,$DB
-; CDL: read by sub_1E8478
+; CDL: read by far_update_enemy_common
 ; the same for types $80-$FF.
 tbl_enemy_types_80:
     .addr tbl_02A1F1

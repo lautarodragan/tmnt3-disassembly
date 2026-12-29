@@ -68,6 +68,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (sub_06A40F) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
 | `p2_lives` | `$6B` | player 2's lives |
+| `p1_score` | `$006C` | player 1's score in BCD, high byte first, in hundreds: $00 $40 is 4000 on the HUD (emulator); add_score adds to it |
+| `p2_score` | `$006E` | player 2's score (as p1_score) |
 | `scroll_dx` | `$79` | how far the camera moved right this frame: the player pushing the screen sets 1 (bank 6, loc_06BBDB); subtracted from the X of the objects (sub_1FFDD0, the enemy code) |
 | `scroll_dy` | `$7A` | the same vertically |
 | `camera_x` | `$007B` | X of the camera in the area's map (16 bits): scroll_x is its low byte, aligned to 8 by load_area_map; get_bg_collision adds it to screen points; stage_pos_x is copied from it |
@@ -103,7 +105,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue): entries of a type byte (1-3: data until $FF, a run of one byte, a count of bytes), the VRAM address and the data; a 0 type ends it |
 | `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
-| `obj_flags` | `$0400` | bit 7: not drawn (and left out of draw_order); bit 6: OR $40 into the tile numbers (draw_metasprite); bit 5: tested by sub_03D00B |
+| `obj_flags` | `$0400` | bit 7: not drawn (and left out of draw_order); bit 6: OR $40 into the tile numbers (draw_metasprite); bit 5: tested by update_enemy_common |
 | `obj_sprite` | `$041E` | metasprite number, 0: none. Bits 0-6 index the pointer table chosen by obj_sprite_set, bit 7 the second half (draw_metasprite) |
 | `obj_attr` | `$043C` | EORed into each sprite's OAM attributes; bit 6 also mirrors the metasprite horizontally (draw_metasprite). For enemies, set from which side the target player is (face_target_player) |
 | `obj_sprite_set` | `$045A` | bits 0-1: which metasprite pointer tables (banks $10-$12) draw_metasprite uses; bit 7: clip sprites near the top differently |
@@ -159,6 +161,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
 | `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
 | `enemy_hit` | `$0619` | damage taken this frame (low bits) and the player who dealt it (bit 7), set by hit_enemy_by_player and check_thrown_enemy_vs_enemies |
+| `enemy_hp` | `$0621` | health: set per type when the enemy is set up (init_enemy_type, tables by type range, halved when bit 0 of zp_60 is set); take_enemy_damage subtracts the damage of enemy_hit and at 0 makes it type 4 (defeated) |
 | `enemy_invuln_timer` | `$0629` | non-zero: the enemy cannot be hit (hit_enemy_by_player); counted down every frame by update_enemies |
 | `enemy_attack_box` | `$0631` | attack box of the enemy, bit 7: none |
 | `enemy_attack_x` | `$0639` | X of the enemy's attack box |

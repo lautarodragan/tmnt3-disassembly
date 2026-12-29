@@ -1231,9 +1231,9 @@ loc_0DDBF3:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    adc ram_0621,x
+    adc enemy_hp,x
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     bmi loc_0DDC52
 ; (not executed in the CDL traces)

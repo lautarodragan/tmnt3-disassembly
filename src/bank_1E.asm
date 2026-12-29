@@ -29,10 +29,10 @@ tbl_game_modes:
 loc_1E8023:
     jmp loc_1E85DE
 sub_1E8026:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     jmp loc_0CA001
 sub_1E802C:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     jmp loc_0CB3AD
 sub_1E8032:
     lda game_submode
@@ -46,10 +46,10 @@ tbl_1E8037:
     .addr sub_1E8104
     .addr sub_1E810C
 sub_1E8043:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     jmp loc_0CA059
 sub_1E8049:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
     jmp loc_0CA0A4
 sub_1E804F:
     lda #$01
@@ -185,7 +185,7 @@ sub_1E8104:
     jsr map_bank_a000
     jmp loc_0CA101
 sub_1E810C:
-    jsr sub_1E86ED
+    jsr map_bank_pair_0C
 loc_1E810F:
     jsr sub_0CB35D
     lda #$04
@@ -254,7 +254,7 @@ sub_1E816E:
     jmp loc_1E817E
 sub_1E8178:
 ; (not executed in the CDL traces)
-    jsr sub_1E86E9
+    jsr map_bank_pair_0A
 ; (not executed in the CDL traces)
     jmp loc_0BCF62
 loc_1E817E:
@@ -464,7 +464,7 @@ sub_1E82A2:
 ; (not executed in the CDL traces)
     sta zp_0A
 ; (not executed in the CDL traces)
-    lda zp_6C,x
+    lda p1_score,x
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -481,7 +481,7 @@ loc_1E82C0:
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    lda zp_6C,x
+    lda p1_score,x
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -499,7 +499,7 @@ loc_1E82D0:
     sec
 loc_1E82D3:
 ; (not executed in the CDL traces)
-    sta zp_6C,x
+    sta p1_score,x
 ; (not executed in the CDL traces)
     bcc loc_1E82E1
 ; (not executed in the CDL traces)
@@ -507,13 +507,15 @@ loc_1E82D3:
 ; (not executed in the CDL traces)
     lda #$99
 ; (not executed in the CDL traces)
-    sta a:zp_6C,y
+    sta a:p1_score,y
 ; (not executed in the CDL traces)
-    sta a:zp_6D,y
+    sta a:p1_score+1,y
 loc_1E82E1:
 ; (not executed in the CDL traces)
     jmp loc_1E837E
-sub_1E82E4:
+; adds the BCD amount zp_00/zp_01 to the score of player zp_02 (p1_score,
+; p2_score); the HUD is redrawn (zp_74/zp_76)
+add_score:
     lda zp_02
     asl a
     sta zp_03
@@ -528,7 +530,7 @@ loc_1E82EE:
     sta zp_09
     eor zp_0A
     sta zp_0A
-    lda zp_6C,x
+    lda p1_score,x
     and #$0F
     adc zp_0A
     cmp #$0A
@@ -537,7 +539,7 @@ loc_1E82EE:
 loc_1E8307:
     adc zp_09
     sta zp_09
-    lda zp_6C,x
+    lda p1_score,x
     and #$F0
     adc zp_09
     bcs loc_1E8317
@@ -549,7 +551,7 @@ loc_1E8317:
 ; (not executed in the CDL traces)
     sec
 loc_1E831A:
-    sta zp_6C,x
+    sta p1_score,x
     dex
     dey
     bpl loc_1E82EE
@@ -560,15 +562,15 @@ loc_1E831A:
 ; (not executed in the CDL traces)
     lda #$99
 ; (not executed in the CDL traces)
-    sta a:zp_6C,y
+    sta a:p1_score,y
 ; (not executed in the CDL traces)
-    sta a:zp_6D,y
+    sta a:p1_score+1,y
 loc_1E832E:
     pla
     tay
     lda zp_70,x
     bmi loc_1E837E
-    cmp a:zp_6C,y
+    cmp a:p1_score,y
     beq loc_1E833B
     bcs loc_1E837E
 loc_1E833B:
@@ -669,34 +671,34 @@ data_1E8390:
 data_1E8394:
     .byte $83,$85,$87,$B8
 sub_1E8398:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr spawn_stage_objects
     jmp pop_bank_pair
 sub_1E83A1:
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
-    jsr sub_00A386
+    jsr spawn_enemy
     jmp pop_bank_pair
 sub_1E83AC:
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
-    jsr sub_00A38C
+    jsr init_enemy_type
     jmp pop_bank_pair
 loc_1E83B7:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr update_aux_objects
     jmp pop_bank_pair
 sub_1E83C0:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01C6FE
     jmp pop_bank_pair
 sub_1E83C9:
     pha
     tya
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
     tay
     pla
@@ -704,7 +706,7 @@ sub_1E83C9:
     jmp pop_bank_pair
 sub_1E83D8:
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
     jsr sub_01C6D0
     jmp pop_bank_pair
@@ -712,7 +714,7 @@ sub_1E83E3:
     pha
     tya
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
     tay
     pla
@@ -725,7 +727,7 @@ sub_1E83F5:
     pha
     tya
     pha
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     pla
     tay
     pla
@@ -742,7 +744,7 @@ sub_1E8407:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -760,48 +762,48 @@ sub_1E8407:
 ; (not executed in the CDL traces)
     rts
 sub_1E8419:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D39E
     jmp pop_bank_pair
 sub_1E8422:
 ; (not executed in the CDL traces)
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
 ; (not executed in the CDL traces)
-    jsr sub_01D55E
+    jsr award_enemy_points
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E842B:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D5B3
     jmp pop_bank_pair
 sub_1E8434:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D5EB
     jmp pop_bank_pair
 sub_1E843D:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D61C
     jmp pop_bank_pair
 loc_1E8446:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D625
     jmp pop_bank_pair
 sub_1E844F:
 ; (not executed in the CDL traces)
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
 ; (not executed in the CDL traces)
     jsr sub_01D651
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8458:
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
     jsr sub_01D861
     jmp pop_bank_pair
 sub_1E8461:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E86A5
+    jsr push_bank_pair_00
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -809,20 +811,21 @@ sub_1E8461:
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 loc_1E846C:
-    jsr sub_1E86A9
+    jsr push_bank_pair_02
     jsr clear_enemy_position
     jsr clear_enemy_velocity
     jmp pop_bank_pair
-sub_1E8478:
-    jsr sub_1E86A9
-    jsr sub_03D00B
+; update_enemy_common with banks 2/3 mapped
+far_update_enemy_common:
+    jsr push_bank_pair_02
+    jsr update_enemy_common
     jmp pop_bank_pair
 loc_1E8481:
     lda tbl_enemy_types_80,y
     sta zp_08
     lda tbl_enemy_types_80+1,y
     sta zp_09
-    jsr sub_1E86A9
+    jsr push_bank_pair_02
     jsr sub_1E8494
     jmp pop_bank_pair
 sub_1E8494:
@@ -868,7 +871,7 @@ loc_1E84CC:
 loc_1E84CE:
     tya
     pha
-    jsr sub_1E86A9
+    jsr push_bank_pair_02
     pla
     tay
     jsr sub_1E84DB
@@ -915,24 +918,24 @@ loc_1E84FE:
 ; (not executed in the CDL traces)
     jmp loc_1E84CE
 sub_1E8505:
-    jsr sub_1E86A9
+    jsr push_bank_pair_02
     jsr sub_03D43E
     jmp pop_bank_pair
     .byte $20,$A9,$86,$20,$75,$D4,$4C,$1C,$87
 sub_1E8517:
-    jsr sub_1E86AD
+    jsr push_bank_pair_04
     jsr sub_04A001
     jmp pop_bank_pair
 sub_1E8520:
 ; (not executed in the CDL traces)
-    jsr sub_1E86AD
+    jsr push_bank_pair_04
 ; (not executed in the CDL traces)
     jsr sub_04ADDD
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8529:
 ; (not executed in the CDL traces)
-    jsr sub_1E86AD
+    jsr push_bank_pair_04
 ; (not executed in the CDL traces)
     jsr sub_04B94A
 ; (not executed in the CDL traces)
@@ -944,15 +947,16 @@ sub_1E8529:
 ; (not executed in the CDL traces)
     rts
 sub_1E8535:
-    jsr sub_1E86B1
+    jsr push_bank_pair_06
     jsr sub_07CA7F
     jmp pop_bank_pair
 sub_1E853E:
-    jsr sub_1E86B1
+    jsr push_bank_pair_06
     jsr sub_07CBFD
     jmp pop_bank_pair
-sub_1E8547:
-    jsr sub_1E86B1
+; update_players and sub_07C12F, banks 6/7 mapped (from update_stage)
+far_update_players:
+    jsr push_bank_pair_06
     jsr update_players
     jsr sub_07C12F
     jmp pop_bank_pair
@@ -961,7 +965,7 @@ sub_1E855C:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E86B1
+    jsr push_bank_pair_06
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -969,31 +973,31 @@ sub_1E855C:
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8567:
-    jsr sub_1E86B1
+    jsr push_bank_pair_06
     jsr animate_player
     jmp pop_bank_pair
 sub_1E8570:
 ; (not executed in the CDL traces)
-    jsr sub_1E86B5
+    jsr push_bank_pair_08
 ; (not executed in the CDL traces)
     jsr sub_08AD68
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8579:
 ; (not executed in the CDL traces)
-    jsr sub_1E86B5
+    jsr push_bank_pair_08
 ; (not executed in the CDL traces)
     jsr sub_08B20F
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8582:
     pha
-    jsr sub_1E86B9
+    jsr push_bank_pair_0A
     pla
     jsr sub_0AA001
     jmp pop_bank_pair
 sub_1E858D:
-    jsr sub_1E86B9
+    jsr push_bank_pair_0A
     jsr sub_0BCEE1
     jmp pop_bank_pair
 sub_1E8596:
@@ -1004,7 +1008,7 @@ sub_1E8596:
     jsr sub_0CA135
     jmp pop_bank_a000
 sub_1E85A3:
-    jsr sub_1E86BD
+    jsr push_bank_pair_0C
     jsr sub_0CA769
     jmp pop_bank_pair
 loc_1E85AC:
@@ -1030,7 +1034,7 @@ loc_1E85AC:
     jmp start_enemy_entrance
 loc_1E85C2:
 ; (not executed in the CDL traces)
-    jsr sub_1E86BD
+    jsr push_bank_pair_0C
 ; (not executed in the CDL traces)
     jsr sub_1E85CB
 ; (not executed in the CDL traces)
@@ -1049,58 +1053,58 @@ sub_1E85CB:
 ; (not executed in the CDL traces)
     jmp sub_1E84DB
 sub_1E85D5:
-    jsr sub_1E86BD
+    jsr push_bank_pair_0C
     jsr sub_0DC925
     jmp pop_bank_pair
 loc_1E85DE:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA007
     jmp pop_bank_pair
 sub_1E85E7:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA30E
     jmp pop_bank_pair
 sub_1E85F0:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA3C3
     jmp pop_bank_pair
 sub_1E85F9:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA3D1
     jmp pop_bank_pair
 sub_1E8602:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA321
     jmp pop_bank_pair
 sub_1E860B:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA311
     jmp pop_bank_pair
 sub_1E8614:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr sub_0EA328
     jmp pop_bank_pair
 sub_1E861D:
 ; (not executed in the CDL traces)
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
 ; (not executed in the CDL traces)
     jsr sub_0EA31A
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 ; check_object_hits with banks $0E/$0F mapped
 far_check_object_hits:
-    jsr sub_1E86C1
+    jsr push_bank_pair_0E
     jsr check_object_hits
     jmp pop_bank_pair
 sub_1E862F:
 ; (not executed in the CDL traces)
-    jsr sub_1E86CD
+    jsr push_bank_pair_14
 ; (not executed in the CDL traces)
     jsr sub_15DDAE
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8638:
-    jsr sub_1E86D5
+    jsr push_bank_pair_18
     jsr load_area_map
     jmp pop_bank_pair
 ; get_bg_collision with map_bank mapped
@@ -1168,59 +1172,75 @@ sub_1E869A:
     jsr push_bank_pair
     jsr sub_1E8BD9
     jmp pop_bank_pair
-sub_1E86A5:
+; push_bank_pair with A = $20 (banks 0/1; MMC3 uses the low 5 bits)
+push_bank_pair_00:
     lda #$20
     bne push_bank_pair
-sub_1E86A9:
+; push_bank_pair with banks 2/3
+push_bank_pair_02:
     lda #$22
     bne push_bank_pair
-sub_1E86AD:
+; push_bank_pair with banks 4/5
+push_bank_pair_04:
     lda #$24
     bne push_bank_pair
-sub_1E86B1:
+; push_bank_pair with banks 6/7
+push_bank_pair_06:
     lda #$26
     bne push_bank_pair
-sub_1E86B5:
+; push_bank_pair with banks 8/9
+push_bank_pair_08:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
     bne push_bank_pair
-sub_1E86B9:
+; push_bank_pair with banks $0A/$0B
+push_bank_pair_0A:
     lda #$2A
     bne push_bank_pair
-sub_1E86BD:
+; push_bank_pair with banks $0C/$0D
+push_bank_pair_0C:
     lda #$2C
     bne push_bank_pair
-sub_1E86C1:
+; push_bank_pair with banks $0E/$0F
+push_bank_pair_0E:
     lda #$2E
     bne push_bank_pair
     .byte $A9,$30,$D0,$30,$A9,$32,$D0,$2C
-sub_1E86CD:
+; push_bank_pair with banks $14/$15
+push_bank_pair_14:
 ; (not executed in the CDL traces)
     lda #$34
 ; (not executed in the CDL traces)
     bne push_bank_pair
     .byte $A9,$36,$D0,$24
-sub_1E86D5:
+; push_bank_pair with banks $18/$19
+push_bank_pair_18:
     lda #$38
     bne push_bank_pair
     .byte $A9,$3A,$D0,$1C,$A9,$3C,$D0,$18
-sub_1E86E1:
+; map_bank_pair with banks 6/7
+map_bank_pair_06:
     lda #$26
     bne map_bank_pair
-sub_1E86E5:
+; map_bank_pair with banks 8/9
+map_bank_pair_08:
     lda #$28
     bne map_bank_pair
-sub_1E86E9:
+; map_bank_pair with banks $0A/$0B
+map_bank_pair_0A:
     lda #$2A
     bne map_bank_pair
-sub_1E86ED:
+; map_bank_pair with banks $0C/$0D
+map_bank_pair_0C:
     lda #$2C
     bne map_bank_pair
-sub_1E86F1:
+; map_bank_pair with banks $12/$13
+map_bank_pair_12:
     lda #$32
     bne map_bank_pair
-sub_1E86F5:
+; map_bank_pair with banks $14/$15
+map_bank_pair_14:
     lda #$34
     bne map_bank_pair
 ; push the bank mapped at $A000 on bank_stack, then map_bank_pair.
@@ -4795,8 +4815,10 @@ data_1E9E10:
     .byte $10,$0F,$0E,$0E,$0D,$0C,$0C,$0B,$0A,$0A,$09,$09,$08,$08,$08,$07
     .byte $10,$0F,$0F,$0E,$0D,$0D,$0C,$0B,$0B,$0A,$0A,$09,$09,$08,$08,$08
     .byte $10,$0F,$0F,$0E,$0D,$0D,$0C,$0C,$0B,$0A,$0A,$0A,$09,$09,$08,$08
-; CDL: read by sub_01D55E
-data_1E9F10:
+; CDL: read by award_enemy_points
+; points awarded per killing attack (award_enemy_points); 12 pointers, the
+; second 6 when zp_60 is non-zero
+ptrs_enemy_points:
     .byte $28,$9F,$34,$9F,$40,$9F,$4C,$9F,$58,$9F,$64,$9F,$70,$9F,$7C,$9F
     .byte $88,$9F,$94,$9F,$A0,$9F,$AC,$9F,$00,$06,$00,$08,$00,$04,$00,$06
     .byte $00,$16,$00,$01,$00,$03,$00,$04,$00,$30,$00,$03,$00,$08,$00,$01

@@ -42,7 +42,9 @@ HP_FULL = 0x7F
 PROGRESS = 0x0766      # spawn_index in src/ram.inc: the next entry of the area's
                         # spawn list (spawn_stage_objects); only grows while a stage
                         # advances (3, 4, ... 14 through stage 1)
-PROGRESS_SUB = 0x006D   # position within the section (grows, back to 0 at a new section)
+PROGRESS_SUB = 0x006D   # in fact the low byte of player 1's score (p1_score+1 in src/ram.inc,
+                        # BCD, in hundreds): it grows as enemies are beaten. The plays
+                        # still use it as a progress measure (plays.progress)
 RNG = 0x0043            # 2 bytes, stirred by the idle loop
 
 SPAWN_INDEX = PROGRESS

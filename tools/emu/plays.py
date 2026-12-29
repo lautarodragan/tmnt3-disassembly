@@ -138,8 +138,9 @@ def scroll_progress(c):
 
 
 def progress(c):
-    """How far the stage has advanced: the section counter and the position
-    in the section (both only grow while a stage advances)."""
+    """How far the stage has advanced: spawn_index and the low byte of
+    player 1's score (game.PROGRESS_SUB; both only grow while a stage
+    advances or enemies are beaten)."""
     return c.peek(game.PROGRESS) << 8 | c.peek(game.PROGRESS_SUB)
 
 

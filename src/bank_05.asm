@@ -369,7 +369,7 @@ loc_05C19F:
 ; (not executed in the CDL traces)
     beq loc_05C1AF
 ; (not executed in the CDL traces)
-    inc ram_0621,x
+    inc enemy_hp,x
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1894,7 +1894,7 @@ loc_05C948:
 ; (not executed in the CDL traces)
     bcs loc_05C96C
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
@@ -4314,7 +4314,7 @@ sub_05D46C:
 ; (not executed in the CDL traces)
     bne loc_05D48A
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
@@ -4871,11 +4871,11 @@ sub_05D6AA:
     jmp play_sound
 loc_05D6F4:
 ; (not executed in the CDL traces)
-    lda ram_0621,x
+    lda enemy_hp,x
 ; (not executed in the CDL traces)
     adc #$1F
 ; (not executed in the CDL traces)
-    sta ram_0621,x
+    sta enemy_hp,x
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -5155,7 +5155,7 @@ loc_05D84C:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
-    ldy ram_0621,x
+    ldy enemy_hp,x
 ; (not executed in the CDL traces)
     cpy #$30
 ; (not executed in the CDL traces)
@@ -5952,7 +5952,7 @@ sub_05DC3F:
     jsr sub_1E9BFB
     lda #$06
     sta enemy_hit_kind,x
-    lda ram_0621,x
+    lda enemy_hp,x
     lsr a
     lsr a
     lsr a
@@ -6022,7 +6022,7 @@ loc_05DCD1:
     bne loc_05DCE2
     lda #$03
     sta ram_05F9,x
-    lda ram_0621,x
+    lda enemy_hp,x
     cmp #$40
     bcc loc_05DD00
 loc_05DCE2:

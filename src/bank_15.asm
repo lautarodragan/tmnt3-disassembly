@@ -1151,7 +1151,7 @@ data_15D7EA:
     .byte $9E,$00,$A1,$90,$9F,$97,$9C,$98,$9A,$94,$93,$9E,$9D,$00
 sub_15D7F8:
 ; (not executed in the CDL traces)
-    lda a:zp_6C,y
+    lda a:p1_score,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -1171,7 +1171,7 @@ sub_15D7F8:
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
 ; (not executed in the CDL traces)
     sta zp_03
 ; (not executed in the CDL traces)
@@ -1565,25 +1565,25 @@ loc_15D996:
     rts
 sub_15D997:
 ; (not executed in the CDL traces)
-    lda a:zp_6C,y
+    lda a:p1_score,y
 ; (not executed in the CDL traces)
     jsr sub_1E838B
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda a:zp_6C,y
+    lda a:p1_score,y
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
 ; (not executed in the CDL traces)
     jsr sub_1E838B
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    lda zp_6D
+    lda p1_score+1
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -1632,7 +1632,7 @@ loc_15D9CB:
 ; (not executed in the CDL traces)
     sta zp_0A
 ; (not executed in the CDL traces)
-    lda zp_6C,x
+    lda p1_score,x
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -1649,7 +1649,7 @@ loc_15D9E4:
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    lda zp_6C,x
+    lda p1_score,x
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
@@ -1667,7 +1667,7 @@ loc_15D9F4:
     sec
 loc_15D9F7:
 ; (not executed in the CDL traces)
-    sta zp_6C,x
+    sta p1_score,x
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
@@ -1683,9 +1683,9 @@ loc_15D9F7:
 ; (not executed in the CDL traces)
     lda #$99
 ; (not executed in the CDL traces)
-    sta a:zp_6C,y
+    sta a:p1_score,y
 ; (not executed in the CDL traces)
-    sta a:zp_6D,y
+    sta a:p1_score+1,y
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -1698,7 +1698,7 @@ loc_15DA10:
 ; (not executed in the CDL traces)
     bmi loc_15DA51
 ; (not executed in the CDL traces)
-    cmp a:zp_6C,y
+    cmp a:p1_score,y
 ; (not executed in the CDL traces)
     beq loc_15DA1B
 ; (not executed in the CDL traces)
@@ -1945,13 +1945,13 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_6C
+    sta p1_score
 ; (not executed in the CDL traces)
-    sta zp_6D
+    sta p1_score+1
 ; (not executed in the CDL traces)
-    sta zp_6E
+    sta p2_score
 ; (not executed in the CDL traces)
-    sta zp_6F
+    sta p2_score+1
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2536,9 +2536,9 @@ sub_15DDAE:
     sta zp_2D
 sub_15DDB4:
 ; (not executed in the CDL traces)
-    lda zp_6C
+    lda p1_score
 ; (not executed in the CDL traces)
-    cmp zp_6E
+    cmp p2_score
 ; (not executed in the CDL traces)
     beq loc_15DDD0
 ; (not executed in the CDL traces)
@@ -2546,18 +2546,18 @@ sub_15DDB4:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_6D
+    lda p1_score+1
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
     jmp loc_15DDDC
 loc_15DDC5:
 ; (not executed in the CDL traces)
-    lda zp_6E
+    lda p2_score
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_6F
+    lda p2_score+1
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -2566,13 +2566,13 @@ loc_15DDD0:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_6D
+    lda p1_score+1
 ; (not executed in the CDL traces)
-    cmp zp_6F
+    cmp p2_score+1
 ; (not executed in the CDL traces)
     bcs loc_15DDDA
 ; (not executed in the CDL traces)
-    lda zp_6F
+    lda p2_score+1
 loc_15DDDA:
 ; (not executed in the CDL traces)
     sta zp_01
@@ -2775,7 +2775,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     sta ppu_queue+6,x
 ; (not executed in the CDL traces)
-    lda a:zp_6C,y
+    lda a:p1_score,y
 ; (not executed in the CDL traces)
     jsr sub_1E838B
 ; (not executed in the CDL traces)
@@ -2783,7 +2783,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     sta ppu_queue+7,x
 ; (not executed in the CDL traces)
-    lda a:zp_6C,y
+    lda a:p1_score,y
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -2791,7 +2791,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     sta ppu_queue+8,x
 ; (not executed in the CDL traces)
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
 ; (not executed in the CDL traces)
     jsr sub_1E838B
 ; (not executed in the CDL traces)
@@ -2799,7 +2799,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     sta ppu_queue+9,x
 ; (not executed in the CDL traces)
-    lda a:zp_6D,y
+    lda a:p1_score+1,y
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
