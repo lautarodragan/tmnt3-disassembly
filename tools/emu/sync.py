@@ -22,6 +22,8 @@ Machines (`machine(name)`):
     snes          the SNES port (build/tmnt3-snes.sfc) in snes9x
     snes-bsnes    the same in bsnes
 """
+import os
+
 from . import game, plays, retro, snes
 from .rom import rom_path
 
@@ -30,6 +32,36 @@ from .rom import rom_path
 LAG_FREE = {"mesen_overclock": "Medium", "mesen_overclock_type": "After NMI"}
 
 MACHINES = ("nes", "nes-lagfree", "snes", "snes-bsnes")
+
+# VERIFY builds (docs/snes-port.md 5.2, snes/runtime/verify.asm): the RNG
+# comes from a mailbox the harness writes before each logic frame. NES
+# build: $6000-$6001 (the MMC3's PRG RAM, unused by the game); SNES build:
+# the runtime's rt_verify_rng (its address from build/tmnt3-snes.lbl).
+NES_RNG_MAILBOX = 0x6000
+SNES_LABELS = os.path.join(retro.ROOT, "build", "tmnt3-snes.lbl")
+
+
+def rng_value(i):
+    """The RNG fed to logic frame i (counted from power-on) of both machines:
+    any fixed sequence works, the same on both is what matters."""
+    v = (i * 40503 + 12345) & 0xFFFF
+    return v ^ (v >> 7) or 1
+
+
+def mailbox_address(c, labels=SNES_LABELS):
+    """Where `c`'s VERIFY build takes the RNG from: (address, is_snes)."""
+    if isinstance(c, snes.Console):
+        for line in open(labels):
+            t = line.split()
+            if len(t) == 3 and t[2].lstrip(".") == "rt_verify_rng":
+                return int(t[1], 16) & 0x1FFFF, True
+        raise RuntimeError("no rt_verify_rng in %s (make snes)" % labels)
+    return NES_RNG_MAILBOX, False
+
+
+def rng_mailbox(c, value, address):
+    """Writes the next logic frame's RNG (random_hi, random_lo) to the mailbox."""
+    c.write_ram(address, bytes([value >> 8 & 0xFF, value & 0xFF]))
 MAX_STALL = 600          # emulated frames without a logic frame before giving up
 
 
@@ -121,6 +153,7 @@ class Record:
     def __init__(self, name):
         self.name = name
         self.ram = []
+        self.rng = []           # VERIFY: the mailbox values fed
         self.emulated = 0
 
     @property
@@ -133,12 +166,30 @@ class Record:
         return self.emulated - self.logic
 
 
-def record(c, play, frames=None, name=""):
+def record(c, play, frames=None, name="", verify=False):
     """Runs `play` (tools/emu/plays.py) from power-on with logic-frame
     inputs, up to `frames` game frames of play (default the play's own),
-    keeping the RAM after every logic frame."""
+    keeping the RAM after every logic frame. verify: the machine runs a
+    VERIFY build; the RNG mailbox gets rng_value(i) before logic frame i
+    (written at every emulated frame: the value for the next one)."""
     rec = Record(name)
     last = [None]
+    feed = None
+    if verify:
+        address, _ = mailbox_address(c)
+        started = [0, c.peek(game.GAME_FRAME)]
+
+        def feed():
+            # the value for the next logic frame to start (it copies the
+            # mailbox at its start): count the frames started so far
+            now = c.peek(game.GAME_FRAME)
+            if now != started[1]:
+                started[1] = now
+                started[0] += 1
+                rec.rng.append(rng_value(started[0] - 1))
+            rng_mailbox(c, rng_value(started[0]), address)
+
+        feed()
 
     def sample(c):
         # a logic frame is complete when its work is done (nmi_busy clear):
@@ -148,6 +199,8 @@ def record(c, play, frames=None, name=""):
         if now != last[0] and not c.peek(game.NMI_BUSY):
             last[0] = now
             rec.ram.append(c.ram(0, 0x800))
+        if feed:
+            feed()
 
     def start(c, stage, players, menu):
         sample(c)
