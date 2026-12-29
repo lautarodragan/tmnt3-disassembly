@@ -690,15 +690,15 @@ update_player_hurt:
 tbl_player_hit_kinds:
     .addr hit_kind_flinch
     .addr hit_kind_grabbed
-    .addr sub_06A52B
+    .addr hit_kind_swarmed
     .addr sub_06A537
     .addr hit_kind_held_by_boss
     .addr hit_kind_flinch
     .addr hit_kind_knocked_down
-    .addr sub_06A56F
+    .addr hit_kind_pinned
     .addr sub_06A57D
-    .addr sub_06A587
-    .addr sub_06A59D
+    .addr hit_kind_knocked_back
+    .addr hit_kind_shocked
     .addr sub_06A5A9
     .addr sub_06A5B5
     .addr sub_06A5C9
@@ -734,7 +734,8 @@ tbl_hit_grabbed_steps:
     .addr sub_06B21C
     .addr sub_06B250
     .addr sub_06B25E
-sub_06A52B:
+; hit kind 2: white creatures circle the turtle in the sewer water (emulator: area 6, enemy type $71 nearby; animations $0F-$11)
+hit_kind_swarmed:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
@@ -784,7 +785,8 @@ tbl_hit_knocked_down_steps:
     .addr sub_06A9EF
     .addr sub_06A766
     .addr sub_06A839
-sub_06A56F:
+; hit kind 7: the turtle lies pinned under a small grey robot (emulator: enemy type $83; animation $0B, about 125 frames)
+hit_kind_pinned:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
@@ -804,7 +806,8 @@ sub_06A57D:
 tbl_06A583:
     .addr sub_06AE10
     .addr sub_06AE48
-sub_06A587:
+; hit kind 9: knocked back by the burrower's throw (emulator: area 0, type 6 nearby; animation $05, 33 frames)
+hit_kind_knocked_back:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
@@ -817,7 +820,8 @@ tbl_06A58D:
     .addr sub_06A9EF
     .addr sub_06A766
     .addr sub_06A839
-sub_06A59D:
+; hit kind $0A: electrocuted, the turtle flashes as a skeleton (emulator: the surfing stage, type $70 nearby; animation $0E)
+hit_kind_shocked:
     lda player_substate,x
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table

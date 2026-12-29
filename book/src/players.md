@@ -62,8 +62,12 @@ enemy nearest to the player):
 | `$10` | `hit_kind_dizzy` | dizzy, stars over the turtle (animation `$07`) |
 | `$11` | `hit_kind_by_partner` | hit by the other player (2 TURTLES A) |
 
-Kinds 2, 7, 9 and `$0A` were seen too, a few times each, without a clear
-picture.
+| 2 | `hit_kind_swarmed` | white creatures circle the turtle in the sewer water (type `$71`) |
+| 7 | `hit_kind_pinned` | pinned under a small grey robot (type `$83`) |
+| 9 | `hit_kind_knocked_back` | knocked back by the burrower's throw |
+| `$0A` | `hit_kind_shocked` | electrocuted: the turtle flashes as a skeleton (the surfing stage) |
+
+(Kinds 2, 7, 9 and `$0A` from strips of frames after the hit.)
 
 ## Movement
 
