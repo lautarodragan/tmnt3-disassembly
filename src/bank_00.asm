@@ -1986,49 +1986,60 @@ ptrs_aux_types:
     .addr tbl_aux_22_states
     .addr tbl_aux_23_states
 ; CDL: read by dispatch_aux
+; aux type 01: thrown by type $06 (the orange Foot soldier with a staff) (census of the plays, book: Enemies)
 tbl_aux_01_states:
     .addr sub_00B8B9
     .addr sub_00B8DC
 ; CDL: read by dispatch_aux
+; aux type 02: a star (shuriken) thrown by the red Foot soldier, type $07 (census of the plays, book: Enemies)
 tbl_aux_02_states:
     .addr sub_00B8E5
     .addr sub_00B90A
     .addr sub_00B937
 ; CDL: not read in the traces
+; aux type 03: thrown by type $08 (census of the plays, book: Enemies)
 tbl_aux_03_states:
     .addr sub_00B938
     .addr sub_00B951
     .addr sub_00B969
 ; CDL: read by dispatch_aux
+; aux type 04: thrown by type $09 (census of the plays, book: Enemies)
 tbl_aux_04_states:
     .addr sub_00B96A
     .addr sub_00B988
 ; CDL: not read in the traces
+; aux type 05 and 06: type 6 thrown by the cyan Foot soldier, type $12 (census of the plays, book: Enemies)
 tbl_aux_05_06_states:
     .addr sub_00B991
     .addr sub_00B9B4
 ; CDL: not read in the traces
+; aux type 22: thrown by the cyan Foot soldier, type $12 (census of the plays, book: Enemies)
 tbl_aux_22_states:
     .addr sub_00B9BD
     .addr sub_00B9B4
 ; CDL: read by dispatch_aux
+; aux type 07: the ship's cannon shot (fired by the cannons, type $C1; burns: hit kind $0E) (census of the plays, book: Enemies)
 tbl_aux_07_states:
     .addr sub_00BA28
     .addr sub_00BA45
 ; CDL: read by dispatch_aux
+; aux type 08: the dashed beam of the soldier with a gun, type $13 (census of the plays, book: Enemies)
 tbl_aux_08_states:
     .addr sub_00B9CC
     .addr sub_00B9F1
 ; CDL: read by dispatch_aux
+; aux type 09: a splash (type $15 jumping out of the water, surfing stage) (census of the plays, book: Enemies)
 tbl_aux_09_states:
     .addr sub_00BA52
     .addr sub_00BA8D
 ; CDL: not read in the traces
+; aux type 0A: the shots of type $50 (census of the plays, book: Enemies)
 tbl_aux_0A_states:
     .addr sub_00BA95
     .addr sub_00BAB8
     .addr sub_00BACF
 ; CDL: not read in the traces
+; aux type 0B: made by type $72 (census of the plays, book: Enemies)
 tbl_aux_0B_states:
     .addr sub_00BAD8
     .addr sub_00BAFD
@@ -2054,23 +2065,28 @@ tbl_aux_10_states:
     .addr sub_00BD3A
     .addr sub_00BD44
 ; CDL: not read in the traces
+; aux type 11: made by boss 1 (Rocksteady) (census of the plays, book: Enemies)
 tbl_aux_11_states:
     .addr sub_00BD4C
     .addr sub_00BD6D
 ; CDL: not read in the traces
+; aux type 12: made by boss 1 (Rocksteady) (census of the plays, book: Enemies)
 tbl_aux_12_states:
     .addr sub_00BD76
     .addr sub_00BD6D
 ; CDL: not read in the traces
+; aux type 13: dust under boss 1 when it lands (census of the plays, book: Enemies)
 tbl_aux_13_states:
     .addr sub_00BD9C
     .addr sub_00BDA4
 ; CDL: not read in the traces
+; aux type 14: made by type $D3 (census of the plays, book: Enemies)
 tbl_aux_14_states:
     .addr sub_00BDAD
     .addr sub_00BC24
     .addr sub_00BC4E
 ; CDL: read by dispatch_aux
+; aux type 15: made by type $C2 (census of the plays, book: Enemies)
 tbl_aux_15_states:
     .addr sub_00BE85
     .addr sub_00BEA1
@@ -2080,10 +2096,12 @@ tbl_aux_16_states:
     .addr sub_00BEB7
     .addr sub_00BACF
 ; CDL: not read in the traces
+; aux type 17: made by boss 5 (Dirtbag) (census of the plays, book: Enemies)
 tbl_aux_17_states:
     .addr sub_00BECF
     .addr sub_00BEE6
 ; CDL: not read in the traces
+; aux type 18: made by type $06 (census of the plays, book: Enemies)
 tbl_aux_18_states:
     .addr sub_00BEFA
     .addr sub_00BF02
@@ -2092,10 +2110,12 @@ tbl_aux_19_states:
     .addr sub_00BF14
     .addr sub_00BF35
 ; CDL: read by dispatch_aux
+; aux type 1A: a splash made by boss 7 (Leatherhead) (census of the plays, book: Enemies)
 tbl_aux_1A_states:
     .addr sub_00BF42
     .addr sub_00BF54
 ; CDL: read by dispatch_aux
+; aux type 1B: made by boss 7 (Leatherhead) (census of the plays, book: Enemies)
 tbl_aux_1B_states:
     .addr sub_00BF5C
     .addr sub_00BF78
@@ -2104,10 +2124,12 @@ tbl_aux_1C_states:
     .addr sub_00BF86
     .addr sub_00BF78
 ; CDL: not read in the traces
+; aux type 1D: made by type $7D (surfing stage) (census of the plays, book: Enemies)
 tbl_aux_1D_states:
     .addr sub_00BFBC
     .addr sub_00BFC4
 ; CDL: not read in the traces
+; aux type 1E: electric sparks (area 4) (census of the plays, book: Enemies)
 tbl_aux_1E_states:
     .addr sub_00BFCC
     .addr sub_00BFD8
@@ -2116,15 +2138,18 @@ tbl_aux_1F_states:
     .addr sub_00BFD4
     .addr sub_00BFD8
 ; CDL: not read in the traces
+; aux type 21: the shots of the gold soldiers, type $40 (census of the plays, book: Enemies)
 tbl_aux_21_states:
     .addr sub_00BFE0
     .addr sub_00B988
 ; CDL: not read in the traces
+; aux type 20: shots of type $7D (surfing stage) (census of the plays, book: Enemies)
 tbl_aux_20_states:
     .addr sub_00BFF7
     .addr sub_01C01A
     .addr sub_01C03F
 ; CDL: read by dispatch_aux
+; aux type 23: made by type $F6 (census of the plays, book: Enemies)
 tbl_aux_23_states:
     .addr sub_01C047
     .addr sub_01C068
