@@ -42,12 +42,12 @@ tbl_enemy_1A_states:
     .addr brawler_holding
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_06_states:
-    .addr sub_02AA0F
-    .addr sub_02AA5C
-    .addr sub_02AA75
-    .addr sub_02AAB4
-    .addr sub_02AAD7
-    .addr sub_02AB1D
+    .addr burrower_start
+    .addr burrower_wait
+    .addr burrower_pop_out
+    .addr burrower_jump
+    .addr burrower_main
+    .addr burrower_throw
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_07_states:
@@ -169,8 +169,8 @@ tbl_enemy_1F_states:
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_18_states:
     .addr sub_02AB4E
-    .addr sub_02AAD7
-    .addr sub_02AB1D
+    .addr burrower_main
+    .addr burrower_throw
     .addr brawler_leap
 ; CDL: not read in the traces
 tbl_enemy_1B_1C_states:
@@ -1637,7 +1637,11 @@ loc_02AA08:
     bmi loc_02A9F6
     clc
     rts
-sub_02AA0F:
+; enemy type 6 (the orange Foot soldier of the beach, area 0), state 1: starts
+; hidden and undamageable (obj_flags $A0) in the lower part of the screen
+; (Y at least $80), creeping (X velocity 0.5) with its shadow shown; $70
+; frames; state 2
+burrower_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1700,7 +1704,8 @@ loc_02AA1E:
     lda #$00
 ; (not executed in the CDL traces)
     jmp set_enemy_target_distance
-sub_02AA5C:
+; state 2: after enemy_var_3 frames, makes aux type $18 at its place (census: a hole in the sand); state 3
+burrower_wait:
 ; (not executed in the CDL traces)
     jsr sub_1E9C0A
 ; (not executed in the CDL traces)
@@ -1721,7 +1726,8 @@ sub_02AA5C:
     lda #$18
 ; (not executed in the CDL traces)
     jmp far_spawn_aux_from_enemy_on_screen
-sub_02AA75:
+; state 3: at frame 2 of the hole's animation it jumps out (sound $0F, visible, a leap with hit kind 6); state 4
+burrower_pop_out:
 ; (not executed in the CDL traces)
     ldy #$05
 ; (not executed in the CDL traces)
@@ -1779,7 +1785,8 @@ sub_02AA75:
 loc_02AAB3:
 ; (not executed in the CDL traces)
     rts
-sub_02AAB4:
+; state 4: in the air (attack box 2 while falling) until it lands; then resume_enemy
+burrower_jump:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -1810,7 +1817,8 @@ loc_02AAC7:
     jsr end_enemy_attack
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02AAD7:
+; state 5: close in front of the target it throws (state 6: 4 throws, animation $22)
+burrower_main:
     lda #$00
     sta enemy_body_box,x
     jsr sub_03CB02
@@ -1831,7 +1839,8 @@ sub_02AAD7:
     .byte $20,$92,$DC,$D0,$09,$FE,$31,$05,$FE,$31,$05,$20,$7F,$CA
 @return:
     rts
-sub_02AB1D:
+; state 6: throws aux type 1 at animation frame 2 (sound $0D), enemy_var_3 times; then resume_enemy
+burrower_throw:
     lda #$02
     ldy #$04
     jsr is_enemy_anim_at
