@@ -34,7 +34,8 @@ name; `loc_` branch targets counted apart), per bank:
 | 26 | 2 | 29 | sound engine |
 | 30, 31 | 51, 28 | 83, 17 | fixed banks |
 
-Banks 0-25: 178 placeholders (from 2,711 at the start of the milestone) and
+Banks 0-25: 178 placeholders (the whole cartridge had 2,711 when the milestone
+started) and
 1,486 `loc_` labels. RAM: 203 `ram_`/`zp_` placeholders left in
 `src/ram.inc`.
 
