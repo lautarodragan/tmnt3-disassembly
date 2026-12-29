@@ -2738,7 +2738,7 @@ update_boss_flash:
     and #$FC
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
-loc_01DE6B:
+@return2:
 ; (not executed in the CDL traces)
     rts
 ; per boss_number 1-12 (read as boss_flash_offsets-1,y): the boss's three

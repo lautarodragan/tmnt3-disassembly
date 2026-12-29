@@ -405,7 +405,7 @@ sub_15CFAA:
     inc scene_vars+$24
     ldy scene_vars+$24
     cpy scene_vars+$2C
-    bcc loc_15D011
+    bcc @return
     ldx ppu_queue_end
     sta ppu_queue+3,x
     sta zp_1A
@@ -430,7 +430,7 @@ sub_15CFAA:
     sta scene_vars+$24
     inc scene_vars+$23
     inc scene_vars+$27
-loc_15D011:
+@return:
     rts
 loc_15D012:
     eor #$FF
@@ -475,11 +475,11 @@ loc_15D053:
     rts
 sub_15D060:
     ldy #$07
-loc_15D062:
+@loop:
     lda enemy_type,y
     beq loc_15D077
     dey
-    bpl loc_15D062
+    bpl @loop
 loc_15D06A:
     rts
 loc_15D06B:
@@ -548,29 +548,29 @@ loc_15D08F:
     rts
 sub_15D0D2:
     ldx #$07
-loc_15D0D4:
+@loop:
     lda enemy_type,x
-    beq loc_15D0DC
+    beq @next
     jsr sub_15D0E0
-loc_15D0DC:
+@next:
     dex
-    bpl loc_15D0D4
+    bpl @loop
     rts
 sub_15D0E0:
     dec enemy_anim_timer,x
-    bne loc_15D101
+    bne @return
     lda #$04
     sta enemy_anim_timer,x
     inc obj_attr+2,x
     lda obj_attr+2,x
     cmp #$03
-    bne loc_15D101
+    bne @return
     lda #$00
     sta enemy_type,x
     sta obj_sprite+2,x
     lda #$FF
     sta obj_flags+2,x
-loc_15D101:
+@return:
     rts
 ; CDL: read by sub_15CFAA
 data_15D102:
@@ -653,7 +653,7 @@ data_15D102:
 sub_15D5B4:
     ldy #$08
     lda #$00
-loc_15D5B8:
+@loop:
     sta obj_flags+2,y
     sta obj_sprite+2,y
     sta obj_attr+2,y
@@ -663,27 +663,27 @@ loc_15D5B8:
     sta obj_y+2,y
     sta obj_z+2,y
     dey
-    bne loc_15D5B8
+    bne @loop
     ldy #$E0
-loc_15D5D5:
+@loop2:
     sta ram_0528,y
     dey
-    bne loc_15D5D5
+    bne @loop2
     ldy #$88
-loc_15D5DD:
+@loop3:
     sta ram_0528,y
     dey
-    bne loc_15D5DD
+    bne @loop3
     rts
 sub_15D5E4:
     ldy #$1D
-loc_15D5E6:
+@loop:
     lda #$00
     sta obj_sprite,y
     ora #$80
     sta obj_flags,x
     dey
-    bpl loc_15D5E6
+    bpl @loop
     rts
 ; play_state 17: the SCENE n CLEAR screen with the TIME (emulator, end of area 0)
 update_scene_clear:
@@ -903,7 +903,7 @@ convert_to_decimal:
     sta zp_00
 ; (not executed in the CDL traces)
     sta zp_01
-loc_15D6E5:
+@loop:
 ; (not executed in the CDL traces)
     lda zp_02
 ; (not executed in the CDL traces)
@@ -911,7 +911,7 @@ loc_15D6E5:
 ; (not executed in the CDL traces)
     sbc #$0A
 ; (not executed in the CDL traces)
-    bcc loc_15D700
+    bcc @return
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -923,17 +923,17 @@ loc_15D6E5:
 ; (not executed in the CDL traces)
     cmp #$0A
 ; (not executed in the CDL traces)
-    bne loc_15D6FB
+    bne @next
 ; (not executed in the CDL traces)
     inc zp_00
 ; (not executed in the CDL traces)
     lda #$00
-loc_15D6FB:
+@next:
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    jmp loc_15D6E5
-loc_15D700:
+    jmp @loop
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15D701:
@@ -1009,12 +1009,12 @@ sub_15D747:
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
-    beq loc_15D754
+    beq @return
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     jmp sub_15D755
-loc_15D754:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15D755:
@@ -1032,14 +1032,14 @@ loc_15D760:
 ; (not executed in the CDL traces)
     dec ram_050D,x
 ; (not executed in the CDL traces)
-    bne loc_15D76D
+    bne @return
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta obj_flags,x
 ; (not executed in the CDL traces)
     inc player_substate,x
-loc_15D76D:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_15D76E:
@@ -1066,10 +1066,10 @@ loc_15D783:
 ; (not executed in the CDL traces)
     cpx game_type
 ; (not executed in the CDL traces)
-    bne loc_15D789
+    bne @return
 ; (not executed in the CDL traces)
     inc play_substate
-loc_15D789:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15D78A:
@@ -1299,13 +1299,13 @@ sub_15D835:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     ldy #$04
-loc_15D87C:
+@loop:
 ; (not executed in the CDL traces)
     lda ppu_queue+3,x
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
-    bne loc_15D88C
+    bne @return
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1315,8 +1315,8 @@ loc_15D87C:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_15D87C
-loc_15D88C:
+    bpl @loop
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -1570,12 +1570,12 @@ loc_15D985:
 ; (not executed in the CDL traces)
     lda scene_vars+$07
 ; (not executed in the CDL traces)
-    beq loc_15D996
+    beq @return
 ; (not executed in the CDL traces)
     lda #$91
 ; (not executed in the CDL traces)
     jmp play_sound
-loc_15D996:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15D997:
@@ -1868,7 +1868,7 @@ loc_15DAA1:
 sub_15DAA2:
 ; (not executed in the CDL traces)
     ldy #$1D
-loc_15DAA4:
+@loop:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1880,7 +1880,7 @@ loc_15DAA4:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_15DAA4
+    bpl @loop
 ; (not executed in the CDL traces)
     rts
 ; play_state 18 ($12): GAME OVER with the HIGH-SCORE (emulator: after the last
@@ -1980,7 +1980,7 @@ sub_15DACB:
     jsr sub_15DAA2
 ; (not executed in the CDL traces)
     ldx #$00
-loc_15DB24:
+@loop:
 ; (not executed in the CDL traces)
     lda data_15DB8B,x
 ; (not executed in the CDL traces)
@@ -2008,7 +2008,7 @@ loc_15DB24:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bpl loc_15DB24
+    bpl @loop
 ; (not executed in the CDL traces)
     lda #$4A
 ; (not executed in the CDL traces)
@@ -2079,7 +2079,7 @@ sub_15DB91:
 ; (not executed in the CDL traces)
     dec ram_07B3
 ; (not executed in the CDL traces)
-    bne loc_15DBA4
+    bne @return
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2090,7 +2090,7 @@ sub_15DB91:
     sty scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
-loc_15DBA4:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DBA5:
@@ -2099,7 +2099,7 @@ sub_15DBA5:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
-    bne loc_15DBBE
+    bne @return
 ; (not executed in the CDL traces)
     jsr sub_15DF0C
 ; (not executed in the CDL traces)
@@ -2107,14 +2107,14 @@ sub_15DBA5:
 ; (not executed in the CDL traces)
     cmp #$0A
 ; (not executed in the CDL traces)
-    bne loc_15DBBE
+    bne @return
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
-loc_15DBBE:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DBBF:
@@ -2130,10 +2130,10 @@ loc_15DBC9:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
-    bne loc_15DBD1
+    bne @return
 ; (not executed in the CDL traces)
     jmp loc_15DBD2
-loc_15DBD1:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_15DBD2:
@@ -2257,12 +2257,12 @@ sub_15DC66:
 ; (not executed in the CDL traces)
     dec scene_vars
 ; (not executed in the CDL traces)
-    bne loc_15DC73
+    bne @return
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
     jmp loc_15DC9D
-loc_15DC73:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DC74:
@@ -2509,7 +2509,7 @@ sub_15DD84:
 ; (not executed in the CDL traces)
     lda pause_step
 ; (not executed in the CDL traces)
-    bne loc_15DD9B
+    bne @return
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -2522,7 +2522,7 @@ sub_15DD84:
     jsr sub_1E8579
 ; (not executed in the CDL traces)
     jmp loc_1FFAE4
-loc_15DD9B:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DD9C:
@@ -2533,16 +2533,16 @@ sub_15DD9C:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bcc loc_15DDAD
+    bcc @return
 ; (not executed in the CDL traces)
     dec pause_step
 ; (not executed in the CDL traces)
     lda pause_step
 ; (not executed in the CDL traces)
-    bne loc_15DDAD
+    bne @return
 ; (not executed in the CDL traces)
     jmp loc_15DCE8
-loc_15DDAD:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DDAE:
@@ -2691,13 +2691,13 @@ sub_15DDF4:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     ldy #$04
-loc_15DE40:
+@loop:
 ; (not executed in the CDL traces)
     lda ppu_queue+3,x
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
-    bne loc_15DE50
+    bne @return
 ; (not executed in the CDL traces)
     lda #$8D
 ; (not executed in the CDL traces)
@@ -2707,8 +2707,8 @@ loc_15DE40:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_15DE40
-loc_15DE50:
+    bpl @loop
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_15DE51:
@@ -2844,13 +2844,13 @@ sub_15DE8C:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     ldy #$04
-loc_15DEF3:
+@loop:
 ; (not executed in the CDL traces)
     lda ppu_queue+7,x
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
-    bne loc_15DF03
+    bne @return
 ; (not executed in the CDL traces)
     lda #$8D
 ; (not executed in the CDL traces)
@@ -2860,8 +2860,8 @@ loc_15DEF3:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_15DEF3
-loc_15DF03:
+    bpl @loop
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -2931,7 +2931,7 @@ loc_15DF46:
 ; (not executed in the CDL traces)
     dec scene_vars+$01
 ; (not executed in the CDL traces)
-    bpl loc_15DF7D
+    bpl @return
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -2960,7 +2960,7 @@ loc_15DF46:
     lda #$11
 ; (not executed in the CDL traces)
     sta zp_01
-loc_15DF6F:
+@loop:
 ; (not executed in the CDL traces)
     lda data_15DFA4,y
 ; (not executed in the CDL traces)
@@ -2972,10 +2972,10 @@ loc_15DF6F:
 ; (not executed in the CDL traces)
     dec zp_01
 ; (not executed in the CDL traces)
-    bpl loc_15DF6F
+    bpl @loop
 ; (not executed in the CDL traces)
     stx ppu_queue_end
-loc_15DF7D:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces

@@ -626,7 +626,7 @@ sub_04A407:
     sta enemy_y_vel,x
     lda obj_attr+2,x
     and #$40
-    beq loc_04A43A
+    beq @return
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -641,7 +641,7 @@ sub_04A407:
     sbc enemy_x_vel,x
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
-loc_04A43A:
+@return:
     rts
 ; CDL: not read in the traces
 data_04A43B:
@@ -676,7 +676,7 @@ sub_04A458:
 ; (not executed in the CDL traces)
     ora enemy_x_vel,x
 ; (not executed in the CDL traces)
-    bne loc_04A481
+    bne @return
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -686,12 +686,12 @@ sub_04A458:
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    bne loc_04A481
+    bne @return
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
-loc_04A481:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_04A482:
@@ -905,16 +905,16 @@ sub_04A634:
 ; (not executed in the CDL traces)
     cmp obj_z,y
 ; (not executed in the CDL traces)
-    bcs loc_04A647
+    bcs @return
 ; (not executed in the CDL traces)
     lda enemy_timer2,x
 ; (not executed in the CDL traces)
     and #$87
 ; (not executed in the CDL traces)
-    beq loc_04A647
+    beq @return
 ; (not executed in the CDL traces)
     sec
-loc_04A647:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_04A648:
@@ -956,14 +956,14 @@ sub_04A65E:
 ; (not executed in the CDL traces)
     and frame_counter
 ; (not executed in the CDL traces)
-    beq loc_04A675
+    beq @return
 ; (not executed in the CDL traces)
     lda obj_flags+2,x
 ; (not executed in the CDL traces)
     eor #$20
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
-loc_04A675:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -2511,7 +2511,7 @@ loc_04AD68:
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
-    beq loc_04AD7E
+    beq @return
 ; (not executed in the CDL traces)
     dec ram_0601,x
 ; (not executed in the CDL traces)
@@ -2526,7 +2526,7 @@ loc_04AD68:
     lda #$5A
 ; (not executed in the CDL traces)
     sta chr_banks_1000+3
-loc_04AD7E:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_04AD7F:
@@ -2633,7 +2633,7 @@ sub_04ADDD:
     sta ram_0777
 ; (not executed in the CDL traces)
     ldy ram_07A0
-loc_04ADEA:
+@loop:
 ; (not executed in the CDL traces)
     lda ram_0777
 ; (not executed in the CDL traces)
@@ -2651,7 +2651,7 @@ loc_04ADEA:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bne loc_04ADEA
+    bne @loop
 ; (not executed in the CDL traces)
     ldy ppu_queue_end
 ; (not executed in the CDL traces)
@@ -2676,7 +2676,7 @@ loc_04ADEA:
     stx ram_0760
 ; (not executed in the CDL traces)
     ldx ram_07A1
-loc_04AE1A:
+@loop2:
 ; (not executed in the CDL traces)
     lda data_04AE34,x
 ; (not executed in the CDL traces)
@@ -2686,12 +2686,12 @@ loc_04AE1A:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bmi loc_04AE28
+    bmi @done
 ; (not executed in the CDL traces)
     cpx #$07
 ; (not executed in the CDL traces)
-    bne loc_04AE1A
-loc_04AE28:
+    bne @loop2
+@done:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -3166,7 +3166,7 @@ sub_04B062:
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
-    beq loc_04B0A4
+    beq @return
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3196,20 +3196,20 @@ sub_04B062:
 ; (not executed in the CDL traces)
     ora enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    bne loc_04B0A4
+    bne @return
 ; (not executed in the CDL traces)
     lda random_lo
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    bpl loc_04B0A4
+    bpl @return
 ; (not executed in the CDL traces)
     dec enemy_y_vel,x
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
     sta ram_0601,x
-loc_04B0A4:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_04B0A5:
@@ -3405,7 +3405,7 @@ sub_04B177:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
-    beq loc_04B1BB
+    beq @return_clc
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
@@ -3427,7 +3427,7 @@ sub_04B177:
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)
-    bcs loc_04B1B9
+    bcs @return_sec
 ; (not executed in the CDL traces)
     jsr sub_05D2FC
 ; (not executed in the CDL traces)
@@ -3445,7 +3445,7 @@ sub_04B177:
 ; (not executed in the CDL traces)
     lda ram_05C1,x
 ; (not executed in the CDL traces)
-    bpl loc_04B1B9
+    bpl @return_sec
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3460,12 +3460,12 @@ sub_04B177:
     ldy #$06
 ; (not executed in the CDL traces)
     jsr sub_1E9CAB
-loc_04B1B9:
+@return_sec:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     rts
-loc_04B1BB:
+@return_clc:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -4906,7 +4906,7 @@ loc_04B831:
     bne loc_04B7B7
 ; (not executed in the CDL traces)
     ora #$06
-loc_04B835:
+@loop:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -4914,7 +4914,7 @@ loc_04B835:
 ; (not executed in the CDL traces)
     jsr sub_1E9A35
 ; (not executed in the CDL traces)
-    bcs loc_04B835
+    bcs @loop
 loc_04B83F:
 ; (not executed in the CDL traces)
     rts
@@ -5207,7 +5207,7 @@ sub_04B99B:
     jsr sub_04A493
 ; (not executed in the CDL traces)
     jsr sub_04A44F
-loc_04B9A6:
+@loop:
 ; (not executed in the CDL traces)
     jsr sub_04B94A
 ; (not executed in the CDL traces)
@@ -5223,7 +5223,7 @@ loc_04B9A6:
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
-    bne loc_04B9A6
+    bne @loop
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -5853,14 +5853,14 @@ loc_04BC8E:
 ; (not executed in the CDL traces)
     lda ram_07A2
 ; (not executed in the CDL traces)
-    bmi loc_04BCB0
+    bmi @done
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
     beq loc_04BCB5
 ; (not executed in the CDL traces)
     bne loc_04BC7B
-loc_04BCB0:
+@done:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)

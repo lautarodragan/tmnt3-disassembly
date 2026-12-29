@@ -235,14 +235,14 @@ sub_0DC98E:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    bne loc_0DC9A1
+    bne @return
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
     eor #$01
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
-loc_0DC9A1:
+@return:
 ; (not executed in the CDL traces)
     rts
 loc_0DC9A2:

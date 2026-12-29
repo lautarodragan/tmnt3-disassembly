@@ -816,7 +816,7 @@ sub_13D9C4:
 ; (not executed in the CDL traces)
     and #$2C
 ; (not executed in the CDL traces)
-    beq loc_13D9D3
+    beq @return
 ; (not executed in the CDL traces)
     lda option_code_entered
 ; (not executed in the CDL traces)
@@ -825,7 +825,7 @@ sub_13D9C4:
     sta option_code_entered
 ; (not executed in the CDL traces)
     jmp sub_13D8AC
-loc_13D9D3:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_13D9D4:
@@ -920,7 +920,7 @@ loc_13DA24:
     lda (zp_00),y
 ; (not executed in the CDL traces)
     sta zp_02
-loc_13DA2A:
+@loop:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -932,7 +932,7 @@ loc_13DA2A:
 ; (not executed in the CDL traces)
     dec zp_02
 ; (not executed in the CDL traces)
-    bne loc_13DA2A
+    bne @loop
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -996,7 +996,7 @@ loc_13DA65:
     lda #$05
 ; (not executed in the CDL traces)
     sta zp_00
-loc_13DA7C:
+@loop:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1008,7 +1008,7 @@ loc_13DA7C:
 ; (not executed in the CDL traces)
     dec zp_00
 ; (not executed in the CDL traces)
-    bpl loc_13DA7C
+    bpl @loop
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -1372,20 +1372,20 @@ loc_13DBE2:
     lda player_y_frac
 ; (not executed in the CDL traces)
     sta zp_02
-loc_13DBF0:
+@loop:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc #$0A
 ; (not executed in the CDL traces)
-    bcc loc_13DBFC
+    bcc @done
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
     inc zp_01
 ; (not executed in the CDL traces)
-    jmp loc_13DBF0
-loc_13DBFC:
+    jmp @loop
+@done:
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
@@ -1453,7 +1453,7 @@ sub_13DC3B:
 ; (not executed in the CDL traces)
     and #$D0
 ; (not executed in the CDL traces)
-    beq loc_13DC5E
+    beq @return
 ; (not executed in the CDL traces)
     lda #$3C
 ; (not executed in the CDL traces)
@@ -1478,7 +1478,7 @@ sub_13DC3B:
     lda #$02
 ; (not executed in the CDL traces)
     sta play_substate
-loc_13DC5E:
+@return:
 ; (not executed in the CDL traces)
     rts
 sub_13DC5F:
@@ -1647,7 +1647,7 @@ loc_13DCFF:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
-    bpl loc_13DD0F
+    bpl @return
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1658,7 +1658,7 @@ loc_13DCFF:
     sta ram_03D1
 ; (not executed in the CDL traces)
     inc play_substate
-loc_13DD0F:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -1740,7 +1740,7 @@ data_13DEA6:
 sub_13DF37:
 ; (not executed in the CDL traces)
     ldy #$1D
-loc_13DF39:
+@loop:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1752,7 +1752,7 @@ loc_13DF39:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bpl loc_13DF39
+    bpl @loop
 ; (not executed in the CDL traces)
     rts
     .byte $C1,$F2,$11,$31,$D1,$51,$61,$71,$D0,$8C,$E5,$18,$E1,$09,$62,$52

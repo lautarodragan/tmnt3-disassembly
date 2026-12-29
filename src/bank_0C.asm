@@ -180,7 +180,7 @@ draw_text:
     adc #$00
     sta zp_0A
     ldy #$00
-loc_0CA149:
+@loop:
     lda #$01
     jsr queue_ppu_byte_at_end
     lda (zp_08),y
@@ -189,19 +189,19 @@ loc_0CA149:
     lda (zp_08),y
     jsr queue_ppu_byte
     iny
-loc_0CA15A:
+@loop2:
     lda (zp_08),y
     iny
     cmp #$FF
     beq queue_ppu_end
     cmp #$7F
-    beq loc_0CA16D
+    beq @done
     and zp_0A
     jsr queue_ppu_byte
-    jmp loc_0CA15A
-loc_0CA16D:
+    jmp @loop2
+@done:
     jsr queue_ppu_end
-    jmp loc_0CA149
+    jmp @loop
 ; ppu_queue gets $FF (end of a piece) at its end
 queue_ppu_end:
     lda #$FF
@@ -293,11 +293,11 @@ check_tamper_prg:
     ldy #$01
     lda #$00
     ldx #$1F
-loc_0CA2EC:
+@loop:
     clc
     adc text_konami_1992,x
     dex
-    bpl loc_0CA2EC
+    bpl @loop
     cmp #$DF
     bne loc_0CA322
     lda sub_1E810C
@@ -577,15 +577,15 @@ loc_0CA433:
     ldx #$0F
 ; (not executed in the CDL traces)
     ldy #$00
-loc_0CA445:
+@loop:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bne loc_0CA445
+    bne @loop
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bne loc_0CA445
+    bne @loop
 ; (not executed in the CDL traces)
     rts
 loc_0CA44C:
@@ -968,12 +968,12 @@ loc_0CA5BF:
 ; (not executed in the CDL traces)
     ora scroll_dy
 ; (not executed in the CDL traces)
-    beq loc_0CA5CB
+    beq @return
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     jmp sub_1E85A3
-loc_0CA5CB:
+@return:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -1186,7 +1186,7 @@ loc_0CA7F5:
     sta zp_03
     lda #$03
     sta zp_04
-loc_0CA816:
+@loop:
     lda #$01
     sta ppu_queue,x
     inx
@@ -1202,19 +1202,19 @@ loc_0CA816:
     ldy zp_03
     lda #$03
     sta zp_05
-loc_0CA836:
+@loop2:
     lda data_0CAAB7,y
     sta ppu_queue,x
     iny
     inx
     dec zp_05
-    bpl loc_0CA836
+    bpl @loop2
     lda #$FF
     sta ppu_queue,x
     inx
     sty zp_03
     dec zp_04
-    bpl loc_0CA816
+    bpl @loop
     lda #$01
     sta ppu_queue,x
     inx
@@ -1228,13 +1228,13 @@ loc_0CA836:
     ldy zp_07
     lda #$03
     sta zp_05
-loc_0CA86A:
+@loop3:
     lda data_0CAB03,y
     sta ppu_queue,x
     iny
     inx
     dec zp_05
-    bpl loc_0CA86A
+    bpl @loop3
     lda #$7F
 loc_0CA878:
     sta zp_02
@@ -1293,13 +1293,13 @@ loc_0CA8BE:
     ldy zp_03
     lda #$08
     sta zp_04
-loc_0CA8E0:
+@loop:
     lda data_0CAB1F,y
     sta ppu_queue,x
     iny
     inx
     dec zp_04
-    bpl loc_0CA8E0
+    bpl @loop
     lda #$FE
     bne loc_0CA878
 loc_0CA8F0:
@@ -2070,12 +2070,12 @@ loc_0CAF4C:
     lda #$00
     sta zp_0D
     sta zp_0C
-loc_0CAF52:
+@loop:
     ldx zp_0D
     cpx #$1E
-    bcs loc_0CAF73
+    bcs @done
     lda obj_sprite,x
-    beq loc_0CAF6F
+    beq @next
     ldy obj_attr,x
     sty zp_08
     ldy obj_y,x
@@ -2083,19 +2083,19 @@ loc_0CAF52:
     ldy obj_x,x
     sty zp_0A
     jsr sub_0CAF81
-loc_0CAF6F:
+@next:
     inc zp_0D
-    bne loc_0CAF52
-loc_0CAF73:
+    bne @loop
+@done:
     ldx zp_0C
     lda #$F4
-loc_0CAF77:
+@loop2:
     sta oam_buffer,x
     inx
     inx
     inx
     inx
-    bne loc_0CAF77
+    bne @loop2
     rts
 sub_0CAF81:
     asl a
@@ -2109,7 +2109,7 @@ sub_0CAF81:
     beq loc_0CAFCA
     sta zp_0B
     ldx zp_0C
-loc_0CAF97:
+@loop:
     iny
     lda (zp_10),y
     clc
@@ -2125,11 +2125,11 @@ loc_0CAF97:
     iny
     bit zp_08
     lda (zp_10),y
-    bvc loc_0CAFBA
+    bvc @next
     eor #$FF
     clc
     adc #$F9
-loc_0CAFBA:
+@next:
     clc
     adc zp_0A
     sta oam_buffer+3,x
@@ -2138,7 +2138,7 @@ loc_0CAFBA:
     inx
     inx
     dec zp_0B
-    bne loc_0CAF97
+    bne @loop
 loc_0CAFC8:
     stx zp_0C
 loc_0CAFCA:
@@ -2210,12 +2210,12 @@ sub_0CB35D:
     sta PPUADDR
     ldx #$07
     lda PPUDATA
-loc_0CB371:
+@loop:
     lda PPUDATA
     cmp data_0CB39D,x
     bne loc_0CB39A
     dex
-    bpl loc_0CB371
+    bpl @loop
     lda PPUSTATUS
     lda #$0B
     sta PPUADDR
@@ -2223,12 +2223,12 @@ loc_0CB371:
     sta PPUADDR
     ldx #$07
     lda PPUDATA
-loc_0CB38E:
+@loop2:
     lda PPUDATA
     cmp data_0CB3A5,x
     bne loc_0CB39A
     dex
-    bpl loc_0CB38E
+    bpl @loop2
     dey
 loc_0CB39A:
     sty tamper_vram
@@ -2279,10 +2279,10 @@ loc_0CB3E4:
     sta zp_31
     sta zp_33
     ldx #$07
-loc_0CB3EE:
+@loop:
     sta obj_sprite,x
     dex
-    bpl loc_0CB3EE
+    bpl @loop
     lda ppu_ctrl_copy
     and #$FC
     sta ppu_ctrl_copy
@@ -2490,13 +2490,13 @@ loc_0CB5A0:
     asl a
     tay
     ldx #$00
-loc_0CB5A6:
+@loop:
     lda data_0CBB84,y
     sta obj_sprite,x
     iny
     inx
     cpx #$08
-    bcc loc_0CB5A6
+    bcc @loop
     lda ram_0383
     inc ram_0383
     and #$07
@@ -2515,12 +2515,12 @@ loc_0CB5CB:
     txa
     and #$03
 sub_0CB5CE:
-    beq loc_0CB5D9
+    beq @next
     lda ram_03E0,x
     clc
     adc #$10
     sta ram_03E0,x
-loc_0CB5D9:
+@next:
     dex
     bpl loc_0CB5CB
     jmp sub_1E8614
@@ -2569,7 +2569,7 @@ sub_0CB608:
     sta ram_0387
     jsr sub_0CB671
     dec ram_0384
-    bne loc_0CB65B
+    bne @return
     lda #$02
     sta ram_0384
     lda ram_0383
@@ -2577,7 +2577,7 @@ sub_0CB608:
     and #$03
     ora #$0C
     jmp loc_0CB5A0
-loc_0CB65B:
+@return:
     rts
 loc_0CB65C:
     jsr sub_0CB871
@@ -2595,18 +2595,18 @@ sub_0CB671:
     tay
     lda data_0CB695,y
     ldx #$03
-loc_0CB67D:
+@loop:
     sta ram_03E0,x
     sta ram_03E4,x
     sta ram_03E8,x
     sta ram_03EC,x
     dex
-    beq loc_0CB691
-    bpl loc_0CB67D
+    beq @next
+    bpl @loop
     jmp sub_1E8614
-loc_0CB691:
+@next:
     lda #$0F
-    bne loc_0CB67D
+    bne @loop
 ; CDL: read by sub_0CB671
 data_0CB695:
     .byte $10,$11,$16,$1A
@@ -2825,7 +2825,7 @@ sub_0CB836:
     rts
 sub_0CB84A:
     ldx #$0F
-loc_0CB84C:
+@loop:
     lda obj_x,x
     sec
     sbc zp_00
@@ -2835,23 +2835,23 @@ loc_0CB84C:
     sbc zp_01
     sta obj_y,x
     cmp #$10
-    bcs loc_0CB86D
+    bcs @next
     lda game_submode
     cmp #$0E
-    beq loc_0CB86D
+    beq @next
     lda #$00
     sta obj_sprite,x
-loc_0CB86D:
+@next:
     dex
-    bpl loc_0CB84C
+    bpl @loop
     rts
 sub_0CB871:
     ldx #$0F
     lda #$00
-loc_0CB875:
+@loop:
     sta obj_sprite,x
     dex
-    bpl loc_0CB875
+    bpl @loop
     rts
 sub_0CB87C:
     lda ram_0380
@@ -2888,13 +2888,13 @@ loc_0CB8A0:
     lda #$08
     sta ppu_queue,x
     inx
-loc_0CB8BE:
+@loop:
     lda (zp_00),y
     sta ppu_queue,x
     inx
     iny
     dec zp_05
-    bpl loc_0CB8BE
+    bpl @loop
     stx ppu_queue_end
     ldx #$02
     lda #$20
@@ -2943,9 +2943,9 @@ sub_0CB923:
     lda data_0CBC04+1,x
     sta zp_09
     ldy #$00
-loc_0CB92F:
+@loop:
     lda (zp_08),y
-    bmi loc_0CB953
+    bmi @return
     and #$0F
     tax
     lda (zp_08),y
@@ -2961,8 +2961,8 @@ loc_0CB92F:
     lda (zp_08),y
     sta obj_y,x
     iny
-    jmp loc_0CB92F
-loc_0CB953:
+    jmp @loop
+@return:
     rts
 ; CDL: read by sub_0CB8D5
 data_0CB954:
