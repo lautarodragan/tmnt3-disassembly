@@ -2429,14 +2429,13 @@ loc_09D37F:
     rts
 sub_09D383:
     txa
-    beq sub_09D38D
+    beq loc_09D38D
     pha
     jsr sub_09D46A
     pla
     tax
     rts
-; (unreferenced: found by the scan after a routine end)
-sub_09D38D:
+loc_09D38D:
     lda #$E0
     sta ram_0420
     lda #$C5

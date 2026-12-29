@@ -616,8 +616,17 @@ loc_15D5B8:
     sta ram_04B6,y
     dey
     bne loc_15D5B8
-    .byte $A0,$E0,$99,$28,$05,$88,$D0,$FA,$A0,$88,$99,$28,$05,$88,$D0,$FA
-    .byte $60
+    ldy #$E0
+loc_15D5D5:
+    sta ram_0528,y
+    dey
+    bne loc_15D5D5
+    ldy #$88
+loc_15D5DD:
+    sta ram_0528,y
+    dey
+    bne loc_15D5DD
+    rts
 sub_15D5E4:
     ldy #$1D
 loc_15D5E6:

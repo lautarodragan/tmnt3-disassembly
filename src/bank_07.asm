@@ -3084,7 +3084,7 @@ loc_07DE67:
     lda zp_08
     beq loc_07DE50
     bne loc_07DE5D
-    and data_1FE9DF,x
+    and loc_1FE9DF,x
     ora (zp_E2,x)
     ldx zp_F3,y
     sty zp_A2

@@ -30,7 +30,9 @@ jobs:
         run: |
           git clone --depth 1 --branch "$CC65_TAG" https://github.com/cc65/cc65 /tmp/cc65-src
           make -C /tmp/cc65-src -j"$(nproc)" bin
-          make -C /tmp/cc65-src install PREFIX="$HOME/cc65"
+          # only the assembler and the linker are needed (no target libraries)
+          mkdir -p "$HOME/cc65/bin"
+          cp /tmp/cc65-src/bin/ca65 /tmp/cc65-src/bin/ld65 "$HOME/cc65/bin/"
 
       - name: Build and compare
         run: |

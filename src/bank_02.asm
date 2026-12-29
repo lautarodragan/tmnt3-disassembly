@@ -230,7 +230,7 @@ tbl_02A153:
 tbl_02A15D:
     .addr sub_02BFBE
     .addr sub_02BFE5
-    .addr data_02BFFB
+    .addr $BFFB
     .addr sub_03C035
 tbl_02A165:
     .addr sub_03C057
@@ -2569,7 +2569,7 @@ sub_02B444:
     jsr sub_1E9A35
     bcc loc_02B454
     jsr sub_1E9BE9
-    jmp loc_1E842B
+    jmp sub_1E842B
 loc_02B454:
     rts
 sub_02B455:
@@ -3871,5 +3871,4 @@ sub_02BFE5:
     sta ram_05B1,x
 loc_02BFFA:
     rts
-data_02BFFB:
     .byte $BD,$B1,$05,$F0,$11

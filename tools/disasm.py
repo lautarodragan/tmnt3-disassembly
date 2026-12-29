@@ -293,6 +293,7 @@ class Disassembler:
         self.tables = {}            # (bank, addr) -> dict(kind, count, entries...)
         self.exits = collections.defaultdict(set)
         self.writes8001 = set()
+        self.engines = set()
         self.entry_names = {}
         self.indirect_unresolved = []
         self.work = collections.deque()
@@ -358,31 +359,73 @@ class Disassembler:
                     self.callees.add((tbank, w))
                     self.push(tbank, w, st, call=True)
             return
-        # inner tables: each runs up to the next one (or while plausible)
+        self.inner_tables(b, a, entries, st, t.get('last_inner', 16), strict=False)
+
+    def inner_tables(self, b, a, entries, st, last_inner=16, strict=True):
+        """The tables of code pointers that a table of pointers points to:
+        each runs up to the next one (and, if strict, while plausible)."""
         starts = sorted(set((tb, w) for (w, tb) in entries if tb is not None))
         for k, (tb, w) in enumerate(starts):
             self.datarefs[(tb, w)].add((b, a))
             nxt = starts[k + 1][1] if k + 1 < len(starts) and starts[k + 1][0] == tb else None
-            limit = (nxt - w) // 2 if nxt else t.get('last_inner', 16)
+            limit = (nxt - w) // 2 if nxt else last_inner
+            if (tb, w) in self.tables:
+                self.queue_table(self.tables[(tb, w)], st)
+                continue
             inner = []
             for i in range(limit):
                 p = w + 2 * i
                 if not self.in_bank(tb, p + 1):
                     break
+                if strict and i > 0 and ((tb, p) in self.instrs or (tb, p) in self.tables):
+                    break
                 v = self.byte(tb, p) | self.byte(tb, p + 1) << 8
-                cb = self.window_bank(v, st)
-                if cb is None or not self.plausible_code(cb, v):
-                    if nxt is None:
+                cb = self.lenient_bank(v, tb, st)
+                if cb is None or not self.plausible_code(cb, v) or \
+                        (strict and not self.same_pair(cb, tb) and (cb, v) not in self.callees):
+                    if nxt is None or strict:
                         break
                 inner.append((v, cb))
-            if (tb, w) in self.tables:
+            if not inner:
                 continue
-            self.tables[(tb, w)] = {'kind': 'words', 'entries': inner, 'hinted': True,
-                                    'by': (b, a)}
-            for (v, cb) in inner:
-                if cb is not None and self.in_bank(cb, v) and self.plausible_code(cb, v):
-                    self.callees.add((cb, v))
-                    self.push(cb, v, st, call=True)
+            tab = {'kind': 'words', 'entries': inner, 'hinted': not strict,
+                   'by': (b, a), 'banks': [set() for _ in inner]}
+            self.tables[(tb, w)] = tab
+            self.queue_table(tab, st)
+
+    def ptr_table(self, ins, b, a, st):
+        """lda tbl,y / sta p / lda tbl+1,y / sta p+1 / lda (p),y / sta q /
+        iny / lda (p),y / sta q+1 / jmp (q): a table of pointers to tables of
+        code pointers (the outer length is guessed)."""
+        if (b, a) in self.tables and self.tables[(b, a)].get('data'):
+            t = self.tables[(b, a)]
+            self.inner_tables(b, a, t['entries'], st)
+            return
+        entries = []
+        lowest = None
+        for i in range(128):
+            p = a + 2 * i
+            if not self.in_bank(b, p + 1):
+                break
+            if lowest is not None and p >= lowest:
+                break   # the first inner table follows the outer one
+            if i > 0 and ((b, p) in self.instrs or (b, p) in self.tables or (b, p) in self.callees):
+                break
+            w = self.byte(b, p) | self.byte(b, p + 1) << 8
+            if w < 0x8000:
+                if i == 0:
+                    entries.append((w, None))
+                    continue
+                break
+            tb = self.lenient_bank(w, b, st)
+            if tb is None or (b not in FIXED and not self.same_pair(tb, b)):
+                break
+            entries.append((w, tb))
+            if tb == b and w > a and (lowest is None or w < lowest):
+                lowest = w
+        self.tables[(b, a)] = {'kind': 'words', 'entries': entries, 'hinted': False,
+                               'data': True, 'by': (ins.bank, ins.addr)}
+        self.inner_tables(b, a, entries, st)
 
     def seed_cdl(self):
         """Executed instruction starts that the descent hasn't found."""
@@ -542,7 +585,13 @@ class Disassembler:
                     self.record_ref(ins, v, st, 'data')
         # registers
         def setz(val):
-            st.z = None if val is None else (val == 0)
+            # Branch conditions are only trusted right after an immediate
+            # load (the "lda #n / bne" always-branch idiom): values computed
+            # in a loop (dex / bne) must not decide a branch.
+            if mode == 'imm' and mn in ('lda', 'ldx', 'ldy') and isinstance(val, int):
+                st.z = (val == 0)
+            else:
+                st.z = None
         if mn == 'lda':
             if mode == 'imm':
                 st.a = v
@@ -555,6 +604,11 @@ class Disassembler:
             if mode in ('absx', 'absy') and v >= 0x8000:
                 st.a = ('tbl', v, mode)
                 st.z = None
+        if mn == 'lda' and mode == 'izy':
+            lo, hi = st.zpsrc.get(v), st.zpsrc.get(v + 1)
+            if isinstance(lo, tuple) and isinstance(hi, tuple) and lo[0] == hi[0] == 'tbl' \
+                    and hi[1] == lo[1] + 1:
+                st.a = ('ind', lo[1], 'izy')
         elif mn == 'ldx':
             st.x = v if mode == 'imm' else None
             setz(st.x)
@@ -585,7 +639,7 @@ class Disassembler:
             st.carry = 1
         elif mn == 'adc' and mode == 'imm' and isinstance(st.a, int) and st.carry is not None:
             r = st.a + v + st.carry
-            st.a, st.carry = r & 0xFF, r >> 8
+            st.a, st.carry = r & 0xFF, None
             setz(st.a)
         elif mn == 'pha':
             st.pushes = (st.pushes + (st.a,))[-4:]
@@ -762,9 +816,11 @@ class Disassembler:
             a += ins.length
         m = [i.mn for i in seq]
         if m == ['asl', 'tay', 'iny', 'pla', 'sta', 'pla', 'sta'] and seq[0].mode == 'acc':
+            self.engines.add(t)
             return 'inline'
         for h in self.hints.get('jump_engines', []):
             if parse_ba(h) == t:
+                self.engines.add(t)
                 return 'inline'
         return None
 
@@ -848,6 +904,9 @@ class Disassembler:
         self.tables[(b, start)] = tab
         self.queue_table(tab, st)
 
+    def same_pair(self, x, y):
+        return x == y or self.pairs.get(x) == y
+
     @staticmethod
     def resolved(tab):
         """Entries (pointer, bank) with the bank every context agreed on
@@ -884,7 +943,14 @@ class Disassembler:
         v = ins.value
         lo = st.zpsrc.get(v)
         hi = st.zpsrc.get(v + 1)
-        if v < 0x100 and isinstance(lo, tuple) and isinstance(hi, tuple) and lo[2] == hi[2]:
+        if v < 0x100 and isinstance(lo, tuple) and isinstance(hi, tuple) and \
+                lo[0] == hi[0] == 'ind' and lo[1] == hi[1]:
+            b = self.window_bank(lo[1], st)
+            if b is not None:
+                self.ptr_table(ins, b, lo[1], st)
+                return
+        if v < 0x100 and isinstance(lo, tuple) and isinstance(hi, tuple) and \
+                lo[0] == hi[0] == 'tbl' and lo[2] == hi[2]:
             tlo, thi = lo[1], hi[1]
             b = self.window_bank(tlo, st)
             if b is not None and self.window_bank(thi, st) == b:
@@ -1473,7 +1539,12 @@ def make_report(d, em, path, rom_sha1, cdl_path):
               '(to be resolved with the CDL or hints).', '']
     ind = sorted(set((k, b, a) for k, b, a in d.indirect_unresolved if k in ('jmp-ind', 'rts-push')))
     for k, b, a in ind:
-        lines.append('- `%s` %s' % (fmt(b, a), k))
+        note = ''
+        if any(eb == b and 0 <= a - ea < 40 for (eb, ea) in d.engines):
+            note = ' (the dispatch of an inline-table engine: its tables are found at the callers)'
+        if fmt(b, a) in d.hints.get('indirect_resolved', {}):
+            note = ' (%s)' % d.hints['indirect_resolved'][fmt(b, a)]
+        lines.append('- `%s` %s%s' % (fmt(b, a), k, note))
     if not ind:
         lines.append('- none')
     lines.append('')

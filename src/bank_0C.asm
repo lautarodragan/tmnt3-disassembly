@@ -25,7 +25,7 @@ loc_0CA001:
     ldx #$06
     lda data_1FFFEF
     beq loc_0CA032
-    .byte $A2,$36
+    ldx #$36
 loc_0CA032:
     jsr sub_1E9201
     jsr sub_0CA0FC
@@ -108,7 +108,12 @@ loc_0CA0A4:
     sta ram_0496
     lda data_1FFFEF
     beq loc_0CA0F3
-    .byte $A9,$26,$8D,$1F,$04,$A9,$70,$8D,$79,$04,$A9,$5F,$8D,$97,$04
+    lda #$26
+    sta ram_041F
+    lda #$70
+    sta ram_0479
+    lda #$5F
+    sta ram_0497
 loc_0CA0F3:
     lda #$01
     sta zp_2B
@@ -384,7 +389,9 @@ loc_0CA433:
 loc_0CA445:
     dey
     bne loc_0CA445
-    .byte $CA,$D0,$FA,$60
+    dex
+    bne loc_0CA445
+    rts
 loc_0CA44C:
     lda ram_03CA
     and #$7F
@@ -1905,11 +1912,12 @@ loc_0CB67D:
     sta ram_03E8,x
     sta ram_03EC,x
     dex
-    beq data_0CB691
+    beq loc_0CB691
     bpl loc_0CB67D
     jmp sub_1E8614
-data_0CB691:
-    .byte $A9,$0F,$D0,$E8
+loc_0CB691:
+    lda #$0F
+    bne loc_0CB67D
 data_0CB695:
     .byte $10,$11,$16,$1A
 sub_0CB699:

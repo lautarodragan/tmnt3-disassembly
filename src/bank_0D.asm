@@ -194,7 +194,7 @@ sub_0DC963:
     .byte $20,$35,$9A,$90,$BB,$A9,$FF,$9D,$09,$06,$FE,$31,$05,$20,$76,$9B
     .byte $20,$E9,$9B
 loc_0DC98B:
-    jmp loc_1E842B
+    jmp sub_1E842B
 ; (unreferenced: found by the scan after a routine end)
 sub_0DC98E:
     lda ram_0629,x

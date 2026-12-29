@@ -12,19 +12,19 @@ Analysis passes: 3.
 
 | bank | window | code | data | unknown | fill |
 |---|---|---:|---:|---:|---:|
-| 0 ($00) | $A000 | 1333 | 4582 | 2277 | 0 |
-| 1 ($01) | $C000 | 3699 | 3351 | 1142 | 0 |
+| 0 ($00) | $A000 | 3118 | 4851 | 223 | 0 |
+| 1 ($01) | $C000 | 4026 | 3236 | 930 | 0 |
 | 2 ($02) | $A000 | 7233 | 924 | 35 | 0 |
 | 3 ($03) | $C000 | 7101 | 1002 | 89 | 33 |
-| 4 ($04) | $A000 | 1010 | 7097 | 85 | 0 |
-| 5 ($05) | $C000 | 0 | 0 | 8192 | 0 |
-| 6 ($06) | $A000 | 7796 | 368 | 28 | 0 |
+| 4 ($04) | $A000 | 7487 | 621 | 84 | 0 |
+| 5 ($05) | $C000 | 7543 | 599 | 50 | 0 |
+| 6 ($06) | $A000 | 7810 | 368 | 14 | 0 |
 | 7 ($07) | $C000 | 5884 | 1850 | 458 | 0 |
-| 8 ($08) | $A000 | 5826 | 2028 | 338 | 0 |
+| 8 ($08) | $A000 | 6121 | 2067 | 4 | 0 |
 | 9 ($09) | $C000 | 6885 | 1119 | 188 | 0 |
-| 10 ($0A) | $A000 | 36 | 8156 | 0 | 0 |
-| 11 ($0B) | $C000 | 1191 | 3182 | 3819 | 0 |
-| 12 ($0C) | $A000 | 3819 | 3431 | 942 | 0 |
+| 10 ($0A) | $A000 | 6053 | 2104 | 35 | 0 |
+| 11 ($0B) | $C000 | 4042 | 4051 | 99 | 0 |
+| 12 ($0C) | $A000 | 3844 | 3431 | 917 | 0 |
 | 13 ($0D) | $C000 | 564 | 571 | 7057 | 0 |
 | 14 ($0E) | $A000 | 2032 | 6159 | 1 | 0 |
 | 15 ($0F) | $C000 | 0 | 8017 | 175 | 0 |
@@ -33,31 +33,64 @@ Analysis passes: 3.
 | 18 ($12) | $A000 | 0 | 8192 | 0 | 0 |
 | 19 ($13) | $C000 | 1197 | 703 | 6292 | 33 |
 | 20 ($14) | $A000 | 0 | 8192 | 0 | 0 |
-| 21 ($15) | $C000 | 2854 | 1528 | 3810 | 0 |
+| 21 ($15) | $C000 | 2871 | 1528 | 3793 | 0 |
 | 22 ($16) | $A000 | 0 | 0 | 8192 | 0 |
 | 23 ($17) | $C000 | 0 | 0 | 8192 | 0 |
 | 24 ($18) | $A000 | 0 | 0 | 8192 | 0 |
 | 25 ($19) | $C000 | 0 | 0 | 8192 | 4 |
-| 26 ($1A) | $A000 | 3049 | 4388 | 755 | 0 |
+| 26 ($1A) | $A000 | 3733 | 4458 | 1 | 0 |
 | 27 ($1B) | $C000 | 0 | 0 | 8192 | 33 |
 | 28 ($1C) | $C000 | 0 | 0 | 8192 | 81 |
 | 29 ($1D) | $C000 | 0 | 0 | 8192 | 67 |
-| 30 ($1E) | $8000 | 6736 | 1061 | 395 | 0 |
-| 31 ($1F) | $E000 | 1462 | 6177 | 553 | 0 |
-| **all** | | **69707** (26.6%) | **96643** (36.9%) | **95794** (36.5%) | |
+| 30 ($1E) | $8000 | 6914 | 1221 | 57 | 0 |
+| 31 ($1F) | $E000 | 4828 | 3248 | 116 | 0 |
+| **all** | | **99286** (37.9%) | **83077** (31.7%) | **79781** (30.4%) | |
 
 ## Routines and labels
 
-- instructions decoded: 30727
-- routines (JSR targets, table entries, entry points): 1273
-- routines found by the unreferenced-code scan: 26
+- instructions decoded: 43359
+- routines (JSR targets, table entries, entry points): 1887
+- routines found by the unreferenced-code scan: 45
 - ROM operands whose bank is unknown (left as numbers): 5
-- routines that can change the $A000/$C000 mapping: 636
+- routines that can change the $A000/$C000 mapping: 1001
 
 ## Jump tables
 
 | table | kind | entries | used by | length |
 |---|---|---:|---|---|
+| `00:B7D5` | words | 36 | `00:B7D4` | guessed |
+| `tbl_00B81D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B821` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B827` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B82D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B831` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B835` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B839` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B83D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B841` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B845` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B84B` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B84F` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B855` | words | 4 | `00:B7D5` | guessed |
+| `tbl_00B85D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B861` | words | 4 | `00:B7D5` | guessed |
+| `tbl_00B869` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B86D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B871` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B875` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B87B` | words | 3 | `00:B7D5` | guessed |
+| `tbl_00B881` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B885` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B889` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B88D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B891` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B895` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B899` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B89D` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B8A1` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B8A5` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B8A9` | words | 2 | `00:B7D5` | guessed |
+| `tbl_00B8B3` | words | 3 | `00:B7D5` | guessed |
 | `tbl_01C301` | words | 9 | `01:C2FE` | guessed |
 | `tbl_01DBA1` | words | 8 | `01:DB9E` | guessed |
 | `tbl_01DEBE` | words | 71 | hint | hint |
@@ -158,6 +191,19 @@ Analysis passes: 3.
 | `tbl_02A25B` | words | 3 | `01:DF7A` | hint |
 | `tbl_02A261` | words | 2 | `01:DF7A` | hint |
 | `tbl_03D0AB` | words | 5 | `03:D0A8` | guessed |
+| `04:A0D3` | words | 14 | `04:A0D2` | guessed |
+| `tbl_04A6CA` | words | 15 | `04:A0D3` | guessed |
+| `tbl_04A9A9` | words | 14 | `04:A0D3` | guessed |
+| `tbl_04AE44` | words | 16 | `04:A0D3` | guessed |
+| `tbl_04B1DF` | words | 8 | `04:A0D3` | guessed |
+| `tbl_04B395` | words | 19 | `04:A0D3` | guessed |
+| `tbl_04B8B5` | words | 5 | `04:A0D3` | guessed |
+| `tbl_04BC4C` | words | 16 | `04:A0D3` | guessed |
+| `tbl_05C1BA` | words | 25 | `04:A0D3` | guessed |
+| `tbl_05C767` | words | 19 | `04:A0D3` | guessed |
+| `tbl_05D305` | words | 19 | `04:A0D3` | guessed |
+| `tbl_05D682` | words | 14 | `04:A0D3` | guessed |
+| `tbl_05DB1B` | words | 15 | `04:A0D3` | guessed |
 | `tbl_06A006` | words | 7 | `06:A003` | guessed |
 | `tbl_06A4DF` | words | 20 | `06:A4DC` | guessed |
 | `tbl_06A50D` | words | 8 | `06:A50A` | guessed |
@@ -202,6 +248,62 @@ Analysis passes: 3.
 | `tbl_09D60F` | words | 4 | `09:D60C` | guessed |
 | `tbl_09D6EB` | words | 13 | `09:D6E8` | guessed |
 | `tbl_09DD03` | words | 6 | `09:DD00` | guessed |
+| `tbl_0AA025` | words | 62 | `0A:A022` | guessed |
+| `tbl_0AA0A1` | words | 4 | `0A:A025` | guessed |
+| `tbl_0AA19A` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AA302` | words | 8 | `0A:A025` | guessed |
+| `tbl_0AA488` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AA4EA` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AA529` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AA58F` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AA5E9` | words | 6 | `0A:A025` | guessed |
+| `tbl_0AA69B` | words | 7 | `0A:A025` | guessed |
+| `tbl_0AA8F1` | words | 6 | `0A:A025` | guessed |
+| `tbl_0AAA27` | words | 1 | `0A:A025` | guessed |
+| `tbl_0AAA97` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AAB17` | words | 7 | `0A:A025` | guessed |
+| `tbl_0AAC0F` | words | 1 | `0A:A025` | guessed |
+| `tbl_0AAC97` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AACFD` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AAD9F` | words | 1 | `0A:A025` | guessed |
+| `tbl_0AADBE` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AB1CD` | words | 1 | `0A:A025` | guessed |
+| `tbl_0AB1D7` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AB209` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AB28A` | words | 1 | `0A:A025` | guessed |
+| `tbl_0AB29A` | words | 5 | `0A:A025` | guessed |
+| `tbl_0AB399` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AB3CD` | words | 4 | `0A:A025` | guessed |
+| `tbl_0AB4DD` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AB57F` | words | 3 | `0A:A025` | guessed |
+| `tbl_0AB707` | words | 5 | `0A:A025` | guessed |
+| `tbl_0AB8E3` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AB9AC` | words | 2 | `0A:A025` | guessed |
+| `tbl_0AB9E6` | words | 3 | `0A:A025` | guessed |
+| `tbl_0ABB0C` | words | 2 | `0A:A025` | guessed |
+| `tbl_0ABB2B` | words | 2 | `0A:A025` | guessed |
+| `tbl_0ABBCF` | words | 22 | `0A:A025` | guessed |
+| `tbl_0ABF0F` | words | 1 | `0A:A025` | guessed |
+| `tbl_0ABF18` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC1C1` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC226` | words | 4 | `0A:A025` | guessed |
+| `tbl_0BC2B6` | words | 3 | `0A:A025` | guessed |
+| `tbl_0BC3A4` | words | 5 | `0A:A025` | guessed |
+| `tbl_0BC49B` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC506` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC50A` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC556` | words | 1 | `0A:A025` | guessed |
+| `tbl_0BC561` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC576` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC5AF` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BC73F` | words | 4 | `0A:A025` | guessed |
+| `tbl_0BC7CC` | words | 8 | `0A:A025` | guessed |
+| `tbl_0BCA5C` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BCA8D` | words | 3 | `0A:A025` | guessed |
+| `tbl_0BCB25` | words | 2 | `0A:A025` | guessed |
+| `tbl_0BCBA7` | words | 4 | `0A:A025` | guessed |
+| `tbl_0BCCD7` | words | 4 | `0A:A025` | guessed |
+| `tbl_0BCD52` | words | 2 | `0A:A025` | guessed |
 | `tbl_0BCF6C` | words | 12 | `0B:CF69` | guessed |
 | `tbl_0CB3BD` | words | 17 | `0C:B3BA` | guessed |
 | `tbl_0EA093` | words | 6 | `0E:A090` | guessed |
@@ -218,8 +320,13 @@ Analysis passes: 3.
 | `tbl_15CEC6` | words | 6 | `15:CEC3` | guessed |
 | `tbl_15D5F9` | words | 9 | `15:D5F6` | guessed |
 | `tbl_15DAB7` | words | 10 | `15:DAB4` | guessed |
+| `tbl_1AA9AB` | words | 16 | `1A:A9A8` | guessed |
+| `tbl_1AAC14` | words | 8 | `1A:AC11` | guessed |
+| `tbl_1AAD47` | words | 5 | `1A:AD44` | guessed |
+| `tbl_1AAE1C` | words | 6 | `1A:AE19` | guessed |
 | `tbl_1E8013` | words | 8 | `1E:8010` | guessed |
 | `tbl_1E8037` | words | 6 | `1E:8034` | guessed |
+| `tbl_1FEA20` | words | 23 | hint | hint |
 | `tbl_1FF9D0` | words | 20 | `1F:F9CD` | guessed |
 | `tbl_1FFA00` | words | 5 | `1F:F9FD` | guessed |
 
@@ -227,9 +334,6 @@ Analysis passes: 3.
 
 Indirect jumps whose targets the static analysis could not find (to be resolved with the CDL or hints).
 
-- `00:B7D4` jmp-ind
-- `04:A0D2` jmp-ind
-- `0A:A022` jmp-ind
-- `1A:AEEF` jmp-ind
-- `1E:8295` jmp-ind
-- `1E:84E4` jmp-ind
+- `1A:AEEF` jmp-ind (the dispatch of an inline-table engine: its tables are found at the callers)
+- `1E:8295` jmp-ind (the dispatch of an inline-table engine: its tables are found at the callers)
+- `1E:84E4` jmp-ind (object-handler dispatch (1E:849C): its tables are the hinted code_tables 01:DEBE, 01:DF4C, 01:DF7A)

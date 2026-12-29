@@ -193,21 +193,95 @@ sub_08A15E:
     jmp sub_1FE9EA
 sub_08A17D:
     ldx #$0D
+loc_08A17F:
     ldy #$00
 loc_08A181:
     dey
     bne loc_08A181
-    .byte $CA,$D0,$F8,$A5,$23,$29,$07,$D0,$05,$C6,$E2,$EE,$90,$03,$A5,$23
-    .byte $29,$03,$A8,$A5,$E2,$18,$79,$1B,$A2,$85,$E2,$AD,$90,$03,$38,$F9
-    .byte $1B,$A2,$8D,$90,$03,$C9,$24,$B0,$6B,$EE,$91,$03,$AD,$91,$03,$A0
-    .byte $00,$C9,$58,$F0,$39,$C8,$C9,$68,$F0,$34,$C8,$C9,$80,$F0,$2F,$C8
-    .byte $C9,$B0,$F0,$2A,$A2,$03,$BD,$5B,$05,$18,$7D,$83,$05,$9D,$5B,$05
-    .byte $BD,$9A,$04,$69,$00,$9D,$9A,$04,$C9,$81,$90,$05,$A9,$00,$9D,$22
-    .byte $04,$BD,$83,$05,$18,$69,$02,$9D,$83,$05,$CA,$10,$D9,$60,$98,$AA
-    .byte $0A,$0A,$A8,$B9,$1F,$A2,$9D,$22,$04,$B9,$20,$A2,$9D,$7C,$04,$B9
-    .byte $21,$A2,$9D,$9A,$04,$A9,$00,$9D,$04,$04,$9D,$5E,$04,$9D,$5B,$05
-    .byte $9D,$83,$05,$60,$E6,$41,$60,$00,$01,$00,$FF,$AE,$78,$7F,$00,$AF
-    .byte $84,$7B,$00,$AE,$58,$77,$00,$AF,$98,$6F,$00,$4C,$D0,$A2
+    dex
+    bne loc_08A17F
+    lda zp_23
+    and #$07
+    bne loc_08A192
+    dec zp_E2
+    inc ram_0390
+loc_08A192:
+    lda zp_23
+    and #$03
+    tay
+    lda zp_E2
+    clc
+    adc data_08A21B,y
+    sta zp_E2
+    lda ram_0390
+    sec
+    sbc data_08A21B,y
+    sta ram_0390
+    cmp #$24
+    bcs loc_08A218
+    inc ram_0391
+    lda ram_0391
+    ldy #$00
+    cmp #$58
+    beq loc_08A1F2
+    iny
+    cmp #$68
+    beq loc_08A1F2
+    iny
+    cmp #$80
+    beq loc_08A1F2
+    iny
+    cmp #$B0
+    beq loc_08A1F2
+    ldx #$03
+loc_08A1CA:
+    lda ram_055B,x
+    clc
+    adc ram_0583,x
+    sta ram_055B,x
+    lda ram_049A,x
+    adc #$00
+    sta ram_049A,x
+    cmp #$81
+    bcc loc_08A1E5
+    lda #$00
+    sta ram_0422,x
+loc_08A1E5:
+    lda ram_0583,x
+    clc
+    adc #$02
+    sta ram_0583,x
+    dex
+    bpl loc_08A1CA
+    rts
+loc_08A1F2:
+    tya
+    tax
+    asl a
+    asl a
+    tay
+    lda data_08A21F,y
+    sta ram_0422,x
+    lda data_08A21F+1,y
+    sta ram_047C,x
+    lda data_08A221,y
+    sta ram_049A,x
+    lda #$00
+    sta ram_0404,x
+    sta ram_045E,x
+    sta ram_055B,x
+    sta ram_0583,x
+    rts
+loc_08A218:
+    inc zp_41
+    rts
+data_08A21B:
+    .byte $00,$01,$00,$FF
+data_08A21F:
+    .byte $AE,$78
+data_08A221:
+    .byte $7F,$00,$AF,$84,$7B,$00,$AE,$58,$77,$00,$AF,$98,$6F,$00,$4C,$D0
+    .byte $A2
 sub_08A232:
     inc ram_06C5
     inc zp_41
@@ -1166,7 +1240,9 @@ loc_08AC20:
     beq loc_08AC62
     lda data_1FFFEF
     beq loc_08AC57
-    .byte $A5,$29,$C9,$02,$F0,$0A
+    lda zp_29
+    cmp #$02
+    beq loc_08AC61
 loc_08AC57:
     lda #$02
     sta ram_03D0
@@ -1215,11 +1291,16 @@ loc_08AC92:
     jsr sub_08B4D9
     lda data_1FFFEF
     beq loc_08ACAE
-    .byte $A5,$29,$C9,$02,$F0,$03
+    lda zp_29
+    cmp #$02
+    beq loc_08ACB1
 loc_08ACAE:
     inc zp_40
     rts
-    .byte $A9,$13,$85,$40,$60
+loc_08ACB1:
+    lda #$13
+    sta zp_40
+    rts
 loc_08ACB6:
     jsr sub_1FF546
     lda #$00
@@ -1830,7 +1911,7 @@ loc_08B21C:
     sta ram_075F,y
     dey
     bne loc_08B21C
-    .byte $60
+    rts
 sub_08B223:
     ldy #$08
     lda #$00
@@ -1844,8 +1925,17 @@ loc_08B227:
     sta ram_04B6,y
     dey
     bne loc_08B227
-    .byte $A0,$E0,$99,$28,$05,$88,$D0,$FA,$A0,$88,$99,$28,$05,$88,$D0,$FA
-    .byte $60
+    ldy #$E0
+loc_08B241:
+    sta ram_0528,y
+    dey
+    bne loc_08B241
+    ldy #$88
+loc_08B249:
+    sta ram_0528,y
+    dey
+    bne loc_08B249
+    rts
 sub_08B250:
     ldy #$05
     lda #$00
@@ -1859,7 +1949,12 @@ loc_08B254:
     sta ram_04BE,y
     dey
     bne loc_08B254
-    .byte $A0,$A2,$99,$90,$06,$88,$D0,$FA,$60
+    ldy #$A2
+loc_08B26E:
+    sta ram_0690,y
+    dey
+    bne loc_08B26E
+    rts
 sub_08B275:
     ldy #$07
     lda #$00
@@ -1873,7 +1968,12 @@ loc_08B279:
     sta ram_04C6,y
     dey
     bne loc_08B279
-    .byte $A0,$20,$99,$34,$07,$88,$D0,$FA,$60
+    ldy #$20
+loc_08B293:
+    sta ram_0734,y
+    dey
+    bne loc_08B293
+    rts
 sub_08B29A:
     pha
     jsr sub_08B4D9
@@ -2460,19 +2560,62 @@ sub_08B87F:
     rts
 sub_08B882:
     ldx #$0D
+loc_08B884:
     ldy #$00
 loc_08B886:
     dey
     bne loc_08B886
-    .byte $CA,$D0,$F8,$A5,$23,$29,$0F,$D0,$2D,$E6,$E2,$CE,$90,$03,$EE,$91
-    .byte $03,$AD,$91,$03,$29,$07,$D0,$1E,$AD,$91,$03,$4A,$4A,$4A,$29,$03
-    .byte $A8,$B9,$ED,$B8,$8D,$E2,$03,$8D,$E6,$03,$8D,$ED,$03,$B9,$F1,$B8
-    .byte $8D,$E3,$03,$20,$14,$86,$A5,$23,$29,$07,$A8,$A5,$E2,$38,$F9,$E5
-    .byte $B8,$85,$E2,$A9,$03,$38,$ED,$EF,$FF,$85,$00,$AD,$90,$03,$18,$79
-    .byte $E5,$B8,$8D,$90,$03,$C5,$00,$B0,$02,$E6,$41
+    dex
+    bne loc_08B884
+    lda zp_23
+    and #$0F
+    bne loc_08B8BF
+    inc zp_E2
+    dec ram_0390
+    inc ram_0391
+    lda ram_0391
+    and #$07
+    bne loc_08B8BF
+    lda ram_0391
+    lsr a
+    lsr a
+    lsr a
+    and #$03
+    tay
+    lda data_08B8ED,y
+    sta ram_03E2
+    sta ram_03E6
+    sta ram_03ED
+    lda data_08B8F1,y
+    sta ram_03E3
+    jsr sub_1E8614
+loc_08B8BF:
+    lda zp_23
+    and #$07
+    tay
+    lda zp_E2
+    sec
+    sbc data_08B8E5,y
+    sta zp_E2
+    lda #$03
+    sec
+    sbc data_1FFFEF
+    sta zp_00
+    lda ram_0390
+    clc
+    adc data_08B8E5,y
+    sta ram_0390
+    cmp zp_00
+    bcs loc_08B8E4
+    inc zp_41
 loc_08B8E4:
     rts
-    .byte $00,$01,$00,$00,$00,$FF,$00,$00,$32,$12,$12,$22,$21,$01,$01,$11
+data_08B8E5:
+    .byte $00,$01,$00,$00,$00,$FF,$00,$00
+data_08B8ED:
+    .byte $32,$12,$12,$22
+data_08B8F1:
+    .byte $21,$01,$01,$11
 sub_08B8F5:
     dec ram_06A3
     bne loc_08B8E4

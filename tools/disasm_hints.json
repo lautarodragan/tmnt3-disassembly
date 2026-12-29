@@ -79,6 +79,12 @@
         2
       ],
       "_": "object types $80-$95 (1E:8481)"
+    },
+    {
+      "at": "1F:EA20",
+      "count": 23,
+      "kind": "words",
+      "_": "IRQ handlers: 1F:E9FA copies entry Y/2 into the JMP at $00E3 that the IRQ vector points to"
     }
   ],
   "home": {
@@ -91,5 +97,12 @@
       "count": 8,
       "_": "sound driver's DMC samples B3-BA (1A:A97C); the samples are in the fixed bank 31 at $E000-$E700"
     }
-  ]
+  ],
+  "jump_engines": [
+    "1A:AED4"
+  ],
+  "jump_engines_": "inline-table engines that the prologue test (asl a/tay/iny/pla/sta/pla/sta) misses",
+  "indirect_resolved": {
+    "1E:84E4": "object-handler dispatch (1E:849C): its tables are the hinted code_tables 01:DEBE, 01:DF4C, 01:DF7A"
+  }
 }

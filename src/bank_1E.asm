@@ -152,7 +152,7 @@ loc_1E810F:
     lda #$04
     jsr sub_1E8185
     lda data_1FFFEF
-    bne sub_1E8129
+    bne loc_1E8129
     lda zp_29
     beq loc_1E8126
     and #$01
@@ -161,8 +161,7 @@ loc_1E810F:
 loc_1E8126:
     sta zp_3C
     rts
-; (unreferenced: found by the scan after a routine end)
-sub_1E8129:
+loc_1E8129:
     lda zp_29
     bne loc_1E812F
     sta zp_3C
@@ -352,7 +351,12 @@ loc_1E826B:
     sta ram_0700,x
     inx
     bne loc_1E826B
-    .byte $A2,$80,$9D,$00,$03,$E8,$D0,$FA,$60
+    ldx #$80
+loc_1E827C:
+    sta ram_0300,x
+    inx
+    bne loc_1E827C
+    rts
 sub_1E8283:
     asl a
     tay
@@ -375,11 +379,44 @@ sub_1E8298:
     inc zp_01,x
 loc_1E82A1:
     rts
-    .byte $A5,$02,$0A,$85,$03,$AA,$A5,$00,$85,$0A,$29,$F0,$85,$09,$45,$0A
-    .byte $85,$0A,$B5,$6C,$29,$0F,$65,$0A,$C9,$0A,$90,$02,$69,$05,$65,$09
-    .byte $85,$09,$B5,$6C,$29,$F0,$65,$09,$B0,$04,$C9,$A0,$90,$03,$E9,$A0
-    .byte $38,$95,$6C,$90,$0A,$A4,$03,$A9,$99,$99,$6C,$00,$99,$6D,$00,$4C
-    .byte $7E,$83
+sub_1E82A2:
+    lda zp_02
+    asl a
+    sta zp_03
+    tax
+    lda zp_00
+    sta zp_0A
+    and #$F0
+    sta zp_09
+    eor zp_0A
+    sta zp_0A
+    lda zp_6C,x
+    and #$0F
+    adc zp_0A
+    cmp #$0A
+    bcc loc_1E82C0
+    adc #$05
+loc_1E82C0:
+    adc zp_09
+    sta zp_09
+    lda zp_6C,x
+    and #$F0
+    adc zp_09
+    bcs loc_1E82D0
+    cmp #$A0
+    bcc loc_1E82D3
+loc_1E82D0:
+    sbc #$A0
+    sec
+loc_1E82D3:
+    sta zp_6C,x
+    bcc loc_1E82E1
+    ldy zp_03
+    lda #$99
+    sta a:zp_6C,y
+    sta a:zp_6D,y
+loc_1E82E1:
+    jmp loc_1E837E
 sub_1E82E4:
     lda zp_02
     asl a
@@ -574,8 +611,11 @@ sub_1E8419:
     jsr sub_1E86A5
     jsr sub_01D39E
     jmp sub_1E871C
-    .byte $20,$A5,$86,$20,$5E,$D5,$4C,$1C,$87
-loc_1E842B:
+sub_1E8422:
+    jsr sub_1E86A5
+    jsr sub_01D55E
+    jmp sub_1E871C
+sub_1E842B:
     jsr sub_1E86A5
     jsr sub_01D5B3
     jmp sub_1E871C
@@ -591,12 +631,14 @@ loc_1E8446:
     jsr sub_1E86A5
     jsr sub_01D625
     jmp sub_1E871C
-    .byte $20,$A5,$86,$20,$51,$D6,$4C,$1C,$87
+sub_1E844F:
+    jsr sub_1E86A5
+    jsr sub_01D651
+    jmp sub_1E871C
 sub_1E8458:
     jsr sub_1E86A5
     jsr sub_01D861
     jmp sub_1E871C
-; (unreferenced: found by the scan after a routine end)
 sub_1E8461:
     pha
     jsr sub_1E86A5
@@ -2225,10 +2267,11 @@ data_1E8F99:
     .byte $36,$01,$B7,$C5,$C3,$C8,$E3,$D7,$E3,$D8,$0E,$00,$38,$00,$AD,$BF
     .byte $DF,$BF,$3F,$C4,$8F,$C4,$00,$00,$36,$00,$27,$C2,$67,$C2,$07,$C5
     .byte $37,$C5,$00,$00,$38,$01,$0F,$C5,$45,$C8,$F5,$D0,$85,$D1,$09,$02
-    .byte $36,$01,$01,$A0,$CD,$A2,$7D,$B0,$5D,$B1,$06,$01,$34,$00,$01,$A0
-    .byte $CD,$A2,$7D,$B0,$DD,$B1,$06,$01,$34,$00,$5D,$B2,$CD,$A2,$7D,$B0
-    .byte $A1,$B2,$00,$00,$34,$00,$93,$BC,$EB,$BD,$CB,$C7,$A1,$B2,$00,$0F
-    .byte $2C,$00
+    .byte $36,$01,$01,$A0,$CD,$A2,$7D,$B0,$5D,$B1,$06,$01,$34,$00,$01
+data_1E9058:
+    .byte $A0,$CD,$A2,$7D,$B0,$DD,$B1,$06,$01,$34,$00,$5D,$B2,$CD,$A2,$7D
+    .byte $B0,$A1,$B2,$00,$00,$34,$00,$93,$BC,$EB,$BD,$CB,$C7,$A1,$B2,$00
+    .byte $0F,$2C,$00
 sub_1E907B:
     asl a
     asl a
@@ -2266,7 +2309,6 @@ sub_1E90AC:
     lda data_1E90D5+1,y
     sta zp_35
     rts
-; (unreferenced: found by the scan after a routine end)
 sub_1E90BB:
     asl a
     tay
@@ -3533,6 +3575,7 @@ loc_1E9A75:
     lsr a
     and #$01
     tay
+sub_1E9A7F:
     lda ram_0539,x
     beq loc_1E9A88
     bpl loc_1E9A99
@@ -3809,7 +3852,6 @@ loc_1E9C60:
     lda zp_11
     clc
     rts
-; (unreferenced: found by the scan after a routine end)
 sub_1E9C67:
     sta zp_10
     ldy #$05
@@ -3844,22 +3886,66 @@ sub_1E9C8C:
     and #$03
     tay
     rts
-    .byte $1E,$E1,$05,$5E,$E1,$05,$60,$1E,$E1,$05,$38,$7E,$E1,$05,$60,$0A
-    .byte $48,$BD,$3E,$04,$0A,$0A,$68,$6A,$84,$10,$0A,$29,$FE,$F0,$1F,$A8
-    .byte $B9,$EF,$9C,$9D,$71,$05,$B9,$F0,$9C,$9D,$69,$05,$90,$10,$A9,$00
-    .byte $FD,$71,$05,$9D,$71,$05,$A9,$00,$FD,$69,$05,$9D,$69,$05,$A5,$10
-    .byte $0A,$0A,$A8,$B9,$17,$9D,$9D,$91,$05,$B9,$18,$9D,$9D,$89,$05,$B9
-    .byte $19,$9D,$9D,$F1,$05,$B9,$1A,$9D,$9D,$F9,$05,$60,$00,$00,$80,$FE
-    .byte $00,$01,$80,$00,$00,$FF,$00,$FE,$80,$FF,$00,$FE,$C0,$FF,$80,$01
-    .byte $00,$FC,$00,$F9,$00,$FC,$C0,$00,$00,$FE,$00,$01,$00,$FC,$00,$FD
-    .byte $00,$02,$00,$FD,$00,$06,$50,$00,$00,$03,$20,$00,$00,$03,$30,$00
-    .byte $00,$02,$30,$00,$00,$06,$40,$00,$00,$06,$40,$00,$80,$01,$40,$00
-    .byte $80,$05,$40,$00,$00,$05,$40,$00,$40,$06,$3C,$00,$00,$00,$40,$00
-    .byte $00,$06,$40,$00,$00,$02,$20,$00,$00,$02,$00,$00,$00,$FE,$00,$00
-    .byte $00,$04,$38,$00,$00,$02,$00,$00,$00,$FE,$00,$00,$00,$02,$40,$00
-    .byte $80,$05,$38,$00,$00,$01,$10,$00,$00,$FF,$F0,$FF,$00,$03,$40,$00
-    .byte $00,$03,$50,$00,$00,$00,$E0,$FF,$00,$FE,$00,$00,$00,$01,$F0,$FF
-    .byte $00,$01,$F0,$FF,$00,$01,$08,$00,$00,$FF,$F8,$FF
+    .byte $1E,$E1,$05,$5E,$E1,$05,$60
+sub_1E9C9A:
+    asl ram_05E1,x
+    sec
+    ror ram_05E1,x
+    rts
+sub_1E9CA2:
+    asl a
+    pha
+    lda ram_043E,x
+    asl a
+    asl a
+    pla
+    ror a
+sub_1E9CAB:
+    sty zp_10
+    asl a
+    and #$FE
+    beq loc_1E9CD1
+    tay
+    lda data_1E9CEF,y
+    sta ram_0571,x
+    lda data_1E9CEF+1,y
+    sta ram_0569,x
+    bcc loc_1E9CD1
+    lda #$00
+    sbc ram_0571,x
+    sta ram_0571,x
+    lda #$00
+    sbc ram_0569,x
+    sta ram_0569,x
+loc_1E9CD1:
+    lda zp_10
+    asl a
+    asl a
+    tay
+    lda data_1E9D17,y
+    sta ram_0591,x
+    lda data_1E9D17+1,y
+    sta ram_0589,x
+    lda data_1E9D19,y
+    sta ram_05F1,x
+    lda data_1E9D19+1,y
+    sta ram_05F9,x
+    rts
+data_1E9CEF:
+    .byte $00,$00,$80,$FE,$00,$01,$80,$00,$00,$FF,$00,$FE,$80,$FF,$00,$FE
+    .byte $C0,$FF,$80,$01,$00,$FC,$00,$F9,$00,$FC,$C0,$00,$00,$FE,$00,$01
+    .byte $00,$FC,$00,$FD,$00,$02,$00,$FD
+data_1E9D17:
+    .byte $00,$06
+data_1E9D19:
+    .byte $50,$00,$00,$03,$20,$00,$00,$03,$30,$00,$00,$02,$30,$00,$00,$06
+    .byte $40,$00,$00,$06,$40,$00,$80,$01,$40,$00,$80,$05,$40,$00,$00,$05
+    .byte $40,$00,$40,$06,$3C,$00,$00,$00,$40,$00,$00,$06,$40,$00,$00,$02
+    .byte $20,$00,$00,$02,$00,$00,$00,$FE,$00,$00,$00,$04,$38,$00,$00,$02
+    .byte $00,$00,$00,$FE,$00,$00,$00,$02,$40,$00,$80,$05,$38,$00,$00,$01
+    .byte $10,$00,$00,$FF,$F0,$FF,$00,$03,$40,$00,$00,$03,$50,$00,$00,$00
+    .byte $E0,$FF,$00,$FE,$00,$00,$00,$01,$F0,$FF,$00,$01,$F0,$FF,$00,$01
+    .byte $08,$00,$00,$FF,$F8,$FF
 sub_1E9D8F:
     lda #$00
     sta zp_08

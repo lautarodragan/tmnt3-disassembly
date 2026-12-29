@@ -27,7 +27,7 @@ Requirements:
 
   ```
   git clone --depth 1 --branch V2.19 https://github.com/cc65/cc65
-  make -C cc65 bin && sudo make -C cc65 install PREFIX=/usr/local
+  make -C cc65 bin && sudo cp cc65/bin/ca65 cc65/bin/ld65 /usr/local/bin/
   ```
 
 ```

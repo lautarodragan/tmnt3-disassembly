@@ -8,240 +8,1566 @@
     .byte $20,$D4,$BF,$BD,$B1,$05,$D0,$3A,$FE,$31,$05,$FE,$C9,$05,$4C,$73
     .byte $BF,$20,$D4,$BF,$20,$85,$C0,$BD,$B1,$05,$D0,$23,$AD,$A0,$03,$85
     .byte $FD,$AD,$A1,$03,$85,$32,$AD,$A3,$03,$8D,$DB,$03,$8E,$60,$07,$20
-    .byte $02,$86,$A9,$01,$85,$EA,$20,$EA,$E9,$AE,$60,$07,$4C,$29,$CF,$20
-    .byte $B3,$C0,$20,$68,$C0,$4C,$42,$C1,$BD,$A1,$05,$C9,$02,$D0,$43,$BD
-    .byte $A9,$05,$C9,$07,$D0,$3C,$A9,$00,$85,$10,$A9,$00,$85,$11,$A0,$20
-    .byte $A9,$14,$4C,$F5,$83,$A9,$00,$8D,$93,$03,$AD,$94,$03,$18,$7D,$51
-    .byte $05,$9D,$51,$05,$AD,$95,$03,$10,$03,$CE,$93,$03,$7D,$7A,$04,$9D
-    .byte $7A,$04,$BD,$39,$05,$6D,$93,$03,$9D,$39,$05,$F0,$02,$A9,$A0,$9D
-    .byte $02,$04,$60,$AD,$97,$03,$F0,$2D,$CE,$97,$03,$D0,$28,$AD,$96,$03
-    .byte $8D,$97,$03,$8E,$60,$07,$AC,$98,$03,$A6,$26,$B9,$E6,$C0,$C8,$9D
-    .byte $00,$03,$E8,$C0,$2E,$F0,$06,$C0,$5C,$D0,$F0,$A0,$00,$8C,$98,$03
-    .byte $86,$26,$AE,$60,$07,$60,$03,$06,$26,$0B,$DF,$E0,$E1,$E2,$E3,$3B
-    .byte $DE,$DF,$E4,$E5,$FA,$03,$26,$26,$0B,$E7,$E8,$E9,$EA,$EB,$1E,$E6
-    .byte $EC,$ED,$E9,$FC,$03,$46,$26,$0B,$EF,$F0,$F1,$F2,$F3,$1E,$EE,$EF
-    .byte $F4,$F5,$FD,$FF,$03,$06,$26,$0B,$DF,$E4,$E5,$FA,$E3,$3B,$DE,$DF
-    .byte $E0,$E1,$E2,$03,$26,$26,$0B,$EC,$ED,$E9,$FC,$EB,$1E,$E6,$E7,$E8
-    .byte $E9,$EA,$03,$46,$26,$0B,$EF,$F4,$F5,$FD,$F3,$1E,$EE,$EF,$F0,$F1
-    .byte $F2,$FF,$A0,$01,$BD,$39,$05,$30,$26,$D0,$08,$BD,$7A,$04,$D9,$78
-    .byte $04,$90,$1C,$BD,$7A,$04,$38,$E9,$38,$8D,$76,$07,$BD,$39,$05,$E9
-    .byte $00,$30,$26,$D0,$58,$AD,$76,$07,$D9,$78,$04,$90,$1C,$B0,$4E,$BD
-    .byte $7A,$04,$18,$69,$38,$8D,$76,$07,$BD,$39,$05,$69,$00,$30,$3E,$D0
-    .byte $08,$AD,$76,$07,$D9,$78,$04,$90,$34,$B9,$96,$04,$C9,$BF,$B0,$2D
-    .byte $B9,$B4,$04,$C9,$40,$B0,$26,$B9,$00,$04,$30,$21,$A9,$10,$99,$EF
-    .byte $04,$AD,$95,$03,$2A,$2A,$29,$01,$49,$01,$8D,$76,$07,$B9,$00,$04
-    .byte $29,$FE,$0D,$76,$07,$99,$00,$04,$A9,$06,$99,$FD,$04,$88,$10,$84
-    .byte $60,$C5,$C1,$D7,$C1,$FE,$31,$05,$A9,$06,$9D,$01,$06,$A9,$06,$20
-    .byte $20,$9B,$A0,$3C,$4C,$DA,$CE,$A5,$23,$29,$3F,$D0,$E3,$9D,$F9,$05
-    .byte $A0,$07,$B9,$29,$05,$F0,$08,$DD,$29,$05,$F0,$03,$FE,$F9,$05,$88
-    .byte $10,$F0,$BD,$F9,$05,$C9,$04,$B0,$C7,$DE,$01,$06,$F0,$25,$A5,$44
-    .byte $6A,$6A,$6A,$29,$40,$9D,$3E,$04,$A9,$00,$85,$17,$A5,$58,$C9,$04
-    .byte $A9,$F0,$90,$02,$A9,$00,$85,$10,$A9,$00,$85,$11,$A0,$7F,$A9,$84
-    .byte $4C,$E3,$83,$4C,$29,$CF,$2E,$C2,$4C,$C2,$74,$C2,$94,$C2,$A9,$FF
-    .byte $20,$67,$9C,$D0,$5E,$A9,$01,$9D,$F9,$05,$A9,$27,$9D,$01,$06,$A9
-    .byte $01,$9D,$B1,$05,$20,$C1,$C2,$A9,$37,$4C,$9E,$91,$BD,$B1,$05,$D0
-    .byte $42,$20,$03,$C3,$A9,$01,$9D,$B1,$05,$B0,$38,$A9,$07,$9D,$01,$06
-    .byte $DE,$F9,$05,$30,$06,$A9,$08,$9D,$B1,$05,$60,$A9,$02,$9D,$01,$06
-    .byte $FE,$31,$05,$60,$A0,$08,$20,$F3,$C2,$DE,$01,$06,$10,$15,$FE,$31
-    .byte $05,$A9,$01,$9D,$F9,$05,$A9,$27,$9D,$01,$06,$9D,$B1,$05,$A9,$14
-    .byte $4C,$9E,$91,$60,$BD,$B1,$05,$D0,$FA,$20,$03,$C3,$A9,$01,$9D,$B1
-    .byte $05,$B0,$F0,$A9,$0E,$9D,$01,$06,$DE,$F9,$05,$30,$06,$A9,$08,$9D
-    .byte $B1,$05,$60,$4C,$29,$CF,$BC,$C2,$CE,$C2,$E0,$C2,$A9,$00,$9D,$01
-    .byte $06,$A9,$06,$20,$20,$9B,$FE,$31,$05,$A0,$3B,$4C,$DA,$CE,$20,$03
-    .byte $C3,$B0,$C0,$A9,$01,$9D,$01,$06,$FE,$31,$05,$A9,$4E,$4C,$9E,$91
-    .byte $A5,$23,$29,$0F,$D0,$AD,$A0,$10,$20,$F3,$C2,$DE,$01,$06,$10,$A3
-    .byte $4C,$29,$CF,$BD,$01,$06,$85,$17,$A9,$00,$85,$10,$85,$11,$A9,$85
-    .byte $4C,$E3,$83,$BC,$01,$06,$BD,$7A,$04,$18,$79,$35,$C3,$C8,$85,$00
-    .byte $BD,$98,$04,$18,$79,$35,$C3,$C8,$85,$02,$B9,$35,$C3,$85,$08,$C8
-    .byte $98,$85,$18,$20,$62,$86,$B0,$0C,$A5,$18,$9D,$01,$06,$A8,$B9,$35
-    .byte $C3,$E9,$FE,$0A,$60,$F0,$C0,$5E,$F0,$E0,$5F,$FF,$F0,$C0,$59,$F0
-    .byte $E0,$5D,$FF,$F0,$C0,$58,$F0,$E0,$5C,$FF,$F0,$C0,$0A,$F0,$E0,$7B
-    .byte $FF,$F0,$C0,$0A,$F0,$E0,$32,$FF,$20,$C0,$31,$FF,$F0,$C0,$11,$F0
-    .byte $E0,$12,$FF,$F0,$E0,$3A,$10,$E0,$3B,$F0,$00,$38,$10,$00,$39,$FF
-    .byte $F0,$E0,$EA,$10,$E0,$EB,$F0,$00,$EC,$10,$00,$ED,$FF,$F0,$E0,$38
-    .byte $10,$E0,$EE,$F0,$00,$00,$10,$00,$EF,$FF,$F0,$E0,$EC,$10,$E0,$F0
-    .byte $F0,$00,$00,$10,$00,$EF,$FF,$F0,$E0,$00,$10,$E0,$F1,$F0,$00,$00
-    .byte $10,$00,$EF,$FF,$AE,$C3,$DB,$C3,$1A,$C4,$1A,$C4,$2D,$C4,$FE,$31
-    .byte $05,$A9,$01,$9D,$F9,$05,$9D,$01,$06,$BD,$D3,$C3,$9D,$B1,$05,$A9
-    .byte $06,$20,$20,$9B,$A0,$3B,$20,$DA,$CE,$20,$8C,$9C,$D0,$47,$A9,$4F
-    .byte $4C,$9E,$91,$40,$38,$30,$28,$20,$18,$10,$08,$BD,$B1,$05,$D0,$35
-    .byte $FE,$B1,$05,$BD,$7A,$04,$C9,$20,$90,$2B,$C9,$F0,$B0,$27,$20,$47
-    .byte $C4,$B0,$22,$DE,$01,$06,$BD,$01,$06,$29,$01,$F0,$18,$FE,$31,$05
-    .byte $BD,$F9,$05,$18,$69,$02,$9D,$F9,$05,$9D,$01,$06,$20,$8C,$9C,$B9
-    .byte $16,$C4,$9D,$B1,$05,$60,$04,$04,$04,$04,$BD,$B1,$05,$D0,$F6,$20
-    .byte $DB,$C3,$BD,$01,$06,$29,$01,$F0,$EC,$A9,$04,$D0,$E5,$20,$8C,$9C
-    .byte $D0,$0D,$A0,$00,$84,$17,$84,$10,$84,$11,$A9,$86,$20,$E3,$83,$A9
-    .byte $00,$20,$2C,$CE,$4C,$B1,$9A,$BD,$01,$06,$0A,$85,$10,$20,$8C,$9C
-    .byte $0A,$0A,$85,$11,$0A,$65,$11,$65,$10,$A8,$BD,$7A,$04,$18,$79,$77
-    .byte $C4,$85,$00,$BD,$98,$04,$38,$FD,$B6,$04,$38,$E9,$17,$85,$02,$B9
-    .byte $78,$C4,$85,$08,$4C,$62,$86,$D9,$D6,$F9,$D7,$D9,$D2,$F9,$D3,$D9
-    .byte $C8,$F9,$C9,$D9,$D4,$F9,$D5,$D9,$D0,$F9,$D1,$D9,$C8,$F9,$C9,$D9
-    .byte $D8,$F9,$D9,$D9,$DA,$F9,$DB,$D9,$68,$F9,$69,$9F,$C4,$B4,$C4,$FE
-    .byte $29,$06,$1E,$E1,$05,$38,$7E,$E1,$05,$A9,$10,$9D,$E9,$05,$FE,$31
-    .byte $05,$4C,$C7,$9B,$FE,$29,$06,$BD,$39,$05,$D0,$0A,$BD,$7A,$04,$C9
-    .byte $19,$B0,$03,$4C,$29,$CF,$A0,$07,$B9,$29,$05,$F0,$04,$C9,$C7,$D0
-    .byte $09,$88,$10,$F4,$A5,$78,$29,$7F,$85,$78,$BD,$D9,$05,$10,$1D,$2A
-    .byte $2A,$2A,$29,$01,$A8,$BD,$7A,$04,$99,$78,$04,$BD,$98,$04,$18,$69
-    .byte $07,$99,$96,$04,$BD,$D9,$05,$29,$3F,$9D,$D9,$05,$A9,$00,$9D,$09
-    .byte $06,$A9,$01,$4C,$AF,$CD,$0E,$C5,$29,$C5,$13,$C5,$29,$C5,$A0,$40
-    .byte $20,$D6,$CE,$FE,$31,$05,$A9,$00,$9D,$09,$06,$9D,$02,$04,$1E,$D9
-    .byte $05,$5E,$D9,$05,$A9,$01,$4C,$D8,$83,$A9,$00,$20,$AF,$CD,$BD,$19
-    .byte $06,$D0,$06,$BD,$D9,$05,$10,$33,$2A,$2A,$2A,$29,$01,$A8,$A9,$7F
-    .byte $99,$F1,$04,$B9,$74,$00,$09,$01,$99,$74,$00,$B9,$76,$00,$09,$01
-    .byte $99,$76,$00,$4C,$29,$CF,$58,$C5,$B5,$78,$29,$7F,$95,$78,$4C,$29
-    .byte $CF,$65,$C5,$6C,$C5,$FE,$31,$05,$EE,$8F,$07,$60,$AD,$8D,$07,$C9
-    .byte $01,$D0,$F8,$4C,$29,$CF,$7A,$C5,$83,$C5,$FE,$31,$05,$A9,$03,$9D
-    .byte $01,$06,$60,$A5,$23,$29,$3F,$D0,$F9,$A0,$02,$B9,$A0,$03,$18,$79
-    .byte $A9,$C5,$99,$A0,$03,$B9,$A3,$03,$79,$AC,$C5,$99,$A3,$03,$88,$10
-    .byte $EA,$DE,$01,$06,$10,$DC,$4C,$29,$CF,$E0,$D0,$C0,$FF,$FF,$FF,$B3
-    .byte $C5,$D2,$C5,$FE,$31,$05,$BD,$C1,$05,$09,$03,$9D,$C1,$05,$A9,$00
-    .byte $9D,$01,$06,$A9,$01,$9D,$B1,$05,$A9,$06,$20,$20,$9B,$A0,$38,$4C
-    .byte $CE,$CE,$BD,$B1,$05,$D0,$AB,$20,$8C,$9C,$0A,$A8,$B9,$0B,$C6,$85
-    .byte $00,$B9,$0C,$C6,$85,$01,$BC,$01,$06,$B1,$00,$F0,$B9,$9D,$B1,$05
-    .byte $C8,$B1,$00,$85,$17,$C8,$B1,$00,$85,$10,$C8,$B1,$00,$85,$11,$C8
-    .byte $98,$9D,$01,$06,$A0,$00,$A9,$15,$4C,$E3,$83,$13,$C6,$4C,$C6,$C5
-    .byte $C6,$06,$C7,$10,$00,$90,$B2,$10,$00,$B0,$BE,$10,$00,$D0,$CA,$10
-    .byte $00,$F0,$D6,$10,$00,$10,$E2,$10,$00,$30,$EE,$40,$00,$50,$FA,$10
-    .byte $00,$90,$FA,$10,$00,$B0,$EE,$10,$00,$D0,$E2,$10,$00,$F0,$D6,$10
-    .byte $00,$10,$CA,$10,$00,$30,$BE,$01,$00,$50,$B2,$00,$04,$00,$00,$D6
-    .byte $04,$00,$20,$CA,$04,$00,$20,$E2,$04,$00,$40,$BE,$04,$00,$40,$EE
-    .byte $04,$00,$60,$B2,$40,$00,$60,$FA,$04,$00,$00,$B2,$04,$00,$00,$FA
-    .byte $04,$00,$20,$BE,$04,$00,$20,$EE,$04,$00,$40,$CA,$04,$00,$40,$E2
-    .byte $40,$00,$60,$D6,$40,$00,$70,$D6,$01,$00,$40,$CA,$01,$00,$50,$D6
-    .byte $40,$00,$40,$E2,$01,$00,$10,$BE,$01,$00,$20,$CA,$01,$00,$30,$D6
-    .byte $01,$00,$20,$E2,$40,$00,$10,$EE,$01,$00,$E0,$B2,$01,$00,$F0,$BE
-    .byte $01,$00,$00,$CA,$01,$00,$10,$D6,$01,$00,$00,$E2,$01,$00,$F0,$EE
-    .byte $01,$00,$E0,$FA,$00,$08,$01,$A0,$C2,$08,$00,$60,$CA,$08,$01,$A0
-    .byte $D2,$08,$00,$60,$DA,$08,$01,$A0,$E2,$08,$00,$60,$EA,$08,$01,$A0
-    .byte $F2,$40,$00,$60,$FA,$04,$01,$00,$C2,$04,$00,$00,$CA,$04,$01,$00
-    .byte $D2,$04,$00,$00,$DA,$04,$01,$00,$E2,$00,$00,$00,$EA,$04,$01,$00
-    .byte $F2,$01,$00,$00,$FA,$00,$04,$01,$90,$B2,$04,$00,$70,$C2,$04,$01
-    .byte $90,$D2,$04,$00,$70,$E2,$04,$01,$90,$F2,$40,$00,$70,$00,$01,$01
-    .byte $90,$C2,$01,$00,$70,$C2,$01,$01,$90,$F0,$20,$00,$70,$F0,$01,$00
-    .byte $E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01,$01,$20,$DA,$00,$47
-    .byte $C7,$5E,$C7,$83,$C7,$A3,$C7,$FE,$31,$05,$A9,$02,$9D,$01,$06,$A9
-    .byte $40,$9D,$B1,$05,$A9,$06,$20,$20,$9B,$A0,$20,$4C,$DA,$CE,$BD,$B1
-    .byte $05,$D0,$65,$BD,$7A,$04,$85,$00,$BD,$98,$04,$85,$02,$A9,$34,$85
-    .byte $08,$20,$62,$86,$B0,$52,$A9,$10,$9D,$B1,$05,$FE,$31,$05,$A9,$37
-    .byte $4C,$9E,$91,$BD,$B1,$05,$D0,$40,$FE,$31,$05,$A9,$10,$9D,$B1,$05
-    .byte $A9,$00,$85,$17,$A9,$10,$85,$10,$A9,$08,$85,$11,$A0,$00,$A9,$87
-    .byte $4C,$E3,$83,$BD,$B1,$05,$D0,$20,$BD,$7A,$04,$85,$00,$BD,$98,$04
-    .byte $85,$02,$A9,$33,$85,$08,$20,$62,$86,$B0,$0D,$DE,$01,$06,$30,$09
-    .byte $9D,$B1,$05,$A9,$02,$9D,$31,$05,$60,$4C,$29,$CF,$DC,$C7,$F3,$C7
-    .byte $05,$C8,$7D,$C8,$26,$C9,$42,$C9,$71,$C9,$7A,$C9,$FE,$31,$05,$A9
-    .byte $06,$20,$20,$9B,$A9,$00,$9D,$B1,$05,$A9,$01,$9D,$01,$06,$A9,$80
-    .byte $4C,$9E,$91,$BD,$B1,$05,$D0,$74,$DE,$01,$06,$D0,$6F,$FE,$31,$05
-    .byte $A9,$81,$4C,$9E,$91,$FE,$31,$05,$A9,$0F,$85,$00,$18,$69,$01,$4A
-    .byte $4A,$85,$10,$A9,$04,$38,$E5,$10,$29,$03,$09,$80,$85,$17,$A4,$00
-    .byte $B9,$6A,$C8,$85,$10,$B9,$6B,$C8,$85,$11,$B9,$6D,$C8,$48,$B9,$6C
-    .byte $C8,$A8,$68,$20,$E3,$83,$A5,$00,$38,$E9,$04,$85,$00,$B0,$CD,$A9
-    .byte $F9,$9D,$69,$05,$A9,$80,$9D,$71,$05,$A9,$00,$85,$EA,$20,$12,$C9
-    .byte $AD,$90,$03,$8D,$92,$03,$AD,$91,$03,$8D,$93,$03,$8E,$60,$07,$A9
-    .byte $0D,$20,$EA,$E9,$AE,$60,$07,$A9,$03,$9D,$01,$06,$60,$9E,$BC,$00
-    .byte $E7,$78,$D8,$20,$34,$1C,$D8,$20,$34,$F8,$D8,$20,$34,$A9,$FF,$85
-    .byte $10,$BD,$51,$05,$18,$7D,$71,$05,$9D,$51,$05,$BD,$69,$05,$30,$02
-    .byte $E6,$10,$7D,$7A,$04,$9D,$7A,$04,$BD,$39,$05,$65,$10,$9D,$39,$05
-    .byte $BD,$71,$05,$18,$69,$12,$9D,$71,$05,$BD,$69,$05,$69,$00,$9D,$69
-    .byte $05,$BD,$39,$05,$D0,$26,$BD,$7A,$04,$C9,$51,$90,$2F,$BD,$01,$06
-    .byte $30,$1A,$0A,$0A,$A8,$B9,$02,$C9,$85,$00,$B9,$03,$C9,$85,$02,$B9
-    .byte $04,$C9,$85,$08,$20,$62,$86,$B0,$03,$DE,$01,$06,$A9,$04,$85,$10
-    .byte $A0,$00,$88,$D0,$FD,$C6,$10,$D0,$F9,$4C,$12,$C9,$FE,$31,$05,$A0
-    .byte $07,$B9,$D9,$05,$09,$01,$99,$D9,$05,$88,$10,$F5,$A9,$60,$9D,$B1
-    .byte $05,$60,$20,$20,$13,$00,$20,$00,$0F,$00,$00,$20,$12,$00,$00,$00
-    .byte $0E,$00,$A9,$80,$38,$FD,$7A,$04,$85,$FD,$A9,$01,$FD,$39,$05,$29
-    .byte $01,$05,$FF,$85,$FF,$60,$BD,$B1,$05,$D0,$FA,$FE,$31,$05,$A9,$03
-    .byte $9D,$01,$06,$A9,$02,$9D,$F9,$05,$A9,$00,$9D,$F1,$05,$A9,$82,$4C
-    .byte $9E,$91,$20,$8C,$C9,$B0,$29,$DE,$F9,$05,$10,$24,$A0,$07,$B9,$D9
-    .byte $05,$09,$02,$99,$D9,$05,$88,$10,$F5,$A9,$03,$9D,$01,$06,$A9,$01
-    .byte $9D,$F9,$05,$A9,$00,$9D,$F1,$05,$A9,$30,$9D,$B1,$05,$FE,$31,$05
-    .byte $60,$BD,$B1,$05,$D0,$03,$FE,$31,$05,$60,$20,$8C,$C9,$B0,$F1,$FE
-    .byte $F9,$05,$BD,$F9,$05,$C9,$04,$D0,$E7,$4C,$29,$CF,$BD,$F9,$05,$0A
-    .byte $0A,$0A,$0A,$85,$10,$BD,$01,$06,$0A,$0A,$65,$10,$A8,$B9,$18,$CA
-    .byte $18,$7D,$F1,$05,$85,$00,$B9,$19,$CA,$85,$02,$B9,$1A,$CA,$85,$08
-    .byte $BC,$F1,$05,$B9,$58,$CA,$85,$7C,$B9,$5A,$CA,$85,$7B,$20,$62,$86
-    .byte $A9,$01,$85,$7C,$A9,$00,$85,$7B,$B0,$4C,$BD,$01,$06,$29,$01,$F0
-    .byte $05,$BD,$F1,$05,$D0,$2A,$A4,$26,$B9,$FC,$02,$49,$04,$99,$FC,$02
-    .byte $B9,$F4,$02,$49,$04,$99,$F4,$02,$B9,$EC,$02,$49,$04,$99,$EC,$02
-    .byte $B9,$E4,$02,$49,$04,$99,$E4,$02,$B9,$DC,$02,$49,$04,$99,$DC,$02
-    .byte $DE,$01,$06,$10,$11,$A9,$03,$9D,$01,$06,$BD,$F1,$05,$49,$01,$9D
-    .byte $F1,$05,$D0,$02,$18,$60,$38,$60,$40,$00,$28,$00,$60,$00,$29,$00
-    .byte $40,$20,$1E,$00,$60,$20,$18,$00,$40,$00,$26,$00,$60,$00,$27,$00
-    .byte $40,$20,$17,$00,$60,$20,$1B,$00,$40,$00,$24,$00,$60,$00,$25,$00
-    .byte $40,$20,$1C,$00,$60,$20,$1D,$00,$40,$00,$0D,$00,$60,$00,$0E,$00
-    .byte $40,$20,$11,$00,$60,$20,$12,$00,$00,$01,$00,$A0,$60,$CA,$77,$CA
-    .byte $FE,$31,$05,$A0,$3D,$20,$DA,$CE,$A9,$20,$9D,$3E,$04,$A9,$04,$A0
-    .byte $00,$20,$C9,$83,$4C,$2C,$9B,$AD,$81,$04,$38,$E9,$62,$9D,$7A,$04
-    .byte $AD,$40,$05,$E9,$00,$9D,$39,$05,$10,$16,$4C,$29,$CF,$93,$CA,$A1
-    .byte $CA,$B4,$CA,$FE,$31,$05,$A9,$80,$9D,$B1,$05,$A9,$03,$9D,$01,$06
-    .byte $60,$BD,$B1,$05,$D0,$FA,$DE,$01,$06,$D0,$F5,$FE,$31,$05,$A9,$05
-    .byte $9D,$01,$06,$60,$BD,$01,$06,$30,$62,$A9,$00,$85,$10,$A0,$07,$B9
-    .byte $29,$05,$F0,$06,$C9,$50,$B0,$02,$E6,$10,$88,$10,$F2,$A5,$10,$C9
-    .byte $02,$B0,$E0,$C9,$01,$90,$06,$BD,$01,$06,$4A,$B0,$D6,$A9,$00,$85
-    .byte $17,$A0,$80,$A5,$23,$4A,$B0,$01,$88,$98,$85,$10,$A5,$44,$29,$3F
-    .byte $85,$11,$A0,$00,$BD,$01,$06,$4A,$4A,$A9,$2D,$85,$36,$A9,$1C,$B0
-    .byte $06,$A9,$2C,$85,$36,$A9,$38,$20,$E3,$83,$B0,$A7,$A4,$10,$BD,$D9
-    .byte $05,$09,$03,$99,$D9,$05,$DE,$01,$06,$10,$98,$A9,$D4,$20,$BB,$9B
-    .byte $D0,$91,$4C,$29,$CF,$29,$CB,$40,$CB,$FE,$31,$05,$A9,$06,$20,$20
-    .byte $9B,$A0,$3B,$20,$DA,$CE,$A9,$05,$9D,$01,$06,$A9,$4E,$4C,$9E,$91
-    .byte $BD,$01,$06,$A8,$29,$01,$0A,$0A,$0A,$0A,$0A,$7D,$7A,$04,$85,$00
-    .byte $BD,$01,$06,$29,$06,$0A,$0A,$0A,$0A,$49,$FF,$69,$F0,$7D,$98,$04
-    .byte $85,$02,$C0,$01,$D0,$08,$BD,$C9,$05,$4A,$A9,$EB,$B0,$03,$B9,$A1
-    .byte $CB,$85,$08,$20,$62,$86,$B0,$28,$DE,$01,$06,$10,$23,$A9,$02,$85
-    .byte $00,$85,$17,$A9,$00,$85,$10,$85,$11,$A0,$18,$A9,$85,$20,$E3,$83
-    .byte $A4,$10,$A9,$01,$99,$D9,$05,$C6,$00,$A5,$00,$10,$E4,$4C,$29,$CF
-    .byte $60,$E8,$E9,$E6,$E7,$E4,$E5,$AF,$CB,$E5,$CB,$43,$CC,$53,$CC,$FE
-    .byte $31,$05,$A9,$02,$9D,$01,$06,$A9,$56,$8D,$A4,$07,$A9,$25,$8D,$A5
-    .byte $07,$A9,$20,$8D,$A6,$07,$A9,$00,$8D,$A7,$07,$A9,$06,$8D,$A0,$07
-    .byte $A9,$06,$8D,$A2,$07,$8D,$A3,$07,$A9,$08,$8D,$A8,$07,$9D,$B1,$05
-    .byte $A9,$7B,$4C,$9E,$91,$A9,$00,$8D,$A1,$07,$20,$60,$CC,$10,$53,$FE
-    .byte $31,$05,$20,$CB,$CB,$AD,$A4,$07,$18,$69,$20,$8D,$A4,$07,$AD,$A5
-    .byte $07,$69,$00,$8D,$A5,$07,$A9,$E0,$8D,$A6,$07,$A9,$FF,$8D,$A7,$07
-    .byte $20,$8C,$9C,$85,$17,$A0,$00,$84,$10,$84,$11,$A9,$31,$20,$E3,$83
-    .byte $A4,$10,$BD,$D9,$05,$29,$03,$85,$11,$B9,$D9,$05,$29,$FC,$05,$11
-    .byte $99,$D9,$05,$DE,$01,$06,$10,$D8,$A9,$10,$9D,$B1,$05,$A9,$7C,$4C
-    .byte $9E,$91,$60,$BD,$B1,$05,$D0,$FA,$FE,$31,$05,$A9,$80,$9D,$B1,$05
-    .byte $4C,$DE,$BA,$A9,$01,$8D,$A1,$07,$20,$60,$CC,$10,$E5,$4C,$29,$CF
-    .byte $BD,$B1,$05,$D0,$63,$8E,$60,$07,$A6,$26,$A9,$01,$9D,$00,$03,$AD
-    .byte $A4,$07,$9D,$01,$03,$AD,$A5,$07,$9D,$02,$03,$AD,$A2,$07,$AC,$A1
-    .byte $07,$F0,$07,$38,$6D,$A2,$07,$88,$D0,$F9,$A8,$B9,$C9,$CC,$9D,$03
-    .byte $03,$88,$E8,$CE,$A2,$07,$10,$F3,$A9,$FF,$9D,$03,$03,$8A,$18,$69
-    .byte $04,$85,$26,$AE,$60,$07,$AD,$A4,$07,$38,$ED,$A6,$07,$8D,$A4,$07
-    .byte $AD,$A5,$07,$ED,$A7,$07,$8D,$A5,$07,$AD,$A3,$07,$8D,$A2,$07,$AD
-    .byte $A8,$07,$9D,$B1,$05,$CE,$A0,$07,$60,$00,$00,$00,$00,$00,$00,$00
-    .byte $77,$AA,$AA,$AA,$AA,$AA,$AA,$DF,$CC,$FB,$CC,$27,$CD,$30,$CD,$20
-    .byte $8C,$9C,$9D,$F1,$05,$B9,$F8,$CC,$9D,$01,$06,$FE,$31,$05,$A9,$08
-    .byte $9D,$B1,$05,$A9,$49,$4C,$9E,$91,$15,$1C,$23,$BD,$B1,$05,$D0,$2F
-    .byte $FE,$31,$05,$A9,$08,$9D,$B1,$05,$BD,$F1,$05,$85,$17,$4A,$4A,$A9
-    .byte $00,$85,$10,$85,$11,$A0,$18,$A9,$3C,$90,$09,$A9,$01,$9D,$B1,$05
-    .byte $A0,$30,$A9,$3F,$4C,$E3,$83,$BD,$B1,$05,$D0,$9C,$FE,$31,$05,$60
-    .byte $20,$03,$C3,$B0,$FA,$A9,$00,$85,$10,$85,$11,$A0,$20,$BD,$F1,$05
-    .byte $4A,$4A,$A9,$1E,$A0,$20,$90,$04,$A9,$1E,$A0,$40,$20,$F5,$83,$4C
-    .byte $29,$CF,$56,$CD,$9B,$CD,$FE,$31,$05,$A0,$33,$20,$DA,$CE,$A9,$1A
-    .byte $20,$D8,$83,$A9,$00,$9D,$02,$04,$9D,$09,$06,$FE,$29,$06,$A9,$00
-    .byte $A0,$0C,$20,$4B,$CE,$20,$9C,$99,$BD,$7A,$04,$85,$00,$BD,$98,$04
-    .byte $85,$02,$A9,$41,$85,$08,$20,$62,$86,$A0,$00,$84,$17,$84,$10,$84
-    .byte $11,$A9,$C7,$20,$E3,$83,$A9,$5B,$4C,$9E,$91,$FE,$29,$06,$A9,$01
-    .byte $20,$AF,$CD,$BD,$98,$04,$DD,$B6,$04,$B0,$03,$4C,$29,$CF,$60,$85
-    .byte $10,$0A,$18,$65,$10,$A8,$A9,$00,$85,$11,$85,$12,$85,$13,$B9,$21
-    .byte $CE,$85,$10,$10,$04,$A9,$FF,$85,$11,$B9,$20,$CE,$9D,$31,$06,$29
-    .byte $20,$08,$BD,$3E,$04,$28,$F0,$02,$49,$FF,$29,$40,$F0,$12,$BD,$7A
-    .byte $04,$38,$E5,$10,$9D,$39,$06,$BD,$39,$05,$E5,$11,$D0,$2C,$F0,$10
-    .byte $BD,$7A,$04,$18,$65,$10,$9D,$39,$06,$BD,$39,$05,$65,$11,$D0,$1A
-    .byte $B9,$22,$CE,$10,$07,$A9,$FF,$85,$13,$B9,$22,$CE,$18,$7D,$B6,$04
-    .byte $9D,$49,$06,$BD,$49,$05,$65,$13,$F0,$05,$A9,$80,$9D,$31,$06,$60
-    .byte $00,$00,$04,$09,$00,$04,$03,$00,$00,$01,$00,$00,$8D,$76,$07,$0A
-    .byte $18,$6D,$76,$07,$A8,$B9,$48,$CE,$9D,$61,$06,$B9,$49,$CE,$9D,$51
-    .byte $06,$B9,$4A,$CE,$9D,$59,$06,$60,$04,$C7,$01,$0A,$48,$BD,$3E,$04
-    .byte $0A,$0A,$68,$6A,$84,$10,$0A,$29,$FE,$F0,$1F,$A8,$B9,$98,$CE,$9D
-    .byte $71,$05,$B9,$99,$CE,$9D,$69,$05,$90,$10,$A9,$00,$FD,$71,$05,$9D
-    .byte $71,$05,$A9,$00,$FD,$69,$05,$9D,$69,$05,$A5,$10,$0A,$0A,$A8,$B9
-    .byte $9A,$CE,$9D,$91,$05,$B9,$9B,$CE,$9D,$89,$05,$B9,$9C,$CE,$9D,$F1
-    .byte $05,$B9,$9D,$CE,$9D,$F9,$05,$60,$00,$00,$00,$01,$60,$00,$00,$00
-    .byte $D8,$FF,$00,$FF,$E0,$FF,$00,$01,$20,$00,$00,$FD,$E0,$FF,$00,$01
-    .byte $08,$00,$00,$FF,$E8,$FF,$00,$01,$18,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$F9,$F0,$FF,$00,$00,$08,$00,$00,$07,$0C,$00,$A9,$3E
-    .byte $D0,$0A,$A9,$41,$D0,$06,$A9,$40,$D0,$02,$A9,$28,$85,$37,$84,$36
-    .byte $60
+    .byte $02,$86,$A9,$01,$85,$EA,$20,$EA,$E9,$AE,$60,$07,$4C,$29,$CF
+loc_0BC05F:
+    jsr sub_0BC0B3
+    jsr sub_0BC068
+    jmp loc_0BC142
+sub_0BC068:
+    lda ram_05A1,x
+    cmp #$02
+    bne loc_0BC0B2
+    lda ram_05A9,x
+    cmp #$07
+    bne loc_0BC0B2
+    lda #$00
+    sta zp_10
+    lda #$00
+    sta zp_11
+    ldy #$20
+    lda #$14
+    jmp sub_1E83F5
+sub_0BC085:
+    lda #$00
+    sta ram_0393
+    lda ram_0394
+    clc
+    adc ram_0551,x
+    sta ram_0551,x
+    lda ram_0395
+    bpl loc_0BC09C
+    dec ram_0393
+loc_0BC09C:
+    adc ram_047A,x
+    sta ram_047A,x
+    lda ram_0539,x
+    adc ram_0393
+    sta ram_0539,x
+    beq loc_0BC0AF
+    lda #$A0
+loc_0BC0AF:
+    sta ram_0402,x
+loc_0BC0B2:
+    rts
+sub_0BC0B3:
+    lda ram_0397
+    beq loc_0BC0E5
+    dec ram_0397
+    bne loc_0BC0E5
+    lda ram_0396
+    sta ram_0397
+    stx ram_0760
+    ldy ram_0398
+    ldx zp_26
+loc_0BC0CB:
+    lda data_0BC0E6,y
+    iny
+    sta ram_0300,x
+    inx
+    cpy #$2E
+    beq loc_0BC0DD
+    cpy #$5C
+    bne loc_0BC0CB
+    ldy #$00
+loc_0BC0DD:
+    sty ram_0398
+    stx zp_26
+    ldx ram_0760
+loc_0BC0E5:
+    rts
+data_0BC0E6:
+    .byte $03,$06,$26,$0B,$DF,$E0,$E1,$E2,$E3,$3B,$DE,$DF,$E4,$E5,$FA,$03
+    .byte $26,$26,$0B,$E7,$E8,$E9,$EA,$EB,$1E,$E6,$EC,$ED,$E9,$FC,$03,$46
+    .byte $26,$0B,$EF,$F0,$F1,$F2,$F3,$1E,$EE,$EF,$F4,$F5,$FD,$FF,$03,$06
+    .byte $26,$0B,$DF,$E4,$E5,$FA,$E3,$3B,$DE,$DF,$E0,$E1,$E2,$03,$26,$26
+    .byte $0B,$EC,$ED,$E9,$FC,$EB,$1E,$E6,$E7,$E8,$E9,$EA,$03,$46,$26,$0B
+    .byte $EF,$F4,$F5,$FD,$F3,$1E,$EE,$EF,$F0,$F1,$F2,$FF
+loc_0BC142:
+    ldy #$01
+loc_0BC144:
+    lda ram_0539,x
+    bmi loc_0BC16F
+    bne loc_0BC153
+    lda ram_047A,x
+    cmp ram_0478,y
+    bcc loc_0BC16F
+loc_0BC153:
+    lda ram_047A,x
+    sec
+    sbc #$38
+    sta ram_0776
+    lda ram_0539,x
+    sbc #$00
+    bmi loc_0BC189
+    bne loc_0BC1BD
+    lda ram_0776
+    cmp ram_0478,y
+    bcc loc_0BC189
+    bcs loc_0BC1BD
+loc_0BC16F:
+    lda ram_047A,x
+    clc
+    adc #$38
+    sta ram_0776
+    lda ram_0539,x
+    adc #$00
+    bmi loc_0BC1BD
+    bne loc_0BC189
+    lda ram_0776
+    cmp ram_0478,y
+    bcc loc_0BC1BD
+loc_0BC189:
+    lda ram_0496,y
+    cmp #$BF
+    bcs loc_0BC1BD
+    lda ram_04B4,y
+    cmp #$40
+    bcs loc_0BC1BD
+    lda ram_0400,y
+    bmi loc_0BC1BD
+    lda #$10
+    sta ram_04EF,y
+    lda ram_0395
+    rol a
+    rol a
+    and #$01
+    eor #$01
+    sta ram_0776
+    lda ram_0400,y
+    and #$FE
+    ora ram_0776
+    sta ram_0400,y
+    lda #$06
+    sta ram_04FD,y
+loc_0BC1BD:
+    dey
+    bpl loc_0BC144
+loc_0BC1C0:
+    rts
+tbl_0BC1C1:
+    .addr sub_0BC1C5
+    .addr sub_0BC1D7
+sub_0BC1C5:
+    inc ram_0531,x
+    lda #$06
+    sta ram_0601,x
+    lda #$06
+    jsr sub_1E9B20
+    ldy #$3C
+    jmp sub_0BCEDA
+sub_0BC1D7:
+    lda zp_23
+    and #$3F
+    bne loc_0BC1C0
+    sta ram_05F9,x
+    ldy #$07
+loc_0BC1E2:
+    lda ram_0529,y
+    beq loc_0BC1EF
+    cmp ram_0529,x
+    beq loc_0BC1EF
+    inc ram_05F9,x
+loc_0BC1EF:
+    dey
+    bpl loc_0BC1E2
+    lda ram_05F9,x
+    cmp #$04
+    bcs loc_0BC1C0
+    dec ram_0601,x
+    beq loc_0BC223
+    lda zp_44
+    ror a
+    ror a
+    ror a
+    and #$40
+    sta ram_043E,x
+    lda #$00
+    sta zp_17
+    lda zp_58
+    cmp #$04
+    lda #$F0
+    bcc loc_0BC216
+    lda #$00
+loc_0BC216:
+    sta zp_10
+    lda #$00
+    sta zp_11
+    ldy #$7F
+    lda #$84
+    jmp sub_1E83E3
+loc_0BC223:
+    jmp sub_0BCF29
+tbl_0BC226:
+    .addr sub_0BC22E
+    .addr sub_0BC24C
+    .addr sub_0BC274
+    .addr sub_0BC294
+sub_0BC22E:
+    lda #$FF
+    jsr sub_1E9C67
+    bne loc_0BC293
+    lda #$01
+    sta ram_05F9,x
+    lda #$27
+    sta ram_0601,x
+    lda #$01
+    sta ram_05B1,x
+    jsr sub_0BC2C1
+    lda #$37
+    jmp sub_1E919E
+sub_0BC24C:
+    lda ram_05B1,x
+    bne loc_0BC293
+    jsr sub_0BC303
+    lda #$01
+    sta ram_05B1,x
+    bcs loc_0BC293
+    lda #$07
+    sta ram_0601,x
+    dec ram_05F9,x
+    bmi loc_0BC26B
+    lda #$08
+    sta ram_05B1,x
+    rts
+loc_0BC26B:
+    lda #$02
+    sta ram_0601,x
+    inc ram_0531,x
+    rts
+sub_0BC274:
+    ldy #$08
+    jsr sub_0BC2F3
+    dec ram_0601,x
+    bpl loc_0BC293
+    inc ram_0531,x
+    lda #$01
+    sta ram_05F9,x
+    lda #$27
+    sta ram_0601,x
+    sta ram_05B1,x
+    lda #$14
+    jmp sub_1E919E
+loc_0BC293:
+    rts
+sub_0BC294:
+    lda ram_05B1,x
+    bne loc_0BC293
+    jsr sub_0BC303
+    lda #$01
+    sta ram_05B1,x
+    bcs loc_0BC293
+    lda #$0E
+    sta ram_0601,x
+    dec ram_05F9,x
+    bmi loc_0BC2B3
+    lda #$08
+    sta ram_05B1,x
+    rts
+loc_0BC2B3:
+    jmp sub_0BCF29
+tbl_0BC2B6:
+    .addr sub_0BC2BC
+    .addr sub_0BC2CE
+    .addr sub_0BC2E0
+sub_0BC2BC:
+    lda #$00
+    sta ram_0601,x
+sub_0BC2C1:
+    lda #$06
+    jsr sub_1E9B20
+loc_0BC2C6:
+    inc ram_0531,x
+    ldy #$3B
+    jmp sub_0BCEDA
+sub_0BC2CE:
+    jsr sub_0BC303
+    bcs loc_0BC293
+    lda #$01
+    sta ram_0601,x
+    inc ram_0531,x
+    lda #$4E
+    jmp sub_1E919E
+sub_0BC2E0:
+    lda zp_23
+    and #$0F
+    bne loc_0BC293
+    ldy #$10
+    jsr sub_0BC2F3
+    dec ram_0601,x
+    bpl loc_0BC293
+    jmp sub_0BCF29
+sub_0BC2F3:
+    lda ram_0601,x
+    sta zp_17
+    lda #$00
+    sta zp_10
+    sta zp_11
+    lda #$85
+    jmp sub_1E83E3
+sub_0BC303:
+    ldy ram_0601,x
+    lda ram_047A,x
+    clc
+    adc data_0BC335,y
+    iny
+    sta zp_00
+    lda ram_0498,x
+    clc
+    adc data_0BC335,y
+    iny
+    sta zp_02
+    lda data_0BC335,y
+    sta zp_08
+    iny
+    tya
+    sta zp_18
+    jsr sub_1E8662
+    bcs loc_0BC334
+    lda zp_18
+    sta ram_0601,x
+    tay
+    lda data_0BC335,y
+    sbc #$FE
+    asl a
+loc_0BC334:
+    rts
+data_0BC335:
+    .byte $F0,$C0,$5E,$F0,$E0,$5F,$FF,$F0,$C0,$59,$F0,$E0,$5D,$FF,$F0,$C0
+    .byte $58,$F0,$E0,$5C,$FF,$F0,$C0,$0A,$F0,$E0,$7B,$FF,$F0,$C0,$0A,$F0
+    .byte $E0,$32,$FF,$20,$C0,$31,$FF,$F0,$C0,$11,$F0,$E0,$12,$FF,$F0,$E0
+    .byte $3A,$10,$E0,$3B,$F0,$00,$38,$10,$00,$39,$FF,$F0,$E0,$EA,$10,$E0
+    .byte $EB,$F0,$00,$EC,$10,$00,$ED,$FF,$F0,$E0,$38,$10,$E0,$EE,$F0,$00
+    .byte $00,$10,$00,$EF,$FF,$F0,$E0,$EC,$10,$E0,$F0,$F0,$00,$00,$10,$00
+    .byte $EF,$FF,$F0,$E0,$00,$10,$E0,$F1,$F0,$00,$00,$10,$00,$EF,$FF
+tbl_0BC3A4:
+    .addr sub_0BC3AE
+    .addr sub_0BC3DB
+    .addr sub_0BC41A
+    .addr sub_0BC41A
+    .addr sub_0BC42D
+sub_0BC3AE:
+    inc ram_0531,x
+    lda #$01
+    sta ram_05F9,x
+    sta ram_0601,x
+    lda data_0BC3D3,x
+    sta ram_05B1,x
+    lda #$06
+    jsr sub_1E9B20
+    ldy #$3B
+    jsr sub_0BCEDA
+    jsr sub_1E9C8C
+    bne loc_0BC415
+    lda #$4F
+    jmp sub_1E919E
+data_0BC3D3:
+    .byte $40,$38,$30,$28,$20,$18,$10,$08
+sub_0BC3DB:
+    lda ram_05B1,x
+    bne loc_0BC415
+    inc ram_05B1,x
+    lda ram_047A,x
+    cmp #$20
+    bcc loc_0BC415
+    cmp #$F0
+    bcs loc_0BC415
+    jsr sub_0BC447
+    bcs loc_0BC415
+    dec ram_0601,x
+    lda ram_0601,x
+    and #$01
+    beq loc_0BC415
+    inc ram_0531,x
+    lda ram_05F9,x
+    clc
+    adc #$02
+    sta ram_05F9,x
+    sta ram_0601,x
+    jsr sub_1E9C8C
+    lda data_0BC416,y
+loc_0BC412:
+    sta ram_05B1,x
+loc_0BC415:
+    rts
+data_0BC416:
+    .byte $04,$04,$04,$04
+sub_0BC41A:
+    lda ram_05B1,x
+    bne loc_0BC415
+    jsr sub_0BC3DB
+    lda ram_0601,x
+    and #$01
+    beq loc_0BC415
+    lda #$04
+    bne loc_0BC412
+sub_0BC42D:
+    jsr sub_1E9C8C
+    bne loc_0BC43F
+    ldy #$00
+    sty zp_17
+    sty zp_10
+    sty zp_11
+    lda #$86
+    jsr sub_1E83E3
+loc_0BC43F:
+    lda #$00
+    jsr sub_0BCE2C
+    jmp sub_1E9AB1
+sub_0BC447:
+    lda ram_0601,x
+    asl a
+    sta zp_10
+    jsr sub_1E9C8C
+    asl a
+    asl a
+    sta zp_11
+    asl a
+    adc zp_11
+    adc zp_10
+    tay
+    lda ram_047A,x
+    clc
+    adc data_0BC477,y
+    sta zp_00
+    lda ram_0498,x
+    sec
+    sbc ram_04B6,x
+    sec
+    sbc #$17
+    sta zp_02
+    lda data_0BC477+1,y
+    sta zp_08
+    jmp sub_1E8662
+data_0BC477:
+    .byte $D9,$D6,$F9,$D7,$D9,$D2,$F9,$D3,$D9,$C8,$F9,$C9,$D9,$D4,$F9,$D5
+    .byte $D9,$D0,$F9,$D1,$D9,$C8,$F9,$C9,$D9,$D8,$F9,$D9,$D9,$DA,$F9,$DB
+    .byte $D9,$68,$F9,$69
+tbl_0BC49B:
+    .addr sub_0BC49F
+    .addr sub_0BC4B4
+sub_0BC49F:
+    inc ram_0629,x
+    asl ram_05E1,x
+    sec
+    ror ram_05E1,x
+    lda #$10
+    sta ram_05E9,x
+    inc ram_0531,x
+    jmp sub_1E9BC7
+sub_0BC4B4:
+    inc ram_0629,x
+    lda ram_0539,x
+    bne loc_0BC4C6
+    lda ram_047A,x
+    cmp #$19
+    bcs loc_0BC4C6
+    jmp sub_0BCF29
+loc_0BC4C6:
+    ldy #$07
+loc_0BC4C8:
+    lda ram_0529,y
+    beq loc_0BC4D1
+    cmp #$C7
+    bne loc_0BC4DA
+loc_0BC4D1:
+    dey
+    bpl loc_0BC4C8
+    lda zp_78
+    and #$7F
+    sta zp_78
+loc_0BC4DA:
+    lda ram_05D9,x
+    bpl loc_0BC4FC
+    rol a
+    rol a
+    rol a
+    and #$01
+    tay
+    lda ram_047A,x
+    sta ram_0478,y
+    lda ram_0498,x
+    clc
+    adc #$07
+    sta ram_0496,y
+    lda ram_05D9,x
+    and #$3F
+    sta ram_05D9,x
+loc_0BC4FC:
+    lda #$00
+    sta ram_0609,x
+    lda #$01
+    jmp sub_0BCDAF
+tbl_0BC506:
+    .addr sub_0BC50E
+    .addr sub_0BC529
+tbl_0BC50A:
+    .addr sub_0BC513
+    .addr sub_0BC529
+sub_0BC50E:
+    ldy #$40
+    jsr sub_0BCED6
+sub_0BC513:
+    inc ram_0531,x
+    lda #$00
+    sta ram_0609,x
+    sta ram_0402,x
+    asl ram_05D9,x
+    lsr ram_05D9,x
+    lda #$01
+    jmp sub_1E83D8
+sub_0BC529:
+    lda #$00
+    jsr sub_0BCDAF
+    lda ram_0619,x
+    bne loc_0BC539
+    lda ram_05D9,x
+    bpl loc_0BC56B
+    rol a
+loc_0BC539:
+    rol a
+    rol a
+    and #$01
+    tay
+    lda #$7F
+    sta ram_04F1,y
+    lda a:zp_74,y
+    ora #$01
+    sta a:zp_74,y
+    lda a:zp_76,y
+    ora #$01
+    sta a:zp_76,y
+    jmp sub_0BCF29
+tbl_0BC556:
+    .addr sub_0BC558
+sub_0BC558:
+    lda zp_78,x
+    and #$7F
+    sta zp_78,x
+    jmp sub_0BCF29
+tbl_0BC561:
+    .addr sub_0BC565
+    .addr sub_0BC56C
+sub_0BC565:
+    inc ram_0531,x
+    inc ram_078F
+loc_0BC56B:
+    rts
+sub_0BC56C:
+    lda ram_078D
+    cmp #$01
+    bne loc_0BC56B
+    jmp sub_0BCF29
+tbl_0BC576:
+    .addr sub_0BC57A
+    .addr sub_0BC583
+sub_0BC57A:
+    inc ram_0531,x
+    lda #$03
+    sta ram_0601,x
+loc_0BC582:
+    rts
+sub_0BC583:
+    lda zp_23
+    and #$3F
+    bne loc_0BC582
+    ldy #$02
+loc_0BC58B:
+    lda ram_03A0,y
+    clc
+    adc data_0BC5A9,y
+    sta ram_03A0,y
+    lda ram_03A3,y
+    adc data_0BC5AC,y
+    sta ram_03A3,y
+    dey
+    bpl loc_0BC58B
+    dec ram_0601,x
+    bpl loc_0BC582
+loc_0BC5A6:
+    jmp sub_0BCF29
+data_0BC5A9:
+    .byte $E0,$D0,$C0
+data_0BC5AC:
+    .byte $FF,$FF,$FF
+tbl_0BC5AF:
+    .addr sub_0BC5B3
+    .addr sub_0BC5D2
+sub_0BC5B3:
+    inc ram_0531,x
+    lda ram_05C1,x
+    ora #$03
+    sta ram_05C1,x
+    lda #$00
+    sta ram_0601,x
+    lda #$01
+    sta ram_05B1,x
+    lda #$06
+    jsr sub_1E9B20
+    ldy #$38
+    jmp loc_0BCECE
+sub_0BC5D2:
+    lda ram_05B1,x
+    bne loc_0BC582
+    jsr sub_1E9C8C
+    asl a
+    tay
+    lda data_0BC60B,y
+    sta zp_00
+    lda data_0BC60B+1,y
+    sta zp_01
+    ldy ram_0601,x
+    lda (zp_00),y
+    beq loc_0BC5A6
+    sta ram_05B1,x
+    iny
+    lda (zp_00),y
+    sta zp_17
+    iny
+    lda (zp_00),y
+    sta zp_10
+    iny
+    lda (zp_00),y
+    sta zp_11
+    iny
+    tya
+    sta ram_0601,x
+    ldy #$00
+    lda #$15
+    jmp sub_1E83E3
+data_0BC60B:
+    .byte $13,$C6,$4C,$C6,$C5,$C6,$06,$C7,$10,$00,$90,$B2,$10,$00,$B0,$BE
+    .byte $10,$00,$D0,$CA,$10,$00,$F0,$D6,$10,$00,$10,$E2,$10,$00,$30,$EE
+    .byte $40,$00,$50,$FA,$10,$00,$90,$FA,$10,$00,$B0,$EE,$10,$00,$D0,$E2
+    .byte $10,$00,$F0,$D6,$10,$00,$10,$CA,$10,$00,$30,$BE,$01,$00,$50,$B2
+    .byte $00,$04,$00,$00,$D6,$04,$00,$20,$CA,$04,$00,$20,$E2,$04,$00,$40
+    .byte $BE,$04,$00,$40,$EE,$04,$00,$60,$B2,$40,$00,$60,$FA,$04,$00,$00
+    .byte $B2,$04,$00,$00,$FA,$04,$00,$20,$BE,$04,$00,$20,$EE,$04,$00,$40
+    .byte $CA,$04,$00,$40,$E2,$40,$00,$60,$D6,$40,$00,$70,$D6,$01,$00,$40
+    .byte $CA,$01,$00,$50,$D6,$40,$00,$40,$E2,$01,$00,$10,$BE,$01,$00,$20
+    .byte $CA,$01,$00,$30,$D6,$01,$00,$20,$E2,$40,$00,$10,$EE,$01,$00,$E0
+    .byte $B2,$01,$00,$F0,$BE,$01,$00,$00,$CA,$01,$00,$10,$D6,$01,$00,$00
+    .byte $E2,$01,$00,$F0,$EE,$01,$00,$E0,$FA,$00,$08,$01,$A0,$C2,$08,$00
+    .byte $60,$CA,$08,$01,$A0,$D2,$08,$00,$60,$DA,$08,$01,$A0,$E2,$08,$00
+    .byte $60,$EA,$08,$01,$A0,$F2,$40,$00,$60,$FA,$04,$01,$00,$C2,$04,$00
+    .byte $00,$CA,$04,$01,$00,$D2,$04,$00,$00,$DA,$04,$01,$00,$E2,$00,$00
+    .byte $00,$EA,$04,$01,$00,$F2,$01,$00,$00,$FA,$00,$04,$01,$90,$B2,$04
+    .byte $00,$70,$C2,$04,$01,$90,$D2,$04,$00,$70,$E2,$04,$01,$90,$F2,$40
+    .byte $00,$70,$00,$01,$01,$90,$C2,$01,$00,$70,$C2,$01,$01,$90,$F0,$20
+    .byte $00,$70,$F0,$01,$00,$E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01
+    .byte $01,$20,$DA,$00
+tbl_0BC73F:
+    .addr sub_0BC747
+    .addr sub_0BC75E
+    .addr sub_0BC783
+    .addr sub_0BC7A3
+sub_0BC747:
+    inc ram_0531,x
+    lda #$02
+    sta ram_0601,x
+    lda #$40
+    sta ram_05B1,x
+    lda #$06
+    jsr sub_1E9B20
+    ldy #$20
+    jmp sub_0BCEDA
+sub_0BC75E:
+    lda ram_05B1,x
+    bne loc_0BC7C8
+    lda ram_047A,x
+    sta zp_00
+    lda ram_0498,x
+    sta zp_02
+    lda #$34
+    sta zp_08
+    jsr sub_1E8662
+    bcs loc_0BC7C8
+    lda #$10
+    sta ram_05B1,x
+    inc ram_0531,x
+    lda #$37
+    jmp sub_1E919E
+sub_0BC783:
+    lda ram_05B1,x
+    bne loc_0BC7C8
+    inc ram_0531,x
+    lda #$10
+    sta ram_05B1,x
+    lda #$00
+    sta zp_17
+    lda #$10
+    sta zp_10
+    lda #$08
+    sta zp_11
+    ldy #$00
+    lda #$87
+    jmp sub_1E83E3
+sub_0BC7A3:
+    lda ram_05B1,x
+    bne loc_0BC7C8
+    lda ram_047A,x
+    sta zp_00
+    lda ram_0498,x
+    sta zp_02
+    lda #$33
+    sta zp_08
+    jsr sub_1E8662
+    bcs loc_0BC7C8
+    dec ram_0601,x
+    bmi loc_0BC7C9
+    sta ram_05B1,x
+    lda #$02
+    sta ram_0531,x
+loc_0BC7C8:
+    rts
+loc_0BC7C9:
+    jmp sub_0BCF29
+tbl_0BC7CC:
+    .addr sub_0BC7DC
+    .addr sub_0BC7F3
+    .addr sub_0BC805
+    .addr sub_0BC87D
+    .addr sub_0BC926
+    .addr sub_0BC942
+    .addr sub_0BC971
+    .addr sub_0BC97A
+sub_0BC7DC:
+    inc ram_0531,x
+    lda #$06
+    jsr sub_1E9B20
+    lda #$00
+    sta ram_05B1,x
+    lda #$01
+    sta ram_0601,x
+    lda #$80
+    jmp sub_1E919E
+sub_0BC7F3:
+    lda ram_05B1,x
+    bne loc_0BC86C
+    dec ram_0601,x
+    bne loc_0BC86C
+    inc ram_0531,x
+    lda #$81
+    jmp sub_1E919E
+sub_0BC805:
+    inc ram_0531,x
+    lda #$0F
+    sta zp_00
+loc_0BC80C:
+    clc
+    adc #$01
+    lsr a
+    lsr a
+    sta zp_10
+    lda #$04
+    sec
+    sbc zp_10
+    and #$03
+    ora #$80
+    sta zp_17
+    ldy zp_00
+    lda loc_0BC869+1,y
+    sta zp_10
+    lda loc_0BC869+2,y
+    sta zp_11
+    lda data_0BC86D,y
+    pha
+    lda loc_0BC86C,y
+    tay
+    pla
+    jsr sub_1E83E3
+    lda zp_00
+    sec
+    sbc #$04
+    sta zp_00
+    bcs loc_0BC80C
+    lda #$F9
+    sta ram_0569,x
+    lda #$80
+    sta ram_0571,x
+    lda #$00
+    sta zp_EA
+    jsr sub_0BC912
+    lda ram_0390
+    sta ram_0392
+    lda ram_0391
+    sta ram_0393
+    stx ram_0760
+    lda #$0D
+    jsr sub_1FE9EA
+    ldx ram_0760
+    lda #$03
+loc_0BC869:
+    sta ram_0601,x
+loc_0BC86C:
+    rts
+data_0BC86D:
+    .byte $9E,$BC,$00,$E7,$78,$D8,$20,$34,$1C,$D8,$20,$34,$F8,$D8,$20,$34
+sub_0BC87D:
+    lda #$FF
+    sta zp_10
+    lda ram_0551,x
+    clc
+    adc ram_0571,x
+    sta ram_0551,x
+    lda ram_0569,x
+    bmi loc_0BC892
+    inc zp_10
+loc_0BC892:
+    adc ram_047A,x
+    sta ram_047A,x
+    lda ram_0539,x
+    adc zp_10
+    sta ram_0539,x
+    lda ram_0571,x
+    clc
+    adc #$12
+    sta ram_0571,x
+    lda ram_0569,x
+    adc #$00
+    sta ram_0569,x
+    lda ram_0539,x
+    bne loc_0BC8DC
+    lda ram_047A,x
+    cmp #$51
+    bcc loc_0BC8EC
+    lda ram_0601,x
+    bmi loc_0BC8DC
+    asl a
+    asl a
+    tay
+    lda data_0BC902,y
+    sta zp_00
+    lda data_0BC902+1,y
+    sta zp_02
+    lda data_0BC904,y
+    sta zp_08
+    jsr sub_1E8662
+    bcs loc_0BC8DC
+    dec ram_0601,x
+loc_0BC8DC:
+    lda #$04
+    sta zp_10
+    ldy #$00
+loc_0BC8E2:
+    dey
+    bne loc_0BC8E2
+    dec zp_10
+    bne loc_0BC8E2
+    jmp sub_0BC912
+loc_0BC8EC:
+    inc ram_0531,x
+    ldy #$07
+loc_0BC8F1:
+    lda ram_05D9,y
+    ora #$01
+    sta ram_05D9,y
+    dey
+    bpl loc_0BC8F1
+    lda #$60
+    sta ram_05B1,x
+    rts
+data_0BC902:
+    .byte $20,$20
+data_0BC904:
+    .byte $13,$00,$20,$00,$0F,$00,$00,$20,$12,$00,$00,$00,$0E,$00
+sub_0BC912:
+    lda #$80
+    sec
+    sbc ram_047A,x
+    sta zp_FD
+    lda #$01
+    sbc ram_0539,x
+    and #$01
+    ora zp_FF
+    sta zp_FF
+loc_0BC925:
+    rts
+sub_0BC926:
+    lda ram_05B1,x
+    bne loc_0BC925
+    inc ram_0531,x
+    lda #$03
+    sta ram_0601,x
+    lda #$02
+    sta ram_05F9,x
+    lda #$00
+    sta ram_05F1,x
+    lda #$82
+    jmp sub_1E919E
+sub_0BC942:
+    jsr sub_0BC98C
+    bcs loc_0BC970
+    dec ram_05F9,x
+    bpl loc_0BC970
+    ldy #$07
+loc_0BC94E:
+    lda ram_05D9,y
+    ora #$02
+    sta ram_05D9,y
+    dey
+    bpl loc_0BC94E
+    lda #$03
+    sta ram_0601,x
+    lda #$01
+    sta ram_05F9,x
+    lda #$00
+    sta ram_05F1,x
+    lda #$30
+    sta ram_05B1,x
+    inc ram_0531,x
+loc_0BC970:
+    rts
+sub_0BC971:
+    lda ram_05B1,x
+    bne loc_0BC979
+    inc ram_0531,x
+loc_0BC979:
+    rts
+sub_0BC97A:
+    jsr sub_0BC98C
+    bcs loc_0BC970
+    inc ram_05F9,x
+    lda ram_05F9,x
+    cmp #$04
+    bne loc_0BC970
+    jmp sub_0BCF29
+sub_0BC98C:
+    lda ram_05F9,x
+    asl a
+    asl a
+    asl a
+    asl a
+    sta zp_10
+    lda ram_0601,x
+    asl a
+    asl a
+    adc zp_10
+    tay
+    lda data_0BCA18,y
+    clc
+    adc ram_05F1,x
+    sta zp_00
+    lda data_0BCA18+1,y
+    sta zp_02
+    lda data_0BCA1A,y
+    sta zp_08
+    ldy ram_05F1,x
+    lda data_0BCA58,y
+    sta zp_7C
+    lda data_0BCA5A,y
+    sta zp_7B
+sub_0BC9BD:
+    jsr sub_1E8662
+    lda #$01
+    sta zp_7C
+    lda #$00
+    sta zp_7B
+    bcs loc_0BCA16
+    lda ram_0601,x
+    and #$01
+    beq loc_0BC9D6
+    lda ram_05F1,x
+    bne loc_0BCA00
+loc_0BC9D6:
+    ldy zp_26
+    lda ram_02FC,y
+    eor #$04
+    sta ram_02FC,y
+    lda ram_02F4,y
+    eor #$04
+    sta ram_02F4,y
+    lda ram_02EC,y
+    eor #$04
+    sta ram_02EC,y
+    lda ram_02E4,y
+    eor #$04
+    sta ram_02E4,y
+    lda ram_02DC,y
+    eor #$04
+    sta ram_02DC,y
+loc_0BCA00:
+    dec ram_0601,x
+    bpl loc_0BCA16
+    lda #$03
+    sta ram_0601,x
+    lda ram_05F1,x
+    eor #$01
+    sta ram_05F1,x
+    bne loc_0BCA16
+    clc
+    rts
+loc_0BCA16:
+    sec
+    rts
+data_0BCA18:
+    .byte $40,$00
+data_0BCA1A:
+    .byte $28,$00,$60,$00,$29,$00,$40,$20,$1E,$00,$60,$20,$18,$00,$40,$00
+    .byte $26,$00,$60,$00,$27,$00,$40,$20,$17,$00,$60,$20,$1B,$00,$40,$00
+    .byte $24,$00,$60,$00,$25,$00,$40,$20,$1C,$00,$60,$20,$1D,$00,$40,$00
+    .byte $0D,$00,$60,$00,$0E,$00,$40,$20,$11,$00,$60,$20,$12,$00
+data_0BCA58:
+    .byte $00,$01
+data_0BCA5A:
+    .byte $00,$A0
+tbl_0BCA5C:
+    .addr sub_0BCA60
+    .addr sub_0BCA77
+sub_0BCA60:
+    inc ram_0531,x
+    ldy #$3D
+    jsr sub_0BCEDA
+    lda #$20
+    sta ram_043E,x
+    lda #$04
+    ldy #$00
+    jsr sub_1E83C9
+    jmp sub_1E9B2C
+sub_0BCA77:
+    lda ram_0481
+    sec
+    sbc #$62
+    sta ram_047A,x
+    lda ram_0540
+    sbc #$00
+    sta ram_0539,x
+    bpl loc_0BCAA0
+    jmp sub_0BCF29
+tbl_0BCA8D:
+    .addr sub_0BCA93
+    .addr sub_0BCAA1
+    .addr sub_0BCAB4
+sub_0BCA93:
+    inc ram_0531,x
+    lda #$80
+    sta ram_05B1,x
+    lda #$03
+    sta ram_0601,x
+loc_0BCAA0:
+    rts
+sub_0BCAA1:
+    lda ram_05B1,x
+    bne loc_0BCAA0
+    dec ram_0601,x
+    bne loc_0BCAA0
+    inc ram_0531,x
+    lda #$05
+    sta ram_0601,x
+loc_0BCAB3:
+    rts
+sub_0BCAB4:
+    lda ram_0601,x
+    bmi loc_0BCB1B
+    lda #$00
+    sta zp_10
+    ldy #$07
+loc_0BCABF:
+    lda ram_0529,y
+    beq loc_0BCACA
+    cmp #$50
+    bcs loc_0BCACA
+    inc zp_10
+loc_0BCACA:
+    dey
+    bpl loc_0BCABF
+    lda zp_10
+    cmp #$02
+    bcs loc_0BCAB3
+    cmp #$01
+    bcc loc_0BCADD
+    lda ram_0601,x
+    lsr a
+    bcs loc_0BCAB3
+loc_0BCADD:
+    lda #$00
+    sta zp_17
+    ldy #$80
+    lda zp_23
+    lsr a
+    bcs loc_0BCAE9
+    dey
+loc_0BCAE9:
+    tya
+    sta zp_10
+    lda zp_44
+    and #$3F
+    sta zp_11
+    ldy #$00
+    lda ram_0601,x
+    lsr a
+    lsr a
+    lda #$2D
+    sta zp_36
+    lda #$1C
+    bcs loc_0BCB07
+    lda #$2C
+    sta zp_36
+    lda #$38
+loc_0BCB07:
+    jsr sub_1E83E3
+    bcs loc_0BCAB3
+    ldy zp_10
+    lda ram_05D9,x
+    ora #$03
+    sta ram_05D9,y
+    dec ram_0601,x
+    bpl loc_0BCAB3
+loc_0BCB1B:
+    lda #$D4
+    jsr sub_1E9BBB
+    bne loc_0BCAB3
+    jmp sub_0BCF29
+tbl_0BCB25:
+    .addr sub_0BCB29
+    .addr sub_0BCB40
+sub_0BCB29:
+    inc ram_0531,x
+    lda #$06
+    jsr sub_1E9B20
+    ldy #$3B
+    jsr sub_0BCEDA
+    lda #$05
+    sta ram_0601,x
+    lda #$4E
+    jmp sub_1E919E
+sub_0BCB40:
+    lda ram_0601,x
+    tay
+    and #$01
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    adc ram_047A,x
+    sta zp_00
+    lda ram_0601,x
+    and #$06
+    asl a
+    asl a
+    asl a
+    asl a
+    eor #$FF
+    adc #$F0
+    adc ram_0498,x
+    sta zp_02
+    cpy #$01
+    bne loc_0BCB6E
+    lda ram_05C9,x
+    lsr a
+    lda #$EB
+    bcs loc_0BCB71
+loc_0BCB6E:
+    lda data_0BCBA1,y
+loc_0BCB71:
+    sta zp_08
+    jsr sub_1E8662
+    bcs loc_0BCBA0
+    dec ram_0601,x
+    bpl loc_0BCBA0
+    lda #$02
+    sta zp_00
+loc_0BCB81:
+    sta zp_17
+    lda #$00
+    sta zp_10
+    sta zp_11
+    ldy #$18
+    lda #$85
+    jsr sub_1E83E3
+    ldy zp_10
+    lda #$01
+    sta ram_05D9,y
+    dec zp_00
+    lda zp_00
+    bpl loc_0BCB81
+    jmp sub_0BCF29
+loc_0BCBA0:
+    rts
+data_0BCBA1:
+    .byte $E8,$E9,$E6,$E7,$E4,$E5
+tbl_0BCBA7:
+    .addr sub_0BCBAF
+    .addr sub_0BCBE5
+    .addr sub_0BCC43
+    .addr sub_0BCC53
+sub_0BCBAF:
+    inc ram_0531,x
+    lda #$02
+    sta ram_0601,x
+    lda #$56
+    sta ram_07A4
+    lda #$25
+    sta ram_07A5
+    lda #$20
+    sta ram_07A6
+    lda #$00
+    sta ram_07A7
+sub_0BCBCB:
+    lda #$06
+    sta ram_07A0
+    lda #$06
+    sta ram_07A2
+    sta ram_07A3
+    lda #$08
+    sta ram_07A8
+    sta ram_05B1,x
+    lda #$7B
+    jmp sub_1E919E
+sub_0BCBE5:
+    lda #$00
+    sta ram_07A1
+    jsr sub_0BCC60
+    bpl loc_0BCC42
+    inc ram_0531,x
+    jsr sub_0BCBCB
+    lda ram_07A4
+    clc
+    adc #$20
+    sta ram_07A4
+    lda ram_07A5
+    adc #$00
+    sta ram_07A5
+    lda #$E0
+    sta ram_07A6
+    lda #$FF
+    sta ram_07A7
+loc_0BCC10:
+    jsr sub_1E9C8C
+    sta zp_17
+    ldy #$00
+    sty zp_10
+    sty zp_11
+    lda #$31
+    jsr sub_1E83E3
+    ldy zp_10
+    lda ram_05D9,x
+    and #$03
+    sta zp_11
+    lda ram_05D9,y
+    and #$FC
+    ora zp_11
+    sta ram_05D9,y
+    dec ram_0601,x
+    bpl loc_0BCC10
+    lda #$10
+    sta ram_05B1,x
+    lda #$7C
+    jmp sub_1E919E
+loc_0BCC42:
+    rts
+sub_0BCC43:
+    lda ram_05B1,x
+    bne loc_0BCC42
+    inc ram_0531,x
+    lda #$80
+    sta ram_05B1,x
+    jmp sub_0ABADE
+sub_0BCC53:
+    lda #$01
+    sta ram_07A1
+    jsr sub_0BCC60
+    bpl loc_0BCC42
+    jmp sub_0BCF29
+sub_0BCC60:
+    lda ram_05B1,x
+    bne loc_0BCCC8
+    stx ram_0760
+    ldx zp_26
+    lda #$01
+    sta ram_0300,x
+    lda ram_07A4
+    sta ram_0301,x
+    lda ram_07A5
+    sta ram_0302,x
+    lda ram_07A2
+    ldy ram_07A1
+    beq loc_0BCC8A
+loc_0BCC83:
+    sec
+    adc ram_07A2
+    dey
+    bne loc_0BCC83
+loc_0BCC8A:
+    tay
+loc_0BCC8B:
+    lda data_0BCCC9,y
+    sta ram_0303,x
+    dey
+    inx
+    dec ram_07A2
+    bpl loc_0BCC8B
+    lda #$FF
+    sta ram_0303,x
+    txa
+    clc
+    adc #$04
+    sta zp_26
+    ldx ram_0760
+    lda ram_07A4
+    sec
+    sbc ram_07A6
+    sta ram_07A4
+    lda ram_07A5
+    sbc ram_07A7
+    sta ram_07A5
+    lda ram_07A3
+    sta ram_07A2
+    lda ram_07A8
+    sta ram_05B1,x
+    dec ram_07A0
+loc_0BCCC8:
+    rts
+data_0BCCC9:
+    .byte $00,$00,$00,$00,$00,$00,$00,$77,$AA,$AA,$AA,$AA,$AA,$AA
+tbl_0BCCD7:
+    .addr sub_0BCCDF
+    .addr sub_0BCCFB
+    .addr sub_0BCD27
+    .addr sub_0BCD30
+sub_0BCCDF:
+    jsr sub_1E9C8C
+    sta ram_05F1,x
+    lda data_0BCCF8,y
+    sta ram_0601,x
+    inc ram_0531,x
+    lda #$08
+    sta ram_05B1,x
+    lda #$49
+    jmp sub_1E919E
+data_0BCCF8:
+    .byte $15,$1C,$23
+sub_0BCCFB:
+    lda ram_05B1,x
+    bne loc_0BCD2F
+    inc ram_0531,x
+    lda #$08
+    sta ram_05B1,x
+    lda ram_05F1,x
+    sta zp_17
+    lsr a
+    lsr a
+    lda #$00
+    sta zp_10
+    sta zp_11
+    ldy #$18
+    lda #$3C
+    bcc loc_0BCD24
+    lda #$01
+    sta ram_05B1,x
+    ldy #$30
+    lda #$3F
+loc_0BCD24:
+    jmp sub_1E83E3
+sub_0BCD27:
+    lda ram_05B1,x
+    bne loc_0BCCC8
+    inc ram_0531,x
+loc_0BCD2F:
+    rts
+sub_0BCD30:
+    jsr sub_0BC303
+    bcs loc_0BCD2F
+    lda #$00
+    sta zp_10
+    sta zp_11
+    ldy #$20
+    lda ram_05F1,x
+    lsr a
+    lsr a
+    lda #$1E
+    ldy #$20
+    bcc loc_0BCD4C
+    lda #$1E
+    ldy #$40
+loc_0BCD4C:
+    jsr sub_1E83F5
+    jmp sub_0BCF29
+tbl_0BCD52:
+    .addr sub_0BCD56
+    .addr sub_0BCD9B
+sub_0BCD56:
+    inc ram_0531,x
+    ldy #$33
+    jsr sub_0BCEDA
+    lda #$1A
+    jsr sub_1E83D8
+    lda #$00
+    sta ram_0402,x
+    sta ram_0609,x
+    inc ram_0629,x
+    lda #$00
+    ldy #$0C
+    jsr sub_0BCE4B
+    jsr sub_1E999C
+    lda ram_047A,x
+    sta zp_00
+    lda ram_0498,x
+    sta zp_02
+    lda #$41
+    sta zp_08
+    jsr sub_1E8662
+    ldy #$00
+    sty zp_17
+    sty zp_10
+    sty zp_11
+    lda #$C7
+    jsr sub_1E83E3
+    lda #$5B
+    jmp sub_1E919E
+sub_0BCD9B:
+    inc ram_0629,x
+    lda #$01
+    jsr sub_0BCDAF
+    lda ram_0498,x
+    cmp ram_04B6,x
+    bcs loc_0BCDAE
+    jmp sub_0BCF29
+loc_0BCDAE:
+    rts
+sub_0BCDAF:
+    sta zp_10
+    asl a
+    clc
+    adc zp_10
+    tay
+    lda #$00
+    sta zp_11
+    sta zp_12
+    sta zp_13
+    lda data_0BCE20+1,y
+    sta zp_10
+    bpl loc_0BCDC9
+    lda #$FF
+    sta zp_11
+loc_0BCDC9:
+    lda data_0BCE20,y
+    sta ram_0631,x
+    and #$20
+    php
+    lda ram_043E,x
+    plp
+    beq loc_0BCDDA
+    eor #$FF
+loc_0BCDDA:
+    and #$40
+    beq loc_0BCDF0
+    lda ram_047A,x
+    sec
+    sbc zp_10
+    sta ram_0639,x
+    lda ram_0539,x
+    sbc zp_11
+    bne loc_0BCE1A
+    beq loc_0BCE00
+loc_0BCDF0:
+    lda ram_047A,x
+    clc
+    adc zp_10
+    sta ram_0639,x
+    lda ram_0539,x
+    adc zp_11
+    bne loc_0BCE1A
+loc_0BCE00:
+    lda data_0BCE22,y
+    bpl loc_0BCE0C
+    lda #$FF
+    sta zp_13
+    lda data_0BCE22,y
+loc_0BCE0C:
+    clc
+    adc ram_04B6,x
+    sta ram_0649,x
+    lda ram_0549,x
+    adc zp_13
+    beq loc_0BCE1F
+loc_0BCE1A:
+    lda #$80
+    sta ram_0631,x
+loc_0BCE1F:
+    rts
+data_0BCE20:
+    .byte $00,$00
+data_0BCE22:
+    .byte $04,$09,$00,$04,$03,$00,$00,$01,$00,$00
+sub_0BCE2C:
+    sta ram_0776
+    asl a
+    clc
+    adc ram_0776
+    tay
+    lda data_0BCE48,y
+    sta ram_0661,x
+    lda data_0BCE48+1,y
+    sta ram_0651,x
+    lda data_0BCE4A,y
+    sta ram_0659,x
+    rts
+data_0BCE48:
+    .byte $04,$C7
+data_0BCE4A:
+    .byte $01
+sub_0BCE4B:
+    asl a
+    pha
+    lda ram_043E,x
+    asl a
+    asl a
+    pla
+    ror a
+sub_0BCE54:
+    sty zp_10
+    asl a
+    and #$FE
+    beq loc_0BCE7A
+    tay
+    lda data_0BCE98,y
+    sta ram_0571,x
+    lda data_0BCE98+1,y
+    sta ram_0569,x
+    bcc loc_0BCE7A
+    lda #$00
+    sbc ram_0571,x
+    sta ram_0571,x
+    lda #$00
+    sbc ram_0569,x
+    sta ram_0569,x
+loc_0BCE7A:
+    lda zp_10
+    asl a
+    asl a
+    tay
+    lda data_0BCE9A,y
+    sta ram_0591,x
+    lda data_0BCE9A+1,y
+    sta ram_0589,x
+    lda data_0BCE9C,y
+    sta ram_05F1,x
+    lda data_0BCE9C+1,y
+    sta ram_05F9,x
+    rts
+data_0BCE98:
+    .byte $00,$00
+data_0BCE9A:
+    .byte $00,$01
+data_0BCE9C:
+    .byte $60,$00,$00,$00,$D8,$FF,$00,$FF,$E0,$FF,$00,$01,$20,$00,$00,$FD
+    .byte $E0,$FF,$00,$01,$08,$00,$00,$FF,$E8,$FF,$00,$01,$18,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$F9,$F0,$FF,$00,$00,$08,$00,$00,$07
+    .byte $0C,$00
+loc_0BCECE:
+    lda #$3E
+    bne loc_0BCEDC
+    .byte $A9,$41,$D0,$06
+sub_0BCED6:
+    lda #$40
+    bne loc_0BCEDC
+sub_0BCEDA:
+    lda #$28
+loc_0BCEDC:
+    sta zp_37
+    sty zp_36
+    rts
 sub_0BCEE1:
     lda ram_0541,x
     ora ram_0539,x
@@ -257,7 +1583,7 @@ sub_0BCEE1:
     lda ram_0541,x
     sbc ram_0549,x
     beq loc_0BCF15
-    bpl loc_0BCF29
+    bpl sub_0BCF29
     bmi loc_0BCF15
 loc_0BCF06:
     lda ram_0498,x
@@ -265,19 +1591,19 @@ loc_0BCF06:
     sbc ram_04B6,x
     lda ram_0541,x
     sbc ram_0549,x
-    bmi loc_0BCF29
+    bmi sub_0BCF29
 loc_0BCF15:
     lda zp_79
     beq loc_0BCF5B
     bpl loc_0BCF22
     lda ram_0539,x
-    bpl loc_0BCF29
+    bpl sub_0BCF29
     bmi loc_0BCF5B
 loc_0BCF22:
     lda ram_0539,x
-    bmi loc_0BCF29
+    bmi sub_0BCF29
     bpl loc_0BCF5B
-loc_0BCF29:
+sub_0BCF29:
     lda ram_076F
     beq loc_0BCF38
     lda ram_05E1,x
@@ -299,7 +1625,9 @@ loc_0BCF38:
     sta ram_0531,x
 loc_0BCF5B:
     rts
-    .byte $20,$22,$84,$4C,$29,$CF
+loc_0BCF5C:
+    jsr sub_1E8422
+    jmp sub_0BCF29
 loc_0BCF62:
     jsr sub_1E818A
     bne loc_0BCF84
@@ -598,7 +1926,8 @@ sub_0BD1D1:
     jsr sub_1FE9EA
     lda data_1FFFEF
     beq loc_0BD1FF
-    .byte $A5,$2D,$30,$1A
+    lda zp_2D
+    bmi loc_0BD219
 loc_0BD1FF:
     jsr sub_1E85F0
     lda #$05
@@ -610,8 +1939,7 @@ loc_0BD1FF:
     jsr sub_1E919E
     lda #$01
     jmp loc_0BCFAE
-; (unreferenced: found by the scan after a routine end)
-sub_0BD219:
+loc_0BD219:
     lda #$11
     jsr sub_1E8596
     lda #$02

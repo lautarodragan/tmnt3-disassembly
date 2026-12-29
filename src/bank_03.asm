@@ -22,7 +22,7 @@ loc_03C040:
     jsr sub_03DDF5
     lda ram_0539,x
     .byte $F0, <(loc_02BFFA - * - 1) ; beq loc_02BFFA (into bank 2)
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03C057:
     lda #$04
     jsr sub_1E83D8
@@ -525,7 +525,7 @@ sub_03C491:
     jsr sub_1E9B2C
     lda ram_0539,x
     bpl loc_03C4A2
-    jmp loc_1E842B
+    jmp sub_1E842B
 loc_03C4A2:
     lda #$02
     ldy #$04
@@ -1008,7 +1008,7 @@ loc_03C8A0:
     lda ram_0529,x
     cmp #$81
     beq loc_03C8AA
-    jmp loc_1E842B
+    jmp sub_1E842B
 loc_03C8AA:
     jmp sub_1E8434
 sub_03C8AD:
@@ -1060,7 +1060,7 @@ sub_03C8F7:
 sub_03C914:
     lda ram_0539,x
     beq loc_03C8DC
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03C91C:
     jsr sub_03C7FD
     jsr sub_03C842
@@ -1109,7 +1109,7 @@ sub_03C971:
     sta ram_0498,x
     cmp #$F0
     bcc loc_03C970
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03C98D:
     inc ram_0531,x
     lda #$08
@@ -1577,7 +1577,7 @@ sub_03CD3C:
 loc_03CD44:
     jsr sub_1E9AA2
     beq loc_03CD28
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03CD4C:
     inc ram_0531,x
     lda #$00
@@ -1606,7 +1606,7 @@ sub_03CD73:
     cmp #$F8
     bcc loc_03CD8E
 loc_03CD8B:
-    jmp loc_1E842B
+    jmp sub_1E842B
 loc_03CD8E:
     rts
 sub_03CD8F:
@@ -1627,7 +1627,7 @@ sub_03CDAC:
     sec
     sbc ram_04B6,x
     bcs loc_03CD8E
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03CDB8:
     jsr sub_03CDA1
     jsr sub_1E9A1E
@@ -1784,7 +1784,7 @@ sub_03CEEE:
     jsr sub_03DDF5
     lda ram_0539,x
     beq loc_03CEC6
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03CEFE:
     inc ram_0531,x
     inc ram_0629,x
@@ -1850,7 +1850,7 @@ sub_03CF8A:
     jsr sub_03DDF5
     jsr sub_1E9AA2
     beq loc_03CF89
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03CF9A:
     inc ram_0531,x
     jsr sub_1E9A1E
@@ -1887,7 +1887,7 @@ sub_03CFE4:
     inc ram_0629,x
     jsr sub_1E9AA2
     beq loc_03CF89
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03CFEF:
     inc ram_0531,x
     lda #$40
@@ -1900,7 +1900,7 @@ sub_03CFEF:
 sub_03D003:
     lda ram_05B1,x
     bne loc_03CF89
-    jmp loc_1E842B
+    jmp sub_1E842B
 sub_03D00B:
     lda ram_0529,x
     beq loc_03D04A

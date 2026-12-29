@@ -24,7 +24,9 @@ sub_06A014:
     beq loc_06A029
     lda data_1FFFEF
     beq loc_06A02C
-    .byte $A5,$29,$C9,$02,$D0,$03
+    lda zp_29
+    cmp #$02
+    bne loc_06A02C
 loc_06A029:
     jmp sub_06A256
 loc_06A02C:
@@ -329,7 +331,10 @@ loc_06A278:
     ldy #$02
     lda data_1FFFEF
     beq loc_06A290
-    .byte $A5,$29,$C9,$02,$D0,$02,$A0,$13
+    lda zp_29
+    cmp #$02
+    bne loc_06A290
+    ldy #$13
 loc_06A290:
     sty zp_40
     rts
