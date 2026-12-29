@@ -128,13 +128,13 @@ tbl_enemy_11_12_states:
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_13_states:
-    .addr sub_02B306
-    .addr sub_02B356
-    .addr sub_02B378
+    .addr gunner_start
+    .addr gunner_aim
+    .addr gunner_fire
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_14_states:
-    .addr sub_02B337
-    .addr sub_02B3C0
+    .addr gunner_setup
+    .addr gunner_partner_main
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_15_states:
     .addr sub_02B3DD
@@ -3371,7 +3371,11 @@ loc_02B2E3:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B306:
+; enemy type $13 (the cyan soldier with a gun; census: it makes aux type 8, a
+; dashed beam), state 1: sound $21, puts an enemy of type $14 in the slot four
+; below (X - 4) at offset -32, -32 (place_enemy_from_enemy), palette $E2,
+; CHR $37; then gunner_setup
+gunner_start:
     lda #$21
     jsr play_sound
     stx ram_0760
@@ -3381,21 +3385,22 @@ sub_02B306:
     dex
     lda #$14
     jsr far_init_enemy_type
-    lda #<data_1FE0E0
+    lda #$E0                             ; X offset -32 (zp_10)
     sta zp_10
-    lda #>data_1FE0E0
+    lda #$E0                             ; Y offset -32 (zp_11)
     sta zp_11
     lda #$00
     sta zp_17
     sta zp_13
-    jsr sub_1E8419
+    jsr far_place_enemy_from_enemy
     lda #$01
     sta enemy_type+4,x
     lda #$E2
     jsr set_sprite_palette_3
     ldy #$37
     jsr set_enemy_chr
-sub_02B337:
+; state 1 of type $14, and the end of gunner_start: animation $26, facing locked, no velocity; next state
+gunner_setup:
     inc enemy_state,x
     lda #$00
     sta enemy_body_box,x
@@ -3408,7 +3413,8 @@ sub_02B337:
     jsr clear_enemy_velocity
     lda #$00
     jmp sub_03DC20
-sub_02B356:
+; state 2: while the type $14 is in its slot (enemy_type-4,x), and when sub_03CB3C allows, fires: aux type 8; state 3
+gunner_aim:
     lda #$00
     sta enemy_body_box,x
     lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
@@ -3425,7 +3431,8 @@ sub_02B356:
     jsr far_spawn_aux_from_enemy_on_screen
 @return:
     rts
-sub_02B378:
+; state 3: until it is hit, goes off its side of the screen or the type $14 is gone; then resume_enemy
+gunner_fire:
     lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
     cmp #$14
     bne loc_02B3A9
@@ -3468,7 +3475,8 @@ loc_02B3A9:
 @call_unlock_enemy_facing:
     jsr unlock_enemy_facing
     jmp resume_enemy
-sub_02B3C0:
+; type $14, state 2: sound $21 every 16 frames while on screen; stays while the type $13 four slots above (enemy_type+4,x) is there and it is not hit
+gunner_partner_main:
     lda enemy_x_hi,x
     bne @check_enemy_type
     lda frame_counter

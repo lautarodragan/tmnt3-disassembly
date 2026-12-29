@@ -2243,13 +2243,16 @@ spawn_enemy_from_enemy:
     cmp #$80
     bcc @state_1
     cmp #$C0
-    bcc sub_01D39E
+    bcc place_enemy_from_enemy
     cmp #$FD
-    bcs sub_01D39E
+    bcs place_enemy_from_enemy
 @state_1:
     lda #$01
     sta enemy_state,x
-sub_01D39E:
+; enemy X is placed relative to enemy ram_0760 (offsets zp_10 X, mirrored with
+; the facing, zp_11 Y, zp_13 Z; zp_17 the flags), with its facing; hidden when
+; off screen
+place_enemy_from_enemy:
     lda zp_17
     and #$03
     sta enemy_flags,x

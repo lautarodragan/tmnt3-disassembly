@@ -803,9 +803,9 @@ far_spawn_aux_from_enemy:
     plp
 ; (not executed in the CDL traces)
     rts
-sub_1E8419:
+far_place_enemy_from_enemy:
     jsr push_bank_pair_00
-    jsr sub_01D39E
+    jsr place_enemy_from_enemy
     jmp pop_bank_pair
 ; award_enemy_points with banks $00/$01 mapped
 far_award_enemy_points:
