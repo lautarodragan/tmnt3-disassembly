@@ -324,9 +324,9 @@ spawn_stage_objects:
     lda #$00
     sta ram_0789
     sta ram_0689,x
-    sta ram_0773
-    sta ram_0774
-    sta ram_0775
+    sta target_counts
+    sta player_side_counts
+    sta player_side_counts+1
     sta ram_0381
     inc spawn_index
     inc spawn_index

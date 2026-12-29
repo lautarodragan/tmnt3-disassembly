@@ -799,7 +799,7 @@ far_award_enemy_points:
     jmp pop_bank_pair
 sub_1E842B:
     jsr push_bank_pair_00
-    jsr sub_01D5B3
+    jsr remove_enemy
     jmp pop_bank_pair
 sub_1E8434:
     jsr push_bank_pair_00
@@ -811,18 +811,18 @@ sub_1E843D:
     jmp pop_bank_pair
 loc_1E8446:
     jsr push_bank_pair_00
-    jsr sub_01D625
+    jsr remove_defeated_enemy
     jmp pop_bank_pair
 sub_1E844F:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_00
 ; (not executed in the CDL traces)
-    jsr sub_01D651
+    jsr set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8458:
     jsr push_bank_pair_00
-    jsr sub_01D861
+    jsr approach_target_player
     jmp pop_bank_pair
 sub_1E8461:
 ; (not executed in the CDL traces)
@@ -832,7 +832,7 @@ sub_1E8461:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    jsr sub_01D86B
+    jsr approach_target_player_at
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 loc_1E846C:
@@ -4006,11 +4006,11 @@ sub_1E9789:
     rts
 sub_1E9796:
     stx ram_0760
-    lda ram_0773
+    lda target_counts
     and data_1E9775,y
-    sta ram_0773
+    sta target_counts
     lda #$00
-    sta ram_0774,y
+    sta player_side_counts,y
     lda data_1E9777,y
     sta zp_11
     ldx #$07
@@ -4102,29 +4102,29 @@ loc_1E9822:
     lda #$10
     sta zp_08
 loc_1E9856:
-    lda ram_0774,y
+    lda player_side_counts,y
     sec
     sbc zp_08
-    sta ram_0774,y
+    sta player_side_counts,y
     tya
     eor #$01
     tay
-    lda ram_0774,y
+    lda player_side_counts,y
     bne loc_1E9889
     clc
     adc zp_08
-    sta ram_0774,y
+    sta player_side_counts,y
 loc_1E986E:
     plp
     bne loc_1E987A
-    dec ram_0773
+    dec target_counts
     jsr sub_1E98BE
     jmp loc_1E9815
 loc_1E987A:
-    lda ram_0773
+    lda target_counts
     sec
     sbc #$10
-    sta ram_0773
+    sta target_counts
     jsr sub_1E98F8
     jmp loc_1E9815
 loc_1E9889:
@@ -4139,10 +4139,10 @@ loc_1E9889:
     and #$FB
     ora zp_09
     sta ram_05C1,x
-    lda ram_0774,y
+    lda player_side_counts,y
     clc
     adc zp_08
-    sta ram_0774,y
+    sta player_side_counts,y
     jmp loc_1E9815
 ; CDL: read by sub_1E97DC
 data_1E98A8:
@@ -4164,14 +4164,14 @@ sub_1E98AE:
 sub_1E98BE:
     lda p2_lives
     bmi loc_1E98FC
-    lda ram_0773
+    lda target_counts
     lsr a
     lsr a
     lsr a
     lsr a
     and #$0F
     sta zp_10
-    lda ram_0773
+    lda target_counts
     and #$0F
     cmp zp_10
     bcs loc_1E98DA
@@ -4187,19 +4187,19 @@ loc_1E98DA:
     ora #$04
     sta ram_05C1,x
 loc_1E98EE:
-    lda ram_0773
+    lda target_counts
     clc
     adc #$10
-    sta ram_0773
+    sta target_counts
     rts
 sub_1E98F8:
     lda p1_lives
     bmi sub_1E98BE
 loc_1E98FC:
-    lda ram_0773
+    lda target_counts
     and #$0F
     sta zp_10
-    lda ram_0773
+    lda target_counts
     lsr a
     lsr a
     lsr a
@@ -4219,7 +4219,7 @@ loc_1E9914:
     and #$FB
     sta ram_05C1,x
 loc_1E9928:
-    inc ram_0773
+    inc target_counts
     rts
 sub_1E992C:
     lda ram_05C1,x
@@ -4241,13 +4241,13 @@ loc_1E994A:
     bcc loc_1E996D
     jmp sub_1E9952
 sub_1E9952:
-    lda ram_0774,y
+    lda player_side_counts,y
     and #$F0
     cmp #$10
     bcs loc_1E996D
-    lda ram_0774,y
+    lda player_side_counts,y
     adc #$10
-    sta ram_0774,y
+    sta player_side_counts,y
     lda ram_05C1,x
     and #$FC
     ora #$01
@@ -4255,13 +4255,13 @@ sub_1E9952:
 loc_1E996D:
     rts
 sub_1E996E:
-    lda ram_0774,y
+    lda player_side_counts,y
     and #$0F
     cmp #$01
     bcs loc_1E996D
-    lda ram_0774,y
+    lda player_side_counts,y
     adc #$01
-    sta ram_0774,y
+    sta player_side_counts,y
     lda ram_05C1,x
     and #$FC
     ora #$02

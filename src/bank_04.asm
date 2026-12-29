@@ -45,10 +45,10 @@ loc_04A044:
     lda ram_05C1,x
     and #$FC
     sta ram_05C1,x
-    lda ram_0774,y
+    lda player_side_counts,y
     sec
     sbc zp_00
-    sta ram_0774,y
+    sta player_side_counts,y
     jsr sub_1E992C
     jmp loc_04A09D
 loc_04A05B:
@@ -104,7 +104,7 @@ loc_04A08E:
 ; (not executed in the CDL traces)
     sta ram_05C1,x
 ; (not executed in the CDL traces)
-    lda ram_0774,y
+    lda player_side_counts,y
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -114,7 +114,7 @@ loc_04A08E:
 ; (not executed in the CDL traces)
     adc zp_01
 ; (not executed in the CDL traces)
-    sta ram_0774,y
+    sta player_side_counts,y
 loc_04A09D:
     jmp loc_04A0ED
 ; per boss (boss_number 1-12, read as boss_intro_sound_times-1,y): the value of
@@ -837,11 +837,11 @@ sub_04A5BF:
 ; (not executed in the CDL traces)
     sta boss_number
 ; (not executed in the CDL traces)
-    sta ram_0773
+    sta target_counts
 ; (not executed in the CDL traces)
-    sta ram_0774
+    sta player_side_counts
 ; (not executed in the CDL traces)
-    sta ram_0775
+    sta player_side_counts+1
 ; (not executed in the CDL traces)
     jmp sub_1E998A
 sub_04A5E8:

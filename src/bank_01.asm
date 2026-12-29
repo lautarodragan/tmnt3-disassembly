@@ -1477,20 +1477,22 @@ loc_01D571:
 ; CDL: read by award_enemy_points
 data_01D5AD:
     .byte $4F,$6F,$7F,$BF,$FC,$FF
-sub_01D5B3:
+; takes enemy X out of its target player's counts (target_counts,
+; player_side_counts) and frees its slot (free_enemy_slot)
+remove_enemy:
     lda ram_05C1,x
     lsr a
     lsr a
     and #$01
     tay
     bne loc_01D5C2
-    dec ram_0773
+    dec target_counts
     bpl loc_01D5CB
 loc_01D5C2:
-    lda ram_0773
+    lda target_counts
     sec
     sbc #$10
-    sta ram_0773
+    sta target_counts
 loc_01D5CB:
     lda ram_05C1,x
     and #$03
@@ -1499,16 +1501,16 @@ loc_01D5CB:
     beq free_enemy_slot
     and #$01
     beq loc_01D5E2
-    lda ram_0774,y
+    lda player_side_counts,y
     sec
     sbc #$10
     bpl loc_01D5E8
 loc_01D5E2:
-    lda ram_0774,y
+    lda player_side_counts,y
     sec
     sbc #$01
 loc_01D5E8:
-    sta ram_0774,y
+    sta player_side_counts,y
 ; empties enemy slot X: type, state, sprite, the flag fields and its linked slot
 ; 18+X; one less in wave_enemy_count unless it came from the spawn list (bit 6
 ; of ram_05E1)
@@ -1538,11 +1540,13 @@ free_aux_slot:
     sta aux_type,x
     sta obj_sprite+10,x
     rts
-sub_01D625:
+; a defeated enemy: its points (award_enemy_points), then remove_enemy, and its
+; target player's enemies are given new places (sub_1E9796)
+remove_defeated_enemy:
     jsr award_enemy_points
     lda spawn_group_count
     bne loc_01D63A
-    jsr sub_01D5B3
+    jsr remove_enemy
     ldy #$00
     jsr sub_1E9796
     ldy #$01
@@ -1551,7 +1555,7 @@ loc_01D63A:
     lda ram_05C1,x
     and #$04
     sta ram_0776
-    jsr sub_01D5B3
+    jsr remove_enemy
     lda ram_0776
     beq loc_01D64C
     lda #$01
@@ -1561,7 +1565,11 @@ loc_01D64C:
 loc_01D650:
 ; (not executed in the CDL traces)
     rts
-sub_01D651:
+; sets enemy X's velocity toward the point zp_18/zp_1D (X), zp_19/zp_1F (Y):
+; the speed from data_01D7B7 by bits 2-4 of ram_05D9, split between X and Y by
+; the slope sub_1E9D8F finds (zp_09); an enemy off screen first comes back on
+; at 1 pixel per frame; it stops within 6 pixels of X and on the point's Y
+set_enemy_velocity_to_point:
     jsr sub_1E9D8F
     lda ram_05C1,x
     and #$03
@@ -1800,7 +1808,7 @@ loc_01D775:
     sta enemy_y_vel,x
 @return:
     rts
-; CDL: read by sub_01D651
+; CDL: read by set_enemy_velocity_to_point
 data_01D7B7:
     .byte $00,$01,$FF,$00,$FB,$00,$F5,$00,$EC,$00,$E2,$00,$D5,$00,$C6,$00
     .byte $B5,$00,$A2,$00,$8E,$00,$78,$00,$62,$00,$4A,$00,$32,$00,$19,$00
@@ -1813,14 +1821,20 @@ data_01D7B7:
     .byte $72,$01,$FA,$00,$7D,$00,$00,$00,$80,$00,$7F,$00,$7D,$00,$7A,$00
     .byte $76,$00,$71,$00,$6A,$00,$63,$00,$5A,$00,$51,$00,$47,$00,$3C,$00
     .byte $31,$00,$25,$00,$19,$00,$0C,$00,$00,$00
-sub_01D861:
+; enemy X heads for its place beside its target player: the side by bit 0 of
+; ram_05C1 (set: left), the distance by bits 3-5 (approach_target_player_at)
+approach_target_player:
     lda ram_05C1,x
     sta zp_1A
     lsr a
     lsr a
     lsr a
     and #$07
-sub_01D86B:
+; A = distance class: X distance data_01D91A[A] from the target player; the Y
+; stays, unless the enemy is still on the other side of the player (or class
+; 7): then it heads for the player's obj_y + ram_0381; then
+; set_enemy_velocity_to_point
+approach_target_player_at:
     sta zp_1C
     lda enemy_y_hi,x
     sta zp_1F
@@ -1922,8 +1936,8 @@ loc_01D904:
     adc #$00
     sta zp_1D
 loc_01D917:
-    jmp sub_01D651
-; CDL: read by sub_01D86B
+    jmp set_enemy_velocity_to_point
+; CDL: read by approach_target_player_at
 data_01D91A:
     .byte $0D,$1D,$2D,$3D,$4D,$5D,$24,$00
 ; enemy slots 7 down to 0 (object slots 9 down to 2): timers, then the handler

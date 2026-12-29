@@ -2114,11 +2114,11 @@ loc_05CA08:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0773
+    sta target_counts
 ; (not executed in the CDL traces)
-    sta ram_0774
+    sta player_side_counts
 ; (not executed in the CDL traces)
-    sta ram_0775
+    sta player_side_counts+1
 ; (not executed in the CDL traces)
     lda ram_05C1,x
 ; (not executed in the CDL traces)
@@ -3736,11 +3736,11 @@ loc_05D19E:
 ; (not executed in the CDL traces)
     stx wave_enemy_count
 ; (not executed in the CDL traces)
-    stx ram_0773
+    stx target_counts
 ; (not executed in the CDL traces)
-    stx ram_0774
+    stx player_side_counts
 ; (not executed in the CDL traces)
-    stx ram_0775
+    stx player_side_counts+1
 ; (not executed in the CDL traces)
     ldx #$05
 loc_05D1B3:
