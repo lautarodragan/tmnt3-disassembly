@@ -528,6 +528,14 @@ class Console:
         L.retro_cdl_watch_reads.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int]
         L.retro_cdl_watch_reads(address, length, 1 if on else 0)
 
+    def watch_irqs(self, on=True):
+        """Log interrupts in the watch too (cores/patches/mesen-windows.patch):
+        records with address $FFFA (NMI) or $FFFE (IRQ); see watch_events."""
+        self._need_patch()
+        L = self.lib
+        L.retro_cdl_watch_irqs.argtypes = [ctypes.c_int]
+        L.retro_cdl_watch_irqs(1 if on else 0)
+
     def watch_log(self, clear=True, reads=False):
         """[(pc, pc_loc, address, value, frame, dummy)] of the writes since
         the last call. pc_loc is the PRG ROM offset of the writing
@@ -540,9 +548,30 @@ class Console:
             L.retro_cdl_watch_clear()
         if reads:
             return [(pc, loc, addr & 0xFFFF, value, frame, bool(addr >> 16 & 1), bool(addr >> 17 & 1))
-                    for pc, loc, addr, value, frame in recs]
+                    for pc, loc, addr, value, frame in recs if not addr >> 18 & 1]
         return [(pc, loc, addr & 0xFFFF, value, frame, bool(addr >> 16 & 1))
-                for pc, loc, addr, value, frame in recs if not addr >> 17 & 1]
+                for pc, loc, addr, value, frame in recs if not addr >> 17 & 3]
+
+    def watch_events(self, clear=True):
+        """Every record since the last call, in order, as
+        (kind, address, value, scanline, cycle, pc): kind "w" write, "r" read
+        (watch_reads), "irq" / "nmi" (watch_irqs; address $FFFE / $FFFA);
+        scanline -1 is the pre-render line, 0-239 the picture, 240- vblank.
+        Dummy writes are left out."""
+        L = self.lib
+        L.retro_cdl_watch_log_beam.restype = ctypes.c_size_t
+        L.retro_cdl_watch_log_beam.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        recs = self._records(L.retro_cdl_watch_log_beam, 6)
+        if clear:
+            L.retro_cdl_watch_clear()
+        out = []
+        for pc, loc, addr, value, frame, beam in recs:
+            if addr >> 16 & 1:
+                continue
+            kind = "nmi" if addr >> 18 & 1 and addr & 0xFFFF == 0xFFFA else \
+                "irq" if addr >> 18 & 1 else "r" if addr >> 17 & 1 else "w"
+            out.append((kind, addr & 0xFFFF, value, (beam >> 16) - 1, beam & 0xFFFF, pc))
+        return out
 
     # -- frame timing -----------------------------------------------------------------
 

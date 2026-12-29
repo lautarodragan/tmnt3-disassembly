@@ -1,8 +1,8 @@
 diff --git a/Core/NesCdl.cpp b/Core/NesCdl.cpp
-index da06d62..a48f504 100644
+index da06d62..8771244 100644
 --- a/Core/NesCdl.cpp
 +++ b/Core/NesCdl.cpp
-@@ -51,6 +51,11 @@ struct FlowHash {
+@@ -51,8 +51,16 @@ struct FlowHash {
  std::unordered_map<FlowKey, uint64_t, FlowHash> flows;
  std::unordered_map<uint64_t, uint64_t> xdata;        /* reader loc << 32 | data bank */
  std::unordered_map<uint32_t, uint64_t> contexts;     /* 4 bank bytes ($8000..$E000) */
@@ -13,8 +13,13 @@ index da06d62..a48f504 100644
 +std::unordered_map<uint32_t, uint32_t> ctx_use;
  
  std::vector<WatchRec> watch_log;
++uint32_t (*beam_fn)() = nullptr;
++bool watch_irq = false;
++static inline uint32_t beam() { return beam_fn ? beam_fn() : 0; }
  uint8_t watch_map[0x10000];
-@@ -71,6 +76,7 @@ static uint8_t cur_sp;
+ static const size_t WATCH_MAX = 1 << 21;
+ 
+@@ -71,6 +79,7 @@ static uint8_t cur_sp;
  static bool in_interrupt = false;    /* between IRQ() start and the handler's first instruction */
  static uint32_t ctx_key = 0;
  static bool ctx_dirty = true;
@@ -22,7 +27,7 @@ index da06d62..a48f504 100644
  static uint32_t shadow[256];
  
  /* timing state */
-@@ -142,6 +148,14 @@ static void update_context()
+@@ -142,6 +151,14 @@ static void update_context()
  	}
  	ctx_key = k;
  	ctx_dirty = false;
@@ -37,7 +42,7 @@ index da06d62..a48f504 100644
  }
  
  static void add_flow(uint32_t kind, uint32_t src, uint32_t dst, uint32_t ptr)
-@@ -244,12 +258,19 @@ void ExecEnd(uint16_t pc, uint8_t op, uint16_t operand, uint16_t newPc, uint8_t
+@@ -244,12 +261,19 @@ void ExecEnd(uint16_t pc, uint8_t op, uint16_t operand, uint16_t newPc, uint8_t
  
  void Read(uint16_t addr, int type, bool indirect)
  {
@@ -45,7 +50,7 @@ index da06d62..a48f504 100644
 +	   (PPUSTATUS, PPUDATA ...), logged with bit 17 of the address; the value
 +	   is not known here */
 +	if(watch_on && type == 0 && (watch_map[addr] & 2) && watch_log.size() < WATCH_MAX) {
-+		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc), (uint32_t)addr | 0x20000u, 0, frame_no});
++		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc), (uint32_t)addr | 0x20000u, 0, frame_no, beam()});
 +	}
  	if(!cdl_on) return;
  	/* MemoryOperationType: Read 0, ExecOpCode 2, ExecOperand 3 */
@@ -57,7 +62,7 @@ index da06d62..a48f504 100644
  			prg_a[off] |= A_OPCODE;
  			prg_b[off] |= window;
  		} else if(uint8_t *p = ram_flag(addr)) {
-@@ -259,6 +280,7 @@ void Read(uint16_t addr, int type, bool indirect)
+@@ -259,6 +283,7 @@ void Read(uint16_t addr, int type, bool indirect)
  	}
  	if(type == 3) {
  		if(off >= 0) {
@@ -65,7 +70,7 @@ index da06d62..a48f504 100644
  			prg_a[off] |= A_OPERAND;
  			prg_b[off] |= window;
  		} else if(uint8_t *p = ram_flag(addr)) {
-@@ -269,6 +291,7 @@ void Read(uint16_t addr, int type, bool indirect)
+@@ -269,6 +294,7 @@ void Read(uint16_t addr, int type, bool indirect)
  	if(type != 0 || off < 0) {
  		return;
  	}
@@ -73,16 +78,19 @@ index da06d62..a48f504 100644
  	if(in_interrupt) {
  		/* vector fetch */
  		prg_a[off] |= A_DATA;
-@@ -292,7 +315,7 @@ void SetOpcode(uint8_t op) { cur_op = op; }
+@@ -292,9 +318,9 @@ void SetOpcode(uint8_t op) { cur_op = op; }
  void Write(uint16_t addr, uint8_t value, bool dummy)
  {
  	if(addr >= 0x8000) ctx_dirty = true;
 -	if(watch_on && watch_map[addr] && watch_log.size() < WATCH_MAX) {
 +	if(watch_on && (watch_map[addr] & 1) && watch_log.size() < WATCH_MAX) {
  		watch_log.push_back(WatchRec{cur_pc, loc_of(cur_pc),
- 			(uint32_t)addr | (dummy ? 0x10000u : 0), value, frame_no});
+-			(uint32_t)addr | (dummy ? 0x10000u : 0), value, frame_no});
++			(uint32_t)addr | (dummy ? 0x10000u : 0), value, frame_no, beam()});
  	}
-@@ -304,6 +327,7 @@ void DmaRead(uint16_t addr, bool dmc)
+ }
+ 
+@@ -304,6 +330,7 @@ void DmaRead(uint16_t addr, bool dmc)
  	if(!cdl_on) return;
  	int32_t off = rom_off(addr);
  	if(off < 0) return;
@@ -90,7 +98,19 @@ index da06d62..a48f504 100644
  	if(dmc) {
  		prg_a[off] |= A_DMC;
  	} else {
-@@ -391,6 +415,20 @@ size_t ExportXdata(uint32_t *out, size_t max)
+@@ -330,6 +357,11 @@ void Interrupt(bool nmi, uint16_t interruptedPc, uint16_t target, uint64_t cycle
+ 		mark_a(target, A_ENTRY);
+ 		add_flow(nmi ? F_NMI : F_IRQ, loc_of(interruptedPc), loc_of(target), NONE);
+ 	}
++	/* watch: interrupts as records (bit 18, address $FFFA NMI / $FFFE IRQ) */
++	if(watch_on && watch_irq && watch_log.size() < WATCH_MAX) {
++		watch_log.push_back(WatchRec{interruptedPc, loc_of(interruptedPc),
++			(nmi ? 0xFFFAu : 0xFFFEu) | 0x40000u, 0, frame_no, beam()});
++	}
+ }
+ 
+ void InterruptBegin() { in_interrupt = true; }
+@@ -391,6 +423,20 @@ size_t ExportXdata(uint32_t *out, size_t max)
  	return xdata.size();
  }
  
@@ -111,7 +131,7 @@ index da06d62..a48f504 100644
  size_t ExportContexts(uint32_t *out, size_t max)
  {
  	size_t i = 0;
-@@ -410,6 +448,9 @@ void ClearMaps()
+@@ -410,6 +456,9 @@ void ClearMaps()
  	flows.clear();
  	xdata.clear();
  	contexts.clear();
@@ -122,10 +142,21 @@ index da06d62..a48f504 100644
  }
  
 diff --git a/Core/NesCdl.h b/Core/NesCdl.h
-index e9f89bb..3b0bf13 100644
+index e9f89bb..56372d6 100644
 --- a/Core/NesCdl.h
 +++ b/Core/NesCdl.h
-@@ -70,6 +70,7 @@ namespace NesCdl {
+@@ -53,7 +53,9 @@ namespace NesCdl {
+ 	void FrameEnd(uint64_t cycleCount, uint32_t frame);
+ 
+ 	/* recorded data, read by Libretro/nescdl_api.inc */
+-	struct WatchRec { uint32_t pc, loc, addr, value, frame; };
++	struct WatchRec { uint32_t pc, loc, addr, value, frame, beam; };   /* beam: mesen-windows.patch */
++	extern uint32_t (*beam_fn)();   /* (scanline + 1) << 16 | cycle, set by the libretro side */
++	extern bool watch_irq;
+ 	struct FrameRec { uint32_t frame, cycles, idle_cycles, nmi_count, nmi_pc, nmi_cycle, irq_count, idle_entry; };
+ 	extern BaseMapper *mapper;
+ 	extern bool cdl_on, timing_on, watch_on;
+@@ -70,6 +72,7 @@ namespace NesCdl {
  	size_t ExportFlows(uint32_t *out, size_t max);
  	size_t ExportXdata(uint32_t *out, size_t max);
  	size_t ExportContexts(uint32_t *out, size_t max);
@@ -134,10 +165,10 @@ index e9f89bb..3b0bf13 100644
  	void FrameBegin(uint64_t cycleCount);
  }
 diff --git a/Libretro/nescdl_api.inc b/Libretro/nescdl_api.inc
-index 7b7a911..ceec552 100644
+index 7b7a911..44b17a1 100644
 --- a/Libretro/nescdl_api.inc
 +++ b/Libretro/nescdl_api.inc
-@@ -23,12 +23,18 @@
+@@ -23,12 +23,24 @@
                records of 4 u32 {reader_loc, data_bank8k, count_lo, count_hi}
       size_t   retro_cdl_contexts(uint32_t *out, size_t max)
                records of 3 u32 {banks (8 bits per window, $8000 low), count_lo, count_hi}
@@ -154,10 +185,31 @@ index 7b7a911..ceec552 100644
 +              records of 5 u32 {pc, pc_loc, addr | dummy << 16 | read << 17, value, frame}
 +     void     retro_cdl_watch_reads(uint32_t addr, uint32_t len, int on)
 +              also log CPU data reads there (value 0; mesen-windows.patch)
++     size_t   retro_cdl_watch_log_beam(uint32_t *out, size_t max)
++              records of 6 u32: the 5 above, then (scanline + 1) << 16 | PPU cycle
++              at the access (scanline -1 is the pre-render line)
++     void     retro_cdl_watch_irqs(int on)
++              log interrupts too: address $FFFA (NMI) / $FFFE (IRQ) | 1 << 18,
++              pc = the interrupted instruction
       void     retro_cdl_watch_clear(void)
     Frame timing
       void     retro_cdl_timing(int on)
-@@ -147,11 +153,13 @@ RETRO_API uint32_t *retro_cdl_readers(void) { return NesCdl::readers; }
+@@ -72,6 +84,14 @@
+ #include "../Core/CPU.h"
+ #include "../Core/PPU.h"
+ 
++/* mesen-windows.patch: the PPU's position, for the watch records */
++static uint32_t nescdl_beam()
++{
++	if(!_console) return 0;
++	PPU *ppu = _console->GetPpu();
++	return ((uint32_t)(ppu->GetCurrentScanline() + 1) << 16) | (ppu->GetCurrentCycle() & 0xffff);
++}
++
+ struct NesCdlAccess {
+ 	static uint8_t *palette(PPU *p) { return p->_paletteRAM; }
+ 	static uint8_t *oam(PPU *p) { return p->_spriteRAM; }
+@@ -147,11 +167,14 @@ RETRO_API uint32_t *retro_cdl_readers(void) { return NesCdl::readers; }
  RETRO_API size_t retro_cdl_flows(uint32_t *out, size_t max) { return NesCdl::ExportFlows(out, max); }
  RETRO_API size_t retro_cdl_xdata(uint32_t *out, size_t max) { return NesCdl::ExportXdata(out, max); }
  RETRO_API size_t retro_cdl_contexts(uint32_t *out, size_t max) { return NesCdl::ExportContexts(out, max); }
@@ -169,13 +221,34 @@ index 7b7a911..ceec552 100644
 -	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++) NesCdl::watch_map[a] = on ? 1 : 0;
 +	for(uint32_t a = addr; a < addr + len && a < 0x10000; a++)
 +		NesCdl::watch_map[a] = (NesCdl::watch_map[a] & ~1) | (on ? 1 : 0);
++	NesCdl::beam_fn = nescdl_beam;
  	bool any = false;
  	for(uint32_t a = 0; a < 0x10000 && !any; a++) any = NesCdl::watch_map[a] != 0;
  	NesCdl::watch_on = any;
-@@ -173,6 +181,18 @@ RETRO_API size_t retro_cdl_watch_log(uint32_t *out, size_t max)
- }
+@@ -174,6 +197,39 @@ RETRO_API size_t retro_cdl_watch_log(uint32_t *out, size_t max)
  
  RETRO_API void retro_cdl_watch_clear(void) { NesCdl::watch_log.clear(); }
+ 
++/* mesen-windows.patch: the beam position of each watch record, and
++   interrupts as records */
++RETRO_API size_t retro_cdl_watch_log_beam(uint32_t *out, size_t max)
++{
++	size_t n = NesCdl::watch_log.size();
++	if(out) {
++		for(size_t i = 0; i < n && i < max; i++) {
++			const NesCdl::WatchRec &r = NesCdl::watch_log[i];
++			uint32_t *o = out + 6 * i;
++			o[0] = r.pc; o[1] = r.loc; o[2] = r.addr; o[3] = r.value; o[4] = r.frame; o[5] = r.beam;
++		}
++	}
++	return n;
++}
++
++RETRO_API void retro_cdl_watch_irqs(int on)
++{
++	NesCdl::watch_irq = on != 0;
++	NesCdl::beam_fn = nescdl_beam;
++}
 +/* mesen-windows.patch: log CPU data reads of [addr, addr+len) too (bit 17
 +   of the record's address) */
 +RETRO_API void retro_cdl_watch_reads(uint32_t addr, uint32_t len, int on)
@@ -188,6 +261,7 @@ index 7b7a911..ceec552 100644
 +	if(_console && _console->GetMapper()) NesCdl::SetMapper(_console->GetMapper());
 +	nescdl_update_active();
 +}
- 
++
  RETRO_API void retro_cdl_timing(int on)
  {
+ 	NesCdl::timing_on = on != 0;
