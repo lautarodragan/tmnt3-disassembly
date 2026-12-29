@@ -407,7 +407,7 @@ walker_41_start:
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
 ; types $50-$57 (not seen in the plays): a family with palette $1C and CHR
-; $42-$45 (sub_03DA41), resume entries $12-$17, speed class 2. Type $50,
+; $42-$45 (set_enemy_chr_40), resume entries $12-$17, speed class 2. Type $50,
 ; state 1: CHR $42, animation $32; state 2
 enemy_50_start:
 ; (not executed in the CDL traces)
@@ -419,7 +419,7 @@ enemy_50_start:
 ; (not executed in the CDL traces)
     ldy #$42
 ; (not executed in the CDL traces)
-    jsr sub_03DA41
+    jsr set_enemy_chr_40
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -514,7 +514,7 @@ enemy_50_main:
 ; (not executed in the CDL traces)
     lda #$34
 ; (not executed in the CDL traces)
-    jsr sub_03CA6F
+    jsr start_enemy_attack_anim_8
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -593,7 +593,7 @@ enemy_51_start:
 ; (not executed in the CDL traces)
     ldy #$43
 ; (not executed in the CDL traces)
-    jsr sub_03DA3D
+    jsr set_enemy_chr_41
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -680,7 +680,7 @@ enemy_51_main:
 ; (not executed in the CDL traces)
     lda #$39
 ; (not executed in the CDL traces)
-    jsr sub_03CA6F
+    jsr start_enemy_attack_anim_8
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -754,7 +754,7 @@ enemy_52_start:
 ; (not executed in the CDL traces)
     ldy #$44
 ; (not executed in the CDL traces)
-    jsr sub_03DA41
+    jsr set_enemy_chr_40
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -848,7 +848,7 @@ loc_03C41B:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jmp sub_03CA71
+    jmp start_enemy_attack_anim
 loc_03C428:
 ; (not executed in the CDL traces)
     rts
@@ -1056,7 +1056,7 @@ loc_03C50D:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jmp sub_03CA71
+    jmp start_enemy_attack_anim
 loc_03C51A:
 ; (not executed in the CDL traces)
     rts
@@ -1124,7 +1124,7 @@ enemy_54_start:
 ; (not executed in the CDL traces)
     ldy #$45
 ; (not executed in the CDL traces)
-    jsr sub_03DA41
+    jsr set_enemy_chr_40
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1186,7 +1186,7 @@ enemy_54_main:
 ; (not executed in the CDL traces)
     lda #$3E
 ; (not executed in the CDL traces)
-    jsr sub_03CA6F
+    jsr start_enemy_attack_anim_8
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -1219,7 +1219,7 @@ enemy_55_start:
 ; (not executed in the CDL traces)
     ldy #$46
 ; (not executed in the CDL traces)
-    jsr sub_03DA3D
+    jsr set_enemy_chr_41
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1275,7 +1275,7 @@ enemy_55_main:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    jsr sub_03CA6F
+    jsr start_enemy_attack_anim_8
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -1437,7 +1437,7 @@ gold_soldier_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_03C6FF
 ; (not executed in the CDL traces)
@@ -1523,7 +1523,7 @@ loc_03C6FF:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
@@ -1637,7 +1637,7 @@ gold_soldier_shot:
     lda #$24
 ; (not executed in the CDL traces)
     jmp play_sound
-; type $80 (census: play 5; manhole_jumper waits for it), state 1: contact hit kind 6, no body box, animation $1A, thrown (sub_03DC20 1), shadow kept; state 2
+; type $80 (census: play 5; manhole_jumper waits for it), state 1: contact hit kind 6, no body box, animation $1A, thrown (set_enemy_x_vel_by_difficulty 1), shadow kept; state 2
 bat_ball_start:
     inc enemy_state,x
     lda #$06
@@ -1648,7 +1648,7 @@ bat_ball_start:
     ldy #$08
     jsr far_set_enemy_anim_timed
     lda #$01
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
     jmp enemy_leave_ground_keep_shadow_z
 ; state 2: attack box 4; a player's hit bats it back: its X velocity negated, bit 7 of enemy_flags (flying, it hits enemies: check_thrown_enemy_vs_enemies), sound $47; state 3
 bat_ball_fly:
@@ -1993,7 +1993,7 @@ sub_03C98D:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
 sub_03C9B0:
@@ -2140,37 +2140,41 @@ sub_03CA39:
     bne loc_03CA38
 ; (not executed in the CDL traces)
     jmp far_free_enemy_slot
-sub_03CA54:
+; animation $0A for a time by enemy_flags_3 (data_03CA62): start_enemy_attack_anim (used against a coming jump kick)
+enemy_counter_attack:
     lda enemy_flags_3,x
     and #$03
     tay
     lda data_03CA62,y
     tay
     lda #$0A
-    bne sub_03CA71
-; CDL: read by sub_03CA54
+    bne start_enemy_attack_anim
+; CDL: read by enemy_counter_attack
 data_03CA62:
     .byte $0C,$0A,$08,$04
 loc_03CA66:
 ; (not executed in the CDL traces)
-    jsr sub_03CA71
+    jsr start_enemy_attack_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
     sta enemy_hit_kind,x
 ; (not executed in the CDL traces)
     rts
-sub_03CA6F:
+start_enemy_attack_anim_8:
 ; (not executed in the CDL traces)
     ldy #$08
-sub_03CA71:
-    jsr sub_03CA77
+; A: animation, Y: its time; contact hit kind 5; stopped
+start_enemy_attack_anim:
+    jsr set_enemy_attack_anim
     jmp clear_enemy_velocity
-sub_03CA77:
+; far_set_enemy_anim_timed with contact hit kind 5
+set_enemy_attack_anim:
     jsr far_set_enemy_anim_timed
     lda #$05
     jmp set_enemy_hit_kind
-sub_03CA7F:
+; stopped, then X velocity +-1 toward its facing
+enemy_step_forward:
     jsr clear_enemy_velocity
     lda #$01
     sta enemy_x_vel,x
@@ -2243,10 +2247,10 @@ loc_03CADC:
 ; CDL: read by is_jump_kick_coming
 data_03CAF3:
     .byte $03,$04,$08,$00
-; sub_03CB02 (the walk); Z set when the animation is at frame 4
+; enemy_walk_step (the walk); Z set when the animation is at frame 4
 walk_check_frame_4:
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -2256,11 +2260,15 @@ walk_check_frame_4:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03CB02:
+; the walk of most ordinary enemies, once a frame before their decisions:
+; no attack box; when its target side is unset, its mode bits (4-5 of
+; enemy_flags_2) toggle at random between walking and pausing. Carry set: no
+; decision this frame (check_enemy_busy)
+enemy_walk_step:
     jsr clear_enemy_attack_box
     lda enemy_target,x
     and #$03
-    bne sub_03CB3C
+    bne check_enemy_busy
     lda enemy_flags_2,x
     and #$30
     cmp #$30
@@ -2268,7 +2276,7 @@ sub_03CB02:
     lda enemy_timer,x
     ora random_hi
     inc random_hi
-    bne sub_03CB3C
+    bne check_enemy_busy
     lda enemy_flags_2,x
     and #$CF
     sta enemy_flags_2,x
@@ -2284,7 +2292,8 @@ sub_03CB02:
 loc_03CB3A:
     sec
     rts
-sub_03CB3C:
+; carry set when it is off screen or far from its target; on EASY clear, else at random
+check_enemy_busy:
     lda enemy_x_hi,x
     ora enemy_y_hi,x
     bne loc_03CB3A
@@ -2753,7 +2762,7 @@ sub_03CD4C:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -3094,7 +3103,7 @@ sub_03CEC7:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -4684,15 +4693,16 @@ data_03D98F:
     .byte $94,$00,$64,$00,$32,$00,$00,$00,$00,$05,$FB,$04,$E7,$04,$C9,$04
     .byte $9C,$04,$6A,$04,$29,$04,$DE,$03,$89,$03,$2A,$03,$C6,$02,$58,$02
     .byte $EA,$01,$72,$01,$FA,$00,$7D,$00,$00,$00
-sub_03DA39:
+set_enemy_chr_3E:
     lda #$3E
     bne loc_03DA47
-sub_03DA3D:
+set_enemy_chr_41:
 ; (not executed in the CDL traces)
     lda #$41
 ; (not executed in the CDL traces)
     bne loc_03DA47
-sub_03DA41:
+; set_enemy_chr with $40 in slot 3 (Y in slot 2)
+set_enemy_chr_40:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -4801,7 +4811,8 @@ data_03DC18:
 ; CDL: not read in the traces
 data_03DC1A:
     .byte $80,$00,$00,$04,$60,$00
-sub_03DC20:
+; X velocity entry A by difficulty (data_03DC4F), negated when it faces left
+set_enemy_x_vel_by_difficulty:
     asl a
     asl a
     sta zp_10
@@ -4825,7 +4836,7 @@ sub_03DC20:
     sta enemy_x_vel,x
 @return:
     rts
-; CDL: read by sub_03DC20
+; CDL: read by set_enemy_x_vel_by_difficulty
 data_03DC4F:
     .byte $00,$FE,$80,$FE,$00,$FD,$80,$FD,$00,$FE,$80,$FE,$00,$FD,$00,$FE
     .byte $00,$02,$00,$02,$00,$FA,$00,$FC,$00,$FA,$00,$FB,$00,$F9,$00,$FA
@@ -5248,7 +5259,8 @@ loc_03DF88:
     ldx ram_0760
 ; (not executed in the CDL traces)
     jmp loc_03DEC7
-sub_03DF9B:
+; Y = 0 when every other enemy of its type is in its state, not hit, and it is on screen; else Y = that slot + 1
+find_busy_same_type:
 ; (not executed in the CDL traces)
     ldy #$07
 @loop:

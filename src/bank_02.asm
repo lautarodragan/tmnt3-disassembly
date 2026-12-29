@@ -1386,7 +1386,7 @@ sub_02A81C:
     jmp brawler_grab
 @call_clear_enemy_attack_box:
     jsr clear_enemy_attack_box
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs loc_02A893
     jsr is_jump_kick_coming
     bcs @next_state
@@ -1404,7 +1404,7 @@ sub_02A81C:
 @next_state:
     inc enemy_state,x
     inc enemy_state,x
-    jmp sub_03CA54
+    jmp enemy_counter_attack
 @call_get_target_dy:
     jsr get_target_dy
     cmp #$08
@@ -1422,7 +1422,7 @@ loc_02A877:
     and #$FC
     sta enemy_flags,x
     inc enemy_state,x
-    jsr sub_03CA7F
+    jsr enemy_step_forward
     jmp clear_enemy_attack_box
 loc_02A892:
     rts
@@ -1822,7 +1822,7 @@ loc_02AAC7:
 burrower_main:
     lda #$00
     sta enemy_body_box,x
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs @return
     jsr get_target_dx
     cmp #$24
@@ -1917,7 +1917,7 @@ star_thrower_main:
     bmi loc_02AC08
 @call_clear_enemy_attack_box:
     jsr clear_enemy_attack_box
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs loc_02AC05
     jsr is_jump_kick_coming
     bcs loc_02ABF9
@@ -1964,7 +1964,7 @@ loc_02ABF9:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA54
+    jmp enemy_counter_attack
 loc_02AC05:
     jmp loc_02A893
 loc_02AC08:
@@ -2068,7 +2068,7 @@ boomerang_thrower_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02ACE1
 ; (not executed in the CDL traces)
@@ -2134,7 +2134,7 @@ loc_02ACD2:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_03CA54
+    jsr enemy_counter_attack
 loc_02ACE1:
 ; (not executed in the CDL traces)
     rts
@@ -2238,15 +2238,15 @@ thrower_09_init:
     lda #$04
     ldy #$08
     jmp far_set_enemy_anim_timed
-; state 2: walks (sub_03CB02); against a coming jump kick, or by chance on
-; the target's row at $10 or more, the dodge (state 4, sub_03CA54); by chance
+; state 2: walks (enemy_walk_step); against a coming jump kick, or by chance on
+; the target's row at $10 or more, the dodge (state 4, enemy_counter_attack); by chance
 ; a throw: animation $0F, a random wait; state 3
 thrower_09_main:
     lda #$00
     sta enemy_body_box,x
     lda #$03
     jsr set_enemy_target_distance
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs loc_02ADA0
     jsr is_jump_kick_coming
     bcs loc_02AD97
@@ -2274,7 +2274,7 @@ loc_02AD82:
 loc_02AD97:
     inc enemy_state,x
     inc enemy_state,x
-    jsr sub_03CA54
+    jsr enemy_counter_attack
 loc_02ADA0:
     rts
 ; state 3: after the wait, animation $10 and a throw (aux type 4); state 4
@@ -2340,7 +2340,7 @@ launcher_0A_main:
 ; (not executed in the CDL traces)
     bne @next_state
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02AE34
 ; (not executed in the CDL traces)
@@ -2457,7 +2457,7 @@ launcher_0B_main:
 ; (not executed in the CDL traces)
     bne @next_state
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02AEB4
 ; (not executed in the CDL traces)
@@ -2574,7 +2574,7 @@ launcher_0C_main:
 ; (not executed in the CDL traces)
     bne @next_state
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02AF39
 ; (not executed in the CDL traces)
@@ -2763,7 +2763,7 @@ manhole_jumper_wait:
     jsr set_enemy_resume
     jmp resume_enemy
 loc_02B01C:
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs loc_02B00C
     lda #$00
     jsr roll_enemy_chance
@@ -2780,7 +2780,7 @@ loc_02B01C:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA7F
+    jmp enemy_step_forward
 ; type $0E (a white Foot soldier), state 1: palette $0F, CHR $2A
 soldier_0E_start:
 ; (not executed in the CDL traces)
@@ -2834,7 +2834,7 @@ soldier_0E_main:
 ; (not executed in the CDL traces)
     bne loc_02B0B0
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02B0C3
 ; (not executed in the CDL traces)
@@ -2869,7 +2869,7 @@ soldier_0E_main:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jmp sub_03CA71
+    jmp start_enemy_attack_anim
 @call_get_target_dy:
 ; (not executed in the CDL traces)
     jsr get_target_dy
@@ -2893,7 +2893,7 @@ loc_02B0B0:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_03CA7F
+    jsr enemy_step_forward
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
@@ -2992,7 +2992,7 @@ soldier_0F_start:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-; state 2: walks; close up attacks (state 4, animation $1F) or leaps (state 3); now and then (sub_03DF9B) a long jump with CHR $38 (state 5)
+; state 2: walks; close up attacks (state 4, animation $1F) or leaps (state 3); now and then (find_busy_same_type) a long jump with CHR $38 (state 5)
 soldier_0F_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -3003,7 +3003,7 @@ soldier_0F_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs @check_frame_counter
 ; (not executed in the CDL traces)
@@ -3050,7 +3050,7 @@ soldier_0F_main:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA7F
+    jmp enemy_step_forward
 @check_frame_counter:
 ; (not executed in the CDL traces)
     lda frame_counter
@@ -3059,7 +3059,7 @@ soldier_0F_main:
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
-    jsr sub_03DF9B
+    jsr find_busy_same_type
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
@@ -3126,7 +3126,7 @@ loc_02B1C8:
     rts
 sub_02B1C9:
 ; (not executed in the CDL traces)
-    jsr sub_03DF9B
+    jsr find_busy_same_type
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
@@ -3231,7 +3231,7 @@ spear_soldier_main:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
@@ -3296,7 +3296,7 @@ double_thrower_init:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-; state 2: walks to its place (class 3); by chance, within $24 rows of the player, throws (state 3); close in front, by chance, the stepping attack (state 4, sub_03CA7F)
+; state 2: walks to its place (class 3); by chance, within $24 rows of the player, throws (state 3); close in front, by chance, the stepping attack (state 4, enemy_step_forward)
 double_thrower_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -3307,7 +3307,7 @@ double_thrower_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02B2CA
 ; (not executed in the CDL traces)
@@ -3354,7 +3354,7 @@ double_thrower_main:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA7F
+    jmp enemy_step_forward
 loc_02B2CA:
 ; (not executed in the CDL traces)
     rts
@@ -3455,15 +3455,15 @@ gunner_setup:
     jsr lock_enemy_facing
     jsr clear_enemy_velocity
     lda #$00
-    jmp sub_03DC20
-; state 2: while the type $14 is in its slot (enemy_type-4,x), and when sub_03CB3C allows, fires: aux type 8; state 3
+    jmp set_enemy_x_vel_by_difficulty
+; state 2: while the type $14 is in its slot (enemy_type-4,x), and when check_enemy_busy allows, fires: aux type 8; state 3
 gunner_aim:
     lda #$00
     sta enemy_body_box,x
     lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
     cmp #$14
     bne loc_02B3A9
-    jsr sub_03CB3C
+    jsr check_enemy_busy
     bcs @return
     inc enemy_state,x
     lda #$00
@@ -3555,7 +3555,7 @@ water_jumper_start:
     lda data_02B427,y
     tay
     lda #$27
-    jsr sub_03CA77
+    jsr set_enemy_attack_anim
     lda #$06
     sta enemy_hit_kind,x
     lda difficulty
@@ -4123,7 +4123,7 @@ soldier_16_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_03CB02
+    jsr enemy_walk_step
 ; (not executed in the CDL traces)
     bcs loc_02B754
 ; (not executed in the CDL traces)
@@ -4157,7 +4157,7 @@ soldier_16_main:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA54
+    jmp enemy_counter_attack
 @call_get_target_dy:
 ; (not executed in the CDL traces)
     jsr get_target_dy
@@ -4176,7 +4176,7 @@ soldier_16_main:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_03CA7F
+    jmp enemy_step_forward
 @call_get_target_dy_3:
 ; (not executed in the CDL traces)
     jsr get_target_dy
@@ -4363,7 +4363,7 @@ brawler_1D_start:
 ; (not executed in the CDL traces)
     ldy #$48
 loc_02B7F3:
-    jsr sub_03DA39
+    jsr set_enemy_chr_3E
     jsr sub_02A7E4
     jsr sub_1E9BD9
     lda #$19
@@ -4392,20 +4392,20 @@ surf_soldier_start:
     lda #$E1
     jsr set_sprite_palette_3
     ldy #$29
-    jsr sub_03DA39
+    jsr set_enemy_chr_3E
     lda #$04
     jsr far_set_enemy_anim
     jsr sub_1E9BD9
     lda #$1A
     jmp set_enemy_resume
-; state 2: rides (target distance 4); dodges a coming jump kick or by chance on the target's row at $10-$23 (state 3, sub_03CA54); attacks
+; state 2: rides (target distance 4); dodges a coming jump kick or by chance on the target's row at $10-$23 (state 3, enemy_counter_attack); attacks
 surf_soldier_main:
     lda #$04
     jsr set_enemy_target_distance
     lda #$00
     sta obj_attr+18,x
     jsr sub_1E9789
-    jsr sub_03CB02
+    jsr enemy_walk_step
     bcs loc_02B8B0
     jsr is_jump_kick_coming
     bcs @next_state
@@ -4422,7 +4422,7 @@ surf_soldier_main:
     bcs loc_02B86E
 @next_state:
     inc enemy_state,x
-    jmp sub_03CA54
+    jmp enemy_counter_attack
 loc_02B86E:
     lda #$01
     jsr roll_enemy_chance
@@ -4438,7 +4438,7 @@ loc_02B86E:
     jsr set_enemy_hit_kind
 sub_02B88D:
     lda #$03
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
     lda enemy_x_vel,x
     asl a
     lda #$08
@@ -4526,7 +4526,7 @@ brawler_21_start:
     lda #$1B
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-; state 2: the brawler's walk (sub_02A81C); now and then (sub_03DF9B, every 128 frames) a long jump with CHR $38 (state 5)
+; state 2: the brawler's walk (sub_02A81C); now and then (find_busy_same_type, every 128 frames) a long jump with CHR $38 (state 5)
 brawler_21_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -4545,7 +4545,7 @@ brawler_21_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
-    jsr sub_03DF9B
+    jsr find_busy_same_type
 ; (not executed in the CDL traces)
     bne loc_02B99A
 ; (not executed in the CDL traces)
@@ -4610,12 +4610,12 @@ brawler_21_jump:
 loc_02B99A:
 ; (not executed in the CDL traces)
     rts
-; state 7: unhittable until sub_03DF9B allows; CHR $29, resume_enemy
+; state 7: unhittable until find_busy_same_type allows; CHR $29, resume_enemy
 brawler_21_land:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_03DF9B
+    jsr find_busy_same_type
 ; (not executed in the CDL traces)
     bne loc_02B927
 ; (not executed in the CDL traces)
@@ -4669,7 +4669,7 @@ jumper_22_main:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_03DC20
+    jsr set_enemy_x_vel_by_difficulty
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -5268,14 +5268,14 @@ emerger_30_start:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jsr sub_03DA41
+    jsr set_enemy_chr_40
 ; (not executed in the CDL traces)
     jmp loc_02BD15
 loc_02BD11:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jsr sub_03DA3D
+    jsr set_enemy_chr_41
 loc_02BD15:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
