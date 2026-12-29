@@ -47,8 +47,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `render_off_frames` | `$25` | while > 1, the NMI writes PPUMASK with background and sprites off and counts it down; set to 3 by blank_next_frames |
 | `ppu_queue_end` | `$26` | offset of the end of ppu_queue; the NMI writes the 0 terminator there, flush_ppu_queue clears it |
 | `demo_active` | `$27` | 1 during the attract demo (setup_demo), 0 in a game (start_new_game): play_sound and check_pause do nothing while it is set |
-| `game_type` | `$28` | number of players - 1, copied from title_cursor (init_game_type): 0 1 TURTLE, 1 both 2 TURTLES modes (sub_1E810C sets title_cursor 2 to 1 and keeps the A/B choice in friendly_fire; emulator); non-zero: update_players runs player 2 too |
-| `title_cursor` | `$29` | title menu cursor 0-2 (1 TURTLE, 2 TURTLES A, 2 TURTLES B); Select advances it (sub_1E8056); sub_1E810C turns 2 into 1 when the game starts |
+| `game_type` | `$28` | number of players - 1, copied from title_cursor (init_game_type): 0 1 TURTLE, 1 both 2 TURTLES modes (start_from_title sets title_cursor 2 to 1 and keeps the A/B choice in friendly_fire; emulator); non-zero: update_players runs player 2 too |
+| `title_cursor` | `$29` | title menu cursor 0-2 (1 TURTLE, 2 TURTLES A, 2 TURTLES B); Select advances it (update_title_menu); start_from_title turns 2 into 1 when the game starts |
 | `sound_call_busy` | `$2A` | 1 while play_sound or stop_all_sounds runs (they map the sound bank): update_sound_lagged then skips the sound frame; update_sound increments it around sound_frame |
 | `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and p1_turtle (data_1E8252) in setup_demo |
 | `game_options` | `$2D` | options of the OPTION menu (update_option_menu; emulator: Right on SCENE adds 1, on DIFFICULTY sets bit 7 and shows EASY, on PLAYERS adds $10 and shows 5, 7): bits 0-3 the starting area, bits 4-5 the lives (data_1E8390), bit 7 easy; apply_game_options reads it |
@@ -72,7 +72,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (sub_06B920) |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
-| `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of sub_1E810C do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
+| `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of start_from_title do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
@@ -81,7 +81,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `p2_lives` | `$6B` | player 2's lives |
 | `p1_score` | `$006C` | player 1's score in BCD, high byte first, in hundreds: $00 $40 is 4000 on the HUD (emulator); add_score adds to it |
 | `p2_score` | `$006E` | player 2's score (as p1_score) |
-| `scroll_mode` | `$78` | directions the camera follows the players in (sub_1E8A7F): 0 right, 1 right and down together (diagonally), 2 right and up together, 3 left and up together, 4 and up each direction freely; set by the camera events (next_camera_event, type 0). Bit 7 locks the scroll: set by a spawn-list entry with the lock flag (bit 3), cleared by update_enemies when no enemy with bit 5 of ram_05E1 and no wave is left (and stops the self-scrolling of areas 1 and 10, update_stage_objects); bits 0-6 are also read by the player movement (bank 6, loc_06BA2D) |
+| `scroll_mode` | `$78` | directions the camera follows the players in (scroll_camera): 0 right, 1 right and down together (diagonally), 2 right and up together, 3 left and up together, 4 and up each direction freely; set by the camera events (next_camera_event, type 0). Bit 7 locks the scroll: set by a spawn-list entry with the lock flag (bit 3), cleared by update_enemies when no enemy with bit 5 of ram_05E1 and no wave is left (and stops the self-scrolling of areas 1 and 10, update_stage_objects); bits 0-6 are also read by the player movement (bank 6, loc_06BA2D) |
 | `scroll_dx` | `$79` | how far the camera moved right this frame: the player pushing the screen sets 1 (bank 6, loc_06BBDB); subtracted from the X of the objects (sub_1FFDD0, the enemy code) |
 | `scroll_dy` | `$7A` | the same vertically |
 | `camera_x` | `$007B` | X of the camera in the area's map (16 bits): scroll_x is its low byte, aligned to 8 by load_area_map; get_bg_collision adds it to screen points; stage_pos_x is copied from it |

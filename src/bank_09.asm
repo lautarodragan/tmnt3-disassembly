@@ -1100,7 +1100,7 @@ loc_09C4BE:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
@@ -1911,7 +1911,7 @@ loc_09C824:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 sub_09C831:
@@ -3672,7 +3672,7 @@ loc_09CF7B:
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     tay
 loc_09CF84:
@@ -5106,7 +5106,7 @@ sub_09D719:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
@@ -5281,7 +5281,7 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     sta scroll_dy
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
@@ -5519,7 +5519,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
@@ -5618,7 +5618,7 @@ loc_09D93F:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)

@@ -1582,7 +1582,7 @@ sub_15D997:
 ; (not executed in the CDL traces)
     lda a:p1_score,y
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -1594,7 +1594,7 @@ sub_15D997:
 ; (not executed in the CDL traces)
     lda a:p1_score+1,y
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -2642,7 +2642,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     lda zp_3E
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
@@ -2658,7 +2658,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     lda zp_3F
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
@@ -2795,7 +2795,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     lda a:p1_score,y
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
@@ -2811,7 +2811,7 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     lda a:p1_score+1,y
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)

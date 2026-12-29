@@ -4,18 +4,18 @@
 .segment "BANK_02"
 
     .byte $22
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A001:
     .addr sub_02A265
     .addr sub_02A2D9
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 ; handlers of type 3, which any enemy becomes while hurt (take_enemy_damage)
 tbl_enemy_hurt:
     .addr sub_02A2E5
     .addr sub_02A35E
     .addr sub_02A391
     .addr sub_02A639
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 ; handlers of type 4, which any enemy becomes when its enemy_hp runs out
 ; (take_enemy_damage, and update_enemies when bit 6 of ram_05D1 is set)
 tbl_enemy_defeated:
@@ -27,20 +27,20 @@ tbl_enemy_defeated:
     .addr sub_02A656
     .addr sub_02A772
     .addr sub_02A78F
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A01D:
     .addr sub_02A7D6
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A01F:
     .addr sub_02A7FD
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A021:
     .addr sub_02A80B
     .addr sub_02A817
     .addr sub_02A940
     .addr sub_02A9CC
     .addr sub_02A9D1
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A02B:
     .addr sub_02AA0F
     .addr sub_02AA5C
@@ -49,7 +49,7 @@ tbl_02A02B:
     .addr sub_02AAD7
     .addr sub_02AB1D
     .addr sub_02A940
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A039:
     .addr sub_02AB75
     .addr sub_02AB93
@@ -65,7 +65,7 @@ tbl_02A045:
     .addr sub_02AD0D
     .addr sub_02AD25
     .addr sub_02A9CC
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A051:
     .addr sub_02AD37
     .addr sub_02AD55
@@ -90,7 +90,7 @@ tbl_02A06B:
     .addr sub_02AEE7
     .addr sub_02AF2E
     .addr sub_02AF3A
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A073:
     .addr sub_02AF4E
     .addr sub_02AFAB
@@ -126,16 +126,16 @@ tbl_02A09F:
     .addr sub_02B285
     .addr sub_02B2CB
     .addr sub_02A940
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0A7:
     .addr sub_02B306
     .addr sub_02B356
     .addr sub_02B378
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0AD:
     .addr sub_02B337
     .addr sub_02B3C0
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0B1:
     .addr sub_02B3DD
     .addr sub_02B42B
@@ -148,7 +148,7 @@ tbl_02A0B7:
     .addr sub_02A940
     .addr sub_02B755
     .addr sub_02B781
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0C3:
     .addr sub_02B7ED
     .addr sub_02A817
@@ -160,13 +160,13 @@ tbl_02A0CB:
 ; CDL: not read in the traces
 tbl_02A0CD:
     .addr sub_02B804
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0CF:
     .addr sub_02B811
     .addr sub_02B838
     .addr sub_02A9CC
     .addr sub_02B8B1
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0D7:
     .addr sub_02AB4E
     .addr sub_02AAD7
@@ -175,7 +175,7 @@ tbl_02A0D7:
 ; CDL: not read in the traces
 tbl_02A0DF:
     .addr sub_02A810
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0E1:
     .addr sub_03C7FD
     .addr sub_03C81A
@@ -189,7 +189,7 @@ tbl_02A0E7:
     .addr sub_02B982
     .addr sub_02B98F
     .addr sub_02B99B
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A0F5:
     .addr sub_02B9B1
     .addr sub_02B9CC
@@ -209,7 +209,7 @@ tbl_02A105:
 ; CDL: not read in the traces
 tbl_02A107:
     .addr sub_02B261
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A109:
     .addr sub_02BA39
     .addr sub_02BA56
@@ -220,7 +220,7 @@ tbl_02A10F:
     .addr sub_02BAD0
     .addr sub_02BAFD
     .addr sub_02B5A9
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A117:
     .addr sub_02BB19
     .addr sub_02BB24
@@ -293,7 +293,7 @@ tbl_02A167:
 ; CDL: not read in the traces
 tbl_02A16B:
     .addr sub_02B210
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A16D:
     .addr sub_03C0A3
     .addr sub_03C0CA
@@ -303,7 +303,7 @@ tbl_02A16D:
 tbl_02A175:
     .addr sub_03C109
     .addr sub_03C12A
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A179:
     .addr sub_03C13E
     .addr sub_02B917
@@ -396,7 +396,7 @@ tbl_02A1E3:
 ; CDL: not read in the traces
 tbl_02A1EB:
     .byte $6A,$C4,$7A,$C4,$91,$C4
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A1F1:
     .addr sub_03C79D
     .addr sub_03C7B9
@@ -429,7 +429,7 @@ tbl_02A211:
     .addr sub_02B5EC
     .addr sub_02B7D1
     .addr sub_02B7DF
-; CDL: read by sub_1E84DB
+; CDL: read by jump_through_zp08_y
 tbl_02A217:
     .addr sub_02B8EE
     .addr sub_02B917

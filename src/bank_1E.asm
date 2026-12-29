@@ -42,14 +42,14 @@ run_title:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 ; steps of the title screen (run_title): draw it, show it, start the timer,
-; the menu (sub_1E8056), then two steps after Start
+; the menu (update_title_menu), then two steps after Start
 tbl_title_steps:
     .addr far_jmp_init_title_menu
     .addr sub_1E8049
     .addr sub_1E804F
-    .addr sub_1E8056
+    .addr update_title_menu
     .addr sub_1E8104
-    .addr sub_1E810C
+    .addr start_from_title
 ; jump to init_title_menu with banks $0C/$0D mapped
 far_jmp_init_title_menu:
     jsr map_bank_pair_0C
@@ -62,7 +62,11 @@ sub_1E804F:
     sta zp_5D
     inc game_submode
     rts
-sub_1E8056:
+; title step 3: Select moves title_cursor (the turtle sprite's Y from
+; data_1E80FB, sound $3B), check_title_codes follows the codes, Start goes on
+; (sound $BB, the DPCM sample in bank $0F); when mode_timer runs out, the
+; attract demo
+update_title_menu:
     jsr tick_mode_timer
     bne @menu
     lda #$00
@@ -190,7 +194,9 @@ sub_1E8104:
     lda #$2C
     jsr map_bank_a000
     jmp loc_0CA101
-sub_1E810C:
+; title step 5: the VRAM tamper check (sub_0CB35D), game_mode 4, and
+; friendly_fire from the menu choice (2 TURTLES B becomes title_cursor 1)
+start_from_title:
     jsr map_bank_pair_0C
 loc_1E810F:
     jsr sub_0CB35D
@@ -463,7 +469,10 @@ add_to_zp_word:
     inc zp_01,x
 @return:
     rts
-sub_1E82A2:
+; add zp_00 (BCD) to the high byte of player zp_02's score (the last boss's
+; points, award_boss_points), without the extra-life check of add_score;
+; 99 99 at most; then the HUD redraw flags
+add_score_high:
 ; (not executed in the CDL traces)
     lda zp_02
 ; (not executed in the CDL traces)
@@ -679,7 +688,8 @@ loc_1E837E:
     ora #$02
     sta zp_76,x
     rts
-sub_1E838B:
+; A = A >> 4
+get_high_nibble:
     lsr a
     lsr a
     lsr a
@@ -913,9 +923,10 @@ loc_1E84CE:
     jsr push_bank_pair_02
     pla
     tay
-    jsr sub_1E84DB
+    jsr jump_through_zp08_y
     jmp pop_bank_pair
-sub_1E84DB:
+; jump to the address at (zp_08),Y (the enemy state tables, dispatch_enemy)
+jump_through_zp08_y:
     lda (zp_08),y
     sta zp_0A
     iny
@@ -1101,7 +1112,7 @@ sub_1E85CB:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    jmp sub_1E84DB
+    jmp jump_through_zp08_y
 sub_1E85D5:
     jsr push_bank_pair_0C
     jsr sub_0DC925
@@ -1671,7 +1682,7 @@ sub_1E88CE:
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
-    jsr sub_1E8E3A
+    jsr screen_grid_ptr_a
 ; (not executed in the CDL traces)
     lda zp_10
 ; (not executed in the CDL traces)
@@ -1713,7 +1724,7 @@ sub_1E88CE:
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
-    jsr sub_1E8E3A
+    jsr screen_grid_ptr_a
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
@@ -1925,14 +1936,18 @@ load_area_map:
     lsr a
     tax
     jmp set_hud_location_x
-sub_1E8A7F:
+; move the camera by scroll_dx/scroll_dy as scroll_mode allows (see its
+; comment in ram.inc), requesting the map rows and columns to draw
+; (update_map_drawing) as tile and attribute boundaries are crossed; the
+; player and enemy movement code calls it
+scroll_camera:
     ldy scroll_mode
     bmi @return
     bne @mode_1
     lda scroll_dx
     beq @return
     bmi @return
-    jmp sub_1E8AE3
+    jmp scroll_camera_right
 @mode_1:
     dey
     bne @mode_2
@@ -1949,9 +1964,9 @@ sub_1E8A7F:
 ; (not executed in the CDL traces)
     bmi @return
 ; (not executed in the CDL traces)
-    jsr sub_1E8AE3
+    jsr scroll_camera_right
 ; (not executed in the CDL traces)
-    jmp loc_1E8B48
+    jmp scroll_camera_down
 @mode_2:
     dey
     bne @mode_3
@@ -1966,9 +1981,9 @@ sub_1E8A7F:
 ; (not executed in the CDL traces)
     bpl @return
 ; (not executed in the CDL traces)
-    jsr sub_1E8AE3
+    jsr scroll_camera_right
 ; (not executed in the CDL traces)
-    jmp loc_1E8B81
+    jmp scroll_camera_up
 @mode_3:
     dey
     bne @free
@@ -1981,32 +1996,34 @@ sub_1E8A7F:
 ; (not executed in the CDL traces)
     bpl @return
 ; (not executed in the CDL traces)
-    jsr sub_1E8B07
+    jsr scroll_camera_left
 ; (not executed in the CDL traces)
-    jmp loc_1E8B81
+    jmp scroll_camera_up
 @free:
     lda scroll_dx
     beq @vertical
 ; (not executed in the CDL traces)
     bmi @left
 ; (not executed in the CDL traces)
-    jsr sub_1E8AE3
+    jsr scroll_camera_right
 ; (not executed in the CDL traces)
     jmp @vertical
 @left:
 ; (not executed in the CDL traces)
-    jsr sub_1E8B07
+    jsr scroll_camera_left
 @vertical:
     lda scroll_dy
     beq @return
     bmi @up
-    jmp loc_1E8B48
+    jmp scroll_camera_down
 @up:
 ; (not executed in the CDL traces)
-    jmp loc_1E8B81
+    jmp scroll_camera_up
 @return:
     rts
-sub_1E8AE3:
+; camera_x += scroll_dx (positive): zp_81 / zp_83 = 0 when an 8 / 16-pixel
+; boundary is crossed; stops (zp_81 = zp_83 = $FF) at the map's right end
+scroll_camera_right:
     ldx #$00
     lda camera_x
     sec
@@ -2028,7 +2045,8 @@ sub_1E8AE3:
     bcc loc_1E8B29
     inc zp_83
     bcs loc_1E8B29
-sub_1E8B07:
+; the same leftwards (scroll_dx negative): zp_81 / zp_83 = 1
+scroll_camera_left:
 ; (not executed in the CDL traces)
     ldx #$FF
 ; (not executed in the CDL traces)
@@ -2092,7 +2110,9 @@ loc_1E8B29:
     lda #$00
     sta zp_84
     rts
-loc_1E8B48:
+; camera_y += scroll_dy (screens are 240 lines; the nametable bit of
+; ppu_ctrl_copy flips at each screen); zp_80 / zp_82 = 0 at the boundaries
+scroll_camera_down:
     lda camera_y
     sec
     sbc #$04
@@ -2127,7 +2147,8 @@ loc_1E8B48:
     bcs loc_1E8BC3
     sta camera_y+1
     bcc loc_1E8BB4
-loc_1E8B81:
+; the same upwards: zp_80 / zp_82 = 1
+scroll_camera_up:
 ; (not executed in the CDL traces)
     lda camera_y
 ; (not executed in the CDL traces)
@@ -2218,7 +2239,7 @@ loc_1E8BCA:
     rts
 ; once per frame in a stage (update_stage): queue the map row (zp_80), column
 ; (zp_81), attribute row (zp_82) and attribute column (zp_83) that the scroll
-; uncovered (sub_1E8A7F sets them: $FF none, 0 or 1 the side)
+; uncovered (scroll_camera sets them: $FF none, 0 or 1 the side)
 update_map_drawing:
     lda map_bank
     jsr map_bank_pair
@@ -2227,7 +2248,7 @@ update_map_drawing:
     jsr draw_map_attr_row
     lda zp_83
     bmi loc_1E8BC9
-    jsr sub_1E8ED4
+    jsr attr_column_edge_to_map_point
     jsr map_point_attr_address
 @loop:
     jsr sub_1E8E59
@@ -2302,11 +2323,11 @@ end_ppu_string:
     stx ppu_queue_end
     rts
 ; the tile row requested by zp_80 (0 when the camera moved down, 1 up; the
-; point's offset from data_1E8F34)
+; point's offset from map_edge_offsets)
 draw_map_row:
     lda zp_80
     bmi loc_1E8CAB
-    jsr sub_1E8EE6
+    jsr row_edge_to_map_point
 ; queue the row of 32 tiles at the map point (zp_11-zp_14), one type-1 string
 ; per block row
 draw_map_row_at:
@@ -2361,11 +2382,11 @@ draw_map_row_at:
 loc_1E8CAB:
     rts
 ; queue the column of 28 tiles requested by zp_81 (0 when the camera moved
-; right, 1 left; offset from data_1E8F34), a type-2 (vertical) string
+; right, 1 left; offset from map_edge_offsets), a type-2 (vertical) string
 draw_map_column:
     lda zp_81
     bmi loc_1E8CAB
-    jsr sub_1E8EE8
+    jsr edge_to_map_point
     jsr map_point_to_vram
     lda #$1C
     sta zp_15
@@ -2436,12 +2457,12 @@ draw_map_column:
 draw_map_attr_row:
     lda zp_82
     bmi loc_1E8CAB
-    jsr sub_1E8EE4
+    jsr attr_row_edge_to_map_point
 ; queue the 8 attribute bytes of the row at the map point (type 3)
 draw_map_attr_row_at:
     jsr map_point_attr_address
 @string:
-    jsr sub_1E8E90
+    jsr grid_ptrs_screen_and_next
     lda #$03
     sta ppu_queue,x
     inx
@@ -2659,10 +2680,12 @@ screen_grid_ptr:
     ldy zp_0E
 loc_1E8E39:
     tya
-sub_1E8E3A:
+; zp_0A = map_screens[A]
+screen_grid_ptr_a:
     asl a
     tay
-sub_1E8E3C:
+; zp_0A = the word at map_screens + Y
+screen_grid_ptr_y:
     lda (map_screens),y
     sta zp_0A
     iny
@@ -2693,21 +2716,23 @@ sub_1E8E59:
     eor zp_10
     and #$01
     bne @other_half
-    jsr sub_1E8E3C
+    jsr screen_grid_ptr_y
     dey
-    jmp sub_1E8E7D
+    jmp screen_grid2_ptr_y
 @other_half:
     lda zp_10
     and #$02
     bne loc_1E8E87
-    jsr sub_1E8E3C
+    jsr screen_grid_ptr_y
     ldy zp_0E
     dey
     tya
 loc_1E8E7B:
     asl a
     tay
-sub_1E8E7D:
+; zp_0C = the word at map_screens + Y (a second screen, for attribute bytes
+; that straddle two screens)
+screen_grid2_ptr_y:
     lda (map_screens),y
     sta zp_0C
     iny
@@ -2716,7 +2741,7 @@ sub_1E8E7D:
     rts
 loc_1E8E87:
 ; (not executed in the CDL traces)
-    jsr sub_1E8E7D
+    jsr screen_grid2_ptr_y
 ; (not executed in the CDL traces)
     ldy zp_0E
 ; (not executed in the CDL traces)
@@ -2724,7 +2749,8 @@ loc_1E8E87:
 loc_1E8E8D:
 ; (not executed in the CDL traces)
     jmp loc_1E8E39
-sub_1E8E90:
+; zp_0A = screen zp_0E's grid, zp_0C = the next screen's
+grid_ptrs_screen_and_next:
     jsr screen_grid_ptr
     ldy zp_0E
     iny
@@ -2734,20 +2760,23 @@ sub_1E8E90:
 ; rows at lines zp_7F and zp_7F + 8 (zp_7F += 16); carry set once zp_7F
 ; reaches $D0
 draw_map_rows_to_d0:
-    jsr sub_1E8EA3
-    jsr sub_1E8EB4
+    jsr draw_map_attr_and_row
+    jsr draw_map_row_at_line
     cmp #$D0
     rts
-sub_1E8EA3:
+; map the area's bank pair, the attribute row and a tile row at line zp_7F
+; (zp_80 = zp_82 = 0)
+draw_map_attr_and_row:
     lda map_bank
     jsr map_bank_pair
     lda #$00
     sta zp_80
     sta zp_82
-    jsr sub_1E8ED8
+    jsr line_to_map_point
     jsr draw_map_attr_row_at
-sub_1E8EB4:
-    jsr sub_1E8ED8
+; the tile row at line zp_7F of the screen; zp_7F += 8
+draw_map_row_at_line:
+    jsr line_to_map_point
     jsr draw_map_row_at
     lda zp_7F
     clc
@@ -2756,45 +2785,51 @@ sub_1E8EB4:
     rts
 ; the same up to line $C0
 draw_map_rows_to_c0:
-    jsr sub_1E8EA3
-    jsr sub_1E8EB4
+    jsr draw_map_attr_and_row
+    jsr draw_map_row_at_line
     cmp #$C0
     rts
 ; the same up to line $A0
 draw_map_rows_to_a0:
 ; (not executed in the CDL traces)
-    jsr sub_1E8EA3
+    jsr draw_map_attr_and_row
 ; (not executed in the CDL traces)
-    jsr sub_1E8EB4
+    jsr draw_map_row_at_line
 ; (not executed in the CDL traces)
     cmp #$A0
 ; (not executed in the CDL traces)
     rts
-sub_1E8ED4:
+; the same for the attribute columns (A | 4)
+attr_column_edge_to_map_point:
     ora #$04
-    bne sub_1E8EE8
-sub_1E8ED8:
+    bne edge_to_map_point
+; the map point at line zp_7F of the screen, X 0
+line_to_map_point:
     lda zp_7F
     sta zp_02
     lda #$00
     sta zp_00
     sta zp_01
     bpl camera_offset_to_map_point
-sub_1E8EE4:
+; the same for the attribute rows (A | 6)
+attr_row_edge_to_map_point:
     ora #$04
-sub_1E8EE6:
+; the same for the tile rows (A | 2)
+row_edge_to_map_point:
     ora #$02
-sub_1E8EE8:
+; the map point at the edge given by A x 4 into map_edge_offsets (X offset,
+; Y offset, 16 bits each): 0/1 the right/left tile column
+edge_to_map_point:
     asl a
     asl a
     tay
-    lda data_1E8F34,y
+    lda map_edge_offsets,y
     sta zp_00
-    lda data_1E8F34+1,y
+    lda map_edge_offsets+1,y
     sta zp_01
-    lda data_1E8F36,y
+    lda map_edge_offsets+2,y
     sta zp_02
-    lda data_1E8F36+1,y
+    lda map_edge_offsets+3,y
 ; the map point zp_11-zp_14 = camera + (zp_00/zp_01, zp_02/A): the screens
 ; are 240 lines high, so Y skips 16 at each screen
 camera_offset_to_map_point:
@@ -2834,13 +2869,19 @@ camera_offset_to_map_point:
     clc
 ; (not executed in the CDL traces)
     bcc @set_y
-; CDL: read by sub_1E8EE8
-data_1E8F34:
-    .byte $FC,$00
-; CDL: read by sub_1E8EE8
-data_1E8F36:
-    .byte $00,$00,$04,$00,$00,$00,$04,$00,$CC,$00,$04,$00,$00,$00,$00,$01
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$D0,$00,$00,$00,$00,$00
+; CDL: read by edge_to_map_point
+; offsets from the camera of the map edges that scrolling uncovers (X, Y,
+; 16 bits each): right and left tile columns, bottom and top rows, then the
+; same for attribute columns and rows
+map_edge_offsets:
+    .byte $FC,$00,$00,$00
+    .byte $04,$00,$00,$00
+    .byte $04,$00,$CC,$00
+    .byte $04,$00,$00,$00
+    .byte $00,$01,$00,$00
+    .byte $00,$00,$00,$00
+    .byte $00,$00,$D0,$00
+    .byte $00,$00,$00,$00
 ; the same for a signed 16-bit Y offset (zp_02/zp_03)
 camera_offset_to_map_point_16:
     lda camera_x

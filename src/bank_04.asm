@@ -861,7 +861,7 @@ remove_boss:
 ; (not executed in the CDL traces)
     jmp sub_1E998A
 ; the boss's points (boss_points) to the player in bit 7 of enemy_hit; boss 12
-; calls sub_1E82A2 instead
+; calls add_score_high instead
 award_boss_points:
 ; (not executed in the CDL traces)
     lda boss_number
@@ -901,7 +901,7 @@ award_boss_points:
     jmp loc_04A613
 loc_04A610:
 ; (not executed in the CDL traces)
-    jsr sub_1E82A2
+    jsr add_score_high
 loc_04A613:
 ; (not executed in the CDL traces)
     ldx ram_0760

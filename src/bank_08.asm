@@ -1336,7 +1336,7 @@ sub_08AA3B:
 ; (not executed in the CDL traces)
     jsr far_animate_player
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jmp far_update_map_drawing
 loc_08AA57:
@@ -4598,7 +4598,7 @@ sub_08BCD6:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)

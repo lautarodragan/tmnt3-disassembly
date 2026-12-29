@@ -288,7 +288,7 @@ text_challenge_normal_mode:             ; $21C5: "CHALLENGE NORMAL MODE {AA}"
 text_auto_mode:                         ; $20EF: "{AE} AUTO MODE {AE}"
     .byte $EF,$20,$AE,$00,$90,$A4,$A3,$9E,$00,$9C,$9E,$93,$94,$00,$AE,$FF
 ; play_state 13: tamper_prg = 1 unless the 32 bytes of text_konami_1992 and
-; text_konami_1991 add up to $DF and sub_1E810C's bytes are as built
+; text_konami_1991 add up to $DF and start_from_title's bytes are as built
 check_tamper_prg:
     ldy #$01
     lda #$00
@@ -300,14 +300,14 @@ check_tamper_prg:
     bpl @loop
     cmp #$DF
     bne loc_0CA322
-    lda sub_1E810C
+    lda start_from_title
     ora loc_1E810F
     cmp #$20
     bne loc_0CA322
-    lda sub_1E810C+1
+    lda start_from_title+1
     cmp data_0CA325
     bne loc_0CA322
-    lda sub_1E810C+2
+    lda start_from_title+2
     cmp data_0CA325+1
     bne loc_0CA322
     lda loc_1E810F+1
@@ -968,7 +968,7 @@ loc_0CA598:
 ; (not executed in the CDL traces)
     jsr update_hud_location
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2436,7 +2436,7 @@ sub_0CB4EE:
     sta ram_0381
     sta ram_0384
     sta scroll_dy
-    jsr sub_1E8A7F
+    jsr scroll_camera
     jmp far_update_map_drawing
 sub_0CB50D:
     jsr sub_0CB53C
@@ -2463,7 +2463,7 @@ sub_0CB53C:
     jsr sub_0CB836
     lda ram_0381
     sta scroll_dy
-    jsr sub_1E8A7F
+    jsr scroll_camera
     jmp far_update_map_drawing
 ; CDL: read by sub_0CB50D
 data_0CB54A:
@@ -2488,7 +2488,7 @@ sub_0CB561:
     sbc #$00
     sta ram_0381
     sta scroll_dy
-    jsr sub_1E8A7F
+    jsr scroll_camera
     jmp far_update_map_drawing
 sub_0CB57D:
     ldx #$04

@@ -57,7 +57,7 @@ in this game (book: Contributing, the evidence rule).
 | `sub_0BD113` | MAP_ARRAYS_UPDATE? | TMNT2.bank16.asm |
 | `draw_text` | PREMADE_UPDATE_BUF_QUEUE | TMNT2.bank28.asm |
 | `tick_mode_timer` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |
-| `sub_1E8EE8` | NE_TWO | TMNT2.bank22.asm |
+| `edge_to_map_point` | NE_TWO | TMNT2.bank22.asm |
 | `nmi_handler` | NMI_HANDLER | TMNT2.bank31.asm |
 | `set_scroll` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
 | `read_joypads` | CTRL_READ_SAFE | TMNT2.bank31.asm |

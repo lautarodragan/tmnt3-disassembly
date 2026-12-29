@@ -10,7 +10,7 @@ The game checks twice that nobody has changed the copyright notice, and
 punishes a change quietly instead of refusing to run.
 
 - **`tamper_vram`**, set by `sub_0CB35D` when Start is pressed on the title
-  screen (title step 5, `sub_1E810C`). It reads back from the PPU the 8 tiles
+  screen (title step 5, `start_from_title`). It reads back from the PPU the 8 tiles
   at nametable address `$226A` — the "© KONAMI" of the title screen — and the
   8 bytes of CHR at `$0B70`, the first bit plane of the "©" glyph, and
   compares them with `data_0CB39D` and `data_0CB3A5` (both stored backwards).

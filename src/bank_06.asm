@@ -325,7 +325,7 @@ sub_06A256:
     sta obj_flags+7
     lda game_options
     and #$30
-    jsr sub_1E838B
+    jsr get_high_nibble
     tay
     lda data_1E8390,y
     sta p1_lives
@@ -4905,7 +4905,7 @@ loc_06BBDB:
     jsr far_get_bg_collision
     txa
     pha
-    jsr sub_1E8A7F
+    jsr scroll_camera
     pla
     tax
     lda zp_84
@@ -5070,7 +5070,7 @@ loc_06BC89:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -5289,7 +5289,7 @@ loc_06BD67:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)

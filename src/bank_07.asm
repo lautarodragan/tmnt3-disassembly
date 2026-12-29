@@ -265,7 +265,7 @@ loc_07C174:
     sta scroll_dy
 loc_07C185:
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     lda scroll_dx
 ; (not executed in the CDL traces)
@@ -1020,7 +1020,7 @@ loc_07C478:
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    jsr sub_1E838B
+    jsr get_high_nibble
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -3949,7 +3949,7 @@ loc_07DD58:
     txa
     pha
 loc_07DD69:
-    jsr sub_1E8A7F
+    jsr scroll_camera
     pla
     tax
     lda zp_84
@@ -3994,7 +3994,7 @@ loc_07DD78:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -4045,7 +4045,7 @@ loc_07DDAF:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E8A7F
+    jsr scroll_camera
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
