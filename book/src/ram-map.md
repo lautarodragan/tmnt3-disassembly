@@ -193,6 +193,11 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
 | `debug_chr_bank` | `$03CA` | the CHR bank number the debug CHR viewer shows (debug_chr_viewer) |
 | `debug_menu_choice` | `$03CC` | entry of the debug pause menu (debug_pause_menu): 0 none, 1 F, 2 P, 3 S; cleared by check_pause |
+| `fade_mode` | `$03D0` | palette fade running (update_palette_fade, routine of tbl_fade_modes): 1 to black, 2 from black (from palette_buffer's targets), 3 to white; bit 7: with an IRQ split during the fade; 0 when done. Set with fade_delay by the screens (init_play: 2/8, the story's Start: 1/8 ...) |
+| `fade_delay` | `$03D1` | frames per step of the fade (fade_mode) |
+| `fade_timer` | `$03D2` | frames left before the next fade step |
+| `fade_step` | `$03D3` | fade step done, 0-4 (the fade ends after 4) |
+| `fade_mask` | `$03D4` | one bit per palette (from bit 7, background first) left out of the fade |
 | `backdrop_color` | `$03D5` | the colour every palette starts with (colour 0: build_palettes; $0F black by clear_palettes) |
 | `palette_numbers` | `$03D8` | 8 bytes: the palette number of each of the 4 background and 4 sprite palettes (build_palettes reads its colours from palette_colors); set per area (setup_area), per palette set (set_palette_set); sprite palettes 0-1 are the turtles' (p1_turtle, p2_turtle + 7: init_play ...), 3 the enemies' (set_sprite_palette_3) |
 | `palette_buffer` | `$03E0` | 32 bytes: the colours for $3F00-$3F1F, built by build_palettes and queued for the NMI by queue_bg_palettes / queue_sprite_palettes |

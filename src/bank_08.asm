@@ -18,9 +18,9 @@ update_intro_story:
     lda scene_vars+$21
     beq @skip
     lda #$01
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     lda #$BC
     jsr play_sound
 @skip:
@@ -298,9 +298,9 @@ sub_08A232:
     inc scene_vars+$22
     inc play_substate
     lda #$01
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     dec scene_vars+$21
     rts
 sub_08A245:
@@ -340,9 +340,9 @@ sub_08A26A:
     lda #$80
     sta scene_vars+$20
     lda #$02
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     inc scene_vars+$21
     lda scene_vars+$22
     asl a
@@ -809,11 +809,11 @@ sub_08A763:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1078,11 +1078,11 @@ loc_08A8E7:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -1699,9 +1699,9 @@ init_play:
     beq @return
 @music:
     lda #$02
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
 @return:
     rts
 @to_options:
@@ -1998,9 +1998,9 @@ loc_08AEE0:
     bmi @music
     lda #$02
 @music:
-    sta ram_03D0
+    sta fade_mode
     lda #$0A
-    sta ram_03D1
+    sta fade_delay
     ldx #$2F
     lda #$00
 @loop:
@@ -3327,7 +3327,7 @@ sub_08B67A:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     jmp sub_08B4D9
 sub_08B6B6:
@@ -3354,11 +3354,11 @@ sub_08B6B6:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     jsr stop_all_sounds
 ; (not executed in the CDL traces)
@@ -3731,11 +3731,11 @@ sub_08B83F:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -3897,11 +3897,11 @@ sub_08B8FD:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -4292,11 +4292,11 @@ sub_08BB35:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 loc_08BB41:
 ; (not executed in the CDL traces)
     rts

@@ -766,11 +766,11 @@ sub_09C33B:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     rts
 sub_09C354:
@@ -1642,11 +1642,11 @@ sub_09C6FC:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     rts
 sub_09C709:
@@ -3960,11 +3960,11 @@ loc_09D0C5:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     rts
 sub_09D0D2:
@@ -6336,15 +6336,15 @@ sub_09DCD3:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_03D4
+    sta fade_mask
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)

@@ -986,11 +986,11 @@ init_option_screen:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -1906,11 +1906,11 @@ option_row_exit:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$BC
 ; (not executed in the CDL traces)
@@ -2064,11 +2064,11 @@ sub_13DCDB:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -2092,11 +2092,11 @@ sub_13DCF7:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     inc play_substate
 @return:

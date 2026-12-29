@@ -2862,11 +2862,11 @@ sub_0BCFB6:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -2875,11 +2875,11 @@ sub_0BCFC5:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     jmp loc_0BCFB3
 sub_0BCFD2:
@@ -3132,11 +3132,11 @@ loc_0BD0F5:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
@@ -3382,11 +3382,11 @@ loc_0BD219:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)

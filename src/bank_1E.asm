@@ -7,7 +7,7 @@
 ; routine of game_mode (tbl_game_modes).
 run_game_frame:
     inc frame_counter
-    lda ram_03D0
+    lda fade_mode
     bne loc_1E8023
     lda game_mode
     cmp #$06
@@ -27,7 +27,7 @@ tbl_game_modes:
     .addr update_game
     .addr run_ending
 loc_1E8023:
-    jmp loc_1E85DE
+    jmp far_update_palette_fade
 ; game_mode 0: the licence screen shown at power-on (emulator)
 run_licence_screen:
     jsr map_bank_pair_0C
@@ -1118,9 +1118,9 @@ sub_1E85D5:
     jsr push_bank_pair_0C
     jsr sub_0DC925
     jmp pop_bank_pair
-loc_1E85DE:
+far_update_palette_fade:
     jsr push_bank_pair_0E
-    jsr sub_0EA007
+    jsr update_palette_fade
     jmp pop_bank_pair
 far_load_palettes:
     jsr push_bank_pair_0E

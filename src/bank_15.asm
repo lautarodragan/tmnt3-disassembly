@@ -332,9 +332,9 @@ sub_15CF0F:
     lda #$03
     sta scene_vars+$2C
     lda #$02
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     inc play_substate
     jmp sub_15D5B4
 sub_15CF48:
@@ -350,9 +350,9 @@ sub_15CF56:
     bne loc_15CF6C
 loc_15CF5E:
     lda #$01
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     lda #$04
     sta play_substate
 loc_15CF6C:
@@ -821,11 +821,11 @@ loc_15D613:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1829,11 +1829,11 @@ sub_15DA52:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2061,11 +2061,11 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -2482,11 +2482,11 @@ loc_15DD47:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 loc_15DD51:
 ; (not executed in the CDL traces)
     rts

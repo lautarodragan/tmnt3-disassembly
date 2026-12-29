@@ -60,9 +60,9 @@ init_title_menu:
     lda sequence_index
     beq @call_stop_all_sounds
     lda #$85
-    sta ram_03D0
+    sta fade_mode
     lda #$0C
-    sta ram_03D1
+    sta fade_delay
     bne @set_demo_active
 @call_stop_all_sounds:
 ; (not executed in the CDL traces)
@@ -2566,11 +2566,11 @@ loc_0CB5E2:
     lda #$22
     sta ram_0387
     lda #$03
-    sta ram_03D0
+    sta fade_mode
     lda #$03
-    sta ram_03D1
+    sta fade_delay
     lda #$08
-    sta ram_03D4
+    sta fade_mask
     jmp loc_0CB45D
 sub_0CB608:
     dec sequence_index
@@ -2820,15 +2820,15 @@ sub_0CB80A:
 sub_0CB80D:
     lda #$08
 sub_0CB80F:
-    sta ram_03D1
+    sta fade_delay
     lda #$02
-    sta ram_03D0
+    sta fade_mode
     rts
     .byte $A9,$08
 sub_0CB81A:
-    sta ram_03D1
+    sta fade_delay
     lda #$01
-    sta ram_03D0
+    sta fade_mode
     rts
 sub_0CB823:
     lda #$FE

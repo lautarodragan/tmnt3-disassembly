@@ -310,9 +310,9 @@ sub_06A244:
     dec player_z_vel_frac
     bne @return
     lda #$01
-    sta ram_03D0
+    sta fade_mode
     lda #$08
-    sta ram_03D1
+    sta fade_delay
     inc play_substate
 @return:
     rts
@@ -3723,11 +3723,11 @@ loc_06B484:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03D0
+    sta fade_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_03D1
+    sta fade_delay
 loc_06B496:
 ; (not executed in the CDL traces)
     rts

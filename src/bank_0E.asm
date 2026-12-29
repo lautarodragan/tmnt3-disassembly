@@ -5,29 +5,30 @@
 
     .byte $2E
 loc_0EA001:
-    dec ram_03D2
+    dec fade_timer
     jmp loc_0EA294
-sub_0EA007:
-    lda ram_03D0
+; every fade_delay frames, one step of the fade of fade_mode on palette_buffer (queued); after 4 steps the fade ends
+update_palette_fade:
+    lda fade_mode
     bne loc_0EA00D
 ; (not executed in the CDL traces)
     rts
 loc_0EA00D:
-    lda ram_03D2
+    lda fade_timer
     bne loc_0EA001
-    lda ram_03D4
+    lda fade_mask
     sta zp_18
-    lda ram_03D0
+    lda fade_mode
     bpl loc_0EA04B
-    ldx ram_03D3
+    ldx fade_step
     bne loc_0EA049
     tax
     lda #$00
     cpx #$81
     beq loc_0EA02F
-    lda ram_03D1
+    lda fade_delay
     asl a
-    adc ram_03D1
+    adc fade_delay
 loc_0EA02F:
     sta ram_03A0
     lda loc_0EA286,x
@@ -38,7 +39,7 @@ loc_0EA02F:
     sta ram_03A2
     lsr a
     jsr set_irq_split_mode
-    lda ram_03D0
+    lda fade_mode
 loc_0EA049:
     and #$7F
 loc_0EA04B:
@@ -47,24 +48,24 @@ loc_0EA04B:
     jsr sub_0EA090
     jsr queue_bg_palettes
     jsr queue_sprite_palettes
-    lda ram_03D1
-    sta ram_03D2
-    inc ram_03D3
-    lda ram_03D3
+    lda fade_delay
+    sta fade_timer
+    inc fade_step
+    lda fade_step
     cmp #$04
     bne loc_0EA001
-    lda ram_03D0
+    lda fade_mode
     bpl loc_0EA075
     lda ram_03A3
     beq loc_0EA08A
     jsr set_irq_split_mode
 loc_0EA075:
     lda #$00
-    sta ram_03D0
-    sta ram_03D1
-    sta ram_03D2
-    sta ram_03D3
-    sta ram_03D4
+    sta fade_mode
+    sta fade_delay
+    sta fade_timer
+    sta fade_step
+    sta fade_mask
     sta ram_03A2
 sub_0EA089:
     rts
@@ -74,14 +75,15 @@ loc_0EA08A:
 sub_0EA090:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_0EA093:
+tbl_fade_modes:
     .addr sub_0EA089
-    .addr sub_0EA09F
-    .addr sub_0EA0C3
-    .addr sub_0EA147
+    .addr fade_out_step
+    .addr fade_in_step
+    .addr fade_to_white_step
     .addr sub_0EA190
     .addr sub_0EA089
-sub_0EA09F:
+; every colour of the palettes not in fade_mask one brightness level darker ($10 less), black ($0F) at the end
+fade_out_step:
     asl zp_18
     bcc @loop
 ; (not executed in the CDL traces)
@@ -110,10 +112,11 @@ sub_0EA09F:
     bne @loop
 @next2:
     cpx #$20
-    bne sub_0EA09F
+    bne fade_out_step
     rts
-sub_0EA0C3:
-    lda ram_03D3
+; the colours one level closer to their targets (the palette tables), from black
+fade_in_step:
+    lda fade_step
     asl a
     asl a
     asl a
@@ -205,8 +208,9 @@ loc_0EA142:
     cpx #$20
     bne loc_0EA0CE
     rts
-sub_0EA147:
-    lda ram_03D3
+; every colour one level brighter, up to $30 (white)
+fade_to_white_step:
+    lda fade_step
     asl a
     asl a
     asl a
@@ -256,7 +260,7 @@ loc_0EA18B:
     rts
 sub_0EA190:
 ; (not executed in the CDL traces)
-    lda ram_03D3
+    lda fade_step
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
