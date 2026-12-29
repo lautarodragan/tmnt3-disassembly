@@ -379,19 +379,19 @@ loc_00A24F:
 ; free
 update_spawn_wave:
     lda boss_number
-    bne loc_00A2C9
+    bne @return
     lda #$00
     sta zp_18
     lda spawn_wave_next_now
-    beq loc_00A27B
+    beq @check_active
     lda #$00
     sta spawn_wave_next_now
     lda #$01
     sta spawn_wave_active
-    bne loc_00A29D
-loc_00A27B:
+    bne @read_group
+@check_active:
     lda spawn_wave_active
-    beq loc_00A2CA
+    beq @group_left
     ldy #$05
 @loop:
     lda aux_type,y
@@ -400,42 +400,42 @@ loc_00A27B:
     tax
     lda enemy_type,x
     cmp #$C0
-    bcc loc_00A2CA
+    bcc @group_left
 @next:
     dey
     bpl @loop
     lda spawn_group_count
     ora wave_enemy_count
-    bne loc_00A2CA
-loc_00A29D:
+    bne @group_left
+@read_group:
     lda spawn_wave
     asl a
     tay
-    bcs loc_00A2B1
+    bcs @wave_80
     lda ptrs_spawn_waves,y
     sta zp_18
     lda ptrs_spawn_waves+1,y
     sta zp_19
-    jmp loc_00A2BB
-loc_00A2B1:
+    jmp @read_entry
+@wave_80:
     lda ptrs_spawn_waves_80,y
     sta zp_18
     lda ptrs_spawn_waves_80+1,y
     sta zp_19
-loc_00A2BB:
+@read_entry:
     ldy spawn_wave_index
     lda (zp_18),y
     cmp #$FF
-    bne loc_00A2D0
+    bne @new_group
     lda #$00
     sta spawn_wave_active
-loc_00A2C9:
+@return:
     rts
-loc_00A2CA:
+@group_left:
     lda spawn_group_count
-    bne loc_00A31B
+    bne @spawn_group
     rts
-loc_00A2D0:
+@new_group:
     sta spawn_group_type
     iny
     lda (zp_18),y
@@ -469,41 +469,41 @@ loc_00A2D0:
     lda (zp_18),y
     iny
     cmp #$FE
-    beq loc_00A315
+    beq @set_next_now
     dey
     lda #$00
-loc_00A315:
+@set_next_now:
     sta spawn_wave_next_now
     sty spawn_wave_index
-loc_00A31B:
+@spawn_group:
     lda spawn_group_count
-    beq loc_00A385
-loc_00A320:
+    beq @done
+@spawn_loop:
     jsr get_wave_max_enemies
     lda wave_enemy_count
     cmp zp_1A
-    bcs loc_00A385
+    bcs @done
     jsr find_free_enemy_slot
-    bcs loc_00A385
+    bcs @done
     lda #$00
     sta zp_1B
     lda spawn_group_type
     cmp #$C0
-    bcc loc_00A33E
+    bcc @entry_delay
     lda #$04
     sta zp_1B
-loc_00A33E:
+@entry_delay:
     lda enemy_type,x
     cmp #$70
-    bcs loc_00A34F
+    bcs @no_delay
     lda ram_07AA
-    bne loc_00A34F
+    bne @no_delay
     lda wave_enemy_count
-    bne loc_00A353
-loc_00A34F:
+    bne @delay_by_slot
+@no_delay:
     lda #$00
-    beq loc_00A35E
-loc_00A353:
+    beq @set_delay
+@delay_by_slot:
     txa
     eor #$FF
     sec
@@ -513,7 +513,7 @@ loc_00A353:
     asl a
     asl a
     asl a
-loc_00A35E:
+@set_delay:
     sta ram_0689,x
     lda spawn_group_entrance
     lsr a
@@ -529,8 +529,8 @@ loc_00A35E:
     lda spawn_group_type
     jsr spawn_enemy
     dec spawn_group_count
-    bne loc_00A320
-loc_00A385:
+    bne @spawn_loop
+@done:
     rts
 ; init_enemy_type, then clear_enemy_position and clear_enemy_velocity (banks
 ; 2/3)
@@ -542,41 +542,41 @@ spawn_enemy:
 init_enemy_type:
     sta enemy_type,x
     cmp #$C0
-    bcc loc_00A3A8
+    bcc @check_type_80
     tay
     lda difficulty
     lsr a
     lda loc_00A492+2,y
-    bcc loc_00A39D
+    bcc @set_hp_c0
 ; (not executed in the CDL traces)
     lsr a
-loc_00A39D:
+@set_hp_c0:
     sta enemy_hp,x
     lda #$A0
     sta obj_flags+2,x
-    jmp loc_00A46A
-loc_00A3A8:
+    jmp @stir_random
+@check_type_80:
     cmp #$80
-    bcc loc_00A3C5
+    bcc @check_type_70
     tay
     lda difficulty
     lsr a
     lda loc_00A4BC+2,y
-    bcc loc_00A3BA
+    bcc @set_hp_80
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bne loc_00A3BA
+    bne @set_hp_80
 ; (not executed in the CDL traces)
     lda #$01
-loc_00A3BA:
+@set_hp_80:
     sta enemy_hp,x
     lda #$00
     sta obj_flags+2,x
-    jmp loc_00A46A
-loc_00A3C5:
+    jmp @stir_random
+@check_type_70:
     cmp #$70
-    bcc loc_00A3DE
+    bcc @check_type_50
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -586,10 +586,10 @@ loc_00A3C5:
 ; (not executed in the CDL traces)
     lda loc_00A4BC+2,y
 ; (not executed in the CDL traces)
-    bcc loc_00A3D3
+    bcc @set_hp_70
 ; (not executed in the CDL traces)
     lsr a
-loc_00A3D3:
+@set_hp_70:
 ; (not executed in the CDL traces)
     sta enemy_hp,x
 ; (not executed in the CDL traces)
@@ -597,10 +597,10 @@ loc_00A3D3:
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
-    jmp loc_00A46A
-loc_00A3DE:
+    jmp @stir_random
+@check_type_50:
     cmp #$50
-    bcc loc_00A3FA
+    bcc @type_below_50
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -610,14 +610,14 @@ loc_00A3DE:
 ; (not executed in the CDL traces)
     lda loc_00A4D4+2,y
 ; (not executed in the CDL traces)
-    bcc loc_00A3EF
+    bcc @set_hp_50
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$01
-loc_00A3EF:
+@set_hp_50:
 ; (not executed in the CDL traces)
     sta enemy_hp,x
 ; (not executed in the CDL traces)
@@ -625,49 +625,49 @@ loc_00A3EF:
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
-    jmp loc_00A46A
-loc_00A3FA:
+    jmp @stir_random
+@type_below_50:
     ldy boss_number
-    bne loc_00A41F
+    bne @boss
     tay
     lda difficulty
     lsr a
     lda loc_00A4DF,y
-    bcc loc_00A414
+    bcc @set_hp
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bne loc_00A40D
+    bne @min_hp
 ; (not executed in the CDL traces)
     lda #$01
-loc_00A40D:
+@min_hp:
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    bcc loc_00A414
+    bcc @set_hp
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$01
-loc_00A414:
+@set_hp:
     sta enemy_hp,x
     lda #$00
     sta obj_flags+2,x
-    jmp loc_00A46A
-loc_00A41F:
+    jmp @stir_random
+@boss:
     asl a
     tay
     lda difficulty
-    bne loc_00A449
+    bne @boss_easy
     lda p1_lives
     ora p2_lives
-    bpl loc_00A43A
+    bpl @boss_two_players
     lda data_00A590+1,y
     sta enemy_hp,x
     lda data_00A590,y
     sta ram_05C9,x
-    jmp loc_00A46A
-loc_00A43A:
+    jmp @stir_random
+@boss_two_players:
 ; (not executed in the CDL traces)
     lda data_00A5A8+1,y
 ; (not executed in the CDL traces)
@@ -677,14 +677,14 @@ loc_00A43A:
 ; (not executed in the CDL traces)
     sta ram_05C9,x
 ; (not executed in the CDL traces)
-    jmp loc_00A46A
-loc_00A449:
+    jmp @stir_random
+@boss_easy:
 ; (not executed in the CDL traces)
     lda p1_lives
 ; (not executed in the CDL traces)
     ora p2_lives
 ; (not executed in the CDL traces)
-    bpl loc_00A45E
+    bpl @boss_easy_two_players
 ; (not executed in the CDL traces)
     lda data_00A5C0+1,y
 ; (not executed in the CDL traces)
@@ -694,8 +694,8 @@ loc_00A449:
 ; (not executed in the CDL traces)
     sta ram_05C9,x
 ; (not executed in the CDL traces)
-    jmp loc_00A46A
-loc_00A45E:
+    jmp @stir_random
+@boss_easy_two_players:
 ; (not executed in the CDL traces)
     lda data_00A5D8+1,y
 ; (not executed in the CDL traces)
@@ -704,7 +704,7 @@ loc_00A45E:
     lda data_00A5D8,y
 ; (not executed in the CDL traces)
     sta ram_05C9,x
-loc_00A46A:
+@stir_random:
     lda nmi_handler,x
     adc random_hi
     sta random_hi
@@ -2136,9 +2136,9 @@ sub_00B8B9:
     jmp set_aux_ground_from_owner
 sub_00B8DC:
     jsr check_aux_anim_ended
-    bne loc_00B8E2
+    bne @free
     rts
-loc_00B8E2:
+@free:
     jmp far_free_aux_slot
 sub_00B8E5:
     inc aux_state,x
@@ -2173,9 +2173,9 @@ sub_00B90A:
     lda #$47
     jmp play_sound
 loc_00B931:
-    bne loc_00B934
+    bne @free
     rts
-loc_00B934:
+@free:
     jmp far_free_aux_slot
 sub_00B937:
     rts
@@ -2237,9 +2237,9 @@ sub_00B96A:
     jmp set_aux_x_velocity
 sub_00B988:
     lda aux_hits,x
-    bne loc_00B98E
+    bne @free
     rts
-loc_00B98E:
+@free:
     jmp far_free_aux_slot
 sub_00B991:
 ; (not executed in the CDL traces)
@@ -2275,10 +2275,10 @@ sub_00B9B4:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
-    bne loc_00B9BA
+    bne @free
 ; (not executed in the CDL traces)
     rts
-loc_00B9BA:
+@free:
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
 sub_00B9BD:
@@ -2314,10 +2314,10 @@ sub_00B9F1:
     ldy aux_owner,x
     lda enemy_type,y
     cmp #$13
-    beq loc_00B9FE
+    beq @place
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
-loc_00B9FE:
+@place:
     lda aux_anim_frame,x
     asl a
     tay
@@ -2350,10 +2350,10 @@ loc_00BA44:
     rts
 sub_00BA45:
     lda aux_hits,x
-    bne loc_00BA4F
+    bne @free
     jsr check_aux_anim_ended
     beq loc_00BA44
-loc_00BA4F:
+@free:
     jmp far_free_aux_slot
 sub_00BA52:
     lda #$01
@@ -2414,12 +2414,12 @@ sub_00BAB8:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
-    bne loc_00BAC2
+    bne @landed
 ; (not executed in the CDL traces)
     jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BAD7
-loc_00BAC2:
+@landed:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
@@ -2516,12 +2516,12 @@ sub_00BB2F:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
-    bne loc_00BB39
+    bne @landed
 ; (not executed in the CDL traces)
     jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BB4B
-loc_00BB39:
+@landed:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
@@ -2573,14 +2573,14 @@ sub_00BB6F:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
-    bne loc_00BB7B
+    bne @next_state
 ; (not executed in the CDL traces)
     jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BBA2
 ; (not executed in the CDL traces)
-    bcs loc_00BB8D
-loc_00BB7B:
+    bcs @other_anim
+@next_state:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
@@ -2594,15 +2594,15 @@ loc_00BB7B:
 ; (not executed in the CDL traces)
     jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
-    jmp loc_00BB94
-loc_00BB8D:
+    jmp @stop
+@other_anim:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
     jsr set_aux_anim_timed
-loc_00BB94:
+@stop:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
@@ -2656,7 +2656,7 @@ sub_00BBAB:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    beq loc_00BBE5
+    beq @add_x
 ; (not executed in the CDL traces)
     lda obj_x+10,x
 ; (not executed in the CDL traces)
@@ -2672,8 +2672,8 @@ sub_00BBAB:
 ; (not executed in the CDL traces)
     sta aux_x_hi,x
 ; (not executed in the CDL traces)
-    jmp loc_00BBF7
-loc_00BBE5:
+    jmp @check_y
+@add_x:
 ; (not executed in the CDL traces)
     lda obj_x+10,x
 ; (not executed in the CDL traces)
@@ -2688,13 +2688,13 @@ loc_00BBE5:
     adc #$00
 ; (not executed in the CDL traces)
     sta aux_x_hi,x
-loc_00BBF7:
+@check_y:
 ; (not executed in the CDL traces)
     lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$02
 ; (not executed in the CDL traces)
-    beq loc_00BC11
+    beq @add_y
 ; (not executed in the CDL traces)
     lda obj_y+10,x
 ; (not executed in the CDL traces)
@@ -2711,7 +2711,7 @@ loc_00BBF7:
     sta aux_y_hi,x
 ; (not executed in the CDL traces)
     rts
-loc_00BC11:
+@add_y:
 ; (not executed in the CDL traces)
     lda obj_y+10,x
 ; (not executed in the CDL traces)
@@ -2772,10 +2772,10 @@ sub_00BC4E:
 ; (not executed in the CDL traces)
     dec aux_x_accel,x
 ; (not executed in the CDL traces)
-    bpl loc_00BC5B
+    bpl @bounce
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
-loc_00BC5B:
+@bounce:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
@@ -2799,7 +2799,7 @@ loc_00BC5B:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    beq loc_00BC8C
+    beq @add_x
 ; (not executed in the CDL traces)
     lda obj_x+10,x
 ; (not executed in the CDL traces)
@@ -2815,8 +2815,8 @@ loc_00BC5B:
 ; (not executed in the CDL traces)
     sta aux_x_hi,x
 ; (not executed in the CDL traces)
-    jmp loc_00BC9E
-loc_00BC8C:
+    jmp @check_y
+@add_x:
 ; (not executed in the CDL traces)
     lda obj_x+10,x
 ; (not executed in the CDL traces)
@@ -2831,13 +2831,13 @@ loc_00BC8C:
     adc #$00
 ; (not executed in the CDL traces)
     sta aux_x_hi,x
-loc_00BC9E:
+@check_y:
 ; (not executed in the CDL traces)
     lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$02
 ; (not executed in the CDL traces)
-    beq loc_00BCB8
+    beq @add_y
 ; (not executed in the CDL traces)
     lda obj_y+10,x
 ; (not executed in the CDL traces)
@@ -2854,7 +2854,7 @@ loc_00BC9E:
     sta aux_y_hi,x
 ; (not executed in the CDL traces)
     rts
-loc_00BCB8:
+@add_y:
 ; (not executed in the CDL traces)
     lda obj_y+10,x
 ; (not executed in the CDL traces)
@@ -3016,10 +3016,10 @@ sub_00BD6D:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
-    bne loc_00BD73
+    bne @free
 ; (not executed in the CDL traces)
     rts
-loc_00BD73:
+@free:
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
 sub_00BD76:
@@ -3104,14 +3104,14 @@ sub_00BDAD:
 ; (not executed in the CDL traces)
     lda a:p1_lives,y
 ; (not executed in the CDL traces)
-    bpl loc_00BDD9
+    bpl @set_direction
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
     eor #$01
 ; (not executed in the CDL traces)
     tay
-loc_00BDD9:
+@set_direction:
 ; (not executed in the CDL traces)
     sty ram_0777
 ; (not executed in the CDL traces)
@@ -3121,10 +3121,10 @@ loc_00BDD9:
 ; (not executed in the CDL traces)
     and p2_lives
 ; (not executed in the CDL traces)
-    bpl loc_00BDE6
+    bpl @velocity
 ; (not executed in the CDL traces)
     ldy #$0B
-loc_00BDE6:
+@velocity:
 ; (not executed in the CDL traces)
     jsr set_aux_velocity
 ; (not executed in the CDL traces)
@@ -3172,7 +3172,7 @@ loc_00BDE6:
 ; (not executed in the CDL traces)
     and #$02
 ; (not executed in the CDL traces)
-    beq loc_00BE30
+    beq @y_velocity
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3187,7 +3187,7 @@ loc_00BDE6:
     sbc aux_x_vel,x
 ; (not executed in the CDL traces)
     sta aux_x_vel,x
-loc_00BE30:
+@y_velocity:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -3211,7 +3211,7 @@ loc_00BE30:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    beq loc_00BE5A
+    beq @fall
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3226,7 +3226,7 @@ loc_00BE30:
     sbc aux_y_vel,x
 ; (not executed in the CDL traces)
     sta aux_y_vel,x
-loc_00BE5A:
+@fall:
 ; (not executed in the CDL traces)
     jsr set_aux_ground_from_owner
 ; (not executed in the CDL traces)
@@ -3273,7 +3273,7 @@ sub_00BEB7:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    bne loc_00BECC
+    bne @free
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -3286,7 +3286,7 @@ sub_00BEB7:
     lda #$1E
 ; (not executed in the CDL traces)
     jmp set_aux_anim
-loc_00BECC:
+@free:
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
 sub_00BECF:
@@ -3379,12 +3379,12 @@ sub_00BF35:
 ; (not executed in the CDL traces)
     dec aux_x_accel,x
 ; (not executed in the CDL traces)
-    beq loc_00BF3F
+    beq @free
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
     beq loc_00BEF6
-loc_00BF3F:
+@free:
 ; (not executed in the CDL traces)
     jmp far_free_aux_slot
 sub_00BF42:
@@ -3413,11 +3413,11 @@ sub_00BF5C:
     jmp set_aux_anim
 sub_00BF78:
     jsr check_aux_anim_ended
-    bne loc_00BF83
+    bne @free
     lda aux_hits,x
-    bne loc_00BF83
+    bne @free
     rts
-loc_00BF83:
+@free:
     jmp far_free_aux_slot
 sub_00BF86:
 ; (not executed in the CDL traces)
