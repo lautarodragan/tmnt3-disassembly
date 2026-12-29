@@ -1648,9 +1648,29 @@ tbl_boss_11_states:
     .addr sub_05CCF8
     .addr sub_05CD0D
     .addr sub_05CD40
-    .byte $00,$00,$59,$CD,$8D,$CD,$2F,$CE,$61,$CE,$77,$CE,$98,$CE,$B4,$CE
-    .byte $FA,$CE,$3D,$CF,$AB,$CC,$55,$CF,$00,$00,$6F,$CF,$09,$A9,$82,$CF
-    .byte $F5,$CF,$1D,$D0,$58,$D0,$67,$D0,$AD,$D0,$DA,$C7,$77,$C8
+    .addr $0000
+    .addr sub_05CD59
+    .addr sub_05CD8D
+    .addr sub_05CE2F
+    .addr sub_05CE61
+    .addr sub_05CE77
+    .addr sub_05CE98
+    .addr sub_05CEB4
+    .addr sub_05CEFA
+    .addr sub_05CF3D
+    .addr sub_05CCAB
+    .addr loc_05CF55
+    .addr $0000
+    .addr sub_05CF6F
+    .addr boss_state_thrown_back
+    .addr sub_05CF82
+    .addr data_05CFD5+32
+    .addr sub_05D01D
+    .addr sub_05D058
+    .addr sub_05D067
+    .addr sub_05D0AD
+    .addr sub_05C7DA
+    .addr data_05C838+63
 sub_05C7BB:
 ; (not executed in the CDL traces)
     lda #$28
@@ -4811,7 +4831,12 @@ tbl_boss_06_states:
     .addr sub_05DA22
     .addr sub_05DA3C
     .addr sub_05DA52
-    .byte $00,$00,$00,$00,$62,$DA,$09,$A9,$72,$DA,$A9,$DA
+    .addr $0000
+    .addr $0000
+    .addr sub_05DA62
+    .addr boss_state_thrown_back
+    .addr sub_05DA72
+    .addr sub_05DAA9
 sub_05D6AA:
 ; (not executed in the CDL traces)
     lda #$29

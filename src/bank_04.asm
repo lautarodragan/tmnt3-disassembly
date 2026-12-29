@@ -3997,7 +3997,12 @@ tbl_boss_10_states:
     .addr sub_04B7AF
     .addr sub_04B7C2
     .addr sub_04B80A
-    .byte $00,$00,$F6,$A8,$35,$B8,$09,$A9,$52,$A9,$DC,$B3
+    .addr $0000
+    .addr boss_state_hurt
+    .addr loc_04B831+4
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
+    .addr sub_04B3DC
 sub_04B3C7:
 ; (not executed in the CDL traces)
     lda #$18
@@ -5942,7 +5947,11 @@ tbl_boss_09_states:
     .addr sub_05C0BF
     .addr sub_05C0E5
     .addr sub_05C109
-    .byte $E5,$C0,$23,$C1,$39,$C1,$09,$A9,$52,$A9
+    .addr sub_05C0E5
+    .addr sub_05C109+26
+    .addr sub_05C126+19
+    .addr boss_state_thrown_back
+    .addr boss_state_defeated
 sub_04BC76:
 ; (not executed in the CDL traces)
     dec ram_07A3
