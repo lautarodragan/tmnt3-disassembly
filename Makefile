@@ -143,7 +143,7 @@ snes_rom   := build/tmnt3-snes.sfc
 snes_src   := $(wildcard snes/*.asm snes/*.inc)
 SNES_CA65FLAGS := --cpu 65816 -I snes --bin-include-dir build/snes
 
-.PHONY: snes snes-check snes-cores snes-sound snes-sound-test
+.PHONY: snes snes-check snes-cores snes-sound snes-sound-test snes-runtime-test
 
 snes: $(snes_rom)
 
@@ -159,12 +159,32 @@ build/snes/view_table.bin: snes/views.txt tools/snes/views.py | build/snes
 build/snes/runtime.o: $(snes_src) build/snes/chr_00.2bpp build/snes/view_table.bin | build/snes
 	$(CA65) $(SNES_CA65FLAGS) -o $@ snes/boot.asm
 
-build/snes/runtime.bin: build/snes/runtime.o snes/snes.cfg
-	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o
+# The runtime (snes/runtime/*.asm, linked with the start-up stub) and its
+# data: the CHR images and the sound program, placed by tools/snes/layout.py
+# in the lower halves of banks $C1 and up (build/snes/layout.inc, .json).
+rt_modules := ppu oam vblank apu data verify init
+rt_objs    := $(patsubst %,build/snes/rt_%.o,$(rt_modules))
+rt_src     := $(wildcard snes/runtime/*.asm snes/runtime/*.inc)
 
-$(snes_rom): $(rom) build/snes/runtime.bin snes/views.txt tools/snes/mkrom.py tools/snes/views.py
+build/snes/layout.inc: $(rom) build/snes/apu.bin snes/runtime/nes_palette.txt tools/snes/layout.py | build/snes
+	$(PYTHON) -m tools.snes.layout --nes $(rom) --apu build/snes/apu.bin
+
+build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc | build/snes
+	$(CA65) $(SNES_CA65FLAGS) -I snes/runtime -I build/snes -o $@ $<
+
+build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
+	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o $(rt_objs)
+
+$(snes_rom): $(rom) build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py
 	$(PYTHON) -m tools.snes.mkrom --prg $(rom) --views snes/views.txt \
-	    --runtime build/snes/runtime.bin --out $@ --map build/tmnt3-snes.views
+	    --runtime build/snes/runtime.bin --layout build/snes/layout.json \
+	    --out $@ --map build/tmnt3-snes.views
+
+# The runtime against the NES (tools/snes/runtime_test.py): a trace of the
+# game's PPU, mapper and APU accesses played through it in snes9x, VRAM,
+# CGRAM, OAM and the sound packets compared after every frame.
+snes-runtime-test: $(rom) cores
+	$(PYTHON) -m tools.snes.runtime_test --play stage2 --frames 4000 --apu
 
 snes-check:
 	$(PYTHON) -m tools.snes.views --check
