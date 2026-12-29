@@ -219,6 +219,8 @@ def pair_finding(src, path, lo, hi, val, seen, strict):
         return []
     if lo.marked and hi.marked:
         return []
+    if not strict and (val & 0xFF == 0 or val >> 8 == 0xFF or lo is hi):
+        return []           # page starts, the vectors' page, one value twice: numbers, mostly
     seen.add((lo.no, hi.no))
     names = src.label_at(val)
     what = "-> %s" % ",".join(names[:3]) if names else "-> $%04X" % val
@@ -252,7 +254,7 @@ def scan_tables(src):
                 loads = []
             if ln.mnem is None:
                 continue
-            if ln.mnem == "lda" and ln.mode in ("absx", "absy") and ln.operand >= 0x8000:
+            if ln.mnem == "lda" and ln.mode in ("absx", "absy", "abs") and ln.operand >= 0x8000:
                 loads.append((ln.operand, ln, ln.mode))
                 continue
             if ln.mnem in ("sta",) and ln.mode in ("zp", "abs") and loads:
@@ -269,9 +271,13 @@ def scan_tables(src):
     # map table addresses to their lines (the bank of the reading code)
     for (lo_t, hi_t), (l_lo, _l_hi) in tables.items():
         bank_of_code = l_lo.addr >> 16
+        if home_banks(lo_t) != home_banks(lo_t + 2):
+            lo_t, hi_t = lo_t + 2, hi_t + 2     # indexed from 1, its base in the window below
         cands = [b for b in home_banks(lo_t) if b == bank_of_code or b in (0x1E, 0x1F)
                  or (b ^ 1) == bank_of_code]
         for b in cands[:1]:
+            if not looks_like_pointers(src, b, lo_t, hi_t):
+                continue
             for t in sorted({lo_t, hi_t}):
                 out += check_table(src, b << 16 | t, l_lo, interleaved=(hi_t == lo_t + 1))
     return out
@@ -280,8 +286,51 @@ def scan_tables(src):
 SEEN_TABLE_LINES = set()
 
 
+def table_extent(src, addr):
+    """Bytes from addr to the next label of its bank (at most 128)."""
+    b = addr >> 16
+    nxt = min([a for a in src.by_label_addr if a >> 16 == b and a > addr] + [addr + 128])
+    return min(nxt - addr, 128)
+
+
+def data_start(src, addr):
+    r = src.m.line_at(addr)
+    if r is None:
+        return None
+    for ln in src.files.get(r[0], [])[r[1] - 1:]:
+        if ln.addr is None:
+            continue
+        if ln.addr > addr + 8:
+            return None
+        if ln.code.startswith((".byte", ".addr", ".word")):
+            return max(ln.addr, addr)
+    return None
+
+
+def looks_like_pointers(src, b, lo_t, hi_t):
+    """Most entries of the table(s) are ROM addresses ($8000-$FFFF)."""
+    lo_a, hi_a = b << 16 | lo_t, b << 16 | hi_t
+    if hi_t == lo_t + 1:
+        # a table indexed from 1 has its base on the code before it
+        ds = data_start(src, lo_a)
+        if ds is not None and ds > lo_a:
+            lo_a += (ds - lo_a + 1) & ~1
+    off_lo, off_hi = srcmap.rom_offset(lo_a), srcmap.rom_offset(hi_a)
+    if hi_t == lo_t + 1:
+        n = max(1, table_extent(src, lo_a) // 2)
+        hs = [src.rom[off_lo + 2 * i + 1] for i in range(n)]
+    else:
+        n = max(1, min(table_extent(src, lo_a), table_extent(src, hi_a)))
+        hs = [src.rom[off_hi + i] for i in range(n)]
+    lead = 0
+    while lead < len(hs) and hs[lead] >= 0x80:
+        lead += 1
+    return lead >= min(2, len(hs)) or sum(1 for h in hs if h >= 0x80) * 2 > len(hs)
+
+
 def check_table(src, start, reader, interleaved):
-    """The .byte lines of the table at start (to the next label): numbers?"""
+    """The first data line at or just after start (a table may be indexed
+    from 1, its base a label of the code before it): written as numbers?"""
     r = src.m.line_at(start)
     if r is None:
         return []
@@ -289,19 +338,18 @@ def check_table(src, start, reader, interleaved):
     lines = src.files.get(path)
     if lines is None:
         return []
-    out = []
-    first = True
     for ln in lines[no - 1:]:
-        if ln.label and not first:
-            break
-        first = False
         if ln.addr is None:
+            continue
+        if ln.addr > start + 8:
+            break
+        if not ln.code.startswith((".byte", ".addr", ".word")):
             continue
         if ln.code.startswith(".byte") and re.search(r"\$[0-9A-Fa-f]{2}", ln.code) and not ln.marked:
             if (path, ln.no) in SEEN_TABLE_LINES:
                 break
             SEEN_TABLE_LINES.add((path, ln.no))
-            out.append(("table-number", path, ln.no, "%s  (read by %s:%d)" % (
-                ln.text.strip()[:60], os.path.basename(reader.path), reader.no)))
-            break
-    return out
+            return [("table-number", path, ln.no, "%s  (read by %s:%d)" % (
+                ln.text.strip()[:60], os.path.basename(reader.path), reader.no))]
+        break
+    return []

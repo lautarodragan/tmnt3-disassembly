@@ -1240,11 +1240,11 @@ type_73_burst:
 ; (not executed in the CDL traces)
     beq loc_0DCFCD
 ; (not executed in the CDL traces)
-    lda #$00
+    lda #$00    ; [num] X offset (zp_10)
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda #$FF
+    lda #$FF    ; [num] Y offset -1 (zp_11)
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)

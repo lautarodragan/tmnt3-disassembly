@@ -1251,11 +1251,11 @@ loc_09C53C:
     bne loc_09C57B
 loc_09C565:
 ; (not executed in the CDL traces)
-    lda #$90
+    lda #$90    ; [num]
 ; (not executed in the CDL traces)
     sta ram_050F,x
 ; (not executed in the CDL traces)
-    lda #$03
+    lda #$03    ; [num]
 ; (not executed in the CDL traces)
     sta player_action,x
 ; (not executed in the CDL traces)
@@ -2095,11 +2095,11 @@ loc_09C8D7:
 ; (not executed in the CDL traces)
     sta player_gravity,x
 ; (not executed in the CDL traces)
-    lda #$04
+    lda #$04    ; [num]
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 ; (not executed in the CDL traces)
-    lda #$FD
+    lda #$FD    ; [num]
 ; (not executed in the CDL traces)
     sta player_z_vel,x
 ; (not executed in the CDL traces)
@@ -4013,11 +4013,11 @@ area_exit_09_step_6:
 ; (not executed in the CDL traces)
     sta scene_vars+$27
 ; (not executed in the CDL traces)
-    lda #$40
+    lda #$40    ; [num]
 ; (not executed in the CDL traces)
     sta scene_vars+$2B
 ; (not executed in the CDL traces)
-    lda #$E1
+    lda #$E1    ; [num]
 ; (not executed in the CDL traces)
     sta obj_sprite+7
 ; (not executed in the CDL traces)
@@ -4582,11 +4582,11 @@ area_exit_09_show_picture:
     rts
 @set_obj_sprite:
 ; (not executed in the CDL traces)
-    lda #$E0
+    lda #$E0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_sprite+2
 ; (not executed in the CDL traces)
-    lda #$C5
+    lda #$C5    ; [num]
 ; (not executed in the CDL traces)
     sta scene_vars+$25
 ; (not executed in the CDL traces)
@@ -5282,11 +5282,11 @@ area_exit_0B_step_3:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
 ; (not executed in the CDL traces)
-    lda #<data_1FFF01
+    lda #$01                             ; [num] (the low byte of $FF01, not a pointer)
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    lda #>data_1FFF01
+    lda #$FF                             ; [num]
 ; (not executed in the CDL traces)
     sta scroll_dy
 ; (not executed in the CDL traces)
@@ -6172,11 +6172,11 @@ loc_09DBCA:
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac
 ; (not executed in the CDL traces)
-    lda #$04
+    lda #$04    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_anim_timer
 ; (not executed in the CDL traces)
-    lda #$C9
+    lda #$C9    ; [num]
 ; (not executed in the CDL traces)
     sta obj_sprite+2
 ; (not executed in the CDL traces)

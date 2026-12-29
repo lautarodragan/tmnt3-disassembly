@@ -898,7 +898,7 @@ loc_05C3D7:
 ; (not executed in the CDL traces)
     sta ram_0671,x
 ; (not executed in the CDL traces)
-    lda #$0F
+    lda #$0F    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_state,x
 ; (not executed in the CDL traces)
@@ -912,7 +912,7 @@ loc_05C3D7:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    lda #$81
+    lda #$81    ; [num]
 ; (not executed in the CDL traces)
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
@@ -1128,13 +1128,13 @@ loc_05C50F:
 ; (not executed in the CDL traces)
     bcc loc_05C531
 ; (not executed in the CDL traces)
-    ldy #$00
+    ldy #$00    ; [num] offsets (zp_17, zp_10)
 ; (not executed in the CDL traces)
     sty zp_17
 ; (not executed in the CDL traces)
     sty zp_10
 ; (not executed in the CDL traces)
-    lda #$FF
+    lda #$FF    ; [num] Y offset -1 (zp_11)
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
@@ -1911,7 +1911,7 @@ krang_rise:
 ; (not executed in the CDL traces)
     ldx ram_0760
 ; (not executed in the CDL traces)
-    lda #$C0
+    lda #$C0    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1921,7 +1921,7 @@ krang_rise:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
-    lda #$20
+    lda #$20    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
@@ -1929,7 +1929,7 @@ krang_rise:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda #$C0
+    lda #$C0    ; [num]
 ; (not executed in the CDL traces)
     sta ram_07AE
 sub_05C90C:
@@ -3557,11 +3557,11 @@ krang_to_point_1:
     bcc @next_state
 @set_zp_18:
 ; (not executed in the CDL traces)
-    lda #$58                             ; the point X $58, Y $90 (zp_18 / zp_19)
+    lda #$58                             ; the point X $58, Y $90 (zp_18 / zp_19) [num]
 ; (not executed in the CDL traces)
     sta zp_18
 ; (not executed in the CDL traces)
-    lda #$90
+    lda #$90    ; [num]
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
@@ -4209,11 +4209,11 @@ dirtbag_start:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    lda #$A0
+    lda #$A0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
-    lda #$06
+    lda #$06    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_hit_kind,x
 ; (not executed in the CDL traces)
@@ -4344,11 +4344,11 @@ dirtbag_cart_wait:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    lda #$01
+    lda #$01    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
-    lda #$C0
+    lda #$C0    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -5031,7 +5031,7 @@ mouser_start:
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
-    lda #$A0
+    lda #$A0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -5039,7 +5039,7 @@ mouser_start:
 ; (not executed in the CDL traces)
     sta obj_z+18,x
 ; (not executed in the CDL traces)
-    lda #$14
+    lda #$14    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)

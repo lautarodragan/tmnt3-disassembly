@@ -1459,7 +1459,7 @@ rocksteady_shoot:
 ; (not executed in the CDL traces)
     bne loc_04A8C8
 ; (not executed in the CDL traces)
-    lda #$20
+    lda #$20    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1467,7 +1467,7 @@ rocksteady_shoot:
 ; (not executed in the CDL traces)
     bmi @set_zp_10
 ; (not executed in the CDL traces)
-    lda #$DA
+    lda #$DA    ; [num]
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
@@ -2830,9 +2830,9 @@ slash_start:
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
-    ldy #$F0
+    ldy #$F0    ; [num]
 ; (not executed in the CDL traces)
-    lda #$D3
+    lda #$D3    ; [num]
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
@@ -5866,7 +5866,7 @@ rahzer_fan:
 ; CDL: not read in the traces
 ; per shot of rahzer_fan (enemy_var_3 5 down to 0): the shot's Y velocity
 rahzer_fan_y_vel:
-    .byte $00,$FE,$80,$FE,$00,$FF,$00,$01,$80,$01,$00,$02
+    .byte $00,$FE,$80,$FE,$00,$FF,$00,$01,$80,$01,$00,$02    ; [num] fraction, integer
 ; state 17 (decoded by hand: it was bytes): 16 frames unhittable; when the
 ; hurt animation ends, back to its CHR and resume_enemy
 rahzer_hurt:

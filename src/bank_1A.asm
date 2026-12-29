@@ -2364,7 +2364,7 @@ note_periods:
 ; CDL: read by sound_start
 ; stream header of each sound effect $00-$7F (sound_start)
 ptrs_sounds:
-    .byte $0E,$00   ; id 0: not a stream header
+    .byte $0E,$00   ; id 0: not a stream header [num]
     .addr sfx_01
     .addr sfx_02
     .addr sfx_03

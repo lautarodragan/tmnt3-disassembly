@@ -13,11 +13,11 @@
 ; (not executed in the CDL traces)
     sta aux_hit_kind,x
 ; (not executed in the CDL traces)
-    lda #$06
+    lda #$06    ; [num]
 ; (not executed in the CDL traces)
     sta aux_move_flags,x
 ; (not executed in the CDL traces)
-    lda #$FB
+    lda #$FB    ; [num]
 ; (not executed in the CDL traces)
     sta aux_z_vel,x
 ; (not executed in the CDL traces)

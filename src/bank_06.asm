@@ -1955,11 +1955,11 @@ hit_dizzy_step_1:
     rts
 hit_shocked_step_0:
     jsr apply_player_damage
-    lda #$01
+    lda #$01    ; [num]
     sta player_state,x
     lda #$10
     sta player_invuln_timer,x
-    lda #$A0
+    lda #$A0    ; [num]
     sta player_invuln_timer,x
     inc player_substate,x
     lda #$0E
@@ -2194,11 +2194,11 @@ hit_0B_step_0:
     jmp loc_06A487
 @next_2:
 ; (not executed in the CDL traces)
-    lda #$02
+    lda #$02    ; [num]
 ; (not executed in the CDL traces)
     sta player_substate,x
 ; (not executed in the CDL traces)
-    lda #$FC
+    lda #$FC    ; [num]
 ; (not executed in the CDL traces)
     sta player_z_vel,x
 ; (not executed in the CDL traces)
@@ -2339,7 +2339,7 @@ hit_82_step_0:
     jmp loc_06A487
 @hurt:
 ; (not executed in the CDL traces)
-    lda #$01
+    lda #$01    ; [num]
 ; (not executed in the CDL traces)
     sta player_state,x
 ; (not executed in the CDL traces)
@@ -2349,7 +2349,7 @@ hit_82_step_0:
 ; (not executed in the CDL traces)
     ror player_body_box,x
 ; (not executed in the CDL traces)
-    lda #$C0
+    lda #$C0    ; [num]
 ; (not executed in the CDL traces)
     sta player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2614,7 +2614,7 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     bmi @return
 ; (not executed in the CDL traces)
-    lda #$7F
+    lda #$7F    ; [num]
 ; (not executed in the CDL traces)
     sta obj_sprite,x
 ; (not executed in the CDL traces)
@@ -2622,7 +2622,7 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     sta chr_banks_1000,x
 ; (not executed in the CDL traces)
-    lda #$8A
+    lda #$8A    ; [num]
 ; (not executed in the CDL traces)
     sta player_anim_timer,x
 ; (not executed in the CDL traces)
@@ -4123,9 +4123,9 @@ loc_06B63B:
 ; (not executed in the CDL traces)
     sta obj_x,x
 @climb_up:
-    lda #$FF
+    lda #$FF    ; [num]
     sta player_y_vel,x
-    lda #$C0
+    lda #$C0    ; [num]
     sta player_y_vel_frac,x
     bne @jump
 @climb_side:
@@ -5320,11 +5320,11 @@ loc_06BD06:
 ; (not executed in the CDL traces)
     dec zp_02
 ; (not executed in the CDL traces)
-    lda #<data_1FFF01
+    lda #$01                             ; [num] (the low byte of $FF01, not a pointer)
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    lda #>data_1FFF01
+    lda #$FF                             ; [num]
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)

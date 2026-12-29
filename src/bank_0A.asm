@@ -272,7 +272,7 @@ falling_sign_fall:
 ; (not executed in the CDL traces)
     bcc loc_0AA129
 ; (not executed in the CDL traces)
-    lda #$01
+    lda #$01    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
@@ -284,7 +284,7 @@ falling_sign_fall:
 ; (not executed in the CDL traces)
     bcs loc_0AA158
 ; (not executed in the CDL traces)
-    lda #$A0
+    lda #$A0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -312,7 +312,7 @@ data_0AA194:
     .byte $9A,$8B,$AD,$AE
 ; CDL: not read in the traces
 falling_sign_fall_map_screens_table:
-    .byte $19,$A0
+    .addr map_screens_area0+$18     ; the beach's screens from the 13th on (area 0)
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C1_C4_states:
     .addr cannon_start
@@ -3118,7 +3118,7 @@ data_0AB191:
     .byte $1A,$20,$3A,$20
 ; CDL: not read in the traces
 data_0AB195:
-    .byte $9A,$B1
+    .addr data_0AB197+3
 ; CDL: not read in the traces
 data_0AB197:
     .byte $01,$00,$00,$2E,$2E,$6A,$2B,$FF,$2E,$2E,$6B,$6D,$78,$63,$68,$FF
@@ -3365,13 +3365,13 @@ hatch_b_reset:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    lda #$01
+    lda #$01    ; [num]
 ; (not executed in the CDL traces)
     sta ram_07A0
 ; (not executed in the CDL traces)
     sta ram_07A1
 ; (not executed in the CDL traces)
-    lda #$C0
+    lda #$C0    ; [num]
 ; (not executed in the CDL traces)
     sta ram_07A2
 loc_0AB2F5:

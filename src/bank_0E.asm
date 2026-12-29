@@ -510,7 +510,7 @@ loc_0EA286:
     rts
 ; CDL: read by sub_0EA265
 data_0EA292:
-    .byte $47,$A4
+    .addr palette_colors
 loc_0EA294:
     lda irq_split_mode
     cmp #$04

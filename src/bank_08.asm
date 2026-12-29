@@ -1673,9 +1673,9 @@ area_cutscene_04_step_5:
 init_play:
     jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
-    lda #$A8
+    lda #$A8    ; [num]
     sta ppu_ctrl_copy
-    lda #$05
+    lda #$05    ; [num]
     sta zp_70
     sta zp_71
     lda #$03
@@ -3432,15 +3432,15 @@ loc_08B70A:
 ; (not executed in the CDL traces)
     bpl @loop
 ; (not executed in the CDL traces)
-    lda #<loc_1E8E8D
+    lda #$8D                             ; [num] CHR bank
 ; (not executed in the CDL traces)
     sta chr_banks_1000
 ; (not executed in the CDL traces)
-    lda #>loc_1E8E8D
+    lda #$8E                             ; [num] CHR bank
 ; (not executed in the CDL traces)
     sta chr_banks_1000+1
 ; (not executed in the CDL traces)
-    lda #$7B
+    lda #$7B    ; [num]
 ; (not executed in the CDL traces)
     sta palette_numbers+5
 ; (not executed in the CDL traces)
@@ -4509,9 +4509,9 @@ area_exit_00_step_1:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda #$A2
+    lda #$A2    ; [num]
 ; (not executed in the CDL traces)
-    ldx #$01
+    ldx #$01    ; [num]
 ; (not executed in the CDL traces)
     jsr exit_place_surfboard
 @next:

@@ -2126,9 +2126,9 @@ loc_0CAF4C:
 draw_metasprite_oam:
     asl a
     tay
-    lda loc_0CAFC8+1,y
+    lda ptrs_oam_metasprites-2,y
     sta zp_10
-    lda loc_0CAFCA,y
+    lda ptrs_oam_metasprites-1,y
     sta zp_11
     ldy #$00
     lda (zp_10),y
@@ -2169,64 +2169,172 @@ loc_0CAFC8:
     stx zp_0C
 loc_0CAFCA:
     rts
-    .byte $17,$B0,$20,$B0,$29,$B0,$2E,$B0,$33,$B0,$54,$B0,$75,$B0,$92,$B0
-    .byte $C3,$B0,$C8,$B0,$D1,$B0,$EA,$B0,$FF,$B0,$1C,$B1,$35,$B1,$3E,$B1
-    .byte $4F,$B1,$58,$B1,$5D,$B1,$62,$B1,$77,$B1,$7C,$B1,$81,$B1,$92,$B1
-    .byte $B3,$B1,$DC,$B1,$15,$B2,$56,$B2,$97,$B2,$9C,$B2,$A9,$B2,$BE,$B2
-    .byte $DB,$B2,$FC,$B2,$05,$B3,$1E,$B3,$37,$B3,$3C,$B3,$02,$F8,$E9,$01
-    .byte $FC,$08,$EB,$01,$04,$02,$F8,$EB,$01,$FC,$08,$E9,$01,$04,$01,$F8
-    .byte $ED,$02,$FC,$01,$F8,$EF,$02,$FC,$08,$F0,$F3,$00,$F0,$F0,$F1,$00
+; metasprites of draw_metasprite_oam by number (from 1): a sprite count, then the sprites
+ptrs_oam_metasprites:
+    .addr oam_metasprite_01
+    .addr oam_metasprite_02
+    .addr oam_metasprite_03
+    .addr oam_metasprite_04
+    .addr oam_metasprite_05
+    .addr oam_metasprite_06
+    .addr oam_metasprite_07
+    .addr oam_metasprite_08
+    .addr oam_metasprite_09
+    .addr oam_metasprite_0A
+    .addr oam_metasprite_0B
+    .addr oam_metasprite_0C
+    .addr oam_metasprite_0D
+    .addr oam_metasprite_0E
+    .addr oam_metasprite_0F
+    .addr oam_metasprite_10
+    .addr oam_metasprite_11
+    .addr oam_metasprite_12
+    .addr oam_metasprite_13
+    .addr oam_metasprite_14
+    .addr oam_metasprite_15
+    .addr oam_metasprite_16
+    .addr oam_metasprite_17
+    .addr oam_metasprite_18
+    .addr oam_metasprite_19
+    .addr oam_metasprite_1A
+    .addr oam_metasprite_1B
+    .addr oam_metasprite_1C
+    .addr oam_metasprite_1D
+    .addr oam_metasprite_1E
+    .addr oam_metasprite_1F
+    .addr oam_metasprite_20
+    .addr oam_metasprite_21
+    .addr oam_metasprite_22
+    .addr oam_metasprite_23
+    .addr oam_metasprite_24
+    .addr oam_metasprite_25
+    .byte $3C,$B3
+oam_metasprite_01:
+    .byte $02,$F8,$E9,$01
+    .byte $FC,$08,$EB,$01,$04
+oam_metasprite_02:
+    .byte $02,$F8,$EB,$01,$FC,$08,$E9,$01,$04
+oam_metasprite_03:
+    .byte $01,$F8
+    .byte $ED,$02,$FC
+oam_metasprite_04:
+    .byte $01,$F8,$EF,$02,$FC
+oam_metasprite_05:
+    .byte $08,$F0,$F3,$00,$F0,$F0,$F1,$00
     .byte $E8,$E8,$F3,$40,$08,$E8,$F1,$40,$10,$00,$F1,$80,$08,$00,$F3,$80
-    .byte $10,$08,$F1,$00,$F0,$08,$F3,$00,$F8,$08,$F7,$F5,$43,$18,$F8,$F7
+    .byte $10,$08,$F1,$00,$F0,$08,$F3,$00,$F8
+oam_metasprite_06:
+    .byte $08,$F7,$F5,$43,$18,$F8,$F7
     .byte $03,$E8,$F8,$F9,$03,$F0,$F8,$FB,$03,$F8,$F7,$FB,$43,$00,$F8,$F5
-    .byte $03,$E0,$F7,$F9,$43,$08,$F6,$F7,$43,$10,$07,$F8,$FD,$23,$EC,$F8
+    .byte $03,$E0,$F7,$F9,$43,$08,$F6,$F7,$43,$10
+oam_metasprite_07:
+    .byte $07,$F8,$FD,$23,$EC,$F8
     .byte $F7,$23,$F4,$F8,$F7,$63,$FC,$F8,$F5,$63,$04,$F8,$F5,$23,$E4,$F8
-    .byte $F5,$23,$0C,$F8,$F5,$63,$14,$0C,$EF,$F5,$43,$28,$00,$F9,$03,$E8
+    .byte $F5,$23,$0C,$F8,$F5,$63,$14
+oam_metasprite_08:
+    .byte $0C,$EF,$F5,$43,$28,$00,$F9,$03,$E8
     .byte $01,$FD,$43,$D8,$FE,$FB,$03,$F0,$FD,$FB,$43,$F8,$FA,$F9,$03,$00
     .byte $F0,$F7,$43,$10,$F0,$FD,$43,$18,$F6,$FF,$03,$08,$00,$F5,$03,$D0
-    .byte $00,$F7,$03,$E0,$EE,$F5,$03,$20,$01,$F1,$29,$00,$F9,$02,$F3,$2B
-    .byte $00,$FA,$F3,$2D,$00,$0A,$06,$EA,$2F,$01,$DE,$F6,$37,$00,$FB,$06
-    .byte $39,$01,$FB,$F9,$35,$00,$F5,$F9,$33,$00,$ED,$EA,$31,$01,$E6,$05
+    .byte $00,$F7,$03,$E0,$EE,$F5,$03,$20
+oam_metasprite_09:
+    .byte $01,$F1,$29,$00,$F9
+oam_metasprite_0A:
+    .byte $02,$F3,$2B
+    .byte $00,$FA,$F3,$2D,$00,$0A
+oam_metasprite_0B:
+    .byte $06,$EA,$2F,$01,$DE,$F6,$37,$00,$FB,$06
+    .byte $39,$01,$FB,$F9,$35,$00,$F5,$F9,$33,$00,$ED,$EA,$31,$01,$E6
+oam_metasprite_0C:
+    .byte $05
     .byte $F5,$37,$00,$FB,$D6,$3B,$01,$DB,$EA,$3D,$01,$E6,$FF,$3F,$00,$F1
-    .byte $06,$61,$01,$F6,$07,$D1,$63,$01,$EA,$E1,$65,$01,$EC,$E1,$67,$01
+    .byte $06,$61,$01,$F6
+oam_metasprite_0D:
+    .byte $07,$D1,$63,$01,$EA,$E1,$65,$01,$EC,$E1,$67,$01
     .byte $F4,$F1,$69,$01,$DC,$F1,$6B,$01,$E4,$FB,$6D,$00,$F4,$FB,$6F,$00
-    .byte $FC,$05,$F9,$79,$00,$ED,$E1,$75,$01,$DC,$E1,$77,$01,$E4,$D9,$71
-    .byte $02,$D4,$D1,$73,$01,$E4,$FE,$7D,$00,$FA,$02,$FE,$7B,$00,$F2,$FE
-    .byte $7D,$00,$FA,$04,$F8,$2D,$00,$F8,$F8,$2F,$00,$00,$F8,$31,$00,$08
-    .byte $08,$33,$00,$F8,$02,$00,$35,$00,$F8,$00,$37,$00,$00,$01,$00,$47
-    .byte $00,$00,$01,$00,$45,$00,$00,$05,$F8,$39,$00,$F0,$F8,$3B,$00,$F8
-    .byte $F0,$3D,$00,$00,$F0,$3F,$00,$08,$00,$41,$00,$00,$01,$00,$43,$00
-    .byte $00,$01,$00,$3B,$02,$FC,$04,$F0,$3B,$02,$FC,$00,$3B,$02,$FC,$FE
-    .byte $E3,$02,$F0,$FE,$E3,$42,$08,$08,$D0,$3B,$02,$FC,$E0,$3B,$02,$FC
+    .byte $FC
+oam_metasprite_0E:
+    .byte $05,$F9,$79,$00,$ED,$E1,$75,$01,$DC,$E1,$77,$01,$E4,$D9,$71
+    .byte $02,$D4,$D1,$73,$01,$E4,$FE,$7D,$00,$FA
+oam_metasprite_0F:
+    .byte $02,$FE,$7B,$00,$F2,$FE
+    .byte $7D,$00,$FA
+oam_metasprite_10:
+    .byte $04,$F8,$2D,$00,$F8,$F8,$2F,$00,$00,$F8,$31,$00,$08
+    .byte $08,$33,$00,$F8
+oam_metasprite_11:
+    .byte $02,$00,$35,$00,$F8,$00,$37,$00,$00
+oam_metasprite_12:
+    .byte $01,$00,$47
+    .byte $00,$00
+oam_metasprite_13:
+    .byte $01,$00,$45,$00,$00
+oam_metasprite_14:
+    .byte $05,$F8,$39,$00,$F0,$F8,$3B,$00,$F8
+    .byte $F0,$3D,$00,$00,$F0,$3F,$00,$08,$00,$41,$00,$00
+oam_metasprite_15:
+    .byte $01,$00,$43,$00
+    .byte $00
+oam_metasprite_16:
+    .byte $01,$00,$3B,$02,$FC
+oam_metasprite_17:
+    .byte $04,$F0,$3B,$02,$FC,$00,$3B,$02,$FC,$FE
+    .byte $E3,$02,$F0,$FE,$E3,$42,$08
+oam_metasprite_18:
+    .byte $08,$D0,$3B,$02,$FC,$E0,$3B,$02,$FC
     .byte $F0,$3B,$02,$FC,$00,$3B,$02,$FC,$EE,$E3,$02,$F0,$FE,$E3,$02,$F0
-    .byte $EE,$E3,$42,$08,$FE,$E3,$42,$08,$0A,$B0,$3D,$02,$F8,$C0,$3D,$02
+    .byte $EE,$E3,$42,$08,$FE,$E3,$42,$08
+oam_metasprite_19:
+    .byte $0A,$B0,$3D,$02,$F8,$C0,$3D,$02
     .byte $F8,$D0,$3D,$02,$F8,$E0,$3D,$02,$F8,$F0,$3D,$02,$F8,$00,$3D,$02
     .byte $F8,$CE,$E3,$02,$F1,$DE,$E3,$02,$F1,$EE,$E3,$02,$F1,$FE,$E3,$02
-    .byte $F1,$0E,$90,$3F,$02,$F8,$A0,$3F,$02,$F8,$B0,$3F,$02,$F8,$C0,$3F
+    .byte $F1
+oam_metasprite_1A:
+    .byte $0E,$90,$3F,$02,$F8,$A0,$3F,$02,$F8,$B0,$3F,$02,$F8,$C0,$3F
     .byte $02,$F8,$D0,$3F,$02,$F8,$E0,$3F,$02,$F8,$F0,$3F,$02,$F8,$00,$3F
     .byte $02,$F8,$AE,$E3,$02,$EC,$BE,$E3,$02,$ED,$CE,$E3,$02,$EE,$DE,$E3
-    .byte $02,$EF,$EE,$E3,$02,$F0,$FE,$E3,$02,$F1,$10,$90,$3F,$02,$F8,$A0
+    .byte $02,$EF,$EE,$E3,$02,$F0,$FE,$E3,$02,$F1
+oam_metasprite_1B:
+    .byte $10,$90,$3F,$02,$F8,$A0
     .byte $3F,$02,$F8,$B0,$3F,$02,$F8,$C0,$3F,$02,$F8,$D0,$3F,$02,$F8,$E0
     .byte $3F,$02,$F8,$F0,$3F,$02,$F8,$00,$3F,$02,$F8,$8E,$E5,$02,$E3,$9E
     .byte $E5,$02,$E5,$AE,$E5,$02,$E7,$BE,$E5,$02,$E9,$CE,$E5,$02,$EB,$DE
-    .byte $E5,$02,$ED,$EE,$E5,$02,$EF,$FE,$E5,$02,$F1,$10,$90,$3F,$02,$F8
+    .byte $E5,$02,$ED,$EE,$E5,$02,$EF,$FE,$E5,$02,$F1
+oam_metasprite_1C:
+    .byte $10,$90,$3F,$02,$F8
     .byte $A0,$3F,$02,$F8,$B0,$3F,$02,$F8,$C0,$3F,$02,$F8,$D0,$3F,$02,$F8
     .byte $E0,$3F,$02,$F8,$F0,$3F,$02,$F8,$00,$3F,$02,$F8,$8E,$E7,$02,$D4
     .byte $9E,$E7,$02,$D8,$AE,$E7,$02,$DC,$BE,$E7,$02,$E0,$CE,$E7,$02,$E4
-    .byte $DE,$E7,$02,$E8,$EE,$E7,$02,$EC,$FE,$E7,$02,$F0,$01,$02,$E5,$02
-    .byte $F4,$03,$DE,$E5,$02,$F0
+    .byte $DE,$E7,$02,$E8,$EE,$E7,$02,$EC,$FE,$E7,$02,$F0
+oam_metasprite_1D:
+    .byte $01,$02,$E5,$02
+    .byte $F4
+oam_metasprite_1E:
+    .byte $03,$DE,$E5,$02,$F0
 ; (the collision pointer of area 16 lands here, in the middle of other data)
 map_tile_collision_area16:
-    .byte $EE,$E5,$02,$F2,$FE,$E5,$02,$F4,$05,$BE
+    .byte $EE,$E5,$02,$F2,$FE,$E5,$02,$F4
+oam_metasprite_1F:
+    .byte $05,$BE
     .byte $E5,$02,$EC,$CE,$E5,$02,$EE,$DE,$E5,$02,$F0,$EE,$E5,$02,$F2,$FE
-    .byte $E5,$02,$F4,$07,$9E,$E5,$02,$E8,$AE,$E5,$02,$EA,$BE,$E5,$02,$EC
+    .byte $E5,$02,$F4
+oam_metasprite_20:
+    .byte $07,$9E,$E5,$02,$E8,$AE,$E5,$02,$EA,$BE,$E5,$02,$EC
     .byte $CE,$E5,$02,$EE,$DE,$E5,$02,$F0,$EE,$E5,$02,$F2,$FE,$E5,$02,$F4
+oam_metasprite_21:
     .byte $08,$8E,$E5,$02,$E6,$9E,$E5,$02,$E8,$AE,$E5,$02,$EA,$BE,$E5,$02
     .byte $EC,$CE,$E5,$02,$EE,$DE,$E5,$02,$F0,$EE,$E5,$02,$F2,$FE,$E5,$02
-    .byte $F4,$02,$00,$FD,$00,$00,$00,$FF,$00,$08,$06,$00,$59,$C0,$10,$00
+    .byte $F4
+oam_metasprite_22:
+    .byte $02,$00,$FD,$00,$00,$00,$FF,$00,$08
+oam_metasprite_23:
+    .byte $06,$00,$59,$C0,$10,$00
     .byte $5B,$C0,$08,$00,$5D,$C0,$00,$10,$57,$C0,$00,$10,$55,$C0,$08,$10
-    .byte $53,$C0,$10,$06,$00,$57,$40,$00,$00,$55,$40,$08,$00,$53,$40,$10
-    .byte $10,$59,$40,$10,$10,$5B,$40,$08,$10,$5D,$40,$00,$01,$00,$3F,$01
+    .byte $53,$C0,$10
+oam_metasprite_24:
+    .byte $06,$00,$57,$40,$00,$00,$55,$40,$08,$00,$53,$40,$10
+    .byte $10,$59,$40,$10,$10,$5B,$40,$08,$10,$5D,$40,$00
+oam_metasprite_25:
+    .byte $01,$00,$3F,$01
     .byte $00,$08,$00,$B1,$01,$00,$00,$B3,$01,$08,$00,$B5,$01,$10,$00,$B7
     .byte $01,$18,$10,$B9,$01,$00,$10,$BB,$01,$08,$10,$BD,$01,$10,$10,$BF
     .byte $01,$18

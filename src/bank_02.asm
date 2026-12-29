@@ -3433,9 +3433,9 @@ gunner_start:
     dex
     lda #$14
     jsr far_init_enemy_type
-    lda #$E0                             ; X offset -32 (zp_10)
+    lda #$E0                             ; X offset -32 (zp_10) [num]
     sta zp_10
-    lda #$E0                             ; Y offset -32 (zp_11)
+    lda #$E0                             ; Y offset -32 (zp_11) [num]
     sta zp_11
     lda #$00
     sta zp_17
@@ -4801,15 +4801,15 @@ leap_out_28_start:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    lda #$A0
+    lda #$A0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)
-    lda #$50
+    lda #$50    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    lda #$FF
+    lda #$FF    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -4944,11 +4944,11 @@ drop_in_29_start:
 ; (not executed in the CDL traces)
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
-    lda #$01
+    lda #$01    ; [num]
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
-    lda #$A0
+    lda #$A0    ; [num]
 ; (not executed in the CDL traces)
     sta obj_flags+18,x
 ; (not executed in the CDL traces)

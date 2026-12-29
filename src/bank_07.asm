@@ -256,11 +256,11 @@ sub_07C12F:
 ; (not executed in the CDL traces)
     bcs @return
 ; (not executed in the CDL traces)
-    lda #<data_1FFF01
+    lda #$01                             ; [num] (the low byte of $FF01, not a pointer)
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    lda #>data_1FFF01
+    lda #$FF                             ; [num]
 ; (not executed in the CDL traces)
     sta scroll_dy
 @scroll:
@@ -4183,11 +4183,11 @@ loc_07DD2E:
 ; (not executed in the CDL traces)
     bcs @standing
 ; (not executed in the CDL traces)
-    lda #<data_1FFF01
+    lda #$01                             ; [num] (the low byte of $FF01, not a pointer)
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    lda #>data_1FFF01
+    lda #$FF                             ; [num]
 ; (not executed in the CDL traces)
     sta scroll_dy
 ; (not executed in the CDL traces)

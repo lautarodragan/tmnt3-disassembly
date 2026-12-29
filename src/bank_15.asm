@@ -2444,11 +2444,11 @@ loc_15DC9D:
 ; (not executed in the CDL traces)
     sta ppu_queue+5,x
 ; (not executed in the CDL traces)
-    lda #$8E
+    lda #$8E    ; [num]
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda #$8D
+    lda #$8D    ; [num]
 ; (not executed in the CDL traces)
     sta ppu_queue+8,x
 ; (not executed in the CDL traces)
@@ -2826,11 +2826,11 @@ draw_continues_left:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda #$D2
+    lda #$D2    ; [num]
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda #$21
+    lda #$21    ; [num]
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -2840,7 +2840,7 @@ draw_continues_left:
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda #$FF
+    lda #$FF    ; [num]
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)

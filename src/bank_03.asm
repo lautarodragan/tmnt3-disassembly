@@ -140,9 +140,9 @@ high_jumper_39_start:
     ldy #$37
     jsr set_enemy_leap_facing
     jsr enemy_leave_ground_keep_shadow_z
-    lda #$A0
+    lda #$A0    ; [num]
     sta obj_flags+18,x
-    ldy #$3B
+    ldy #$3B    ; [num]
     jsr set_enemy_chr
     lda #$2E
     jsr far_set_enemy_anim
@@ -2661,7 +2661,7 @@ loc_03CCC1:
     sta ram_0779
 @set_zp_10:
 ; (not executed in the CDL traces)
-    ldy #$F8
+    ldy #$F8    ; [num] X and Y offsets -8 (zp_10, zp_11)
 ; (not executed in the CDL traces)
     sty zp_10
 ; (not executed in the CDL traces)

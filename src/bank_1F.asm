@@ -876,8 +876,8 @@ irq_parallax_bands:
     mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$14
     jsr delay_y
-    ldx #$C0
-    ldy #$20
+    ldx #$C0    ; [num]
+    ldy #$20    ; [num]
     ppu_lda PPUSTATUS
     ppu_sty PPUADDR
     ppu_stx PPUADDR
@@ -1622,14 +1622,14 @@ sub_1FF151:
     pha
     mmc3_irq_sta MMC3_IRQ_DISABLE
     mmc3_irq_sta MMC3_IRQ_ENABLE
-    lda #$41
+    lda #$41    ; [num]
     mmc3_bank_sta MMC3_BANK_SELECT
-    lda #$F2
+    lda #$F2    ; [num]
     mmc3_bank_sta MMC3_BANK_DATA
     mmc3_irq_sta MMC3_IRQ_DISABLE
-    lda #$22
+    lda #$22    ; [num]
     ppu_sta PPUADDR
-    lda #$A2
+    lda #$A2    ; [num]
     ppu_sta PPUADDR
     ppu_lda PPUSTATUS
     lda #$00
@@ -1765,12 +1765,12 @@ irq_story_chr:
     mmc3_irq_sta MMC3_IRQ_ENABLE
     lda irq_count
     bne @text_split
-    lda #$AB
+    lda #$AB    ; [num]
     mmc3_irq_sta MMC3_IRQ_LATCH
     ldy #$07
     jsr delay_y
     inc irq_count
-    lda #$40
+    lda #$40    ; [num]
     mmc3_bank_sta MMC3_BANK_SELECT
     lda ram_0388
     mmc3_bank_sta MMC3_BANK_DATA
@@ -1805,11 +1805,11 @@ irq_story_chr:
     mmc3_irq_sta MMC3_IRQ_DISABLE
     ldy #$09
     jsr delay_y
-    lda #$FE
+    lda #$FE    ; [num]
     ldy #$40
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
-    ldy #$41
+    ldy #$41    ; [num]
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     ldy #$42
@@ -2145,13 +2145,13 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     lda #$F2
 ; (not executed in the CDL traces)
-    ldy #$41
+    ldy #$41    ; [num]
 ; (not executed in the CDL traces)
     mmc3_bank_sty MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     mmc3_bank_sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    lda #$FE
+    lda #$FE    ; [num]
 ; (not executed in the CDL traces)
     ldy #$42
 ; (not executed in the CDL traces)
@@ -3466,8 +3466,12 @@ data_1FFD53:
     .byte $9B,$00,$00,$00,$C3
 ; CDL: not read in the traces
 ; map_tile_collision pointers for camera event type 4
+; (by value, not executed in the traces: tables of areas 0, 3, 4 and 8, at an
+; offset of $80 or $100 or none)
 camera_event_collision:
-    .byte $81,$B3,$61,$AF,$D1,$C9,$51,$CA,$63,$D9,$E3,$D8
+    .addr map_tile_collision_area0+$80, map_tile_collision_area3+$80
+    .addr map_tile_collision_area4+$80, map_tile_collision_area4+$100
+    .addr map_tile_collision_area8+$80, map_tile_collision_area8
 ; CDL: not read in the traces
 data_1FFD94:
     .byte $7F,$01
@@ -3662,8 +3666,6 @@ update_stage_objects:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF
 .endif
-; CDL: not read in the traces
-data_1FFF01:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
