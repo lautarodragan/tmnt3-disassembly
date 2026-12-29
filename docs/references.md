@@ -1,0 +1,92 @@
+# Related Konami disassemblies
+
+Two disassemblies of other Konami NES games were read as references (cloned
+read-only; no code was copied from them, only compared):
+
+- [AaronBottegal/TMNT2-NES-Reverse-Engineered](https://github.com/AaronBottegal/TMNT2-NES-Reverse-Engineered)
+  — *TMNT II: The Arcade Game* (MMC3, 1990), commit `35b7a15`. No licence.
+- [ghostdogtm/tmnt_tf_disassembly](https://github.com/ghostdogtm/tmnt_tf_disassembly)
+  — *TMNT: Tournament Fighters* (MMC3, 1993; ca65/ld65, byte-identical),
+  commit `104876d`. Custom licence.
+
+`tools/refmatch.py` compares routines by their code (the first instructions
+up to the first `rts`/`rti`/`jmp`, at most 8, as mnemonic + addressing mode
++ immediate values; addresses ignored) and lists the signatures of at least
+6 instructions that are unique on both sides:
+
+    python3 tools/refmatch.py --ref NAME=path/to/checkout ... [--markdown OUT]
+
+What it found (on the static disassembly of milestone 1):
+
+- **Little code is shared with TMNT II at the instruction level.** The same
+  ideas are there (an inline jump-table engine after `jsr`, 16 KB bank pairs
+  selected with `lda #bank` / `jsr` / `ldy #$47`, a Konami sound driver), but
+  the routines differ in details (TMNT II's jump engine saves Y first, for
+  instance), so names don't carry over mechanically. The matches are the
+  NMI handler, the joypad reading and the PPU scroll/control setup in the
+  fixed bank 31, the mode timer `sub_1E818A` and the PPU text queue
+  `sub_0CA135`; the short ones (`VAL_EQ_ZERO`, `SHIFTED_ONE`, `NE_TWO`,
+  `SKIP_UNK`, `TODO`) are tails too generic to mean anything.
+- **The sound driver (bank 26) is the one of Tournament Fighters**, a year
+  later: its command handlers (`CmdSetDuty`, `CmdSetVibrato`, `CmdCall`,
+  `SaveLoopStart`, `ReadJumpTarget`, `EnvelopeControl`, `AddDetune`), and
+  its inline jump-table engine `SndJumpTable` = `sub_1AAED4`, which the hints
+  list in `jump_engines`. Tournament Fighters' sound documentation should
+  apply to bank 26 almost as is (milestone 2).
+- Also shared with Tournament Fighters: reset, the joypad routines, the PPU
+  text routine (`DrawText` = `sub_0CA135`), the MMC3 IRQ setup per frame
+  (`SetIrqForFrame` at `loc_1FF55D`).
+
+These are **candidates** for names, not names: each must still be checked
+in this game (book: Contributing, the evidence rule).
+
+### TMNT II: The Arcade Game (AaronBottegal/TMNT2-NES-Reverse-Engineered)
+
+16 unique matches (of 2916 routines with a signature here, 1685 there).
+
+| here | there | file |
+|---|---|---|
+| `loc_02A9AB` | VAL_EQ_ZERO | TMNT2.bank11.asm |
+| `loc_0CA63B` | X_INDEX_LOOP | TMNT2.bank30.asm |
+| `loc_1FF630` | LOOP_PPU_BOGUS_MANUAL_CLOCK | TMNT2.bank31.asm |
+| `loc_1FF914` | CTRL_FAIL_NO_NEW_PRESSES | TMNT2.bank31.asm |
+| `loc_1FF92A` | LOOP_READ_CTRL | TMNT2.bank31.asm |
+| `sub_04A5E8` | TODO | TMNT2.bank22.asm |
+| `sub_08BC4B` | SHIFTED_ONE | TMNT2.bank10.asm |
+| `sub_0BD113` | MAP_ARRAYS_UPDATE? | TMNT2.bank16.asm |
+| `sub_0CA135` | PREMADE_UPDATE_BUF_QUEUE | TMNT2.bank28.asm |
+| `sub_1E818A` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |
+| `sub_1E8EE8` | NE_TWO | TMNT2.bank22.asm |
+| `sub_1FF814` | NMI_HANDLER | TMNT2.bank31.asm |
+| `sub_1FF889` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
+| `sub_1FF8E8` | CTRL_READ_SAFE | TMNT2.bank31.asm |
+| `sub_1FF904` | CTRL_X_PROCESS | TMNT2.bank31.asm |
+| `sub_1FFB5E` | SKIP_UNK | TMNT2.bank06.asm |
+
+### TMNT: Tournament Fighters (ghostdogtm/tmnt_tf_disassembly)
+
+21 unique matches (of 2916 routines with a signature here, 661 there).
+
+| here | there | file |
+|---|---|---|
+| `loc_1AA805` | SetStateStep0 | 03_hit_check.asm |
+| `loc_1E84CE` | FarSetFighterPose | 0F_banking.asm |
+| `loc_1FF55D` | SetIrqForFrame | 0F_irq_mmc3.asm |
+| `loc_1FF914` | ClearJoyPressed | 0F_core.asm |
+| `sub_08AD68` | HighlightOptionRow | 0C_option.asm |
+| `sub_0CA135` | DrawText | 08_ppu_text.asm |
+| `sub_1AA412` | EnvelopeControl | 00_sound_frame.asm |
+| `sub_1AA7A9` | TempSubMasked | 00_sound_music.asm |
+| `sub_1AA912` | AddDetune | 00_sound_music.asm |
+| `sub_1AAA0D` | CmdSetDuty | 00_sound_music.asm |
+| `sub_1AAA76` | CmdSetVibrato | 00_sound_music.asm |
+| `sub_1AAB02` | CmdEStep9 | 00_sound_music.asm |
+| `sub_1AAD5D` | SaveLoopStart | 00_sound_stream.asm |
+| `sub_1AAD84` | CmdCall | 00_sound_stream.asm |
+| `sub_1AAE5B` | ReadJumpTarget | 00_sound_stream.asm |
+| `sub_1AAED4` | SndJumpTable | 00_sound_start.asm |
+| `sub_1E818A` | CountModeTimer | 0F_game_modes.asm |
+| `sub_1FF7A8` | Reset | 0F_core.asm |
+| `sub_1FF889` | SetScrollAndCtrl | 0F_core.asm |
+| `sub_1FF8E8` | ReadJoypads | 0F_core.asm |
+| `sub_1FF904` | UpdateJoypadState | 0F_core.asm |

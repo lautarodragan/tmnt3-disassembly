@@ -8,6 +8,7 @@
 - [The disassembler](disassembler.md)
 - [Progress](progress.md)
 - [Contributing: naming](contributing.md)
+- [Related disassemblies](references.md)
 
 # The game
 
