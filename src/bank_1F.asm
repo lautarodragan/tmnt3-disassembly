@@ -207,7 +207,7 @@ loc_1FE866:
     rti
 loc_1FE871:
     dey
-    bne loc_1FE895
+    bne @third_split
     lda #$1F
     sta MMC3_IRQ_LATCH
     inc irq_count
@@ -222,7 +222,7 @@ loc_1FE871:
     lda #$F2
     sta MMC3_BANK_DATA
     bne loc_1FE866
-loc_1FE895:
+@third_split:
     sta MMC3_IRQ_DISABLE
     lda #$FE
     ldx #$40
@@ -270,7 +270,7 @@ loc_1FE8BF:
     lda hud_draw_step
     and #$07
     cmp #$04
-    bcc loc_1FE925
+    bcc @draw_row
     lda #$00
     sta PPUDATA
     sta PPUDATA
@@ -293,7 +293,7 @@ loc_1FE8BF:
     beq loc_1FE8B2
     sta zp_77
     bne loc_1FE8B2
-loc_1FE925:
+@draw_row:
     lda hud_tiles,x
     sta PPUDATA
     lda hud_tiles+1,x
@@ -440,7 +440,7 @@ irq_top_band_scroll:
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEA91
+    bne @second_split
 ; (not executed in the CDL traces)
     lda #$61
 ; (not executed in the CDL traces)
@@ -475,7 +475,7 @@ irq_top_band_scroll:
     sta ram_03A2
 ; (not executed in the CDL traces)
     inc irq_count
-loc_1FEA8D:
+@exit:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -484,7 +484,7 @@ loc_1FEA8D:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FEA91:
+@second_split:
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
@@ -518,7 +518,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     lda game_paused
 ; (not executed in the CDL traces)
-    bne loc_1FEA8D
+    bne @exit
 ; (not executed in the CDL traces)
     lda ram_0391
 ; (not executed in the CDL traces)
@@ -538,7 +538,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     eor ram_0393
 ; (not executed in the CDL traces)
-    bmi loc_1FEA8D
+    bmi @exit
 ; (not executed in the CDL traces)
     lda ram_03A5
 ; (not executed in the CDL traces)
@@ -546,7 +546,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     sta ram_03A5
 ; (not executed in the CDL traces)
-    jmp loc_1FEA8D
+    jmp @exit
 ; handler 3 (area 1, the surfing stage; emulator): a split per band of the
 ; screen, each with its own PPUCTRL and X scroll (ram_03AC, ram_039E) and the
 ; next line from scroll_band_lines
@@ -557,7 +557,7 @@ irq_scroll_bands:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     ldy irq_count
-    beq loc_1FEB22
+    beq @first_split
     lda scroll_band_lines,y
     sta MMC3_IRQ_LATCH
     inc irq_count
@@ -570,30 +570,30 @@ irq_scroll_bands:
     jsr delay_y
     sta PPUSCROLL
     sta PPUSCROLL
-    bcs loc_1FEB12
-loc_1FEB0E:
+    bcs @last_band
+@exit:
     pla
     tay
     pla
     rti
-loc_1FEB12:
+@last_band:
     lda #$00
     sta irq_count
     lda #$06
     sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
-    jmp loc_1FEB0E
-loc_1FEB22:
+    jmp @exit
+@first_split:
     sty MMC3_MIRRORING
     lda scroll_band_lines
     sta MMC3_IRQ_LATCH
     lda game_paused
-    bne loc_1FEB4E
+    bne @set_top_band
     dec ram_03BA
-    bmi loc_1FEB6C
+    bmi @reset_bands
     ldy #$0D
-loc_1FEB36:
+@move_band:
     lda ram_0390,y
     clc
     adc scroll_band_speed_lo,y
@@ -601,24 +601,24 @@ loc_1FEB36:
     lda ram_039E,y
     adc scroll_band_speed_hi,y
     sta ram_039E,y
-    bcs loc_1FEB62
-loc_1FEB4B:
+    bcs @flip_nametable
+@next_band:
     dey
-    bpl loc_1FEB36
-loc_1FEB4E:
+    bpl @move_band
+@set_top_band:
     lda ram_03AC
     sta PPUCTRL
     lda PPUSTATUS
     lda ram_039E
     sta PPUSCROLL
     inc irq_count
-    jmp loc_1FEB0E
-loc_1FEB62:
+    jmp @exit
+@flip_nametable:
     lda ram_03AC,y
     eor #$01
     sta ram_03AC,y
-    bcs loc_1FEB4B
-loc_1FEB6C:
+    bcs @next_band
+@reset_bands:
     ldy #$0B
 @loop:
     lda #$00
@@ -631,7 +631,7 @@ loc_1FEB6C:
     lda #$0A
     sta ram_03BA
     ldy #$01
-    bne loc_1FEB36
+    bne @move_band
 ; handler 4 (irq_split_mode 4: the title logo as it appears, and 30-60 frames
 ; before each attract demo and at the start of area 8; emulator): an IRQ every scanline (latch 1) that
 ; writes PPUSCROLL X from ram_0390 + (line & $0F), a wave across the picture;
@@ -648,7 +648,7 @@ irq_line_wave:
     lda PPUSTATUS
     lda irq_count
     cmp #$59
-    bcs loc_1FEBB2
+    bcs @wave_done
     and #$0F
     inc irq_count
     ldy #$05
@@ -656,26 +656,26 @@ irq_line_wave:
     tay
     lda ram_0390,y
     sta PPUSCROLL
-loc_1FEBAE:
+@exit:
     pla
     tay
     pla
     rti
-loc_1FEBB2:
+@wave_done:
     lda ram_03A3
-    beq loc_1FEBC8
+    beq @rest_of_screen
     lda #$00
     sta irq_count
     lda ram_03A2
     sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
-    jmp loc_1FEBAE
-loc_1FEBC8:
+    jmp @exit
+@rest_of_screen:
     sta MMC3_IRQ_DISABLE
     lda ram_0399
     sta PPUSCROLL
-    bcs loc_1FEBAE
+    bcs @exit
 ; handler 5 (irq_split_mode 5: area 2, the ship on the sea; emulator): up to
 ; seven splits; the upper bands scroll at their own speeds (ram_0396,x +=
 ; ram_039C,x / ram_039F,x, plus scroll_dx), the lower ones are drawn from the
@@ -691,7 +691,7 @@ irq_parallax_bands:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     lda ram_078C
-    bne loc_1FEC31
+    bne @split
     lda #$FF
     sta ram_078C
     lda #$08
@@ -721,25 +721,25 @@ irq_parallax_bands:
     sta ram_03A4
     asl a
     sta ram_03A5
-loc_1FEC31:
+@split:
     ldx irq_count
-    bne loc_1FEC83
+    bne @later_splits
     lda ram_03A6
-    bne loc_1FEC9F
+    bne @chr_fe
     lda ram_078F
-    beq loc_1FEC42
+    beq @first_split
 ; (not executed in the CDL traces)
-    jmp loc_1FECD5
-loc_1FEC42:
+    jmp @check_height
+@first_split:
     lda #$2F
     sta MMC3_IRQ_LATCH
     lda ram_0397
-    beq loc_1FEC51
+    beq @move
     inc ram_0397
-    bne loc_1FEC7F
-loc_1FEC51:
+    bne @count
+@move:
     lda game_paused
-    bne loc_1FEC7F
+    bne @count
     lda ram_0395
     sec
     sbc #$D0
@@ -752,24 +752,24 @@ loc_1FEC51:
     clc
     adc ram_078E
     sta sprite_wave_y
-    bne loc_1FEC78
-    jmp loc_1FEE53
-loc_1FEC78:
+    bne @check_top
+    jmp @top_down
+@check_top:
     cmp #$09
-    bcc loc_1FEC7F
-    jmp loc_1FEE5F
-loc_1FEC7F:
+    bcc @count
+    jmp @top_up
+@count:
     inc irq_count
-    bne loc_1FEC94
-loc_1FEC83:
+    bne @exit
+@later_splits:
     cpx #$02
-    bcs loc_1FECEF
+    bcs @split_3
     lda ram_03A6
-    bne loc_1FECB7
+    bne @chr_back
     lda ram_0399
     sta MMC3_IRQ_LATCH
     inc irq_count
-loc_1FEC94:
+@exit:
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     pla
@@ -778,7 +778,7 @@ loc_1FEC94:
     tay
     pla
     rti
-loc_1FEC9F:
+@chr_fe:
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
@@ -798,8 +798,8 @@ loc_1FEC9F:
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEC94
-loc_1FECB7:
+    bne @exit
+@chr_back:
 ; (not executed in the CDL traces)
     lda #$AA
 ; (not executed in the CDL traces)
@@ -823,22 +823,22 @@ loc_1FECB7:
 ; (not executed in the CDL traces)
     sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    jmp loc_1FECE4
-loc_1FECD5:
+    jmp @skip_to_3
+@check_height:
 ; (not executed in the CDL traces)
     lda ram_0399
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
-    beq loc_1FECDF
+    beq @tall
 ; (not executed in the CDL traces)
-    jmp loc_1FEC42
-loc_1FECDF:
+    jmp @first_split
+@tall:
 ; (not executed in the CDL traces)
     lda #$AA
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_LATCH
-loc_1FECE4:
+@skip_to_3:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -848,10 +848,10 @@ loc_1FECE4:
 ; (not executed in the CDL traces)
     stx irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEC94
-loc_1FECEF:
+    bne @exit
+@split_3:
     cpx #$03
-    bcs loc_1FED1B
+    bcs @split_4
     lda #$79
     sec
     sbc ram_0399
@@ -867,17 +867,17 @@ loc_1FECEF:
     sta PPUSCROLL
     sta PPUSCROLL
     inc irq_count
-    jmp loc_1FEC94
-loc_1FED1B:
+    jmp @exit
+@split_4:
     cpx #$04
-    bcs loc_1FED2A
+    bcs @split_5
     lda ram_0398
     sta MMC3_IRQ_LATCH
     inc irq_count
-    jmp loc_1FEC94
-loc_1FED2A:
+    jmp @exit
+@split_5:
     cpx #$05
-    bcs loc_1FED62
+    bcs @split_6
     ldy ram_0398
     lda data_1FEE7F,y
     sta MMC3_IRQ_LATCH
@@ -897,10 +897,10 @@ loc_1FED2A:
     sty MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
     sty MMC3_BANK_DATA
-    jmp loc_1FEDA8
-loc_1FED62:
+    jmp @band_scroll
+@split_6:
     cpx #$06
-    bcs loc_1FED83
+    bcs @split_7
     ldy ram_0398
     lda data_1FEE7F,y
     sta MMC3_IRQ_LATCH
@@ -911,8 +911,8 @@ loc_1FED62:
     sta PPUADDR
     lda #$20
     sta PPUADDR
-    bne loc_1FEDA8
-loc_1FED83:
+    bne @band_scroll
+@split_7:
     lda #$0F
     sbc ram_0398
     ldy ram_0398
@@ -928,13 +928,13 @@ loc_1FED83:
     sta PPUADDR
     lda #$40
     sta PPUADDR
-loc_1FEDA8:
+@band_scroll:
     ldx irq_count
     lda ram_0399,x
     sta PPUSCROLL
     sta PPUSCROLL
     lda game_paused
-    bne loc_1FEDCC
+    bne @next_split
     lda ram_0396,x
     clc
     adc ram_039C,x
@@ -943,19 +943,19 @@ loc_1FEDA8:
     adc ram_039F,x
     adc scroll_dx
     sta ram_0399,x
-loc_1FEDCC:
+@next_split:
     inc irq_count
     cpx #$06
-    beq loc_1FEDD5
-    jmp loc_1FEC94
-loc_1FEDD5:
+    beq @last
+    jmp @exit
+@last:
     lda ram_0393
-    beq loc_1FEDDF
+    beq @move_bottom
     inc ram_0393
-    bne loc_1FEE0C
-loc_1FEDDF:
+    bne @hand_over
+@move_bottom:
     lda game_paused
-    bne loc_1FEE0C
+    bne @hand_over
     lda ram_0391
     sec
     sbc #$D0
@@ -969,11 +969,11 @@ loc_1FEDDF:
     adc ram_078C
     sta ram_078B
     sta ram_0398
-    beq loc_1FEE28
+    beq @bottom_down
     cmp #$09
-    bcs loc_1FEE37
-    bcc loc_1FEE0C
-loc_1FEE0C:
+    bcs @bottom_up
+    bcc @hand_over
+@hand_over:
     lda ram_03A7
     sta ram_03A6
     lda sprite_wave_y
@@ -984,45 +984,45 @@ loc_1FEE0C:
     sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
-    jmp loc_1FEC94
-loc_1FEE28:
+    jmp @exit
+@bottom_down:
     lda #$01
     sta ram_078C
     lda #$01
     sta ram_078B
     sta ram_0398
-    bne loc_1FEE44
-loc_1FEE37:
+    bne @reset_bottom
+@bottom_up:
     lda #$FF
     sta ram_078C
     lda #$08
     sta ram_078B
     sta ram_0398
-loc_1FEE44:
+@reset_bottom:
     lda #$00
     sta ram_0391
     sta ram_0392
     lda #$D0
     sta ram_0393
-    bne loc_1FEE0C
-loc_1FEE53:
+    bne @hand_over
+@top_down:
     lda #$01
     sta ram_078E
     lda #$01
     sta sprite_wave_y
-    bne loc_1FEE69
-loc_1FEE5F:
+    bne @reset_top
+@top_up:
     lda #$FF
     sta ram_078E
     lda #$08
     sta sprite_wave_y
-loc_1FEE69:
+@reset_top:
     lda #$00
     sta ram_0395
     sta ram_0396
     lda #$D0
     sta ram_0397
-    jmp loc_1FEC7F
+    jmp @count
     .byte $00,$80,$00,$01,$01,$02
 ; CDL: read by irq_parallax_bands
 data_1FEE7F:
@@ -1044,7 +1044,7 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEEB2
+    bne @second_split
 ; (not executed in the CDL traces)
     lda #$5D
 ; (not executed in the CDL traces)
@@ -1063,7 +1063,7 @@ sub_1FEE89:
     sta PPUSCROLL
 ; (not executed in the CDL traces)
     sta PPUSCROLL
-loc_1FEEAE:
+@exit:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -1072,7 +1072,7 @@ loc_1FEEAE:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FEEB2:
+@second_split:
 ; (not executed in the CDL traces)
     lda #$5F
 ; (not executed in the CDL traces)
@@ -1118,7 +1118,7 @@ loc_1FEEB2:
 ; (not executed in the CDL traces)
     jsr install_irq_handler
 ; (not executed in the CDL traces)
-    jmp loc_1FEEAE
+    jmp @exit
 ; CDL: not read in the traces
 data_1FEEE9:
     .byte $01,$00,$FF,$00,$FF,$00,$01,$00
@@ -1145,7 +1145,7 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEF29
+    bne @split_2
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
@@ -1170,7 +1170,7 @@ sub_1FEEF1:
     sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
-loc_1FEF1E:
+@exit:
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
@@ -1187,11 +1187,11 @@ loc_1FEF1E:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FEF29:
+@split_2:
 ; (not executed in the CDL traces)
     cpy #$02
 ; (not executed in the CDL traces)
-    bcs loc_1FEF72
+    bcs @split_3
 ; (not executed in the CDL traces)
     lda ram_0395
 ; (not executed in the CDL traces)
@@ -1245,16 +1245,16 @@ loc_1FEF29:
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FEF1E
-loc_1FEF72:
+    bne @exit
+@split_3:
 ; (not executed in the CDL traces)
     cpy #$03
 ; (not executed in the CDL traces)
-    bcs loc_1FEF99
+    bcs @split_4
 ; (not executed in the CDL traces)
     lda ram_0395
 ; (not executed in the CDL traces)
-    beq loc_1FEF99
+    beq @split_4
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
@@ -1278,12 +1278,12 @@ loc_1FEF72:
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
-loc_1FEF99:
+    jmp @exit
+@split_4:
 ; (not executed in the CDL traces)
     cpy #$04
 ; (not executed in the CDL traces)
-    bcs loc_1FEFBF
+    bcs @last_split
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -1311,8 +1311,8 @@ loc_1FEF99:
 ; (not executed in the CDL traces)
     sty MMC3_BANK_DATA
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
-loc_1FEFBF:
+    jmp @exit
+@last_split:
 ; (not executed in the CDL traces)
     lda #$65
 ; (not executed in the CDL traces)
@@ -1372,10 +1372,10 @@ loc_1FEFBF:
 ; (not executed in the CDL traces)
     lda game_paused
 ; (not executed in the CDL traces)
-    beq loc_1FF00A
+    beq @move_band
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
-loc_1FF00A:
+    jmp @exit
+@move_band:
 ; (not executed in the CDL traces)
     lda ram_03A0
 ; (not executed in the CDL traces)
@@ -1391,18 +1391,18 @@ loc_1FF00A:
 ; (not executed in the CDL traces)
     sta ram_03A5
 ; (not executed in the CDL traces)
-    bmi loc_1FF046
+    bmi @above
 ; (not executed in the CDL traces)
     lda ram_03A4
 ; (not executed in the CDL traces)
-    beq loc_1FF046
+    beq @above
 ; (not executed in the CDL traces)
     cmp #$55
 ; (not executed in the CDL traces)
-    bcc loc_1FF02A
+    bcc @clamp
 ; (not executed in the CDL traces)
     lda #$53
-loc_1FF02A:
+@clamp:
 ; (not executed in the CDL traces)
     sta ram_0390
 ; (not executed in the CDL traces)
@@ -1424,8 +1424,8 @@ loc_1FF02A:
 ; (not executed in the CDL traces)
     sta ram_0395
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
-loc_1FF046:
+    jmp @exit
+@above:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1491,13 +1491,13 @@ loc_1FF046:
 ; (not executed in the CDL traces)
     cmp #$29
 ; (not executed in the CDL traces)
-    bne loc_1FF0A3
+    bne @check_bottom
 ; (not executed in the CDL traces)
     lda ram_0393
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
-    bcc loc_1FF0B4
+    bcc @done
 ; (not executed in the CDL traces)
     dec ram_0391
 ; (not executed in the CDL traces)
@@ -1505,12 +1505,12 @@ loc_1FF046:
 ; (not executed in the CDL traces)
     sta ram_0395
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
-loc_1FF0A3:
+    jmp @exit
+@check_bottom:
 ; (not executed in the CDL traces)
     cmp #$2A
 ; (not executed in the CDL traces)
-    bcc loc_1FF0B4
+    bcc @done
 ; (not executed in the CDL traces)
     lda #$2A
 ; (not executed in the CDL traces)
@@ -1521,9 +1521,9 @@ loc_1FF0A3:
     sta ram_0393
 ; (not executed in the CDL traces)
     sta ram_0395
-loc_1FF0B4:
+@done:
 ; (not executed in the CDL traces)
-    jmp loc_1FEF1E
+    jmp @exit
 ; handler 9 (irq_split_mode 9: area 7; emulator): at line ram_0395 the VRAM
 ; address $2800 (the rest of the screen from the lower nametable), at
 ; ram_0396 $2140, at ram_0397 $2800 again with CHR R2/R3 = $FE; the next
@@ -1536,7 +1536,7 @@ irq_nametable_bands:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     ldy irq_count
-    bne loc_1FF0E7
+    bne @split_2
     lda ram_0395
     sta MMC3_IRQ_LATCH
     inc irq_count
@@ -1547,16 +1547,16 @@ irq_nametable_bands:
     sta PPUADDR
     lda #$00
     sta PPUADDR
-loc_1FF0DE:
+@exit:
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     pla
     tay
     pla
     rti
-loc_1FF0E7:
+@split_2:
     dey
-    bne loc_1FF106
+    bne @split_3
     lda ram_0396
     sta MMC3_IRQ_LATCH
     inc irq_count
@@ -1567,8 +1567,8 @@ loc_1FF0E7:
     sta PPUADDR
     lda #$40
     sta PPUADDR
-    bne loc_1FF0DE
-loc_1FF106:
+    bne @exit
+@split_3:
     lda ram_0397
     sta MMC3_IRQ_LATCH
     lda ram_0390
@@ -1597,7 +1597,7 @@ loc_1FF106:
     sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
-    jmp loc_1FF0DE
+    jmp @exit
 ; handler $0A: one split that sets R1 = $F2 and the VRAM address $22A2 with
 ; scroll 0, no other split
 sub_1FF151:
@@ -1641,7 +1641,7 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     cmp #$2F
 ; (not executed in the CDL traces)
-    bcs loc_1FF1D8
+    bcs @last_line
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
@@ -1651,7 +1651,7 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    bcs loc_1FF1BC
+    bcs @odd_line
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
@@ -1672,7 +1672,7 @@ sub_1FF181:
     sta MMC3_BANK_DATA
 ; (not executed in the CDL traces)
     inc irq_count
-loc_1FF1B3:
+@exit:
 ; (not executed in the CDL traces)
     lda bank_select_copy
 ; (not executed in the CDL traces)
@@ -1685,7 +1685,7 @@ loc_1FF1B3:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FF1BC:
+@odd_line:
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
@@ -1709,8 +1709,8 @@ loc_1FF1BC:
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FF1B3
-loc_1FF1D8:
+    bne @exit
+@last_line:
 ; (not executed in the CDL traces)
     lda #$5F
 ; (not executed in the CDL traces)
@@ -1718,10 +1718,10 @@ loc_1FF1D8:
 ; (not executed in the CDL traces)
     lda game_paused
 ; (not executed in the CDL traces)
-    bne loc_1FF1E4
+    bne @hand_over
 ; (not executed in the CDL traces)
     inc ram_0390
-loc_1FF1E4:
+@hand_over:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1735,7 +1735,7 @@ loc_1FF1E4:
 ; (not executed in the CDL traces)
     jsr install_irq_handler
 ; (not executed in the CDL traces)
-    jmp loc_1FF1B3
+    jmp @exit
 ; handler $0C (irq_split_mode $0C: the story scenes between the title and the
 ; demos; emulator): at the first split the picture's CHR banks (R0-R5 from
 ; ram_0388-ram_038D), at line $AB below them CHR $FE everywhere for the text
@@ -1746,7 +1746,7 @@ irq_story_chr:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     lda irq_count
-    bne loc_1FF255
+    bne @text_split
     lda #$AB
     sta MMC3_IRQ_LATCH
     ldy #$07
@@ -1774,7 +1774,7 @@ irq_story_chr:
     sta MMC3_BANK_DATA
     iny
     lda ram_038D
-loc_1FF246:
+@write_last:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     lda bank_select_copy
@@ -1783,7 +1783,7 @@ loc_1FF246:
     tay
     pla
     rti
-loc_1FF255:
+@text_split:
     sta MMC3_IRQ_DISABLE
     ldy #$09
     jsr delay_y
@@ -1804,7 +1804,7 @@ loc_1FF255:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     iny
-    bne loc_1FF246
+    bne @write_last
 ; handler $0D (irq_split_mode $0D: area 5, the subway station, where the train
 ; runs along the top; emulator): from line $1F (irq_first_lines) the scroll is
 ; 0 and the nametable bit clear, so only the band above moves with scroll_x;
@@ -1910,7 +1910,7 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     lda irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FF33D
+    bne @split_2
 ; (not executed in the CDL traces)
     lda #$38
 ; (not executed in the CDL traces)
@@ -1945,7 +1945,7 @@ sub_1FF300:
     sta PPUCTRL
 ; (not executed in the CDL traces)
     inc irq_count
-loc_1FF339:
+@exit:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -1954,7 +1954,7 @@ loc_1FF339:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FF33D:
+@split_2:
 ; (not executed in the CDL traces)
     lda #$85
 ; (not executed in the CDL traces)
@@ -2000,7 +2000,7 @@ loc_1FF33D:
 ; (not executed in the CDL traces)
     jsr install_irq_handler
 ; (not executed in the CDL traces)
-    jmp loc_1FF339
+    jmp @exit
 ; handler $10 (irq_split_mode $10: area 8; emulator): R2-R5 = $FE
 ; from line $3E, back to chr_banks_1000 $60 lines lower, then R1 = $F2 and
 ; R2/R5 = $FE (no HUD split of its own)
@@ -2018,7 +2018,7 @@ irq_chr_bands:
 ; (not executed in the CDL traces)
     ldy irq_count
 ; (not executed in the CDL traces)
-    bne loc_1FF3B7
+    bne @split_2
 ; (not executed in the CDL traces)
     lda #$3E
 ; (not executed in the CDL traces)
@@ -2059,7 +2059,7 @@ irq_chr_bands:
     sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     inc irq_count
-loc_1FF3B3:
+@exit:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -2068,11 +2068,11 @@ loc_1FF3B3:
     pla
 ; (not executed in the CDL traces)
     rti
-loc_1FF3B7:
+@split_2:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bne loc_1FF3F3
+    bne @split_3
 ; (not executed in the CDL traces)
     lda #$60
 ; (not executed in the CDL traces)
@@ -2120,8 +2120,8 @@ loc_1FF3B7:
 ; (not executed in the CDL traces)
     inc irq_count
 ; (not executed in the CDL traces)
-    jmp loc_1FF3B3
-loc_1FF3F3:
+    jmp @exit
+@split_3:
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
@@ -2155,7 +2155,7 @@ loc_1FF3F3:
 ; (not executed in the CDL traces)
     sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
-    jmp loc_1FF3B3
+    jmp @exit
 ; handler $11 (area 0, the beach: irq_split_mode $11 there, emulator): every 32
 ; frames R1 (CHR $0800) steps through animated_chr_banks; then irq_status_bar,
 ; which reinstalls this one (irq_handler_chain = $22)
@@ -2170,16 +2170,16 @@ irq_animated_tiles:
     ldy #$02
     jsr install_irq_handler
     lda game_paused
-    bne loc_1FF446
+    bne @set_bank
     lda ram_0391
     inc ram_0391
     and #$1F
-    bne loc_1FF446
+    bne @set_bank
     dec ram_0390
-    bpl loc_1FF446
+    bpl @set_bank
     lda #$04
     sta ram_0390
-loc_1FF446:
+@set_bank:
     ldy ram_0390
     lda animated_chr_banks,y
     ldy #$41
@@ -2205,7 +2205,7 @@ sub_1FF466:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     lda irq_count
-    bne loc_1FF492
+    bne @split_2
     lda #$60
     sta MMC3_IRQ_LATCH
     lda #$04
@@ -2217,12 +2217,12 @@ sub_1FF466:
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     inc irq_count
-loc_1FF48E:
+@exit:
     pla
     tay
     pla
     rti
-loc_1FF492:
+@split_2:
     sta MMC3_IRQ_DISABLE
     lda #$F2
     ldy #$41
@@ -2230,7 +2230,7 @@ loc_1FF492:
     sta MMC3_BANK_DATA
     lda bank_select_copy
     sta MMC3_BANK_SELECT
-    jmp loc_1FF48E
+    jmp @exit
 ; handler $13 (never ran in the traces): one split that sets R0 = $22
 sub_1FF4A7:
 ; (not executed in the CDL traces)
@@ -2274,7 +2274,7 @@ sub_1FF4C6:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     ldy irq_count
-    bne loc_1FF4F6
+    bne @split_2
     lda ram_0390
     sta MMC3_IRQ_LATCH
     inc irq_count
@@ -2285,16 +2285,16 @@ sub_1FF4C6:
     ldy #$60
     sta PPUADDR
     sty PPUADDR
-loc_1FF4ED:
+@exit:
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     pla
     tay
     pla
     rti
-loc_1FF4F6:
+@split_2:
     dey
-    bne loc_1FF511
+    bne @split_3
     inc irq_count
     lda #$42
     sta MMC3_IRQ_LATCH
@@ -2304,8 +2304,8 @@ loc_1FF4F6:
     lda #$FC
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
-    bne loc_1FF4ED
-loc_1FF511:
+    bne @exit
+@split_3:
     sta MMC3_IRQ_DISABLE
     ldy #$05
     jsr delay_y
@@ -2313,7 +2313,7 @@ loc_1FF511:
     ldy #$00
     sta PPUADDR
     sty PPUADDR
-    beq loc_1FF4ED
+    beq @exit
 ; handlers $15 and $16 (irq_split_mode $16: the title screen, emulator): one
 ; split that switches R1 (CHR $0800) to $F2, the bank of the menu's letters
 irq_font_below:
@@ -2553,13 +2553,13 @@ reset_handler:
     jsr set_mirroring_vertical
     jsr init_ppu
     cli
-loc_1FF7F1:
+@stir_random:
     lda random_hi
     ora random_lo
-    bne loc_1FF7FB
+    bne @shift
     lda #$4A
     sta random_hi
-loc_1FF7FB:
+@shift:
     lda random_hi
     and #$02
     sta ram_037F
@@ -2572,7 +2572,7 @@ loc_1FF7FB:
 @next:
     ror random_hi
     ror random_lo
-    jmp loc_1FF7F1
+    jmp @stir_random
 ; NMI vector
 ; NMI vector: the whole game runs here. Sets nmi_busy; if it was already set
 ; (the previous frame's work is still running) takes nmi_lagged. Otherwise:
@@ -2597,11 +2597,11 @@ nmi_handler:
     jsr flush_ppu_queue
     lda ppu_mask_copy
     ldx render_off_frames
-    beq loc_1FF841
+    beq @set_mask
     dec render_off_frames
-    beq loc_1FF841
+    beq @set_mask
     and #$E7
-loc_1FF841:
+@set_mask:
     sta PPUMASK
     jsr start_irq_splits
     jsr set_scroll
@@ -2771,7 +2771,7 @@ loc_1FF92A:
 ; (hud_draw_step = location x 8; skipped when it is the location in zp_94)
 update_hud_location:
     lda zp_90
-    bmi loc_1FF97C
+    bmi @return
     lda camera_y
     sta zp_08
     lda camera_y+1
@@ -2786,24 +2786,24 @@ update_hud_location:
     tay
     ldx hud_zone_by_row,y
     cpx zp_90
-    beq loc_1FF97C
+    beq @return
     stx zp_90
     lda hud_zone_locations,x
     bmi set_hud_location
     cmp zp_94
-    bne loc_1FF977
+    bne @redraw_there
     clc
     adc #$01
     cmp #$03
-    bne loc_1FF977
+    bne @redraw_there
 ; (not executed in the CDL traces)
     lda #$00
-loc_1FF977:
+@redraw_there:
     asl a
     asl a
     asl a
     sta hud_draw_step
-loc_1FF97C:
+@return:
     rts
 set_hud_location_x:
     txa
@@ -2848,12 +2848,12 @@ update_demo_game:
 update_game:
     lda play_state
     cmp #$0E
-    bne loc_1FF9CD
+    bne @not_playing
     jsr check_pause
     lda game_paused
     bne loc_1FF9F8
     jmp update_stage
-loc_1FF9CD:
+@not_playing:
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 ; routine of each play_state (update_game).
@@ -2923,10 +2923,10 @@ far_jmp_update_scene_title:
 sub_1FFA3C:
     lda area
     cmp #$08
-    beq loc_1FFA45
+    beq @area_8
     inc play_state
     rts
-loc_1FFA45:
+@area_8:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
@@ -2953,21 +2953,21 @@ sub_1FFA6C:
 sub_1FFA72:
     lda area
     cmp #$04
-    beq loc_1FFA8C
+    beq @cutscene
     cmp #$0B
-    beq loc_1FFA8C
+    beq @cutscene
     cmp #$0E
-    beq loc_1FFA92
-loc_1FFA80:
+    beq @area_14
+@next_state:
     inc play_state
     lda #$00
     sta play_substate
     jsr map_bank_pair_0C
     jmp check_tamper_prg
-loc_1FFA8C:
+@cutscene:
     jsr map_bank_pair_08
     jmp play_area_cutscene
-loc_1FFA92:
+@area_14:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
@@ -2979,7 +2979,7 @@ loc_1FFA92:
 ; (not executed in the CDL traces)
     cmp #$05
 ; (not executed in the CDL traces)
-    beq loc_1FFA80
+    beq @next_state
 ; (not executed in the CDL traces)
     rts
 ; play_state $0E, a stage being played: players (update_players), stage
@@ -2996,11 +2996,11 @@ update_stage:
     stx scroll_dx
     stx scroll_dy
     lda frame_counter
-    bne loc_1FFAC0
+    bne @frame
     lda area_time
-    beq loc_1FFAC0
+    beq @frame
     dec area_time
-loc_1FFAC0:
+@frame:
     jsr far_update_players
     jsr update_camera_events
     jsr update_hud_location
@@ -3046,8 +3046,8 @@ sub_1FFB06:
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
-    beq loc_1FFB18
-loc_1FFB0C:
+    beq @area_14
+@exit_area:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
@@ -3056,17 +3056,17 @@ loc_1FFB0C:
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
     jmp update_area_exit
-loc_1FFB18:
+@area_14:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
     cmp #$0D
 ; (not executed in the CDL traces)
-    bcc loc_1FFB0C
+    bcc @exit_area
 ; (not executed in the CDL traces)
     cmp #$13
 ; (not executed in the CDL traces)
-    bcs loc_1FFB0C
+    bcs @exit_area
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
@@ -3167,7 +3167,7 @@ loc_1FFB8D:
     rts
 loc_1FFB8E:
     dex
-    bne loc_1FFB9E
+    bne @type_2
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3182,9 +3182,9 @@ loc_1FFB8E:
     sta chr_bank_0800
 ; (not executed in the CDL traces)
     rts
-loc_1FFB9E:
+@type_2:
     dex
-    bne loc_1FFBBF
+    bne @type_3
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3194,38 +3194,38 @@ loc_1FFB9E:
 ; (not executed in the CDL traces)
     lda data_1FFD51,y
 ; (not executed in the CDL traces)
-    beq loc_1FFBAC
+    beq @second
 ; (not executed in the CDL traces)
     sta ram_03D9
-loc_1FFBAC:
+@second:
 ; (not executed in the CDL traces)
     lda data_1FFD51+1,y
 ; (not executed in the CDL traces)
-    beq loc_1FFBB4
+    beq @third
 ; (not executed in the CDL traces)
     sta ram_03DA
-loc_1FFBB4:
+@third:
 ; (not executed in the CDL traces)
     lda data_1FFD53,y
 ; (not executed in the CDL traces)
-    beq loc_1FFBBC
+    beq @apply
 ; (not executed in the CDL traces)
     sta ram_03DB
-loc_1FFBBC:
+@apply:
 ; (not executed in the CDL traces)
     jmp sub_1E8602
-loc_1FFBBF:
+@type_3:
     dex
-    bne loc_1FFBC9
+    bne @type_4
     stx zp_66
     stx zp_5F
     sta zp_65
     rts
-loc_1FFBC9:
+@type_4:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bne loc_1FFBD9
+    bne @type_5
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3240,18 +3240,18 @@ loc_1FFBC9:
     sta map_tile_collision+1
 ; (not executed in the CDL traces)
     rts
-loc_1FFBD9:
+@type_5:
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
-    bne loc_1FFBE1
+    bne @type_6
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
     sta bg_chr_anim
 ; (not executed in the CDL traces)
     rts
-loc_1FFBE1:
+@type_6:
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -3437,11 +3437,11 @@ data_1FFD96:
 ; frame, zp_64 timer); called by update_stage
 animate_bg_chr:
     ldy bg_chr_anim
-    bmi loc_1FFDBE
+    bmi @return
 ; (not executed in the CDL traces)
     dec zp_64
 ; (not executed in the CDL traces)
-    bpl loc_1FFDBE
+    bpl @return
 ; (not executed in the CDL traces)
     lda bg_chr_anim_delays,y
 ; (not executed in the CDL traces)
@@ -3449,12 +3449,12 @@ animate_bg_chr:
 ; (not executed in the CDL traces)
     dec zp_63
 ; (not executed in the CDL traces)
-    bpl loc_1FFDB3
+    bpl @set_bank
 ; (not executed in the CDL traces)
     lda bg_chr_anim_last,y
 ; (not executed in the CDL traces)
     sta zp_63
-loc_1FFDB3:
+@set_bank:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
@@ -3469,7 +3469,7 @@ loc_1FFDB3:
     lda bg_chr_anim_banks,y
 ; (not executed in the CDL traces)
     sta chr_bank_0800
-loc_1FFDBE:
+@return:
     rts
 ; CDL: not read in the traces
 ; frames per step of each background animation (animate_bg_chr)
@@ -3488,11 +3488,11 @@ bg_chr_anim_banks:
 ; until hit_spark_timer runs out
 update_hit_sparks:
     ldx #$01
-loc_1FFDD2:
+@loop:
     lda obj_sprite+SLOT_HIT_SPARKS,x
-    beq loc_1FFDEE
+    beq @next
     dec hit_spark_timer,x
-    beq loc_1FFDF2
+    beq @expired
     lda obj_x+SLOT_HIT_SPARKS,x
     sec
     sbc scroll_dx
@@ -3501,29 +3501,29 @@ loc_1FFDD2:
     sec
     sbc scroll_dy
     sta obj_y+SLOT_HIT_SPARKS,x
-loc_1FFDEE:
+@next:
     dex
-    bpl loc_1FFDD2
+    bpl @loop
     rts
-loc_1FFDF2:
+@expired:
     lda #$00
     sta obj_sprite+SLOT_HIT_SPARKS,x
-    beq loc_1FFDEE
+    beq @next
 ; in a stage (play_state $0E, no demo): Start toggles game_paused (pause
 ; sound $94 when it starts).
 check_pause:
     lda demo_active
     ora zp_46
     ora render_off_frames
-    bne loc_1FFE21
+    bne @return
     lda play_state
     cmp #$0E
-    bne loc_1FFE21
+    bne @return
     lda p1_buttons_new
     ldy game_paused
-    bne loc_1FFE22
+    bne @unpause
     and #$10
-    beq loc_1FFE21
+    beq @return
     lda #$00
     sta pause_step
     sta debug_menu_choice
@@ -3531,27 +3531,27 @@ check_pause:
     jsr play_sound
     lda #$01
     sta game_paused
-loc_1FFE21:
+@return:
     rts
-loc_1FFE22:
+@unpause:
     and #$10
-    beq loc_1FFE21
+    beq @return
     lda #$00
     sta game_paused
     lda pause_step
     cmp #$03
-    beq loc_1FFE35
+    beq @restore_scroll_mode
     cmp #$04
-    beq loc_1FFE3B
+    beq @leave_chr_viewer
     rts
-loc_1FFE35:
+@restore_scroll_mode:
 ; (not executed in the CDL traces)
     lda ram_03CF
 ; (not executed in the CDL traces)
     sta scroll_mode
 ; (not executed in the CDL traces)
     rts
-loc_1FFE3B:
+@leave_chr_viewer:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
@@ -3561,9 +3561,9 @@ loc_1FFE3B:
 update_stage_objects:
     lda area
     cmp #$01
-    bne loc_1FFE5F
+    bne @not_area_1
     lda scroll_mode
-    bmi loc_1FFE8F
+    bmi @objects
     lda stage_pos_x
     clc
     adc #$01
@@ -3571,14 +3571,14 @@ update_stage_objects:
     lda stage_pos_x+1
     adc #$00
     sta stage_pos_x+1
-    jmp loc_1FFE8F
-loc_1FFE5F:
+    jmp @objects
+@not_area_1:
     cmp #$0A
-    bne loc_1FFE7B
+    bne @follow_camera
 ; (not executed in the CDL traces)
     lda scroll_mode
 ; (not executed in the CDL traces)
-    bmi loc_1FFE8F
+    bmi @objects
 ; (not executed in the CDL traces)
     lda stage_pos_y
 ; (not executed in the CDL traces)
@@ -3594,8 +3594,8 @@ loc_1FFE5F:
 ; (not executed in the CDL traces)
     sta stage_pos_y+1
 ; (not executed in the CDL traces)
-    jmp loc_1FFE8F
-loc_1FFE7B:
+    jmp @objects
+@follow_camera:
     lda camera_x
     sta stage_pos_x
     lda camera_x+1
@@ -3604,7 +3604,7 @@ loc_1FFE7B:
     sta stage_pos_y
     lda camera_y+1
     sta stage_pos_y+1
-loc_1FFE8F:
+@objects:
     jsr far_spawn_stage_objects
     lda #$20
     jsr map_bank_pair
