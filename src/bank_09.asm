@@ -4496,7 +4496,7 @@ sub_09D333:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jmp sub_09D46A
+    jmp draw_scene_tiles
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -4572,7 +4572,7 @@ sub_09D383:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_09D46A
+    jsr draw_scene_tiles
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -4755,7 +4755,10 @@ sub_09D431:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09D46A:
+; A: a picture (0-4): queues its ppu_queue strings (ptrs_scene_tiles, up to a
+; 0) and sets the metasprite of one object slot (scene_tile_sprites: slot,
+; metasprite; pictures 1-4 go with slots 4, 3, 2, 1)
+draw_scene_tiles:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -4763,11 +4766,11 @@ sub_09D46A:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_09D4A1,y
+    lda ptrs_scene_tiles,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_09D4A1+1,y
+    lda ptrs_scene_tiles+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -4797,27 +4800,41 @@ sub_09D46A:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_09D497,y
+    lda scene_tile_sprites,y
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
-    lda data_09D497+1,y
+    lda scene_tile_sprites+1,y
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_09D497:
+scene_tile_sprites:
     .byte $00,$DF,$04,$D7,$03,$DB,$02,$D9,$01,$D5
 ; CDL: not read in the traces
-data_09D4A1:
-    .byte $AB,$D4,$0F,$D5,$F6,$D4,$E4,$D4,$CB,$D4,$01,$C4,$25,$D7,$D8,$D9
+ptrs_scene_tiles:
+    .addr scene_tiles_0
+    .addr scene_tiles_1
+    .addr scene_tiles_2
+    .addr scene_tiles_3
+    .addr scene_tiles_4
+scene_tiles_0:
+    .byte $01,$C4,$25,$D7,$D8,$D9
     .byte $DA,$FF,$01,$E4,$25,$DC,$DD,$DE,$DF,$FF,$01,$04,$26,$E5,$E6,$E7
-    .byte $E8,$FF,$01,$25,$26,$EF,$F0,$F1,$FF,$00,$01,$61,$25,$C0,$C1,$C2
+    .byte $E8,$FF,$01,$25,$26,$EF,$F0,$F1,$FF,$00
+scene_tiles_4:
+    .byte $01,$61,$25,$C0,$C1,$C2
     .byte $C3,$FF,$01,$81,$25,$C6,$C7,$C8,$C9,$CA,$FF,$01,$A2,$25,$D0,$D1
-    .byte $D2,$FF,$00,$01,$E2,$25,$DB,$FF,$01,$02,$26,$E3,$E4,$FF,$01,$22
-    .byte $26,$EE,$F7,$FF,$00,$01,$E8,$25,$E0,$E1,$E2,$FF,$01,$08,$26,$E9
-    .byte $EA,$EB,$EC,$ED,$FF,$01,$28,$26,$F2,$F3,$F4,$F5,$FF,$00,$01,$67
+    .byte $D2,$FF,$00
+scene_tiles_3:
+    .byte $01,$E2,$25,$DB,$FF,$01,$02,$26,$E3,$E4,$FF,$01,$22
+    .byte $26,$EE,$F7,$FF,$00
+scene_tiles_2:
+    .byte $01,$E8,$25,$E0,$E1,$E2,$FF,$01,$08,$26,$E9
+    .byte $EA,$EB,$EC,$ED,$FF,$01,$28,$26,$F2,$F3,$F4,$F5,$FF,$00
+scene_tiles_1:
+    .byte $01,$67
     .byte $25,$C4,$C5,$F6,$FF,$01,$86,$25,$CB,$CC,$CD,$CE,$CF,$FF,$01,$A7
     .byte $25,$D3,$D4,$D5,$D6,$FF,$00
 ; CDL: not read in the traces
