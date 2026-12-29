@@ -6,36 +6,62 @@
     .byte $32
 ; metasprites of set 2 from id 1 (draw_metasprite reads ptrs_metasprites_2-2,x: there is no id 0)
 ptrs_metasprites_2:
-    .byte $9D,$A1,$B2,$A1,$BB,$A1,$C4,$A1,$CD,$A1,$D2,$A1,$DB,$A1,$E0
-    .byte $A1,$E9,$A1,$F2,$A1,$FB,$A1,$00,$A2,$11,$A2,$22,$A2,$33,$A2,$38
-    .byte $A2,$3D,$A2,$46,$A2,$4F,$A2,$58,$A2,$61,$A2,$66,$A2,$6B,$A2,$70
-    .byte $A2,$75,$A2,$7A,$A2,$7F,$A2,$88,$A2,$A9,$A2,$B6,$A2,$BF,$A2,$C8
-    .byte $A2,$CD,$A2,$D2,$A2,$D7,$A2,$E0,$A2,$E9,$A2,$F2,$A2,$FB,$A2,$00
-    .byte $A3,$09,$A3,$12,$A3,$17,$A3,$20,$A3,$2D,$A3,$3A,$A3,$3F,$A3,$48
-    .byte $A3,$51,$A3,$56,$A3,$5B,$A3,$60,$A3,$65,$A3,$6A,$A3,$73,$A3,$78
-    .byte $A3,$7D,$A3,$82,$A3,$8B,$A3,$94,$A3,$9D,$A3,$A2,$A3,$A7,$A3,$AC
-    .byte $A3,$B5,$A3,$BE,$A3,$C3,$A3,$C8,$A3,$D1,$A3,$EA,$A3,$03,$A4,$08
-    .byte $A4,$4E,$D6,$53,$D6,$58,$D6,$5D,$D6,$9D,$A1,$9D,$A1,$9D,$A1,$C1
-    .byte $D4,$C6,$D4,$CB,$D4,$D0,$D4,$D5,$D4,$DA,$D4,$DF,$D4,$E4,$D4,$E9
-    .byte $D4,$EE,$D4,$F3,$D4,$F8,$D4,$FD,$D4,$02,$D5,$07,$D5,$0C,$D5,$11
-    .byte $D5,$16,$D5,$1B,$D5,$20,$D5,$25,$D5,$2A,$D5,$2F,$D5,$34,$D5,$39
-    .byte $D5,$3E,$D5,$43,$D5,$48,$D5,$4D,$D5,$52,$D5,$57,$D5,$5C,$D5,$61
-    .byte $D5,$66,$D5,$6B,$D5,$70,$D5,$75,$D5,$7A,$D5,$7F,$D5,$84,$D5,$A9
-    .byte $D5,$CA,$D5,$E3,$D5,$E8,$D5,$01,$D6,$1A,$D6,$2B,$D6,$34,$D6
+    .addr metasprite_2_01, metasprite_2_02, metasprite_2_03, metasprite_2_04
+    .addr metasprite_2_05, metasprite_2_06, metasprite_2_07, metasprite_2_08
+    .addr metasprite_2_09, metasprite_2_0A, metasprite_2_0B, metasprite_2_0C
+    .addr metasprite_2_0D, metasprite_2_0E, metasprite_2_0F, metasprite_2_10
+    .addr metasprite_2_11, metasprite_2_12, metasprite_2_13, metasprite_2_14
+    .addr metasprite_2_15, metasprite_2_16, metasprite_2_17, metasprite_2_18
+    .addr metasprite_2_19, metasprite_2_1A, metasprite_2_1B, metasprite_2_1C
+    .addr metasprite_2_1D, metasprite_2_1E, metasprite_2_1F, metasprite_2_20
+    .addr metasprite_2_21, metasprite_2_22, metasprite_2_23, metasprite_2_24
+    .addr metasprite_2_25, metasprite_2_26, metasprite_2_27, metasprite_2_28
+    .addr metasprite_2_29, metasprite_2_2A, metasprite_2_2B, metasprite_2_2C
+    .addr metasprite_2_2D, metasprite_2_2E, metasprite_2_2F, metasprite_2_30
+    .addr metasprite_2_31, metasprite_2_32, metasprite_2_33, metasprite_2_34
+    .addr metasprite_2_35, metasprite_2_36, metasprite_2_37, metasprite_2_38
+    .addr metasprite_2_39, metasprite_2_3A, metasprite_2_3B, metasprite_2_3C
+    .addr metasprite_2_3D, metasprite_2_3E, metasprite_2_3F, metasprite_2_40
+    .addr metasprite_2_41, metasprite_2_42, metasprite_2_43, metasprite_2_44
+    .addr metasprite_2_45, metasprite_2_46, metasprite_2_47, metasprite_2_48
+    .addr metasprite_2_49, metasprite_2_4A, metasprite_2_4B, metasprite_2_4C
+    .addr metasprite_2_01, metasprite_2_01, metasprite_2_01, metasprite_2_50
+    .addr metasprite_2_51, metasprite_2_52, metasprite_2_53, metasprite_2_54
+    .addr metasprite_2_55, metasprite_2_56, metasprite_2_57, metasprite_2_58
+    .addr metasprite_2_59, metasprite_2_5A, metasprite_2_5B, metasprite_2_5C
+    .addr metasprite_2_5D, metasprite_2_5E, metasprite_2_5F, metasprite_2_60
+    .addr metasprite_2_61, metasprite_2_62, metasprite_2_63, metasprite_2_64
+    .addr metasprite_2_65, metasprite_2_66, metasprite_2_67, metasprite_2_68
+    .addr metasprite_2_69, metasprite_2_6A, metasprite_2_6B, metasprite_2_6C
+    .addr metasprite_2_6D, metasprite_2_6E, metasprite_2_6F, metasprite_2_70
+    .addr metasprite_2_71, metasprite_2_72, metasprite_2_73, metasprite_2_74
+    .addr metasprite_2_75, metasprite_2_76, metasprite_2_77, metasprite_2_78
+    .addr metasprite_2_79, metasprite_2_7A, metasprite_2_7B, metasprite_2_7C
+    .addr metasprite_2_7D, metasprite_2_7E, metasprite_2_7F
 ; CDL: read by draw_metasprite
 ; set 2, ids $80-$CE (the metasprites start right after); the pointers of sets 2
-; ; and 3 go to banks $12 and $13 and are still bytes
+; and 3 go to banks $12 and $13
 ptrs_metasprites_2_80:
-    .byte $41,$D6,$62,$D6,$67,$D6,$6C,$D6,$71,$D6,$76,$D6,$7B,$D6,$80,$D6
-    .byte $85,$D6,$8A,$D6,$8F,$D6,$94,$D6,$99,$D6,$9E,$D6,$A3,$D6,$A8,$D6
-    .byte $AD,$D6,$B2,$D6,$B7,$D6,$BC,$D6,$C1,$D6,$C6,$D6,$CB,$D6,$D0,$D6
-    .byte $D5,$D6,$DA,$D6,$DF,$D6,$E4,$D6,$E9,$D6,$EE,$D6,$F3,$D6,$F8,$D6
-    .byte $FD,$D6,$02,$D7,$07,$D7,$0C,$D7,$11,$D7,$16,$D7,$1B,$D7,$20,$D7
-    .byte $25,$D7,$2A,$D7,$2F,$D7,$34,$D7,$39,$D7,$3E,$D7,$43,$D7,$48,$D7
-    .byte $4D,$D7,$52,$D7,$57,$D7,$5C,$D7,$61,$D7,$66,$D7,$6B,$D7,$70,$D7
-    .byte $75,$D7,$7A,$D7,$7F,$D7,$84,$D7,$89,$D7,$8E,$D7,$93,$D7,$98,$D7
-    .byte $9D,$D7,$A2,$D7,$A7,$D7,$AC,$D7,$62,$D6,$62,$D6,$62,$D6,$62,$D6
-    .byte $62,$D6,$62,$D6,$62,$D6,$B1,$D7,$B6,$D7,$BB,$D7,$C0,$D7
+    .addr metasprite_2_80, metasprite_2_81, metasprite_2_82, metasprite_2_83
+    .addr metasprite_2_84, metasprite_2_85, metasprite_2_86, metasprite_2_87
+    .addr metasprite_2_88, metasprite_2_89, metasprite_2_8A, metasprite_2_8B
+    .addr metasprite_2_8C, metasprite_2_8D, metasprite_2_8E, metasprite_2_8F
+    .addr metasprite_2_90, metasprite_2_91, metasprite_2_92, metasprite_2_93
+    .addr metasprite_2_94, metasprite_2_95, metasprite_2_96, metasprite_2_97
+    .addr metasprite_2_98, metasprite_2_99, metasprite_2_9A, metasprite_2_9B
+    .addr metasprite_2_9C, metasprite_2_9D, metasprite_2_9E, metasprite_2_9F
+    .addr metasprite_2_A0, metasprite_2_A1, metasprite_2_A2, metasprite_2_A3
+    .addr metasprite_2_A4, metasprite_2_A5, metasprite_2_A6, metasprite_2_A7
+    .addr metasprite_2_A8, metasprite_2_A9, metasprite_2_AA, metasprite_2_AB
+    .addr metasprite_2_AC, metasprite_2_AD, metasprite_2_AE, metasprite_2_AF
+    .addr metasprite_2_B0, metasprite_2_B1, metasprite_2_B2, metasprite_2_B3
+    .addr metasprite_2_B4, metasprite_2_B5, metasprite_2_B6, metasprite_2_B7
+    .addr metasprite_2_B8, metasprite_2_B9, metasprite_2_BA, metasprite_2_BB
+    .addr metasprite_2_BC, metasprite_2_BD, metasprite_2_BE, metasprite_2_BF
+    .addr metasprite_2_C0, metasprite_2_C1, metasprite_2_C2, metasprite_2_C3
+    .addr metasprite_2_81, metasprite_2_81, metasprite_2_81, metasprite_2_81
+    .addr metasprite_2_81, metasprite_2_81, metasprite_2_81, metasprite_2_CB
+    .addr metasprite_2_CC, metasprite_2_CD, metasprite_2_CE
 metasprite_2_01:
     .byte $05
     .byte $F1,$A7,$03,$0C
@@ -320,36 +346,64 @@ metasprite_2_48:
 ; CDL: not read in the traces
 ; metasprites of set 3, ids $00-$7F (id 0 is not a pointer)
 ptrs_metasprites_3:
-    .byte $03,$00,$B9,$A5,$F6,$A5,$33,$A6,$70,$A6,$A9,$A6,$E6,$A6,$1F,$A7
-    .byte $64,$A7,$A5,$A7,$DE,$A7,$1B,$A8,$4C,$A8,$75,$A8,$A2,$A8,$E3,$A8
-    .byte $20,$A9,$55,$A9,$8E,$A9,$C3,$A9,$FC,$A9,$39,$AA,$76,$AA,$B7,$AA
-    .byte $F4,$AA,$35,$AB,$6A,$AB,$97,$AB,$CC,$AB,$01,$AC,$4A,$AC,$7F,$AC
-    .byte $B4,$AC,$ED,$AC,$22,$AD,$5F,$AD,$94,$AD,$CD,$AD,$FE,$AD,$2F,$AE
-    .byte $50,$AE,$71,$AE,$92,$AE,$B3,$AE,$E8,$AE,$1D,$AF,$46,$AF,$73,$AF
-    .byte $B4,$AF,$ED,$AF,$2A,$B0,$6B,$B0,$A8,$B0,$D9,$B0,$1A,$B1,$5B,$B1
-    .byte $98,$B1,$D9,$B1,$1A,$B2,$57,$B2,$94,$B2,$D1,$B2,$0E,$B3,$47,$B3
-    .byte $80,$B3,$D9,$B3,$32,$B4,$6F,$B4,$AC,$B4,$DD,$B4,$06,$B5,$3B,$B5
-    .byte $74,$B5,$B1,$B5,$EA,$B5,$27,$B6,$68,$B6,$A1,$B6,$DA,$B6,$17,$B7
-    .byte $50,$B7,$8D,$B7,$C6,$B7,$03,$B8,$34,$B8,$69,$B8,$9E,$B8,$C7,$B8
-    .byte $FC,$B8,$2D,$B9,$62,$B9,$97,$B9,$BC,$B9,$E1,$B9,$1A,$BA,$53,$BA
-    .byte $90,$BA,$CD,$BA,$FE,$BA,$3F,$BB,$88,$BB,$C9,$BB,$0E,$BC,$47,$BC
-    .byte $90,$BC,$D5,$BC,$1A,$BD,$5F,$BD,$AC,$BD,$F5,$BD,$3E,$BE,$7F,$BE
-    .byte $C4,$BE,$0D,$BF,$4E,$BF,$93,$BF,$D4,$BF,$09,$C0,$4A,$C0,$7F,$C0
-    .byte $B8,$C0,$F9,$C0,$3E,$C1,$7F,$C1,$C4,$C1,$FD,$C1,$3E,$C2,$7F,$C2
+    .byte $03,$00
+    .addr metasprite_3_01, metasprite_3_02, metasprite_3_03, metasprite_3_04
+    .addr metasprite_3_05, metasprite_3_06, metasprite_3_07, metasprite_3_08
+    .addr metasprite_3_09, metasprite_3_0A, metasprite_3_0B, metasprite_3_0C
+    .addr metasprite_3_0D, metasprite_3_0E, metasprite_3_0F, metasprite_3_10
+    .addr metasprite_3_11, metasprite_3_12, metasprite_3_13, metasprite_3_14
+    .addr metasprite_3_15, metasprite_3_16, metasprite_3_17, metasprite_3_18
+    .addr metasprite_3_19, metasprite_3_1A, metasprite_3_1B, metasprite_3_1C
+    .addr metasprite_3_1D, metasprite_3_1E, metasprite_3_1F, metasprite_3_20
+    .addr metasprite_3_21, metasprite_3_22, metasprite_3_23, metasprite_3_24
+    .addr metasprite_3_25, metasprite_3_26, metasprite_3_27, metasprite_3_28
+    .addr metasprite_3_29, metasprite_3_2A, metasprite_3_2B, metasprite_3_2C
+    .addr metasprite_3_2D, metasprite_3_2E, metasprite_3_2F, metasprite_3_30
+    .addr metasprite_3_31, metasprite_3_32, metasprite_3_33, metasprite_3_34
+    .addr metasprite_3_35, metasprite_3_36, metasprite_3_37, metasprite_3_38
+    .addr metasprite_3_39, metasprite_3_3A, metasprite_3_3B, metasprite_3_3C
+    .addr metasprite_3_3D, metasprite_3_3E, metasprite_3_3F, metasprite_3_40
+    .addr metasprite_3_41, metasprite_3_42, metasprite_3_43, metasprite_3_44
+    .addr metasprite_3_45, metasprite_3_46, metasprite_3_47, metasprite_3_48
+    .addr metasprite_3_49, metasprite_3_4A, metasprite_3_4B, metasprite_3_4C
+    .addr metasprite_3_4D, metasprite_3_4E, metasprite_3_4F, metasprite_3_50
+    .addr metasprite_3_51, metasprite_3_52, metasprite_3_53, metasprite_3_54
+    .addr metasprite_3_55, metasprite_3_56, metasprite_3_57, metasprite_3_58
+    .addr metasprite_3_59, metasprite_3_5A, metasprite_3_5B, metasprite_3_5C
+    .addr metasprite_3_5D, metasprite_3_5E, metasprite_3_5F, metasprite_3_60
+    .addr metasprite_3_61, metasprite_3_62, metasprite_3_63, metasprite_3_64
+    .addr metasprite_3_65, metasprite_3_66, metasprite_3_67, metasprite_3_68
+    .addr metasprite_3_69, metasprite_3_6A, metasprite_3_6B, metasprite_3_6C
+    .addr metasprite_3_6D, metasprite_3_6E, metasprite_3_6F, metasprite_3_70
+    .addr metasprite_3_71, metasprite_3_72, metasprite_3_73, metasprite_3_74
+    .addr metasprite_3_75, metasprite_3_76, metasprite_3_77, metasprite_3_78
+    .addr metasprite_3_79, metasprite_3_7A, metasprite_3_7B, metasprite_3_7C
+    .addr metasprite_3_7D, metasprite_3_7E, metasprite_3_7F
 ; CDL: not read in the traces
 ; set 3, ids $80-$D4
 ptrs_metasprites_3_80:
-    .byte $C0,$C2,$FD,$C2,$32,$C3,$6B,$C3,$A0,$C3,$D9,$C3,$16,$C4,$4F,$C4
-    .byte $84,$C4,$B9,$C4,$F2,$C4,$23,$C5,$50,$C5,$81,$C5,$B6,$C5,$EF,$C5
-    .byte $28,$C6,$61,$C6,$96,$C6,$CB,$C6,$08,$C7,$45,$C7,$82,$C7,$BB,$C7
-    .byte $F4,$C7,$25,$C8,$42,$C8,$77,$C8,$B8,$C8,$ED,$C8,$2E,$C9,$5F,$C9
-    .byte $98,$C9,$D1,$C9,$FA,$C9,$33,$CA,$70,$CA,$B1,$CA,$EE,$CA,$33,$CB
-    .byte $70,$CB,$AD,$CB,$DE,$CB,$1F,$CC,$60,$CC,$8D,$CC,$B6,$CC,$F7,$CC
-    .byte $38,$CD,$71,$CD,$B6,$CD,$F3,$CD,$3C,$CE,$65,$CE,$86,$CE,$AF,$CE
-    .byte $D4,$CE,$F9,$CE,$3E,$CF,$7F,$CF,$A8,$CF,$CD,$CF,$F6,$CF,$1F,$D0
-    .byte $44,$D0,$6D,$D0,$B6,$D0,$E3,$D0,$18,$D1,$4D,$D1,$82,$D1,$BF,$D1
-    .byte $E8,$D1,$1D,$D2,$66,$D2,$AF,$D2,$F8,$D2,$39,$D3,$82,$D3,$BF,$D3
-    .byte $FC,$D3,$09,$D4,$16,$D4,$53,$D4,$7C,$D4
+    .addr metasprite_3_80, metasprite_3_81, metasprite_3_82, metasprite_3_83
+    .addr metasprite_3_84, metasprite_3_85, metasprite_3_86, metasprite_3_87
+    .addr metasprite_3_88, metasprite_3_89, metasprite_3_8A, metasprite_3_8B
+    .addr metasprite_3_8C, metasprite_3_8D, metasprite_3_8E, metasprite_3_8F
+    .addr metasprite_3_90, metasprite_3_91, metasprite_3_92, metasprite_3_93
+    .addr metasprite_3_94, metasprite_3_95, metasprite_3_96, metasprite_3_97
+    .addr metasprite_3_98, metasprite_3_99, metasprite_3_9A, metasprite_3_9B
+    .addr metasprite_3_9C, metasprite_3_9D, metasprite_3_9E, metasprite_3_9F
+    .addr metasprite_3_A0, metasprite_3_A1, metasprite_3_A2, metasprite_3_A3
+    .addr metasprite_3_A4, metasprite_3_A5, metasprite_3_A6, metasprite_3_A7
+    .addr metasprite_3_A8, metasprite_3_A9, metasprite_3_AA, metasprite_3_AB
+    .addr metasprite_3_AC, metasprite_3_AD, metasprite_3_AE, metasprite_3_AF
+    .addr metasprite_3_B0, metasprite_3_B1, metasprite_3_B2, metasprite_3_B3
+    .addr metasprite_3_B4, metasprite_3_B5, metasprite_3_B6, metasprite_3_B7
+    .addr metasprite_3_B8, metasprite_3_B9, metasprite_3_BA, metasprite_3_BB
+    .addr metasprite_3_BC, metasprite_3_BD, metasprite_3_BE, metasprite_3_BF
+    .addr metasprite_3_C0, metasprite_3_C1, metasprite_3_C2, metasprite_3_C3
+    .addr metasprite_3_C4, metasprite_3_C5, metasprite_3_C6, metasprite_3_C7
+    .addr metasprite_3_C8, metasprite_3_C9, metasprite_3_CA, metasprite_3_CB
+    .addr metasprite_3_CC, metasprite_3_CD, metasprite_3_CE, metasprite_3_CF
+    .addr metasprite_3_D0, metasprite_3_D1, metasprite_3_D2, metasprite_3_D3
+    .addr metasprite_3_D4
 metasprite_3_01:
     .byte $0F
     .byte $C1,$81,$03,$F0
