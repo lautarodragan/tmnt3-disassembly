@@ -39,10 +39,94 @@ LIVES_P2 = 0x006B       # ($9F in a 1-player game)
 HP_P1 = 0x04F1          # health of player 1's turtle, $7F full, -6 per hit (object slot 1)
 HP_P2 = 0x04F2          # player 2 (object slot 2)
 HP_FULL = 0x7F
-PROGRESS = 0x0766      # stage section counter: only grows while a stage advances
-                        # (3, 4, ... 14 through stage 1, RAM samples while playing)
+PROGRESS = 0x0766      # spawn_index in src/ram.inc: the next entry of the area's
+                        # spawn list (spawn_stage_objects); only grows while a stage
+                        # advances (3, 4, ... 14 through stage 1)
 PROGRESS_SUB = 0x006D   # position within the section (grows, back to 0 at a new section)
 RNG = 0x0043            # 2 bytes, stirred by the idle loop
+
+SPAWN_INDEX = PROGRESS
+
+# --- object slots (src/ram.inc "Object slots", book: Objects) --------------
+# Structure of arrays: each OBJ_ field is an array of OBJ_SLOTS bytes, one per
+# slot. Slots 0-1 players, 2-9 enemies (enemy index i = slot i + 2), 10-15 aux
+# objects (shots, thrown and rolling hazards; aux index i = slot i + 10),
+# 16-29 linked slots (slot i + 16 has the X/Y of slot i).
+OBJ_SLOTS = 30
+SLOT_ENEMIES, ENEMY_SLOTS = 2, 8
+SLOT_AUX, AUX_SLOTS = 10, 6
+SLOT_LINKED = 16
+OBJ_FLAGS = 0x0400      # bit 7: not drawn
+OBJ_SPRITE = 0x041E     # metasprite number, 0 none
+OBJ_ATTR = 0x043C       # EORed into the OAM attributes; bit 6 mirrors (facing)
+OBJ_SPRITE_SET = 0x045A
+OBJ_X = 0x0478          # on screen
+OBJ_Y = 0x0496          # ground position on screen (the draw order sorts by it)
+OBJ_Z = 0x04B4          # height above the ground (grows when jumping)
+PLAYER_HP = 0x04F1      # 2 bytes (= HP_P1, HP_P2)
+PLAYER_STATE = 0x0505   # 2 bytes
+ENEMY_TYPE = 0x0529     # 8 bytes each from here
+ENEMY_STATE = 0x0531
+ENEMY_X_HI = 0x0539     # 0 when on screen
+ENEMY_Y_HI = 0x0541
+AUX_TYPE = 0x0691       # 6 bytes each
+AUX_STATE = 0x0697
+
+
+class Obj:
+    """One object slot, read with objects(c)."""
+    __slots__ = ("slot", "x", "y", "z", "sprite", "flags", "attr", "type", "state", "x_hi")
+
+    def __init__(self, **kw):
+        for k in self.__slots__:
+            setattr(self, k, kw.get(k))
+
+    @property
+    def visible(self):
+        return bool(self.sprite) and not self.flags & 0x80
+
+    def __repr__(self):
+        return "Obj(slot=%d type=%s state=%s x=%d y=%d z=%d sprite=$%02X flags=$%02X)" % (
+            self.slot, self.type, self.state, self.x, self.y, self.z, self.sprite, self.flags)
+
+
+def objects(c, slots=range(OBJ_SLOTS)):
+    """The object slots as Obj records (type/state for enemy and aux slots,
+    player_state for the players; x_hi for enemies)."""
+    r = c.ram(0, 0x800)
+    out = []
+    for s in slots:
+        o = Obj(slot=s, x=r[OBJ_X + s], y=r[OBJ_Y + s], z=r[OBJ_Z + s], sprite=r[OBJ_SPRITE + s],
+                flags=r[OBJ_FLAGS + s], attr=r[OBJ_ATTR + s])
+        if s < SLOT_ENEMIES:
+            o.state = r[PLAYER_STATE + s]
+        elif s < SLOT_AUX:
+            i = s - SLOT_ENEMIES
+            o.type, o.state, o.x_hi = r[ENEMY_TYPE + i], r[ENEMY_STATE + i], r[ENEMY_X_HI + i]
+        elif s < SLOT_LINKED:
+            i = s - SLOT_AUX
+            o.type, o.state = r[AUX_TYPE + i], r[AUX_STATE + i]
+        out.append(o)
+    return out
+
+
+def players(c):
+    return objects(c, range(SLOT_ENEMIES))
+
+
+def enemies(c, on_screen=True):
+    """The occupied enemy slots (enemy_type != 0); with on_screen, only those
+    drawn and on screen (enemy_x_hi == 0, a sprite, not hidden), which leaves
+    out the stage's invisible controller objects."""
+    es = [o for o in objects(c, range(SLOT_ENEMIES, SLOT_AUX)) if o.type]
+    if on_screen:
+        es = [o for o in es if o.visible and o.x_hi == 0]
+    return es
+
+
+def aux_objects(c):
+    return [o for o in objects(c, range(SLOT_AUX, SLOT_LINKED)) if o.type]
+
 
 # Code addresses (fixed banks) used by the timing tools.
 IDLE_LOOP = (0xF7F1, 0xF813)   # the reset handler's endless loop (wait for NMI)
