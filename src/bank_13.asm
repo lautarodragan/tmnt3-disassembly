@@ -1343,11 +1343,11 @@ loc_13DA03:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_13DE0E,y
+    lda ptrs_area_names,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_13DE0E+1,y
+    lda ptrs_area_names+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 loc_13DA24:
@@ -1619,11 +1619,11 @@ option_row_sound:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_13DD10,y
+    lda ptrs_sound_test,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_13DD10+1,y
+    lda ptrs_sound_test+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -1683,11 +1683,11 @@ loc_13DB64:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_13DD10,y
+    lda ptrs_sound_test,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_13DD10+1,y
+    lda ptrs_sound_test+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -2103,7 +2103,9 @@ sub_13DCF7:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_13DD10:
+; the songs of the OPTION menu's SOUND row (option_row_sound): the sound number,
+; the length of the title, the title in quotes ($B5; $8D a space)
+ptrs_sound_test:
     .byte $2A,$DD,$3E,$DD,$4A,$DD,$5E,$DD,$74,$DD,$86,$DD,$9C,$DD,$AC,$DD
     .byte $BA,$DD,$D1,$DD,$E1,$DD,$F0,$DD,$FC,$DD,$95,$12,$B5,$9B,$94,$A3
     .byte $AD,$A2,$8D,$96,$9E,$8D,$A3,$A4,$A1,$A3,$9B,$94,$A2,$B5,$96,$0A
@@ -2155,7 +2157,8 @@ sub_13DDEC:
     bpl loc_13DDB4
     .byte $A3,$97,$94,$9C,$94,$8D,$9E,$95,$8D,$9A,$A1,$90,$9D,$96,$B5
 ; CDL: not read in the traces
-data_13DE0E:
+; the name of each area on the SCENE row of the OPTION menu: length, letters
+ptrs_area_names:
     .byte $2C,$DE,$32,$DE,$38,$DE,$43,$DE,$4A,$DE,$4F,$DE,$58,$DE,$5E,$DE
     .byte $65,$DE,$6E,$DE,$78,$DE,$81,$DE,$86,$DE,$90,$DE,$9B,$DE,$05,$91
     .byte $94,$90,$92,$97,$05,$9E,$92,$94,$90,$9D,$0A,$91,$90,$A3,$A3,$9B
