@@ -38,7 +38,7 @@ over the 6629 on-time and the 2395 lagged runs:
 | Joypads | `read_joypads` | 873 | 873 |
 | Handler's own code, OAM DMA (513-514 cycles) included | `nmi_handler` | 667 | 667 |
 | IRQ set-up, CHR banks, scroll, PPU queue | `start_irq_splits` and others | 313 | 314 |
-| Raster IRQs (water) that fall inside the run | `sub_1FEADE`, `sub_1FE804` | 2467 | 3646 |
+| Raster IRQs (water) that fall inside the run | `irq_scroll_bands`, `irq_status_bar` | 2467 | 3646 |
 | Short-path NMI, only when the run lags | `nmi_handler`, `update_sound_lagged` | 0 | 2286 |
 | **Run, wall cycles** | | **23010** | **35809** |
 
@@ -77,7 +77,7 @@ stack), per run, all runs, 2 players:
 | # | Routine | self | share | why it costs |
 |---:|---|---:|---:|---|
 | 1 | `draw_metasprite` | 5014 | 19.0% | the metasprite renderer: one loop iteration per hardware sprite, about 106 cycles each (41.7 iterations per run, plus 9.6 at 119 cycles in `sub_1E94B2`) |
-| 2 | `sub_1FEADE` | 1785 | 6.8% | the raster IRQ of the water (13.6 per frame, 184 cycles each with the `sub_1FE800` delay loop that waits for the end of the scanline) |
+| 2 | `irq_scroll_bands` | 1785 | 6.8% | the raster IRQ of the water (13.6 per frame, 184 cycles each with the `delay_y` delay loop that waits for the end of the scanline) |
 | 3 | `update_enemies` | 1316 | 5.0% | the loop over the 8 enemy slots itself (timers, flags), before each enemy's handler |
 | 4 | `sub_1E94B2` | 1206 | 4.6% | the metasprite of one particular slot (`draw_objects` calls it for slot 1; the same loop as `draw_metasprite` with a different attribute rule) |
 | 5 | `draw_objects` | 1066 | 4.0% | per object and per pass (it draws the sorted list in two passes for flicker), seven fields copied to zero page |
@@ -86,7 +86,7 @@ stack), per run, all runs, 2 players:
 | 8 | `nmi_handler` | 694 | 2.6% | 513-514 of them are the OAM DMA |
 | 9 | `sort_draw_order` | 677 | 2.6% | a bubble sort of the drawn slots by Y, every pair every time (n(n-1)/2 compares, no early exit): 529 on time, 1087 lagged |
 | 10 | `update_enemy_common` | 643 | 2.4% | per-enemy common steps: facing, damage taken (take_enemy_damage), movement; the hit tests themselves are in check_object_hits |
-| 11 | `sub_1FE800` | 609 | 2.3% | the IRQ delay loop (`DEY` / `BPL`) |
+| 11 | `delay_y` | 609 | 2.3% | the IRQ delay loop (`DEY` / `BPL`) |
 | 12 | `map_bank_pair` and the bank stack (`push_bank_pair_00`, `push_bank_pair_02`, the restore `pop_bank_pair`) | ~1200 | ~4.5% | every enemy handler and every metasprite maps a bank pair (two MMC3 registers) and restores it: 11.4 + 7.5 calls per run, 36-65 cycles each, often mapping the pair already there |
 
 Not significant: DMC DMA stalls (13 fetches per on-time run, 24 per
