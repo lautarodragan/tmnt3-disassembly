@@ -78,7 +78,7 @@ are named after what they do. Read so far:
 
 | machine | types | what it does |
 |---|---|---|
-| `brawler_*` | 5, `$19`, `$1A` | walks to its place beside the target player (`approach_target_player`), attacks close up, leaps, grabs the player its attack hits and holds him (hit kind 1) |
+| `brawler_*` | 5, `$19`, `$1A` | walks to its place beside the target player (`approach_target_player`), attacks close up, leaps, grabs the player its attack hits and holds the turtle (hit kind 1) |
 | `burrower_*` | 6 | starts hidden in the sand of the beach, pops out of a hole (aux type `$18`) with a jump attack, then throws (aux type 1) |
 | `star_thrower_*` | 7 | lines up with the player and throws three stars (aux type 2); also attacks and grabs like a brawler |
 | `boomerang_thrower_*` | 8 | throws aux type 3 and catches it when it comes back (`catch_returning_aux`) |
