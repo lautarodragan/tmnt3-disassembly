@@ -231,17 +231,36 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_attack_x` | `$0639` | X of the enemy's attack box |
 | `enemy_attack_depth` | `$0641` | extent in Y of the enemy's attack box (centred on obj_y) |
 | `enemy_attack_z` | `$0649` | Z of the enemy's attack box |
+| `enemy_resume_type` | `$0651` | the type sub_1E9AB1 gives the enemy back (with enemy_resume_state and enemy_resume_anim), e.g. after its hurt reaction (tbl_enemy_hurt); set from a table by set_enemy_resume. award_enemy_points finds the points by its range |
+| `enemy_resume_state` | `$0659` | the state sub_1E9AB1 gives back with enemy_resume_type. When the enemy is defeated, take_enemy_damage puts the killing attack here (player_attack, 5 for a thrown enemy) for award_enemy_points |
+| `enemy_resume_anim` | `$0661` | the animation sub_1E9AB1 starts with enemy_resume_type (set_enemy_anim_timed, 8 frames) |
 | `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from the table at $B7D7 (update_aux_objects). Seen: enemies' shots and thrown or rolling hazards |
 | `aux_state` | `$0697` | state, index into the type's handler table |
+| `aux_owner` | `$069D` | the enemy that made the aux object (spawn_aux_from_enemy); set_aux_ground_from_owner takes its obj_z |
+| `aux_x_frac` | `$06A3` | fraction of obj_x (aux objects): + aux_x_vel_frac in move_aux_x |
+| `scene_vars` | `$06A3` | the code of the screens between stages (banks 6, 8, 9, 13, 15: turtle select, story, stage transitions, scene clear) uses $06A3-$06EA as its own variables; no aux objects exist then (those banks never read aux_type) |
+| `aux_y_frac` | `$06A9` | fraction of obj_y (move_aux_y) |
+| `aux_z_frac` | `$06AF` | fraction of obj_z (apply_aux_z_velocity) |
 | `aux_x_hi` | `$06B5` | high byte of the X position (non-zero with aux_y_hi or aux_z_hi: hidden, update_aux_objects) |
 | `aux_y_hi` | `$06BB` | high byte of the Y position |
 | `aux_z_hi` | `$06C1` | high byte of the Z position |
+| `aux_x_vel_frac` | `$06C7` | X velocity, fraction (move_aux_x; set_aux_velocity, set_aux_x_velocity: negated when the object faces left) |
+| `aux_x_vel` | `$06CD` | X velocity, integer part (signed) |
+| `aux_y_vel_frac` | `$06D3` | Y velocity, fraction (move_aux_y) |
+| `aux_y_vel` | `$06D9` | Y velocity, integer part (signed) |
+| `aux_z_vel_frac` | `$06DF` | Z velocity, fraction: aux_gravity is subtracted from it every frame (apply_aux_z_velocity) |
+| `aux_z_vel` | `$06E5` | Z velocity, integer part (signed) |
 | `aux_anim` | `$06EB` | animation number of the aux object (set_aux_anim); step_aux_anim reads its frames (metasprite, duration) from the frame lists it indexes |
 | `aux_anim_frame` | `$06F1` | index of the next frame of aux_anim (step_aux_anim; 0 again when it ends, which sets bit 5 of ram_06FD) |
 | `aux_anim_timer` | `$06F7` | frames left of the current frame of aux_anim (animate_aux) |
+| `aux_move_flags` | `$06FD` | bits 0-4: the movement routine of tbl_aux_movements (move_aux); bit 5 set when aux_anim wraps; bit 6 landed on aux_ground_z (move_aux_z, check_aux_landed); bit 7 falls (set with aux_ground_z) |
 | `aux_hit_kind` | `$0709` | the player_hit_kind the aux object causes |
+| `aux_gravity_frac` | `$070F` | subtracted from aux_z_vel every frame (apply_aux_z_velocity), fraction |
+| `aux_gravity` | `$0715` | gravity, integer part (see aux_gravity_frac) |
+| `aux_x_accel` | `$071B` | added to aux_x_vel every frame by aux_move_xyz_accel (signed) |
 | `aux_hit_box` | `$0721` | hit box of the aux object (check_object_hits): bits 0-4 the index into the hitbox_ranges tables, bit 6 can be deflected by an attack, bit 7 none |
 | `aux_hits` | `$0727` | incremented when the aux object hits a player (hit_player_by_aux); $80 when an attack deflected it |
+| `aux_ground_z` | `$072D` | height where a falling aux object lands (move_aux_z: then bit 6 of aux_move_flags); 0 or the owner's obj_z (set_aux_ground_from_owner) |
 | `hit_spark_timer` | `$0757` | frames left of the hit spark of player x (slot 28 + x, metasprite $4E): set to 6 by hit_enemy_by_player, counted down by update_hit_sparks |
 | `stage_pos_x` | `$0761` | how far the stage has scrolled horizontally (16 bits), compared with the spawn list by spawn_stage_objects; copied from zp_7B/zp_7C, or +1 per frame in area 1 (the surfing stage scrolls by itself) |
 | `stage_pos_y` | `$0763` | the same vertically (16 bits; area $0A scrolls it by itself); copied from zp_7D/zp_7E |

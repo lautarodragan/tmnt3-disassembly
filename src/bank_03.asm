@@ -95,7 +95,7 @@ sub_03C07D:
     lda #$22
 loc_03C09C:
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_03C0A2:
@@ -193,7 +193,7 @@ sub_03C13E:
     lda $BD28,y                          ; bank depends on the caller
     jsr sub_1E9B20
     lda $BD38,y                          ; bank depends on the caller
-    jsr sub_03DD6A
+    jsr set_enemy_resume
     jsr sub_1E9C8C
     lda $BD48,y                          ; bank depends on the caller
     tay
@@ -212,7 +212,7 @@ sub_03C15A:
 ; (not executed in the CDL traces)
     lda data_03C1B1,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy #$4A
 ; (not executed in the CDL traces)
@@ -287,7 +287,7 @@ sub_03C1B5:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
@@ -377,7 +377,7 @@ sub_03C209:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -402,7 +402,7 @@ sub_03C234:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$32
 ; (not executed in the CDL traces)
@@ -575,7 +575,7 @@ sub_03C2F6:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$37
 ; (not executed in the CDL traces)
@@ -736,7 +736,7 @@ sub_03C3AD:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$3A
 ; (not executed in the CDL traces)
@@ -895,7 +895,7 @@ sub_03C46A:
 ; (not executed in the CDL traces)
     lda #$24
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_03C47A:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
@@ -966,7 +966,7 @@ sub_03C4C2:
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_03C4CA:
 ; (not executed in the CDL traces)
     lda #$00
@@ -1114,7 +1114,7 @@ sub_03C555:
 ; (not executed in the CDL traces)
     lda #$16
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$3D
 ; (not executed in the CDL traces)
@@ -1209,7 +1209,7 @@ sub_03C5C3:
 ; (not executed in the CDL traces)
     lda #$17
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$3F
 ; (not executed in the CDL traces)
@@ -1407,7 +1407,7 @@ sub_03C68E:
 ; (not executed in the CDL traces)
     lda #$23
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_03C6B5:
 ; (not executed in the CDL traces)
     lda #$02
@@ -3374,7 +3374,7 @@ loc_03D0D4:
     jmp sub_03D7D4
 ; from update_enemy_common, unless bit 5 of obj_flags (no damage): subtracts
 ; the damage of enemy_hit from enemy_hp; the enemy becomes type 3 (hurt) or, at
-; 0, type 4 (defeated), with the killing attack in ram_0659 (player_attack, or
+; 0, type 4 (defeated), with the killing attack in enemy_resume_state (player_attack, or
 ; 5 for a thrown enemy)
 take_enemy_damage:
     lda ram_05C9,x
@@ -3490,7 +3490,7 @@ loc_03D19F:
     bcc loc_03D1C3
     lda #$05
 loc_03D1C3:
-    sta ram_0659,x
+    sta enemy_resume_state,x
 loc_03D1C6:
     rts
 loc_03D1C7:
@@ -4919,23 +4919,24 @@ data_03DD56:
 ; CDL: not read in the traces
 data_03DD5A:
     .byte $00,$03,$80,$03,$00,$04,$00,$05,$00,$FD,$80,$FD,$00,$FC,$00,$FB
-sub_03DD6A:
+; enemy_resume_anim, enemy_resume_type, enemy_resume_state from entry A of data_03DD86
+set_enemy_resume:
     sta ram_0776
     asl a
     clc
     adc ram_0776
     tay
     lda data_03DD86,y
-    sta ram_0661,x
+    sta enemy_resume_anim,x
     lda data_03DD86+1,y
-    sta ram_0651,x
+    sta enemy_resume_type,x
     lda data_03DD88,y
-    sta ram_0659,x
+    sta enemy_resume_state,x
     rts
-; CDL: read by sub_03DD6A
+; CDL: read by set_enemy_resume
 data_03DD86:
     .byte $04,$06
-; CDL: read by sub_03DD6A
+; CDL: read by set_enemy_resume
 data_03DD88:
     .byte $05,$04,$05,$04,$04,$07,$02,$04,$08,$02,$04,$09,$02,$04,$0A,$04
     .byte $04,$05,$02,$04,$0B,$04,$04,$0C,$04,$04,$0D,$05,$1C,$0E,$02,$1E

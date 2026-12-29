@@ -41,7 +41,7 @@ loc_06A02C:
     beq loc_06A038
     lda #$09
 loc_06A038:
-    sta ram_06A3
+    sta scene_vars
     lda #$00
     sta p1_turtle
     ldy #$FF
@@ -361,8 +361,8 @@ sub_06A293:
 loc_06A29F:
     and #$04
     beq loc_06A2B7
-    dec ram_06A3
-    lda ram_06A3
+    dec scene_vars
+    lda scene_vars
     bpl loc_06A2B7
 ; (not executed in the CDL traces)
     inc zp_A7

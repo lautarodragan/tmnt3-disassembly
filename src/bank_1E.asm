@@ -428,7 +428,7 @@ loc_1E8260:
     sta obj_flags,x
     sta ram_0500,x
     sta ram_0600,x
-    sta ram_0700,x
+    sta aux_move_flags+3,x
     inx
     bne @loop2
     ldx #$80
@@ -742,7 +742,7 @@ sub_1E83E3:
     pla
     tay
     pla
-    jsr sub_01D357
+    jsr spawn_enemy_from_enemy
     php
     jsr pop_bank_pair
     plp
@@ -755,7 +755,7 @@ sub_1E83F5:
     pla
     tay
     pla
-    jsr sub_01D478
+    jsr spawn_aux_from_enemy_on_screen
     php
     jsr pop_bank_pair
     plp
@@ -776,7 +776,7 @@ sub_1E8407:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    jsr sub_01D468
+    jsr spawn_aux_from_enemy
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
@@ -3295,10 +3295,10 @@ loc_1E935C:
     bcc loc_1E937E
     cpy #$0A
     bcs loc_1E937E
-    adc ram_0667,y
+    adc enemy_resume_anim+6,y
     sta zp_0A
     ror a
-    eor ram_0667,y
+    eor enemy_resume_anim+6,y
     bmi loc_1E93B4
     lda zp_0A
     and #$40
@@ -3346,10 +3346,10 @@ loc_1E93C0:
     bcc loc_1E93DC
     cpy #$0A
     bcs loc_1E93DC
-    adc ram_0667,y
+    adc enemy_resume_anim+6,y
     sta zp_0A
     ror a
-    eor ram_0667,y
+    eor enemy_resume_anim+6,y
     bmi loc_1E940A
     bpl loc_1E93DE
 loc_1E93DC:
@@ -4427,11 +4427,11 @@ set_enemy_type:
     sta enemy_state,x
     rts
 sub_1E9AB1:
-    lda ram_0651,x
+    lda enemy_resume_type,x
     sta enemy_type,x
-    lda ram_0659,x
+    lda enemy_resume_state,x
     sta enemy_state,x
-    lda ram_0661,x
+    lda enemy_resume_anim,x
     ldy #$08
     jmp sub_1E83C9
 ; Y = the enemy's target player (bit 2 of ram_05C1,x).
@@ -4683,7 +4683,7 @@ sub_1E9C26:
 ; (not executed in the CDL traces)
     beq @next
 ; (not executed in the CDL traces)
-    lda ram_069D,y
+    lda aux_owner,y
 ; (not executed in the CDL traces)
     cmp zp_10
 ; (not executed in the CDL traces)
@@ -4695,7 +4695,7 @@ sub_1E9C26:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
-    eor ram_06CD,y
+    eor aux_x_vel,y
 ; (not executed in the CDL traces)
     bmi @next
 ; (not executed in the CDL traces)

@@ -788,11 +788,11 @@ sub_04A553:
     adc ram_0776
     tay
     lda data_04A56F,y
-    sta ram_0661,x
+    sta enemy_resume_anim,x
     lda data_04A56F+1,y
-    sta ram_0651,x
+    sta enemy_resume_type,x
     lda data_04A571,y
-    sta ram_0659,x
+    sta enemy_resume_state,x
     rts
 ; CDL: not read in the traces
 data_04A56F:
@@ -891,7 +891,7 @@ loc_04A613:
     lda #$00
 loc_04A618:
 ; (not executed in the CDL traces)
-    sta ram_0659,x
+    sta enemy_resume_state,x
 loc_04A61B:
 ; (not executed in the CDL traces)
     rts
@@ -5700,11 +5700,11 @@ loc_04BBBE:
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
-    sta ram_06D3,y
+    sta aux_y_vel_frac,y
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
-    sta ram_06D9,y
+    sta aux_y_vel,y
 ; (not executed in the CDL traces)
     dec ram_0601,x
 ; (not executed in the CDL traces)
@@ -6518,7 +6518,7 @@ loc_04BFA7:
 ; (not executed in the CDL traces)
     ldy #$0E
 ; (not executed in the CDL traces)
-    lda ram_0659,x
+    lda enemy_resume_state,x
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)

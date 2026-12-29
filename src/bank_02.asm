@@ -1264,7 +1264,7 @@ sub_02A79A:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1306,7 +1306,7 @@ sub_02A7BE:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_02A7D5:
@@ -1330,7 +1330,7 @@ loc_02A7E9:
     lda #$00
     jsr sub_1E9B90
     lda #$01
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02A7FD:
     inc enemy_state,x
     inc enemy_state,x
@@ -1701,7 +1701,7 @@ sub_02AA75:
     txa
 loc_02AA78:
 ; (not executed in the CDL traces)
-    cmp ram_069D,y
+    cmp aux_owner,y
 ; (not executed in the CDL traces)
     beq loc_02AA80
 ; (not executed in the CDL traces)
@@ -1746,7 +1746,7 @@ loc_02AA80:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp loc_1E9B62
 loc_02AAB3:
@@ -1974,7 +1974,7 @@ sub_02AC55:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_02AC62:
@@ -2002,7 +2002,7 @@ sub_02AC72:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2258,7 +2258,7 @@ sub_02ADC9:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
@@ -2345,7 +2345,7 @@ sub_02AE35:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_02AE44:
@@ -2371,7 +2371,7 @@ sub_02AE49:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
@@ -2458,7 +2458,7 @@ sub_02AEB5:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_02AEC4:
@@ -2484,7 +2484,7 @@ sub_02AEC9:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
@@ -2575,7 +2575,7 @@ sub_02AF3A:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_02AF49:
@@ -2608,7 +2608,7 @@ loc_02AF62:
     lda #$00
     sta enemy_body_box,x
     lda #$09
-    jsr sub_03DD6A
+    jsr set_enemy_resume
     lda #$17
     ldy #$08
     jsr sub_1E83C9
@@ -2721,7 +2721,7 @@ sub_02B046:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
@@ -2886,7 +2886,7 @@ sub_02B107:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_02B114:
@@ -2903,7 +2903,7 @@ sub_02B114:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
@@ -3128,7 +3128,7 @@ sub_02B21E:
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -3200,7 +3200,7 @@ sub_02B26F:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -3499,7 +3499,7 @@ sub_02B455:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$2D
 ; (not executed in the CDL traces)
@@ -3535,7 +3535,7 @@ sub_02B47C:
 ; (not executed in the CDL traces)
     lda data_02B4CE,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -3609,7 +3609,7 @@ sub_02B4DE:
 ; (not executed in the CDL traces)
     lda data_02B533,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -3687,7 +3687,7 @@ sub_02B543:
 ; (not executed in the CDL traces)
     lda data_02B599,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -3956,7 +3956,7 @@ sub_02B6CF:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -4217,7 +4217,7 @@ loc_02B7F3:
     jsr sub_02A7E4
     jsr sub_1E9BD9
     lda #$19
-    jsr sub_03DD6A
+    jsr set_enemy_resume
     jmp sub_1E9AB1
 sub_02B804:
 ; (not executed in the CDL traces)
@@ -4245,7 +4245,7 @@ sub_02B811:
     jsr sub_1E83D8
     jsr sub_1E9BD9
     lda #$1A
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02B838:
     lda #$04
     jsr sub_1E9779
@@ -4374,7 +4374,7 @@ sub_02B928:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02B938:
 ; (not executed in the CDL traces)
     lda #$00
@@ -4391,7 +4391,7 @@ sub_02B938:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jsr sub_03DF9B
 ; (not executed in the CDL traces)
@@ -4484,7 +4484,7 @@ sub_02B9B1:
     ora #$10
     sta ram_05E1,x
     lda #$1C
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02B9CC:
     lda #$00
     sta enemy_body_box,x
@@ -4574,7 +4574,7 @@ sub_02BA39:
     sta enemy_timer,x
     jsr sub_1E9B2C
     lda #$01
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02BA56:
     lda enemy_timer,x
     bne loc_02BA68
@@ -4607,7 +4607,7 @@ sub_02BA83:
 ; (not executed in the CDL traces)
     lda data_02BAC8,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -4791,7 +4791,7 @@ sub_02BB43:
 ; (not executed in the CDL traces)
     lda data_02BB96,y
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -4883,7 +4883,7 @@ sub_02BBE3:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02BC02:
 ; (not executed in the CDL traces)
     jsr sub_1E9A35
@@ -4955,7 +4955,7 @@ sub_02BC29:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jmp sub_03DD6A
+    jmp set_enemy_resume
 sub_02BC58:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
@@ -5075,7 +5075,7 @@ sub_02BCCB:
     jsr sub_1E9B20
     ldy ram_0601,x
     lda data_02BD38,y
-    jsr sub_03DD6A
+    jsr set_enemy_resume
     ldy ram_0601,x
     cpy #$0A
     bcc loc_02BD1E
@@ -5653,7 +5653,7 @@ sub_02BFA8:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DD6A
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_02BFBE:

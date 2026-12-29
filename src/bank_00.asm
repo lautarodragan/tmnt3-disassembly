@@ -396,7 +396,7 @@ loc_00A27B:
 @loop:
     lda aux_type,y
     beq @next
-    lda ram_069D,y
+    lda aux_owner,y
     tax
     lda enemy_type,x
     cmp #$C0
@@ -735,9 +735,9 @@ loc_00A492:
     sta ram_05F1,x
     sta ram_05F9,x
     sta ram_0601,x
-    sta ram_0651,x
+    sta enemy_resume_type,x
 loc_00A4BC:
-    sta ram_0659,x
+    sta enemy_resume_state,x
     sta ram_0669,x
     sta ram_0671,x
     sta ram_0679,x
@@ -1902,13 +1902,13 @@ spawn_wave_83:
 ; and aux_state (dispatch_aux), then hide the ones off screen.
 update_aux_objects:
     jsr animate_aux_objects
-    jsr sub_01C5FB
+    jsr scroll_aux_objects
     ldx #$05
 @loop:
     lda aux_type,x
     beq @next
     jsr dispatch_aux
-    jsr sub_01C2A8
+    jsr move_aux
     lda aux_x_hi,x
     ora aux_y_hi,x
     ora aux_z_hi,x
@@ -2097,11 +2097,11 @@ sub_00B8B9:
     lda #$09
     sta aux_hit_kind,x
     lda #$02
-    sta ram_06FD,x
+    sta aux_move_flags,x
     ldy #$01
     lda #$01
-    jsr sub_01C4D4
-    jmp sub_01C5C9
+    jsr set_aux_velocity_facing
+    jmp set_aux_ground_from_owner
 sub_00B8DC:
     jsr sub_01C67B
     bne loc_00B8E2
@@ -2118,12 +2118,12 @@ sub_00B8E5:
     lda #$05
     sta aux_hit_kind,x
     lda #$00
-    sta ram_06FD,x
+    sta aux_move_flags,x
     asl ram_0703,x
     sec
     ror ram_0703,x
     lda #$01
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00B90A:
     lda aux_hits,x
     bpl loc_00B931
@@ -2133,11 +2133,11 @@ sub_00B90A:
     eor #$40
     sta obj_attr+10,x
     lda #$05
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$0A
     ldy #$06
-    jsr sub_01C4D4
-    jsr sub_01C5C9
+    jsr set_aux_velocity_facing
+    jsr set_aux_ground_from_owner
     lda #$47
     jmp play_sound
 loc_00B931:
@@ -2163,11 +2163,11 @@ sub_00B938:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00B951:
 ; (not executed in the CDL traces)
     lda aux_x_hi,x
@@ -2186,7 +2186,7 @@ sub_00B951:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
-    jmp sub_01C291
+    jmp clear_aux_velocity
 sub_00B969:
 ; (not executed in the CDL traces)
     rts
@@ -2200,9 +2200,9 @@ sub_00B96A:
     lda #$05
     sta aux_hit_kind,x
     lda #$00
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$01
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00B988:
     lda aux_hits,x
     bne loc_00B98E
@@ -2234,11 +2234,11 @@ sub_00B993:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00B9B4:
 ; (not executed in the CDL traces)
     lda aux_hits,x
@@ -2259,9 +2259,9 @@ sub_00B9BD:
 ; (not executed in the CDL traces)
     ldy #$09
 ; (not executed in the CDL traces)
-    jsr sub_01C4D4
+    jsr set_aux_velocity_facing
 ; (not executed in the CDL traces)
-    jmp loc_01C5C5
+    jmp set_aux_ground_0
 sub_00B9CC:
     inc aux_state,x
     lda #$08
@@ -2272,14 +2272,14 @@ sub_00B9CC:
     lda #$0A
     sta aux_hit_kind,x
     lda #$03
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$01
-    jsr sub_01C56D
+    jsr set_aux_x_velocity
     lda #$11
     ldy #$F8
     jmp sub_01C681
 sub_00B9F1:
-    ldy ram_069D,x
+    ldy aux_owner,x
     lda enemy_type,y
     cmp #$13
     beq loc_00B9FE
@@ -2294,7 +2294,7 @@ loc_00B9FE:
     lda loc_00BA1F+1,y
     ldy ram_0776
     jsr sub_01C681
-    ldy ram_069D,x
+    ldy aux_owner,x
     lda enemy_x_hi,y
     bne loc_00BA44
     lda aux_x_hi,x
@@ -2313,7 +2313,7 @@ sub_00BA28:
     lda #$0E
     sta aux_hit_kind,x
     lda #$04
-    sta ram_06FD,x
+    sta aux_move_flags,x
 loc_00BA44:
     rts
 sub_00BA45:
@@ -2334,10 +2334,10 @@ sub_00BA52:
     lsr a
     tay
     lda loc_00BA69+2,y
-    sta ram_06CD,x
+    sta aux_x_vel,x
 loc_00BA69:
     lda loc_00BA74+1,y
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
     inc aux_state,x
     lda #$12
 loc_00BA74:
@@ -2369,22 +2369,22 @@ sub_00BA95:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_01C4D4
+    jsr set_aux_velocity_facing
 ; (not executed in the CDL traces)
-    jmp sub_01C5C9
+    jmp set_aux_ground_from_owner
 sub_00BAB8:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BAC2
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BAD7
 loc_00BAC2:
@@ -2397,7 +2397,7 @@ loc_00BAC2:
 ; (not executed in the CDL traces)
     jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
-    jmp sub_01C291
+    jmp clear_aux_velocity
 sub_00BACF:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -2427,7 +2427,7 @@ sub_00BAD8:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     asl ram_0703,x
 ; (not executed in the CDL traces)
@@ -2437,7 +2437,7 @@ sub_00BAD8:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BAFD:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -2465,7 +2465,7 @@ sub_00BB05:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     asl ram_0703,x
 ; (not executed in the CDL traces)
@@ -2477,16 +2477,16 @@ sub_00BB05:
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
-    jsr sub_01C4D4
+    jsr set_aux_velocity_facing
 ; (not executed in the CDL traces)
-    jmp sub_01C5C9
+    jmp set_aux_ground_from_owner
 sub_00BB2F:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BB39
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BB4B
 loc_00BB39:
@@ -2528,22 +2528,22 @@ sub_00BB4C:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_01C4D4
+    jsr set_aux_velocity_facing
 ; (not executed in the CDL traces)
-    jmp sub_01C5C9
+    jmp set_aux_ground_from_owner
 sub_00BB6F:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BB7B
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BBA2
 ; (not executed in the CDL traces)
@@ -2554,7 +2554,7 @@ loc_00BB7B:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_071B,x
+    sta aux_x_accel,x
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -2574,13 +2574,13 @@ loc_00BB94:
 ; (not executed in the CDL traces)
     inc aux_state,x
 ; (not executed in the CDL traces)
-    jsr sub_01C291
+    jsr clear_aux_velocity
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_070F,x
+    sta aux_gravity_frac,x
 ; (not executed in the CDL traces)
-    sta ram_0715,x
+    sta aux_gravity,x
 loc_00BBA2:
 ; (not executed in the CDL traces)
     rts
@@ -2598,7 +2598,7 @@ sub_00BBAB:
 ; (not executed in the CDL traces)
     beq loc_00BBA2
 ; (not executed in the CDL traces)
-    dec ram_071B,x
+    dec aux_x_accel,x
 ; (not executed in the CDL traces)
     bmi loc_00BBA8
 ; (not executed in the CDL traces)
@@ -2620,7 +2620,7 @@ sub_00BBAB:
 ; (not executed in the CDL traces)
     sta ram_0777
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
@@ -2658,7 +2658,7 @@ loc_00BBE5:
     sta aux_x_hi,x
 loc_00BBF7:
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$02
 ; (not executed in the CDL traces)
@@ -2698,7 +2698,7 @@ loc_00BC11:
     rts
 sub_00BC24:
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BC4D
 ; (not executed in the CDL traces)
@@ -2706,7 +2706,7 @@ sub_00BC24:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_071B,x
+    sta aux_x_accel,x
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
@@ -2714,13 +2714,13 @@ sub_00BC24:
 ; (not executed in the CDL traces)
     jsr set_aux_anim_timed
 ; (not executed in the CDL traces)
-    jsr sub_01C291
+    jsr clear_aux_velocity
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_070F,x
+    sta aux_gravity_frac,x
 ; (not executed in the CDL traces)
-    sta ram_0715,x
+    sta aux_gravity,x
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2738,7 +2738,7 @@ sub_00BC4E:
 ; (not executed in the CDL traces)
     beq loc_00BC4D
 ; (not executed in the CDL traces)
-    dec ram_071B,x
+    dec aux_x_accel,x
 ; (not executed in the CDL traces)
     bpl loc_00BC5B
 ; (not executed in the CDL traces)
@@ -2763,7 +2763,7 @@ loc_00BC5B:
 ; (not executed in the CDL traces)
     sta ram_0777
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
@@ -2801,7 +2801,7 @@ loc_00BC8C:
     sta aux_x_hi,x
 loc_00BC9E:
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     and #$02
 ; (not executed in the CDL traces)
@@ -2859,11 +2859,11 @@ sub_00BCCB:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BCE9:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -2898,29 +2898,29 @@ sub_00BD04:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$FD
 ; (not executed in the CDL traces)
-    sta ram_06E5,x
+    sta aux_z_vel,x
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc #$05
 ; (not executed in the CDL traces)
-    jsr sub_01C56D
+    jsr set_aux_x_velocity
 ; (not executed in the CDL traces)
-    ldy ram_071B,x
+    ldy aux_x_accel,x
 ; (not executed in the CDL traces)
     lda data_00BD34,y
 ; (not executed in the CDL traces)
-    sta ram_06D9,x
+    sta aux_y_vel,x
 ; (not executed in the CDL traces)
     lda data_00BD37,y
 ; (not executed in the CDL traces)
-    sta ram_06D3,x
+    sta aux_y_vel_frac,x
 ; (not executed in the CDL traces)
     lda data_00BD31,y
 ; (not executed in the CDL traces)
@@ -2936,7 +2936,7 @@ data_00BD37:
     .byte $E1,$00,$6A
 sub_00BD3A:
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_00BD43
 ; (not executed in the CDL traces)
@@ -2975,11 +2975,11 @@ sub_00BD4C:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BD6D:
 ; (not executed in the CDL traces)
     lda aux_hits,x
@@ -3012,15 +3012,15 @@ sub_00BD76:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
     ldy #$07
 ; (not executed in the CDL traces)
-    jsr sub_01C4D4
+    jsr set_aux_velocity_facing
 ; (not executed in the CDL traces)
-    jmp sub_01C5C9
+    jmp set_aux_ground_from_owner
 sub_00BD9C:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3062,7 +3062,7 @@ sub_00BDAD:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda random_lo
 ; (not executed in the CDL traces)
@@ -3094,7 +3094,7 @@ loc_00BDD9:
     ldy #$0B
 loc_00BDE6:
 ; (not executed in the CDL traces)
-    jsr sub_01C4DD
+    jsr set_aux_velocity
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3112,7 +3112,7 @@ loc_00BDE6:
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
-    lda ram_069D,x
+    lda aux_owner,x
 ; (not executed in the CDL traces)
     stx ram_0760
 ; (not executed in the CDL traces)
@@ -3130,11 +3130,11 @@ loc_00BDE6:
 ; (not executed in the CDL traces)
     lda data_00BE63,y
 ; (not executed in the CDL traces)
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda data_00BE63+1,y
 ; (not executed in the CDL traces)
-    sta ram_06CD,x
+    sta aux_x_vel,x
 ; (not executed in the CDL traces)
     lda zp_08
 ; (not executed in the CDL traces)
@@ -3146,15 +3146,15 @@ loc_00BDE6:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_06C7,x
+    sbc aux_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sbc ram_06CD,x
+    sbc aux_x_vel,x
 ; (not executed in the CDL traces)
-    sta ram_06CD,x
+    sta aux_x_vel,x
 loc_00BE30:
 ; (not executed in the CDL traces)
     lda #$10
@@ -3169,11 +3169,11 @@ loc_00BE30:
 ; (not executed in the CDL traces)
     lda data_00BE63,y
 ; (not executed in the CDL traces)
-    sta ram_06D3,x
+    sta aux_y_vel_frac,x
 ; (not executed in the CDL traces)
     lda data_00BE63+1,y
 ; (not executed in the CDL traces)
-    sta ram_06D9,x
+    sta aux_y_vel,x
 ; (not executed in the CDL traces)
     lda zp_08
 ; (not executed in the CDL traces)
@@ -3185,22 +3185,22 @@ loc_00BE30:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_06D3,x
+    sbc aux_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06D3,x
+    sta aux_y_vel_frac,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sbc ram_06D9,x
+    sbc aux_y_vel,x
 ; (not executed in the CDL traces)
-    sta ram_06D9,x
+    sta aux_y_vel,x
 loc_00BE5A:
 ; (not executed in the CDL traces)
-    jsr sub_01C5C9
+    jsr set_aux_ground_from_owner
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_072D,x
+    sta aux_ground_z,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -3214,18 +3214,18 @@ sub_00BE85:
     lda #$02
     sta aux_hit_box,x
     lda #$04
-    sta ram_070F,x
+    sta aux_gravity_frac,x
     lda #$05
     sta aux_hit_kind,x
     inc aux_state,x
     lda #$1D
     jmp set_aux_anim
 sub_00BEA1:
-    dec ram_070F,x
+    dec aux_gravity_frac,x
     bne loc_00BEB3
     inc aux_state,x
     lda #$09
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BEAE:
     lda aux_hits,x
     bne loc_00BEB4
@@ -3245,7 +3245,7 @@ sub_00BEB7:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -3275,7 +3275,7 @@ sub_00BECF:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BEE6:
 ; (not executed in the CDL traces)
     jsr sub_01C67B
@@ -3303,7 +3303,7 @@ sub_00BEFA:
     jmp set_aux_anim
 sub_00BF02:
 ; (not executed in the CDL traces)
-    lda ram_069D,x
+    lda aux_owner,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -3338,14 +3338,14 @@ sub_00BF14:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
-    sta ram_071B,x
+    sta aux_x_accel,x
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BF35:
 ; (not executed in the CDL traces)
-    dec ram_071B,x
+    dec aux_x_accel,x
 ; (not executed in the CDL traces)
     beq loc_00BF3F
 ; (not executed in the CDL traces)
@@ -3370,7 +3370,7 @@ sub_00BF54:
 sub_00BF5C:
     inc aux_state,x
     lda #$06
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$80
     sta ram_0703,x
     lda #$02
@@ -3397,7 +3397,7 @@ sub_00BF86:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -3417,19 +3417,19 @@ sub_00BF86:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_071B,x
+    sta aux_x_accel,x
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
-    jsr sub_01C56D
+    jsr set_aux_x_velocity
 ; (not executed in the CDL traces)
-    lda ram_06CD,x
+    lda aux_x_vel,x
 ; (not executed in the CDL traces)
     bpl loc_00BFBB
 ; (not executed in the CDL traces)
     lda #$C0
 ; (not executed in the CDL traces)
-    sta ram_071B,x
+    sta aux_x_accel,x
 loc_00BFBB:
 ; (not executed in the CDL traces)
     rts
@@ -3485,7 +3485,7 @@ sub_00BFE0:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_00BFF7:
 ; (not executed in the CDL traces)
     inc aux_state,x

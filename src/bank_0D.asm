@@ -253,7 +253,7 @@ loc_0DC9A2:
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
-    lda ram_0659,x
+    lda enemy_resume_state,x
 ; (not executed in the CDL traces)
     sta enemy_state,x
 ; (not executed in the CDL traces)
@@ -1108,7 +1108,7 @@ sub_0DDABA:
 ; (not executed in the CDL traces)
     jsr sub_1E9B52
 ; (not executed in the CDL traces)
-    dec ram_0651,x
+    dec enemy_resume_type,x
 ; (not executed in the CDL traces)
     lda #$38
 ; (not executed in the CDL traces)
@@ -1145,7 +1145,7 @@ sub_0DDB00:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_0659,x
+    sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     lda #$31
 ; (not executed in the CDL traces)
@@ -1276,7 +1276,7 @@ loc_0DDC1E:
     lda zp_00
 loc_0DDC2D:
 ; (not executed in the CDL traces)
-    sta ram_0659,x
+    sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     lda loc_0DDC57,y
 ; (not executed in the CDL traces)
@@ -1376,7 +1376,7 @@ sub_0DDC92:
     and #$0F
 loc_0DDC97:
 ; (not executed in the CDL traces)
-    sta ram_0659,x
+    sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)

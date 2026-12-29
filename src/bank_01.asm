@@ -15,22 +15,22 @@
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_06FD,x
+    sta aux_move_flags,x
 ; (not executed in the CDL traces)
     lda #$FB
 ; (not executed in the CDL traces)
-    sta ram_06E5,x
+    sta aux_z_vel,x
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jmp sub_01C56D
+    jmp set_aux_x_velocity
 sub_01C01A:
 ; (not executed in the CDL traces)
     lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_01C044
 ; (not executed in the CDL traces)
-    jsr sub_01C5DB
+    jsr check_aux_landed
 ; (not executed in the CDL traces)
     bcc loc_01C03E
 ; (not executed in the CDL traces)
@@ -42,7 +42,7 @@ sub_01C01A:
 ; (not executed in the CDL traces)
     lda #$FB
 ; (not executed in the CDL traces)
-    sta ram_06CD,x
+    sta aux_x_vel,x
 loc_01C02F:
 ; (not executed in the CDL traces)
     lda #$FF
@@ -73,28 +73,28 @@ sub_01C047:
     lda #$00
     sta aux_hit_kind,x
     lda #$06
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$2A
     jsr set_aux_anim_timed
     lda #$00
     ldy #$0A
-    jsr sub_01C4D4
-    jmp loc_01C5C5
+    jsr set_aux_velocity_facing
+    jmp set_aux_ground_0
 sub_01C068:
     lda aux_hits,x
     bne loc_01C072
-    jsr sub_01C5DB
+    jsr check_aux_landed
     bcc loc_01C03E
 loc_01C072:
     inc aux_state,x
     lda obj_z+10,x
     sec
-    sbc ram_06E5,x
+    sbc aux_z_vel,x
     sta obj_z+10,x
     lda #$00
-    sta ram_070F,x
-    sta ram_0715,x
-    jsr sub_01C291
+    sta aux_gravity_frac,x
+    sta aux_gravity,x
+    jsr clear_aux_velocity
     lda #$2B
     jmp set_aux_anim
 sub_01C08F:
@@ -106,9 +106,9 @@ set_aux_anim:
     sta aux_anim,x
     lda #$00
     sta aux_anim_frame,x
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$DF
-    sta ram_06FD,x
+    sta aux_move_flags,x
     jmp step_aux_anim
 ; as set_aux_anim, then the first frame lasts Y frames
 set_aux_anim_timed:
@@ -116,9 +116,9 @@ set_aux_anim_timed:
     sty zp_17
     lda #$00
     sta aux_anim_frame,x
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$DF
-    sta ram_06FD,x
+    sta aux_move_flags,x
     jsr step_aux_anim
     lda zp_17
     sta aux_anim_timer,x
@@ -144,11 +144,11 @@ animate_aux:
     dec aux_anim_timer,x
     bne loc_01C0D7
 ; the next frame of aux_anim: obj_sprite and its duration from two tables of
-; frame lists; a 0 restarts the animation and sets bit 5 of ram_06FD
+; frame lists; a 0 restarts the animation and sets bit 5 of aux_move_flags
 step_aux_anim:
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$DF
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda aux_anim,x
     asl a
     tay
@@ -165,9 +165,9 @@ step_aux_anim:
     tay
     lda (zp_10),y
     bne @done
-    lda ram_06FD,x
+    lda aux_move_flags,x
     ora #$20
-    sta ram_06FD,x
+    sta aux_move_flags,x
     lda #$00
     sta aux_anim_frame,x
     beq @loop
@@ -205,18 +205,23 @@ data_01C1F7:
     .byte $02,$02,$02,$08,$08,$06,$FF,$04,$04,$04,$04,$04,$04,$08,$08,$08
     .byte $00,$04,$40,$08,$10,$20,$10,$06,$06,$06,$06,$06,$06,$06,$40,$40
     .byte $10,$10,$00,$01,$0C,$04,$06,$06,$06,$06
-sub_01C291:
+; aux_x_vel, aux_y_vel, aux_z_vel (and fractions) = 0
+clear_aux_velocity:
     lda #$00
-    sta ram_06CD,x
-    sta ram_06C7,x
-    sta ram_06D9,x
-    sta ram_06D3,x
+    sta aux_x_vel,x
+    sta aux_x_vel_frac,x
+    sta aux_y_vel,x
+    sta aux_y_vel_frac,x
     lda #$00
-    sta ram_06E5,x
-    sta ram_06DF,x
+    sta aux_z_vel,x
+    sta aux_z_vel_frac,x
     rts
-sub_01C2A8:
-    jsr sub_01C2F9
+; moves aux object X by its movement routine (dispatch_aux_movement), frees it
+; when it is far off screen, and sets aux_hits to 1 when it runs into a wall of
+; the background (get_bg_collision, higher than its obj_z) unless bit 7 of
+; ram_0703
+move_aux:
+    jsr dispatch_aux_movement
     lda aux_x_hi,x
     bpl loc_01C2B5
     eor #$FF
@@ -235,14 +240,14 @@ loc_01C2BC:
     bne @return
     lda obj_x+10,x
     sta zp_00
-    lda ram_072D,x
+    lda aux_ground_z,x
     eor #$FF
     sec
     adc obj_y+10,x
     sta zp_02
-    lda ram_06CD,x
+    lda aux_x_vel,x
     sta zp_08
-    lda ram_06D9,x
+    lda aux_y_vel,x
     sta zp_09
     jsr far_get_bg_collision
     lda bg_collision
@@ -259,34 +264,36 @@ loc_01C2BC:
     sta aux_hits,x
 @return:
     rts
-sub_01C2F9:
-    lda ram_06FD,x
+; the routine of tbl_aux_movements by bits 0-4 of aux_move_flags
+dispatch_aux_movement:
+    lda aux_move_flags,x
     and #$1F
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_01C301:
-    .addr sub_01C3BE
-    .addr sub_01C3CA
-    .addr sub_01C3EE
-    .addr sub_01C402
-    .addr sub_01C3AD
-    .addr sub_01C390
-    .addr sub_01C384
-    .addr sub_01C339
-    .addr sub_01C313
-sub_01C313:
+tbl_aux_movements:
+    .addr aux_move_x
+    .addr aux_move_x_accel
+    .addr aux_move_x_fall
+    .addr aux_move_none
+    .addr aux_move_xy
+    .addr aux_move_xz
+    .addr aux_move_xyz
+    .addr aux_move_xyz_floor
+    .addr aux_move_xyz_accel
+; X, Y and Z, aux_x_accel added to aux_x_vel
+aux_move_xyz_accel:
 ; (not executed in the CDL traces)
-    jsr sub_01C403
+    jsr move_aux_x
 ; (not executed in the CDL traces)
-    jsr sub_01C43D
+    jsr move_aux_y
 ; (not executed in the CDL traces)
-    jsr sub_01C473
+    jsr move_aux_z
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta zp_18
 ; (not executed in the CDL traces)
-    lda ram_071B,x
+    lda aux_x_accel,x
 ; (not executed in the CDL traces)
     bpl loc_01C327
 ; (not executed in the CDL traces)
@@ -295,24 +302,25 @@ loc_01C327:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_06C7,x
+    adc aux_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
 ; (not executed in the CDL traces)
-    lda ram_06CD,x
+    lda aux_x_vel,x
 ; (not executed in the CDL traces)
     adc zp_18
 ; (not executed in the CDL traces)
-    sta ram_06CD,x
+    sta aux_x_vel,x
 ; (not executed in the CDL traces)
     jmp loc_01C396
-sub_01C339:
+; X, Y and Z, kept below the floor line zp_AE (area 3: $5A)
+aux_move_xyz_floor:
 ; (not executed in the CDL traces)
-    jsr sub_01C403
+    jsr move_aux_x
 ; (not executed in the CDL traces)
-    jsr sub_01C43D
+    jsr move_aux_y
 ; (not executed in the CDL traces)
-    jsr sub_01C473
+    jsr move_aux_z
 ; (not executed in the CDL traces)
     lda aux_x_hi,x
 ; (not executed in the CDL traces)
@@ -331,7 +339,7 @@ loc_01C351:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_072D,x
+    sbc aux_ground_z,x
 ; (not executed in the CDL traces)
     cmp zp_AE
 ; (not executed in the CDL traces)
@@ -348,36 +356,38 @@ loc_01C351:
     bcs loc_01C381
 loc_01C366:
 ; (not executed in the CDL traces)
-    lda ram_06A9,x
+    lda aux_y_frac,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_06D3,x
+    sbc aux_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06A9,x
+    sta aux_y_frac,x
 ; (not executed in the CDL traces)
     lda obj_y+10,x
 ; (not executed in the CDL traces)
-    sbc ram_06D9,x
+    sbc aux_y_vel,x
 ; (not executed in the CDL traces)
     sta obj_y+10,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_06D3,x
+    sta aux_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06D9,x
+    sta aux_y_vel,x
 loc_01C381:
 ; (not executed in the CDL traces)
     jmp loc_01C396
-sub_01C384:
-    jsr sub_01C403
-    jsr sub_01C43D
-    jsr sub_01C473
+; X, Y and Z
+aux_move_xyz:
+    jsr move_aux_x
+    jsr move_aux_y
+    jsr move_aux_z
     jmp loc_01C396
-sub_01C390:
-    jsr sub_01C403
-    jsr sub_01C473
+; X and Z; freed off screen or below the screen
+aux_move_xz:
+    jsr move_aux_x
+    jsr move_aux_z
 loc_01C396:
     lda aux_x_hi,x
     ora aux_y_hi,x
@@ -390,21 +400,24 @@ loc_01C396:
     rts
 loc_01C3AA:
     jmp sub_1E843D
-sub_01C3AD:
-    jsr sub_01C403
-    jsr sub_01C43D
+; X and Y; freed off screen
+aux_move_xy:
+    jsr move_aux_x
+    jsr move_aux_y
     lda aux_x_hi,x
     ora aux_y_hi,x
     beq loc_01C3C9
     jmp sub_1E843D
-sub_01C3BE:
-    jsr sub_01C403
+; X only; freed off screen
+aux_move_x:
+    jsr move_aux_x
     lda aux_x_hi,x
     beq loc_01C3C9
     jmp sub_1E843D
 loc_01C3C9:
     rts
-sub_01C3CA:
+; speeds up in X toward its facing (by $0030 per frame)
+aux_move_x_accel:
 ; (not executed in the CDL traces)
     lda obj_attr+10,x
 ; (not executed in the CDL traces)
@@ -424,41 +437,44 @@ sub_01C3CA:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_06C7,x
+    adc aux_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda data_01C3EA+1,y
 ; (not executed in the CDL traces)
-    adc ram_06CD,x
+    adc aux_x_vel,x
 ; (not executed in the CDL traces)
-    sta ram_06CD,x
+    sta aux_x_vel,x
 ; (not executed in the CDL traces)
-    jmp sub_01C403
+    jmp move_aux_x
 ; CDL: not read in the traces
 data_01C3EA:
     .byte $30,$00,$D0,$FF
-sub_01C3EE:
-    jsr sub_01C403
-    lda ram_06FD,x
+; X, and Z while bit 7 of aux_move_flags (falling); freed off screen
+aux_move_x_fall:
+    jsr move_aux_x
+    lda aux_move_flags,x
     bpl loc_01C3F9
-    jsr sub_01C473
+    jsr move_aux_z
 loc_01C3F9:
     lda aux_x_hi,x
     beq @return
     jsr sub_1E843D
 @return:
     rts
-sub_01C402:
+; does not move
+aux_move_none:
     rts
-sub_01C403:
+; obj_x / aux_x_hi += aux_x_vel; hidden while aux_x_hi is not 0
+move_aux_x:
     lda #$00
     sta zp_10
-    lda ram_06A3,x
+    lda aux_x_frac,x
     clc
-    adc ram_06C7,x
-    sta ram_06A3,x
-    lda ram_06CD,x
+    adc aux_x_vel_frac,x
+    sta aux_x_frac,x
+    lda aux_x_vel,x
     pha
     adc obj_x+10,x
     sta obj_x+10,x
@@ -470,23 +486,24 @@ loc_01C422:
     lda aux_x_hi,x
     adc zp_10
     sta aux_x_hi,x
-    lda ram_06C7,x
-    ora ram_06CD,x
+    lda aux_x_vel_frac,x
+    ora aux_x_vel,x
     beq loc_01C49C
     lda aux_x_hi,x
     beq loc_01C43A
 loc_01C437:
-    jmp sub_01C672
+    jmp hide_aux
 loc_01C43A:
-    jmp sub_01C65E
-sub_01C43D:
+    jmp show_aux_on_screen
+; obj_y / aux_y_hi += aux_y_vel; hidden while aux_y_hi is not 0
+move_aux_y:
     lda #$00
     sta zp_10
-    lda ram_06A9,x
+    lda aux_y_frac,x
     clc
-    adc ram_06D3,x
-    sta ram_06A9,x
-    lda ram_06D9,x
+    adc aux_y_vel_frac,x
+    sta aux_y_frac,x
+    lda aux_y_vel,x
     pha
     adc obj_y+10,x
     sta obj_y+10,x
@@ -500,61 +517,65 @@ loc_01C45C:
     lda aux_y_hi,x
     adc zp_10
     sta aux_y_hi,x
-    lda ram_06D3,x
-    ora ram_06D9,x
+    lda aux_y_vel_frac,x
+    ora aux_y_vel,x
     beq loc_01C49C
     lda aux_y_hi,x
     beq loc_01C43A
     bne loc_01C437
-sub_01C473:
+; apply_aux_z_velocity, then lands on aux_ground_z (sets bit 6 of
+; aux_move_flags)
+move_aux_z:
     lda #$00
     sta zp_11
-    jsr sub_01C49D
+    jsr apply_aux_z_velocity
     beq loc_01C480
     bmi loc_01C488
 ; (not executed in the CDL traces)
     bpl loc_01C492
 loc_01C480:
-    lda ram_072D,x
+    lda aux_ground_z,x
     cmp obj_z+10,x
     bcc loc_01C492
 loc_01C488:
-    lda ram_072D,x
+    lda aux_ground_z,x
     sta obj_z+10,x
     lda #$40
     sta zp_11
 loc_01C492:
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$BF
     ora zp_11
-    sta ram_06FD,x
+    sta aux_move_flags,x
 loc_01C49C:
     rts
-sub_01C49D:
+; aux_z_vel -= aux_gravity, obj_z / aux_z_hi += aux_z_vel
+apply_aux_z_velocity:
     lda #$00
     sta zp_10
-    lda ram_06DF,x
+    lda aux_z_vel_frac,x
     sec
-    sbc ram_070F,x
-    sta ram_06DF,x
-    lda ram_06E5,x
-    sbc ram_0715,x
-    sta ram_06E5,x
+    sbc aux_gravity_frac,x
+    sta aux_z_vel_frac,x
+    lda aux_z_vel,x
+    sbc aux_gravity,x
+    sta aux_z_vel,x
     bpl loc_01C4B8
     dec zp_10
 loc_01C4B8:
-    lda ram_06AF,x
+    lda aux_z_frac,x
     clc
-    adc ram_06DF,x
-    sta ram_06AF,x
+    adc aux_z_vel_frac,x
+    sta aux_z_frac,x
     lda obj_z+10,x
-    adc ram_06E5,x
+    adc aux_z_vel,x
     sta obj_z+10,x
     lda aux_z_hi,x
     adc zp_10
     sta aux_z_hi,x
     rts
-sub_01C4D4:
+; set_aux_velocity with the X velocity negated when the object faces left
+set_aux_velocity_facing:
     asl a
     pha
     lda obj_attr+10,x
@@ -562,103 +583,110 @@ sub_01C4D4:
     asl a
     pla
     ror a
-sub_01C4DD:
+; X velocity: entry A of data_01C523 (negated with carry); Z velocity and
+; gravity: entry Y of data_01C53D / data_01C53F
+set_aux_velocity:
     sty ram_0776
     asl a
     and #$FE
     beq loc_01C504
     tay
     lda data_01C523,y
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
     lda data_01C523+1,y
-    sta ram_06CD,x
+    sta aux_x_vel,x
     bcc loc_01C504
     lda #$00
-    sbc ram_06C7,x
-    sta ram_06C7,x
+    sbc aux_x_vel_frac,x
+    sta aux_x_vel_frac,x
     lda #$00
-    sbc ram_06CD,x
-    sta ram_06CD,x
+    sbc aux_x_vel,x
+    sta aux_x_vel,x
 loc_01C504:
     lda ram_0776
     asl a
     asl a
     tay
     lda data_01C53D,y
-    sta ram_06DF,x
+    sta aux_z_vel_frac,x
     lda data_01C53D+1,y
-    sta ram_06E5,x
+    sta aux_z_vel,x
     lda data_01C53F,y
-    sta ram_070F,x
+    sta aux_gravity_frac,x
     lda data_01C53F+1,y
-    sta ram_0715,x
+    sta aux_gravity,x
     rts
-; CDL: read by sub_01C4DD
+; CDL: read by set_aux_velocity
 data_01C523:
     .byte $00,$00,$00,$FE,$FF,$FF,$80,$FB,$00,$FA,$00,$FC,$C0,$FF,$80,$FF
     .byte $00,$FF,$00,$FE,$00,$FB,$00,$FB,$80,$FD
 ; CDL: not read in the traces
 data_01C53D:
     .byte $00,$03
-; CDL: read by sub_01C4DD
+; CDL: read by set_aux_velocity
 data_01C53F:
     .byte $60,$00,$00,$02,$20,$00,$00,$FE,$00,$00,$00,$01,$00,$00,$00,$01
     .byte $30,$00,$00,$0A,$60,$00,$00,$03,$00,$00,$00,$04,$00,$00,$00,$05
     .byte $30,$00,$00,$02,$00,$00,$00,$00,$40,$00,$00,$02,$30,$00
-sub_01C56D:
+; X velocity entry A of data_01C593, negated when facing left
+set_aux_x_velocity:
     asl a
     tay
     lda obj_attr+10,x
     asl a
     asl a
     lda data_01C593,y
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
     lda data_01C593+1,y
-    sta ram_06CD,x
+    sta aux_x_vel,x
     bcc @return
     lda #$00
-    sbc ram_06C7,x
-    sta ram_06C7,x
+    sbc aux_x_vel_frac,x
+    sta aux_x_vel_frac,x
     lda #$00
-    sbc ram_06CD,x
-    sta ram_06CD,x
+    sbc aux_x_vel,x
+    sta aux_x_vel,x
 @return:
     rts
-; CDL: read by sub_01C56D
+; CDL: read by set_aux_x_velocity
 data_01C593:
     .byte $E0,$FF,$00,$FD,$00,$FA,$00,$FE,$80,$FC,$E1,$FD,$00,$FD,$E1,$FD
     .byte $00,$FB,$00,$FD,$C0,$FC,$80,$FD,$00,$FE,$00,$FD,$00,$FB,$80,$FD
     .byte $BD,$21,$07,$09,$80,$9D,$21,$07,$60,$BD,$0A,$04,$49,$20,$9D,$0A
     .byte $04,$60
-loc_01C5C5:
+set_aux_ground_0:
     lda #$00
     beq loc_01C5CF
-sub_01C5C9:
-    ldy ram_069D,x
+; aux_ground_z = obj_z of aux_owner; falling (bit 7 of aux_move_flags)
+set_aux_ground_from_owner:
+    ldy aux_owner,x
     lda obj_z+2,y
 loc_01C5CF:
-    sta ram_072D,x
-    lda ram_06FD,x
+    sta aux_ground_z,x
+    lda aux_move_flags,x
     ora #$80
-    sta ram_06FD,x
+    sta aux_move_flags,x
     rts
-sub_01C5DB:
+; carry set when the object has landed (bit 6 of aux_move_flags): then its
+; velocity and gravity are cleared and it stops falling
+check_aux_landed:
     clc
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$40
     beq @return
-    jsr sub_01C291
+    jsr clear_aux_velocity
     lda #$00
     sta aux_z_hi,x
-    sta ram_070F,x
-    sta ram_0715,x
-    lda ram_06FD,x
+    sta aux_gravity_frac,x
+    sta aux_gravity,x
+    lda aux_move_flags,x
     and #$7F
-    sta ram_06FD,x
+    sta aux_move_flags,x
     sec
 @return:
     rts
-sub_01C5FB:
+; moves every aux object against scroll_dx / scroll_dy (the camera moved)
+scroll_aux_objects:
     ldx #$05
 loc_01C5FD:
     lda aux_type,x
@@ -705,15 +733,16 @@ loc_01C63B:
     sta aux_y_hi,x
     ora aux_x_hi,x
     beq loc_01C657
-    jsr sub_01C672
+    jsr hide_aux
     jmp loc_01C65A
 loc_01C657:
-    jsr sub_01C65E
+    jsr show_aux_on_screen
 loc_01C65A:
     dex
     bpl loc_01C5FD
     rts
-sub_01C65E:
+; bit 7 of obj_flags (hidden) = bit 5 (kept hidden)
+show_aux_on_screen:
     lda obj_flags+10,x
     and #$7F
     sta zp_10
@@ -724,19 +753,20 @@ sub_01C65E:
     ora zp_10
     sta obj_flags+10,x
     rts
-sub_01C672:
+; sets bit 7 of obj_flags (not drawn)
+hide_aux:
     lda obj_flags+10,x
     ora #$80
     sta obj_flags+10,x
     rts
 sub_01C67B:
-    lda ram_06FD,x
+    lda aux_move_flags,x
     and #$20
     rts
 sub_01C681:
     sta zp_10
     sty zp_11
-    ldy ram_069D,x
+    ldy aux_owner,x
     lda obj_y+2,y
     clc
     adc zp_11
@@ -1110,7 +1140,9 @@ data_01D1DD:
     .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1F,$1F,$1F,$1F
     .byte $1F,$1F,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$27
     .byte $27,$27,$27,$27,$27,$27,$17,$17,$17,$17
-sub_01D357:
+; a new enemy of type A in a free enemy slot, placed relative to enemy X
+; (kept in ram_0760); carry set when no slot is free
+spawn_enemy_from_enemy:
     sta zp_12
     stx ram_0760
     sty zp_13
@@ -1254,7 +1286,10 @@ loc_01D461:
     ldx ram_0760
     clc
     rts
-sub_01D468:
+; a new aux object of type A in a free aux slot (Y), at enemy X's position +
+; zp_10 (X, mirrored with the facing), zp_11 (Y), zp_13 (Z), facing the same
+; way; aux_owner = X. Carry set when no slot is free
+spawn_aux_from_enemy:
 ; (not executed in the CDL traces)
     sta zp_12
 ; (not executed in the CDL traces)
@@ -1274,7 +1309,8 @@ sub_01D468:
     sec
 ; (not executed in the CDL traces)
     rts
-sub_01D478:
+; as spawn_aux_from_enemy, but fails (carry) when enemy X is off screen
+spawn_aux_from_enemy_on_screen:
     sta zp_12
     sty zp_13
     ldy #$05
@@ -1316,7 +1352,7 @@ loc_01D4B2:
     sta zp_14
 loc_01D4BA:
     lda enemy_x_frac,x
-    sta ram_06A3,y
+    sta aux_x_frac,y
     lda obj_x+2,x
     clc
     adc zp_10
@@ -1332,7 +1368,7 @@ loc_01D4BA:
     sta zp_15
 loc_01D4D9:
     lda enemy_y_frac,x
-    sta ram_06A9,y
+    sta aux_y_frac,y
     lda obj_y+2,x
     clc
     adc zp_11
@@ -1348,7 +1384,7 @@ loc_01D4D9:
     sta zp_16
 loc_01D4F8:
     lda enemy_z_frac,x
-    sta ram_06AF,y
+    sta aux_z_frac,y
     lda obj_z+2,x
     clc
     adc zp_13
@@ -1368,29 +1404,29 @@ loc_01D4F8:
     sta aux_anim,y
     sta aux_anim_frame,y
     sta aux_anim_timer,y
-    sta ram_070F,y
-    sta ram_0715,y
-    sta ram_071B,y
-    sta ram_06FD,y
+    sta aux_gravity_frac,y
+    sta aux_gravity,y
+    sta aux_x_accel,y
+    sta aux_move_flags,y
     sta aux_state,y
     sta aux_hits,y
     sta aux_hit_kind,y
-    sta ram_06CD,y
-    sta ram_06C7,y
-    sta ram_06D9,y
-    sta ram_06D3,y
-    sta ram_06E5,y
-    sta ram_06DF,y
+    sta aux_x_vel,y
+    sta aux_x_vel_frac,y
+    sta aux_y_vel,y
+    sta aux_y_vel_frac,y
+    sta aux_z_vel,y
+    sta aux_z_vel_frac,y
     txa
-    sta ram_069D,y
+    sta aux_owner,y
     sty zp_10
     clc
     rts
 ; points for a defeated enemy (ptrs_enemy_points by the killing attack in
-; ram_0659 and by difficulty; the amount by enemy type range, data_01D5AD) to the
+; enemy_resume_state and by difficulty; the amount by enemy type range, data_01D5AD) to the
 ; player in bit 7 of enemy_hit (add_score)
 award_enemy_points:
-    lda ram_0659,x
+    lda enemy_resume_state,x
     and #$07
     cmp #$06
     bcc loc_01D569
@@ -1412,7 +1448,7 @@ loc_01D571:
     ldy #$00
 @loop:
     lda data_01D5AD,y
-    cmp ram_0651,x
+    cmp enemy_resume_type,x
     bcs @done
 ; (not executed in the CDL traces)
     iny
@@ -1436,7 +1472,7 @@ loc_01D571:
     jsr add_score
     ldx ram_0760
     lda #$00
-    sta ram_0659,x
+    sta enemy_resume_state,x
     rts
 ; CDL: read by award_enemy_points
 data_01D5AD:

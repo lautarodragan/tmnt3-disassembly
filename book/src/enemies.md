@@ -22,7 +22,7 @@ damage (`take_enemy_damage`) and moves it.
 4. A hit (`enemy_hit`, from `check_object_hits`) makes it type
    `ENEMY_TYPE_HURT` (3, `tbl_enemy_hurt`: the hit sound `$36`, a knockback
    by the attack) or, when `enemy_hp` runs out, `ENEMY_TYPE_DEFEATED` (4,
-   `tbl_enemy_defeated`); the killing attack is kept in `ram_0659` for
+   `tbl_enemy_defeated`); the killing attack is kept in `enemy_resume_state` for
    `award_enemy_points`.
 
 Bosses are different: the boss is enemy slot 7, its `enemy_type` is the

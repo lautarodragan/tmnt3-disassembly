@@ -6147,13 +6147,13 @@ loc_05DD96:
     ora zp_01
     tay
     lda data_05DDD5+1,y
-    sta ram_06CD,x
+    sta aux_x_vel,x
     lda data_05DDD5,y
-    sta ram_06C7,x
+    sta aux_x_vel_frac,x
     lda data_05DDE5+1,y
-    sta ram_06E5,x
+    sta aux_z_vel,x
     lda data_05DDE5,y
-    sta ram_06DF,x
+    sta aux_z_vel_frac,x
     ldx zp_02
 loc_05DDCA:
     dec zp_01

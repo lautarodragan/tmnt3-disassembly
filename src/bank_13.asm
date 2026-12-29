@@ -641,13 +641,13 @@ sub_13D8FE:
     sta zp_2B
     sta option_code_entered
     sta option_menu
-    sta aux_z_hi+3
+    sta scene_vars+$21
     sta play_substate
     inc play_state
     lda demo_active
     bne loc_13D918
     lda area
-    sta aux_z_hi+4
+    sta scene_vars+$22
     beq loc_13D91A
 loc_13D918:
     inc play_state
@@ -663,7 +663,7 @@ sub_13D91B:
 ; (not executed in the CDL traces)
     sta option_menu
 ; (not executed in the CDL traces)
-    sta aux_z_hi+3
+    sta scene_vars+$21
 ; (not executed in the CDL traces)
     sta play_substate
 ; (not executed in the CDL traces)
@@ -684,7 +684,7 @@ sub_13D92F:
 ; (not executed in the CDL traces)
     sta option_menu
 ; (not executed in the CDL traces)
-    sta aux_z_hi+3
+    sta scene_vars+$21
 ; (not executed in the CDL traces)
     sta play_substate
 ; (not executed in the CDL traces)
@@ -700,7 +700,7 @@ sub_13D92F:
 ; (not executed in the CDL traces)
     sta area
 ; (not executed in the CDL traces)
-    sta aux_z_hi+4
+    sta scene_vars+$22
 ; (not executed in the CDL traces)
     beq loc_13D94F
 loc_13D94D:
@@ -1631,18 +1631,18 @@ sub_13DCDB:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_13DCF7:
 ; (not executed in the CDL traces)
-    lda ram_06A3
+    lda scene_vars
 ; (not executed in the CDL traces)
     beq loc_13DCFF
 ; (not executed in the CDL traces)
-    dec ram_06A3
+    dec scene_vars
 loc_13DCFF:
 ; (not executed in the CDL traces)
     lda p1_buttons_new

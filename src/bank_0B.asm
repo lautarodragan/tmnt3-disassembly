@@ -2586,15 +2586,15 @@ sub_0BCE2C:
 ; (not executed in the CDL traces)
     lda data_0BCE48,y
 ; (not executed in the CDL traces)
-    sta ram_0661,x
+    sta enemy_resume_anim,x
 ; (not executed in the CDL traces)
     lda data_0BCE48+1,y
 ; (not executed in the CDL traces)
-    sta ram_0651,x
+    sta enemy_resume_type,x
 ; (not executed in the CDL traces)
     lda data_0BCE4A,y
 ; (not executed in the CDL traces)
-    sta ram_0659,x
+    sta enemy_resume_state,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces

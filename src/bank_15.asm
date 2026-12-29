@@ -310,15 +310,15 @@ sub_15CF0F:
     ora #$7F
     sta player_hp+1
     lda #$0C
-    sta ram_06C8
+    sta scene_vars+$25
     lda #$21
-    sta ram_06C9
+    sta scene_vars+$26
     lda #$00
-    sta ram_06CA
-    sta aux_z_hi+5
-    sta ram_06C7
+    sta scene_vars+$27
+    sta scene_vars+$23
+    sta scene_vars+$24
     lda #$03
-    sta ram_06CF
+    sta scene_vars+$2C
     lda #$02
     sta ram_03D0
     lda #$08
@@ -334,7 +334,7 @@ sub_15CF48:
     jmp sub_15D0D2
 sub_15CF56:
     jsr sub_15D0D2
-    dec aux_z_hi+2
+    dec scene_vars+$20
     bne loc_15CF6C
 loc_15CF5E:
     lda #$01
@@ -376,10 +376,10 @@ loc_15CF8D:
 data_15CF96:
     .byte $96,$C8,$00,$C8,$C8,$00,$C8,$00,$C8,$00,$C8,$00,$C8,$00,$00,$00
 loc_15CFA6:
-    dec ram_06CE
+    dec scene_vars+$2B
     rts
 sub_15CFAA:
-    lda ram_06CE
+    lda scene_vars+$2B
     bne loc_15CFA6
     lda data_1FFFEF
     asl a
@@ -393,25 +393,25 @@ sub_15CFAA:
     sta zp_00
     lda data_15D102+1,y
     sta zp_01
-    ldy ram_06CA
+    ldy scene_vars+$27
     lda (zp_00),y
     cmp #$F0
     bcs loc_15D012
-    inc ram_06C7
-    ldy ram_06C7
-    cpy ram_06CF
+    inc scene_vars+$24
+    ldy scene_vars+$24
+    cpy scene_vars+$2C
     bcc loc_15D011
     ldx ppu_queue_end
     sta ppu_queue+3,x
     sta zp_1A
     lda #$01
     sta ppu_queue,x
-    lda ram_06C8
+    lda scene_vars+$25
     clc
-    adc aux_z_hi+5
+    adc scene_vars+$23
     sta ppu_queue+1,x
     sta zp_19
-    lda ram_06C9
+    lda scene_vars+$26
     sta ppu_queue+2,x
     sta zp_18
     lda #$FF
@@ -422,9 +422,9 @@ sub_15CFAA:
     sta ppu_queue_end
     jsr sub_15D060
     lda #$00
-    sta ram_06C7
-    inc aux_z_hi+5
-    inc ram_06CA
+    sta scene_vars+$24
+    inc scene_vars+$23
+    inc scene_vars+$27
 loc_15D011:
     rts
 loc_15D012:
@@ -436,37 +436,37 @@ loc_15D012:
     bcs loc_15D053
 loc_15D01E:
     lda #$40
-    sta aux_z_hi+2
+    sta scene_vars+$20
     inc play_substate
     rts
 loc_15D026:
-    inc ram_06CA
+    inc scene_vars+$27
     iny
     lda (zp_00),y
-    sta ram_06C9
-    inc ram_06CA
+    sta scene_vars+$26
+    inc scene_vars+$27
     iny
     lda (zp_00),y
-    sta ram_06C8
+    sta scene_vars+$25
     lda #$00
-    sta aux_z_hi+5
-    inc ram_06CA
+    sta scene_vars+$23
+    inc scene_vars+$27
     rts
 loc_15D041:
-    inc ram_06CA
+    inc scene_vars+$27
     iny
     lda (zp_00),y
-    sta ram_06CF
+    sta scene_vars+$2C
     lda #$00
-    sta ram_06C7
-    inc ram_06CA
+    sta scene_vars+$24
+    inc scene_vars+$27
     rts
 loc_15D053:
-    inc ram_06CA
+    inc scene_vars+$27
     iny
     lda (zp_00),y
-    sta ram_06CE
-    inc ram_06CA
+    sta scene_vars+$2B
+    inc scene_vars+$27
     rts
 sub_15D060:
     ldy #$07
@@ -1085,7 +1085,7 @@ loc_15D7A2:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1312,7 +1312,7 @@ data_15D88D:
     .byte $A7,$B3
 sub_15D88F:
 ; (not executed in the CDL traces)
-    dec ram_06A3
+    dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_15D8D4
 ; (not executed in the CDL traces)
@@ -1371,7 +1371,7 @@ loc_15D8C8:
 ; (not executed in the CDL traces)
     lda zp_53
 ; (not executed in the CDL traces)
-    sta ram_06AA
+    sta scene_vars+$07
 ; (not executed in the CDL traces)
     inc play_substate
 loc_15D8D4:
@@ -1556,7 +1556,7 @@ loc_15D985:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    lda ram_06AA
+    lda scene_vars+$07
 ; (not executed in the CDL traces)
     beq loc_15D996
 ; (not executed in the CDL traces)
@@ -1901,9 +1901,9 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     sta sprite_wave_y
 ; (not executed in the CDL traces)
-    sta ram_06A5
+    sta scene_vars+$02
 ; (not executed in the CDL traces)
-    sta ram_06A4
+    sta scene_vars+$01
 ; (not executed in the CDL traces)
     sta option_code_entered
 ; (not executed in the CDL traces)
@@ -2012,11 +2012,11 @@ loc_15DB24:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_06C7
+    sta scene_vars+$24
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_06B1
+    sta scene_vars+$0E
 ; (not executed in the CDL traces)
     ldy ram_07B0
 ; (not executed in the CDL traces)
@@ -2025,7 +2025,7 @@ loc_15DB24:
     lda #$14
 loc_15DB68:
 ; (not executed in the CDL traces)
-    sta ram_06CF
+    sta scene_vars+$2C
 ; (not executed in the CDL traces)
     lda #$70
 ; (not executed in the CDL traces)
@@ -2071,11 +2071,11 @@ sub_15DB91:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    sty ram_06B1
+    sty scene_vars+$0E
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty ram_06A3
+    sty scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
 loc_15DBA4:
@@ -2085,13 +2085,13 @@ sub_15DBA5:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    dec ram_06A3
+    dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_15DBBE
 ; (not executed in the CDL traces)
     jsr sub_15DF0C
 ; (not executed in the CDL traces)
-    lda ram_06B1
+    lda scene_vars+$0E
 ; (not executed in the CDL traces)
     cmp #$0A
 ; (not executed in the CDL traces)
@@ -2099,7 +2099,7 @@ sub_15DBA5:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
 loc_15DBBE:
@@ -2107,7 +2107,7 @@ loc_15DBBE:
     rts
 sub_15DBBF:
 ; (not executed in the CDL traces)
-    lda ram_06A3
+    lda scene_vars
 ; (not executed in the CDL traces)
     cmp #$0C
 ; (not executed in the CDL traces)
@@ -2116,7 +2116,7 @@ sub_15DBBF:
     jsr sub_15DF40
 loc_15DBC9:
 ; (not executed in the CDL traces)
-    dec ram_06A3
+    dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_15DBD1
 ; (not executed in the CDL traces)
@@ -2128,7 +2128,7 @@ loc_15DBD2:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
-    ldy ram_06CF
+    ldy scene_vars+$2C
 loc_15DBD7:
 ; (not executed in the CDL traces)
     lda data_15DC4B,y
@@ -2152,11 +2152,11 @@ loc_15DBE6:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda ram_06C8
+    lda scene_vars+$25
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda ram_06C9
+    lda scene_vars+$26
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -2172,13 +2172,13 @@ loc_15DBE6:
 ; (not executed in the CDL traces)
     sta ppu_queue_end
 ; (not executed in the CDL traces)
-    inc ram_06C8
+    inc scene_vars+$25
 ; (not executed in the CDL traces)
-    inc ram_06CF
+    inc scene_vars+$2C
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
     rts
 loc_15DC11:
@@ -2194,21 +2194,21 @@ loc_15DC1A:
 ; (not executed in the CDL traces)
     lda data_15DC4B,y
 ; (not executed in the CDL traces)
-    sta ram_06C9
+    sta scene_vars+$26
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     lda data_15DC4B,y
 ; (not executed in the CDL traces)
-    sta ram_06C8
+    sta scene_vars+$25
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    inc ram_06CF
+    inc scene_vars+$2C
 ; (not executed in the CDL traces)
-    inc ram_06CF
+    inc scene_vars+$2C
 ; (not executed in the CDL traces)
-    inc ram_06CF
+    inc scene_vars+$2C
 ; (not executed in the CDL traces)
     jmp loc_15DBD7
 loc_15DC35:
@@ -2219,7 +2219,7 @@ loc_15DC35:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -2243,7 +2243,7 @@ sub_15DC66:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    dec ram_06A3
+    dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_15DC73
 ; (not executed in the CDL traces)
@@ -2870,7 +2870,7 @@ sub_15DF0C:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_06B1
+    adc scene_vars+$0E
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
@@ -2900,9 +2900,9 @@ sub_15DF0C:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_06A3
+    sta scene_vars
 ; (not executed in the CDL traces)
-    inc ram_06B1
+    inc scene_vars+$0E
 ; (not executed in the CDL traces)
     rts
 sub_15DF40:
@@ -2917,17 +2917,17 @@ loc_15DF46:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    dec ram_06A4
+    dec scene_vars+$01
 ; (not executed in the CDL traces)
     bpl loc_15DF7D
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    sta ram_06A4
+    sta scene_vars+$01
 ; (not executed in the CDL traces)
-    lda ram_06A5
+    lda scene_vars+$02
 ; (not executed in the CDL traces)
-    inc ram_06A5
+    inc scene_vars+$02
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)

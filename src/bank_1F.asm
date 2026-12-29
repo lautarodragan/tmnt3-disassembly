@@ -2519,7 +2519,7 @@ reset_handler:
     sta obj_flags,x
     sta ram_0500,x
     sta ram_0600,x
-    sta ram_0700,x
+    sta aux_move_flags+3,x
     inx
     bne @loop3
     jsr clock_mmc3_a12

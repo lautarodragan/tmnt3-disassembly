@@ -48,7 +48,17 @@ added every frame by the movement code of bank 6. Enemies have the same
 plus a high byte per axis (`enemy_x_hi`: 0 while on screen; the enemy is
 hidden otherwise) and velocities `enemy_x_vel` ... `enemy_z_vel_frac`
 (cleared by `clear_enemy_velocity`). Aux objects have the high bytes
-(`aux_x_hi`, `aux_y_hi`, `aux_z_hi`).
+(`aux_x_hi`, `aux_y_hi`, `aux_z_hi`), fractions and velocities
+(`aux_x_vel` …, `aux_gravity`), and a movement routine picked by bits 0-4
+of `aux_move_flags` (`tbl_aux_movements`: X only, X and Y, X Y Z, falling
+onto `aux_ground_z` …, run by `move_aux`); `spawn_aux_from_enemy` creates
+one at an enemy's position and keeps the enemy in `aux_owner`. Enemies and
+aux objects both animate the same way: an animation number (`enemy_anim`,
+`aux_anim`) picks a list of frames (metasprite and duration), stepped by
+`animate_enemies` / `animate_aux_objects`.
+
+The screens between stages (turtle select, story, the end of an area) reuse
+the aux area `$06A3-$06EA` for their own variables (`scene_vars`).
 
 Other named fields: `player_hp` (health, `$7F` full), `player_state`
 (dispatched by `tbl_player_states`), `enemy_type` and `enemy_state`,
