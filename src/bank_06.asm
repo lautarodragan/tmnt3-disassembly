@@ -596,7 +596,7 @@ loc_06A454:
     sta obj_flags+26,x
     lda #$80
     sta player_body_box,x
-    jmp $DDEC                            ; bank depends on the caller
+    jmp clear_player_velocity
 loc_06A47B:
 ; (not executed in the CDL traces)
     lda hud_redraw,x
@@ -618,7 +618,7 @@ loc_06A487:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr $C498                            ; bank depends on the caller
+    jsr set_player_anim
 ; (not executed in the CDL traces)
     lda p1_lives,x
 ; (not executed in the CDL traces)
@@ -1023,7 +1023,7 @@ loc_06A6FD:
 sub_06A707:
     inc player_substate,x
     lda #$01
-    jmp $C498                            ; bank depends on the caller
+    jmp set_player_anim
 sub_06A70F:
     lda #$20
     sta player_hurt_timer,x
@@ -1137,7 +1137,7 @@ loc_06A7BB:
     lda #$40
     sta player_gravity,x
     lda #$02
-    jsr $C498                            ; bank depends on the caller
+    jsr set_player_anim
     lda ram_0519,x
     bne loc_06A7DE
     lda #$07
@@ -1153,7 +1153,7 @@ loc_06A7DE:
 ; (not executed in the CDL traces)
     sta player_substate,x
 ; (not executed in the CDL traces)
-    jmp $DDEC                            ; bank depends on the caller
+    jmp clear_player_velocity
 sub_06A7EB:
     lda obj_attr,x
     and #$40
@@ -1803,7 +1803,7 @@ loc_06AB8F:
     sta obj_flags+SLOT_SHADOWS,x
     inc player_substate,x
     lda #$04
-    jmp $C498                            ; bank depends on the caller
+    jmp set_player_anim
 loc_06AB9A:
     rts
 sub_06AB9B:
@@ -1826,8 +1826,8 @@ loc_06ABB2:
     sec
     ror obj_flags+SLOT_SHADOWS,x
     lda #$80
-    jsr $C498                            ; bank depends on the caller
-    jsr $DDEC                            ; bank depends on the caller
+    jsr set_player_anim
+    jsr clear_player_velocity
     jmp sub_06A728
 loc_06ABC9:
     lda player_z_vel_frac,x
@@ -1927,7 +1927,7 @@ sub_06AC65:
     sta player_invuln_timer,x
     inc player_substate,x
     lda #$0E
-    jsr $C498                            ; bank depends on the caller
+    jsr set_player_anim
     lda #$71
     jmp play_sound
 sub_06AC84:
@@ -2728,7 +2728,7 @@ loc_06B00C:
 ; (not executed in the CDL traces)
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
-    jmp $CDD9                            ; bank depends on the caller
+    jmp loc_07CDD9
 sub_06B017:
     lda player_anim,x
     bpl loc_06B02D
@@ -3159,7 +3159,7 @@ sub_06B202:
     sta obj_flags+SLOT_SHADOWS,x
     inc player_substate,x
     lda #$19
-    jmp $C498                            ; bank depends on the caller
+    jmp set_player_anim
 sub_06B21C:
     lda frame_counter
     and #$0F
@@ -3188,7 +3188,7 @@ loc_06B23B:
     lda player_invuln_timer,x
     beq loc_06B24C
 loc_06B249:
-    jmp $C4F6                            ; bank depends on the caller
+    jmp animate_player
 loc_06B24C:
     inc player_substate,x
     rts

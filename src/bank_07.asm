@@ -1592,7 +1592,7 @@ loc_07CC7B:
 ; player_state 1: hit (hurt reaction by player_hit_kind, update_player_hurt;
 ; set by sub_06A62D/sub_06A636 after apply_player_damage)
 player_state_hurt:
-    jsr $A4D9                            ; bank depends on the caller
+    jsr update_player_hurt
     jmp loc_07CC90
 ; player_state 2: health below 0 (loc_06A487 sets it, with death sound $93):
 ; update_player_dying
@@ -1602,7 +1602,7 @@ player_state_dying:
 loc_07CC90:
     ldy zp_10
     jsr animate_player
-    jsr $B982                            ; bank depends on the caller
+    jsr sub_06B982
     jmp loc_07CE00
 ; player_state 3: the special attack (A and B together: enter_special_state takes 8
 ; health and sets the turtle's animation $1C (set_player_anim $9C); emulator: state 3
@@ -1626,10 +1626,10 @@ player_state_respawn:
 ; stepping off the edge; emulator: the turtle's hands show at the ship's edge
 ; in stage 3); A climbs back up, else after $80 frames state 8
 player_state_hanging:
-    jsr $B5CE                            ; bank depends on the caller
+    jsr update_player_hanging
     ldy zp_10
     jsr animate_player
-    jsr $B920                            ; bank depends on the caller
+    jsr sub_06B920
     lda ram_0733,x
     beq loc_07CCD2
     sec
@@ -1659,10 +1659,10 @@ player_state_pit_fall:
 ; $80 frames hidden, then jumps back in at player_pit_x/_y (update_player_fallen;
 ; emulator: stage 3, knocked into the water)
 player_state_fallen:
-    jsr $B790                            ; bank depends on the caller
+    jsr update_player_fallen
     ldy zp_10
     jsr animate_player
-    jsr $B920                            ; bank depends on the caller
+    jsr sub_06B920
     jmp loc_07CE00
 ; player_state 8: letting go of the ledge (start_player_ledge_fall: the hanging
 ; time ran out or health below 0); falls until player_fell_off_screen (state 7)
@@ -1688,7 +1688,7 @@ player_state_airborne:
 ; (not executed in the CDL traces)
     sta player_z_frac,x
 loc_07CD1A:
-    jmp $A4D9                            ; bank depends on the caller
+    jmp update_player_hurt
 loc_07CD1D:
     lda obj_z,x
     bmi loc_07CD29
@@ -1719,7 +1719,7 @@ loc_07CD52:
 loc_07CD5A:
     ldy zp_10
     jsr animate_player
-    jsr $B8D5                            ; bank depends on the caller
+    jsr sub_06B8D5
     jmp loc_07CE12
 ; player_state 10: player 2 has just joined a 1-player game (check_player2_join);
 ; update_player_joining waits for zp_5E to reach $10, then state 11
@@ -1809,7 +1809,7 @@ loc_07CDDE:
 loc_07CDE1:
     ldy zp_10
     jsr animate_player
-    jsr $B9B6                            ; bank depends on the caller
+    jsr sub_06B9B6
     lda obj_x,x
     clc
     adc player_attack_dx,x
@@ -1838,7 +1838,7 @@ loc_07CE12:
 update_player_control_or_hit:
     lda player_damage,x
     beq update_player_control
-    jmp $A4D9                            ; bank depends on the caller
+    jmp update_player_hurt
 ; player_state 0 on the ground: the pad's directions walk (velocities by
 ; data_07D05E, kept inside X $18-$E3 and below the floor line zp_AF) and turn
 ; the turtle; B attacks (animation $88: Leonardo's $20, with Down $90: $24,
@@ -3330,7 +3330,7 @@ loc_07D89D:
     rts
 loc_07D89E:
 ; (not executed in the CDL traces)
-    jmp $A487                            ; bank depends on the caller
+    jmp loc_06A487
 ; CDL: read by update_player_control
 data_07D8A1:
     .byte $00,$00

@@ -5318,11 +5318,11 @@ loc_08BF8F:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    lda $C0AF,y                          ; bank depends on the caller
+    lda data_09C0AF,y
 ; (not executed in the CDL traces)
     sta obj_sprite,x
 ; (not executed in the CDL traces)
-    lda $C0B4,y                          ; bank depends on the caller
+    lda data_09C0B4,y
 ; (not executed in the CDL traces)
     sta player_anim_timer,x
 ; (not executed in the CDL traces)

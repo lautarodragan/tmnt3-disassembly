@@ -544,7 +544,7 @@ loc_02A2A0:
     iny
 loc_02A2B2:
     lda #$00
-    jsr $DA55                            ; bank depends on the caller
+    jsr sub_03DA55
 loc_02A2B7:
     lda #$0B
     jsr far_set_enemy_anim_timed
@@ -567,7 +567,7 @@ loc_02A2C6:
 ; (not executed in the CDL traces)
     ldy #$15
 ; (not executed in the CDL traces)
-    jsr $DA4C                            ; bank depends on the caller
+    jsr sub_03DA4C
 ; (not executed in the CDL traces)
     jmp loc_02A2B7
 sub_02A2D9:
@@ -851,7 +851,7 @@ loc_02A4A4:
     tay
 loc_02A4BF:
     lda ram_0777
-    jsr $DA55                            ; bank depends on the caller
+    jsr sub_03DA55
     lda chr_banks_1000+3
     cmp #$40
     bcs loc_02A4D7
@@ -1314,7 +1314,7 @@ loc_02A7D5:
     rts
 sub_02A7D6:
     ldy #$29
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
 loc_02A7DB:
     inc enemy_state,x
     inc enemy_state,x
@@ -1335,7 +1335,7 @@ sub_02A7FD:
     inc enemy_state,x
     inc enemy_state,x
     ldy #$29
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
     jmp loc_02A7E9
 sub_02A80B:
     inc enemy_state,x
@@ -1349,7 +1349,7 @@ sub_02A810:
     bne loc_02A7DB
 sub_02A817:
     lda #$01
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
 sub_02A81C:
     lda #$00
     sta enemy_body_box,x
@@ -1365,9 +1365,9 @@ sub_02A81C:
     jmp loc_02A8C4
 loc_02A83A:
     jsr clear_enemy_attack_box
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs loc_02A893
-    jsr $CA9D                            ; bank depends on the caller
+    jsr sub_03CA9D
     bcs loc_02A860
     lda #$06
     jsr sub_03DC92
@@ -1389,7 +1389,7 @@ loc_02A869:
     cmp #$08
     bcs loc_02A893
     lda #$01
-    jsr $DC92                            ; bank depends on the caller
+    jsr sub_03DC92
     bne loc_02A893
 loc_02A877:
     lda chr_banks_1000+2
@@ -1401,7 +1401,7 @@ loc_02A877:
     and #$FC
     sta ram_05C9,x
     inc enemy_state,x
-    jsr $CA7F                            ; bank depends on the caller
+    jsr sub_03CA7F
     jmp clear_enemy_attack_box
 loc_02A892:
     rts
@@ -1425,7 +1425,7 @@ loc_02A893:
     lda #$01
     sta enemy_hit_kind,x
     lda #$16
-    jmp $DDF5                            ; bank depends on the caller
+    jmp sub_03DDF5
 loc_02A8C4:
     ldy #$07
     lda enemy_type,x
@@ -1546,10 +1546,10 @@ loc_02A998:
     tay
     pla
 loc_02A9A3:
-    jmp $DA4C                            ; bank depends on the caller
+    jmp sub_03DA4C
 loc_02A9A6:
     lda #$00
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
 loc_02A9AB:
     jsr check_enemy_landed
     bcc @return
@@ -1573,12 +1573,12 @@ data_02A9C8:
     .byte $17,$18,$19,$1A
 sub_02A9CC:
     lda #$01
-    jmp $CB61                            ; bank depends on the caller
+    jmp sub_03CB61
 sub_02A9D1:
     jsr sub_02A9DE
     bcc loc_02AA07
     lda #$01
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     jmp resume_enemy
 sub_02A9DE:
     ldy ram_0601,x
@@ -1786,7 +1786,7 @@ loc_02AAC7:
 sub_02AAD7:
     lda #$00
     sta enemy_body_box,x
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs @return
     jsr get_target_dx
     cmp #$24
@@ -1799,7 +1799,7 @@ sub_02AAD7:
     sta ram_0601,x
     lda #$22
     ldy #$10
-    jmp $CB58                            ; bank depends on the caller
+    jmp sub_03CB58
     .byte $20,$F7,$9A,$C9,$08,$B0,$AE,$A9,$00,$20,$92,$DC,$D0,$10,$A9,$01
     .byte $20,$92,$DC,$D0,$09,$FE,$31,$05,$FE,$31,$05,$20,$7F,$CA
 @return:
@@ -1833,10 +1833,10 @@ sub_02AB4E:
     lda #$11
     jsr set_sprite_palette_3
     ldy #$35
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
     lda #$00
     sta enemy_body_box,x
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     lda #$04
     ldy #$08
     jsr far_set_enemy_anim_timed
@@ -1853,11 +1853,11 @@ sub_02AB75:
 sub_02AB7A:
     inc enemy_state,x
     ldy #$2F
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
     lda #$00
     sta enemy_body_box,x
     lda #$02
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     lda #$04
     ldy #$08
     jmp far_set_enemy_anim_timed
@@ -1874,9 +1874,9 @@ sub_02AB93:
     bmi loc_02AC08
 loc_02ABA7:
     jsr clear_enemy_attack_box
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs loc_02AC05
-    jsr $CA9D                            ; bank depends on the caller
+    jsr sub_03CA9D
     bcs loc_02ABF9
     lda #$00
     jsr sub_03DC92
@@ -1943,7 +1943,7 @@ loc_02AC1A:
     sta ram_0601,x
     lda #$0C
     ldy #$10
-    jmp $CB58                            ; bank depends on the caller
+    jmp sub_03CB58
 sub_02AC29:
     lda ram_0601,x
     beq loc_02AC49
@@ -2176,11 +2176,11 @@ sub_02AD37:
 sub_02AD3C:
     inc enemy_state,x
     ldy #$30
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
     lda #$00
     sta enemy_body_box,x
     lda #$04
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     lda #$04
     ldy #$08
     jmp far_set_enemy_anim_timed
@@ -2189,9 +2189,9 @@ sub_02AD55:
     sta enemy_body_box,x
     lda #$03
     jsr set_enemy_target_distance
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs loc_02ADA0
-    jsr $CA9D                            ; bank depends on the caller
+    jsr sub_03CA9D
     bcs loc_02AD97
     lda #$00
     jsr sub_03DC92
@@ -2226,7 +2226,7 @@ sub_02ADA1:
     inc enemy_state,x
     lda #$10
     ldy #$10
-    jsr $CB58                            ; bank depends on the caller
+    jsr sub_03CB58
     lda #$00
     sta zp_10
     sta zp_11
@@ -2627,7 +2627,7 @@ loc_02AF62:
     jmp play_sound
 sub_02AFAB:
     lda #$03
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
     lda enemy_hit,x
     beq loc_02AFBB
 ; (not executed in the CDL traces)
@@ -2657,7 +2657,7 @@ sub_02AFD9:
     beq loc_02AFD4
     lda #$19
     ldy #$20
-    jsr $CB58                            ; bank depends on the caller
+    jsr sub_03CB58
 loc_02AFEA:
     lda #$1B
     jsr play_sound
@@ -2681,13 +2681,13 @@ sub_02B00D:
     jsr find_enemy_of_type
     bne loc_02B01C
     lda #$06
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     jmp resume_enemy
 loc_02B01C:
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs loc_02B00C
     lda #$00
-    jsr $DC92                            ; bank depends on the caller
+    jsr sub_03DC92
     beq loc_02B00C
     jsr get_target_dy
     cmp #$08
@@ -2695,13 +2695,13 @@ loc_02B01C:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr $DC92                            ; bank depends on the caller
+    jsr sub_03DC92
 ; (not executed in the CDL traces)
     bne loc_02B00C
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp $CA7F                            ; bank depends on the caller
+    jmp sub_03CA7F
 sub_02B03C:
 ; (not executed in the CDL traces)
     lda #$0F
@@ -3352,7 +3352,7 @@ sub_02B337:
     lda #$00
     sta enemy_body_box,x
     lda #$06
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
     lda #$26
     ldy #$08
     jsr far_set_enemy_anim_timed
@@ -3366,7 +3366,7 @@ sub_02B356:
     lda enemy_type-4,x                   ; enemy x-4's type (X is an enemy index)
     cmp #$14
     bne loc_02B3A9
-    jsr $CB3C                            ; bank depends on the caller
+    jsr sub_03CB3C
     bcs @return
     inc enemy_state,x
     lda #$00
@@ -3453,7 +3453,7 @@ sub_02B3DD:
     lda data_02B427,y
     tay
     lda #$27
-    jsr $CA77                            ; bank depends on the caller
+    jsr sub_03CA77
     lda #$06
     sta enemy_hit_kind,x
     lda difficulty
@@ -3475,7 +3475,7 @@ data_02B427:
     .byte $10,$10,$10,$10
 sub_02B42B:
     lda #$08
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
     jsr check_enemy_anim_ended
     beq loc_02B454
     inc enemy_state,x
@@ -3486,7 +3486,7 @@ sub_02B42B:
     jmp far_set_enemy_anim_timed
 sub_02B444:
     lda #$09
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
     jsr check_enemy_landed
     bcc loc_02B454
     jsr sub_1E9BE9
@@ -3791,7 +3791,7 @@ sub_02B5C5:
     ldy #$3B
 sub_02B5CE:
 ; (not executed in the CDL traces)
-    jsr $DA45                            ; bank depends on the caller
+    jsr sub_03DA45
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -3819,7 +3819,7 @@ sub_02B5EC:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -4213,7 +4213,7 @@ sub_02B7F1:
 ; (not executed in the CDL traces)
     ldy #$48
 loc_02B7F3:
-    jsr $DA39                            ; bank depends on the caller
+    jsr sub_03DA39
     jsr sub_02A7E4
     jsr sub_1E9BD9
     lda #$19
@@ -4240,7 +4240,7 @@ sub_02B811:
     lda #$E1
     jsr set_sprite_palette_3
     ldy #$29
-    jsr $DA39                            ; bank depends on the caller
+    jsr sub_03DA39
     lda #$04
     jsr far_set_enemy_anim
     jsr sub_1E9BD9
@@ -4252,9 +4252,9 @@ sub_02B838:
     lda #$00
     sta obj_attr+18,x
     jsr sub_1E9789
-    jsr $CB02                            ; bank depends on the caller
+    jsr sub_03CB02
     bcs loc_02B8B0
-    jsr $CA9D                            ; bank depends on the caller
+    jsr sub_03CA9D
     bcs loc_02B868
     lda #$00
     jsr sub_03DC92
@@ -4285,7 +4285,7 @@ loc_02B86E:
     jsr set_enemy_hit_kind
 sub_02B88D:
     lda #$03
-    jsr $DC20                            ; bank depends on the caller
+    jsr sub_03DC20
     lda enemy_x_vel,x
     asl a
     lda #$08
@@ -4304,14 +4304,14 @@ loc_02B8A9:
 loc_02B8B0:
     rts
 sub_02B8B1:
-    jsr $D09A                            ; bank depends on the caller
+    jsr sub_03D09A
     lda enemy_anim_frame,x
     cmp #$02
     bne loc_02B8C5
     lda #$00
     sta enemy_anim_timer,x
     lda #$01
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
 loc_02B8C5:
     lda obj_attr+2,x
     asl a
@@ -4322,7 +4322,7 @@ loc_02B8C5:
 loc_02B8D3:
     sta obj_attr+2,x
     lda #$01
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
     jsr sub_02B88D
     dec ram_05F1,x
     bpl loc_02B8A9
@@ -4332,7 +4332,7 @@ loc_02B8D3:
     jmp resume_enemy
 sub_02B8EE:
     lda #$0F
-    jsr $DD6A                            ; bank depends on the caller
+    jsr set_enemy_resume
 sub_02B8F3:
     inc enemy_state,x
     lda #$0B
@@ -4350,7 +4350,7 @@ sub_02B8F3:
     jmp play_sound
 sub_02B917:
     lda #$02
-    jsr $DDF5                            ; bank depends on the caller
+    jsr sub_03DDF5
     jsr check_enemy_landed
     .byte $90 ; bcc (overlapping code)
 sub_02B920:

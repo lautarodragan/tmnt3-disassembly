@@ -4474,7 +4474,7 @@ sub_0AB9B6:
 ; (not executed in the CDL traces)
     ldy #$38
 ; (not executed in the CDL traces)
-    jmp $CEDA                            ; bank depends on the caller
+    jmp sub_0BCEDA
 sub_0AB9BD:
 ; (not executed in the CDL traces)
     lda ram_05C9,x

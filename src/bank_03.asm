@@ -101,7 +101,7 @@ loc_03C09C:
 loc_03C0A2:
     rts
 sub_03C0A3:
-    jsr $BCCB                            ; bank depends on the caller
+    jsr sub_02BCCB
     lda #$FE
     sta enemy_y_vel,x
     lda #$00
@@ -134,15 +134,15 @@ sub_03C0DB:
 loc_03C0ED:
     jsr check_enemy_landed
     bcc loc_03C0A2
-    jmp $BBC7                            ; bank depends on the caller
+    jmp loc_02BBC7
 sub_03C0F5:
-    jsr $BBCF                            ; bank depends on the caller
+    jsr sub_02BBCF
     lda enemy_type,x
     cmp #$39
     beq loc_03C0A2
 sub_03C0FF:
     ldy ram_0601,x
-    lda $BD48,y                          ; bank depends on the caller
+    lda data_02BD48,y
     tay
     jmp sub_03DA45
 sub_03C109:
@@ -188,14 +188,14 @@ sub_03C12A:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 sub_03C13E:
-    jsr $B8F3                            ; bank depends on the caller
+    jsr sub_02B8F3
     jsr sub_1E9C8C
-    lda $BD28,y                          ; bank depends on the caller
+    lda data_02BD28,y
     jsr set_sprite_palette_3
-    lda $BD38,y                          ; bank depends on the caller
+    lda data_02BD38,y
     jsr set_enemy_resume
     jsr sub_1E9C8C
-    lda $BD48,y                          ; bank depends on the caller
+    lda data_02BD48,y
     tay
     jmp sub_03DA45
 sub_03C15A:
