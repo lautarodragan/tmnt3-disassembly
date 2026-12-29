@@ -1726,21 +1726,22 @@ loc_04A9A7:
 ; CDL: not read in the traces
 ; boss 2: Groundchuck (the ending's cast roll; book: Enemies)
 tbl_boss_02_states:
-    .addr sub_04A9C5
-    .addr sub_04AA06
-    .addr sub_04AA53
-    .addr sub_04AA85
-    .addr sub_04AB02
-    .addr sub_04AB78
-    .addr sub_04ABC4
-    .addr sub_04ABF9
-    .addr sub_04AC3C
-    .addr sub_04AC8F
+    .addr groundchuck_start
+    .addr groundchuck_intro
+    .addr groundchuck_intro_2
+    .addr groundchuck_main
+    .addr groundchuck_wind_up
+    .addr groundchuck_charge
+    .addr groundchuck_charge_end
+    .addr groundchuck_to_center
+    .addr groundchuck_smash
+    .addr groundchuck_main_2
     .addr sub_04AD07
     .addr boss_state_hurt
     .addr boss_state_thrown_back
     .addr boss_state_defeated
-sub_04A9C5:
+; state 0: palette $26, animation 9, facing left, the intro music ($7B); state 1
+groundchuck_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1791,7 +1792,8 @@ sub_04A9C5:
     lda #$7B
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_04AA06:
+; state 1: every 16 frames a step of the intro (sub_04ADDD, ram_07A0 down to 3); then it moves down (sound $7C), state 2
+groundchuck_intro:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1858,7 +1860,8 @@ sub_04AA06:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_04AA53:
+; state 2: moves (move_boss) through the rest of the intro (ram_07A0 up to $0D, sound $99); state 3
+groundchuck_intro_2:
 ; (not executed in the CDL traces)
     jsr move_boss
 ; (not executed in the CDL traces)
@@ -1902,7 +1905,9 @@ loc_04AA76:
 loc_04AA84:
 ; (not executed in the CDL traces)
     rts
-sub_04AA85:
+; state 3: below $60 health it goes to the centre (state 7); near an edge or
+; from time to time it winds up a charge (state 4)
+groundchuck_main:
 ; (not executed in the CDL traces)
     lda #$58
 ; (not executed in the CDL traces)
@@ -2009,7 +2014,8 @@ loc_04AAE6:
     jsr set_boss_attack
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_04AB02:
+; state 4: $60 frames of wind-up (animation $0E), then the charge: enemy_var_3 = 3 runs, state 5
+groundchuck_wind_up:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
@@ -2119,7 +2125,8 @@ loc_04AB6B:
 loc_04AB77:
 ; (not executed in the CDL traces)
     rts
-sub_04AB78:
+; state 5: runs across the screen (at least 3 pixels per frame, footsteps $1A) with an attack; at each edge one run less (enemy_var_3), then state 6
+groundchuck_charge:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
@@ -2186,7 +2193,8 @@ loc_04ABAF:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
-sub_04ABC4:
+; state 6: slows down for enemy_timer frames, blinking, then resume_enemy
+groundchuck_charge_end:
 ; (not executed in the CDL traces)
     jsr sub_04AD8E
 ; (not executed in the CDL traces)
@@ -2232,7 +2240,8 @@ sub_04ABC4:
     sta enemy_flags,x
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_04ABF9:
+; state 7: walks to the centre of the deck ($94, $70), then the smash animation ($0F), state 8
+groundchuck_to_center:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2293,7 +2302,8 @@ sub_04ABF9:
     lda #$0F
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_04AC3C:
+; state 8: at frame 2 it smashes the deck: two map blocks redrawn (far_draw_map_block $5B, $5F), sound $52; then state 9
+groundchuck_smash:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2368,7 +2378,8 @@ sub_04AC3C:
 loc_04AC8E:
 ; (not executed in the CDL traces)
     rts
-sub_04AC8F:
+; state 9: the second half of the fight: walks at the player (class 2) and attacks close up (state 10); at the edges back to the charge (state 4)
+groundchuck_main_2:
 ; (not executed in the CDL traces)
     lda #$58
 ; (not executed in the CDL traces)
