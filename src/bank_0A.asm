@@ -310,15 +310,16 @@ data_0AA198:
     .byte $19,$A0
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C1_C4_states:
-    .addr sub_0AA1AA
-    .addr sub_0AA1C5
-    .addr sub_0AA213
+    .addr cannon_start
+    .addr cannon_rise
+    .addr cannon_fire
     .addr $0000
     .addr $0000
-    .addr sub_0AA28D
-    .addr sub_0AA2A0
-    .addr sub_0AA2BF
-sub_0AA1AA:
+    .addr cannon_sink
+    .addr stage_object_explode
+    .addr stage_object_defeated
+; types $C1 / $C4 (the battleship's cannons, area 2, emulator), state 1: once on screen: CHR 9, visible, no body box; state 2
+cannon_start:
     lda enemy_x_hi,x
     bne loc_0AA1C4
     lda #$09
@@ -331,11 +332,12 @@ sub_0AA1AA:
     inc enemy_state,x
 loc_0AA1C4:
     rts
-sub_0AA1C5:
+; state 2: every 16 frames redraws two map blocks of the deck (draw_cannon_blocks), six steps: the cannon comes up; state 3
+cannon_rise:
     lda enemy_timer,x
     bne loc_0AA1C4
 @loop:
-    jsr sub_0AA1F2
+    jsr draw_cannon_blocks
     bcs @inc_enemy_timer
     inc enemy_var_2,x
     lda enemy_var_2,x
@@ -355,7 +357,8 @@ sub_0AA1C5:
     inc enemy_timer,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA1F2:
+; draws map block enemy_var_2 of the cannon (cannon_blocks; the second set with bit 0 of enemy_flags) at X + cannon_block_dx, Y $50; carry set when the queue is full
+draw_cannon_blocks:
     lda enemy_flags,x
     asl a
     asl a
@@ -363,16 +366,19 @@ sub_0AA1F2:
     and #$08
     ora enemy_var_2,x
     tay
-    lda data_0AA2D3,y
+    lda cannon_block_dx,y
     clc
     adc obj_x+2,x
     sta zp_00
     lda #$50
     sta zp_02
-    lda data_0AA2E3,y
+    lda cannon_blocks,y
     sta zp_08
     jmp far_draw_map_block
-sub_0AA213:
+; state 3: fires three shots in a spread (aux type 7: cannon_shot_dx,
+; _x_vel, _y_vel; animation $59, sound $28), $20 frames apart, then a pause
+; of $80; removed once scrolled past X $20
+cannon_fire:
     jsr check_stage_object_hit
     lda obj_x+2,x
     cmp #$20
@@ -386,7 +392,7 @@ sub_0AA213:
     rts
 loc_0AA22D:
     ldy enemy_var_1,x
-    lda data_0AA2F3,y
+    lda cannon_shot_dx,y
     sta zp_10
     sta ram_0669,x
     ldy #$00
@@ -399,13 +405,13 @@ loc_0AA22D:
     lda enemy_var_1,x
     asl a
     tax
-    lda data_0AA2F6,x
+    lda cannon_shot_x_vel,x
     sta aux_x_vel_frac,y
-    lda data_0AA2F6+1,x
+    lda cannon_shot_x_vel+1,x
     sta aux_x_vel,y
-    lda data_0AA2FC,x
+    lda cannon_shot_y_vel,x
     sta aux_y_vel_frac,y
-    lda data_0AA2FC+1,x
+    lda cannon_shot_y_vel+1,x
     sta aux_y_vel,y
     ldx zp_00
     lda #$59
@@ -430,8 +436,9 @@ loc_0AA289:
 loc_0AA28A:
     jmp remove_stage_object
 ; (decoded by hand: it was bytes; tbl_enemy_C1_C4_states points here)
-sub_0AA28D:
-    jsr sub_0AA1F2
+; state 6 (defeated): the blocks drawn back two a frame; state 7
+cannon_sink:
+    jsr draw_cannon_blocks
     bcs loc_0AA29F
     inc enemy_var_2,x
     lda enemy_var_2,x
@@ -440,10 +447,11 @@ sub_0AA28D:
     inc enemy_state,x
 loc_0AA29F:
     rts
-sub_0AA2A0:
+; sound $4B (stage_object_explode_sound: A), visible, sprite set 1, animation 8 (the explosion); next state
+stage_object_explode:
 ; (not executed in the CDL traces)
     lda #$4B
-sub_0AA2A2:
+stage_object_explode_sound:
     jsr play_sound
     inc enemy_state,x
     lda #$00
@@ -455,7 +463,8 @@ sub_0AA2A2:
     sta obj_attr+2,x
     lda #$08
     jmp far_set_enemy_anim
-sub_0AA2BF:
+; when bit 5 of enemy_flags is set: points and removed (type $DF: removed without points)
+stage_object_defeated:
     lda enemy_flags,x
     and #$20
     beq loc_0AA29F
@@ -466,20 +475,20 @@ sub_0AA2BF:
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
     jmp remove_defeated_stage_object
-; CDL: read by sub_0AA1F2
-data_0AA2D3:
+; CDL: read by draw_cannon_blocks
+cannon_block_dx:
     .byte $F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10
-; CDL: read by sub_0AA1F2
-data_0AA2E3:
+; CDL: read by draw_cannon_blocks
+cannon_blocks:
     .byte $6A,$6B,$68,$69,$66,$67,$6C,$6D,$6A,$4E,$68,$4C,$66,$4D,$6C,$47
-; CDL: read by sub_0AA213
-data_0AA2F3:
+; CDL: read by cannon_fire
+cannon_shot_dx:
     .byte $EF,$00,$11
-; CDL: read by sub_0AA213
-data_0AA2F6:
+; CDL: read by cannon_fire
+cannon_shot_x_vel:
     .byte $E1,$FD,$00,$00,$1F,$02
-; CDL: read by sub_0AA213
-data_0AA2FC:
+; CDL: read by cannon_fire
+cannon_shot_y_vel:
     .byte $1F,$02,$00,$03,$1F,$02
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C2_states:
@@ -489,8 +498,8 @@ tbl_enemy_C2_states:
     .addr sub_0AA3C4
     .addr sub_0AA414
     .addr sub_0AA45D
-    .addr sub_0AA2A0
-    .addr sub_0AA2BF
+    .addr stage_object_explode
+    .addr stage_object_defeated
 sub_0AA312:
     lda enemy_x_hi,x
     bne loc_0AA324
@@ -2248,7 +2257,7 @@ tbl_enemy_DF_states:
     .addr sub_0AABA9
     .addr sub_0AABF1
     .addr sub_0AABFA
-    .addr sub_0AA2BF
+    .addr stage_object_defeated
 sub_0AAB25:
     lda enemy_x_hi,x
     bne @return
@@ -2340,7 +2349,7 @@ sub_0AABA9:
     adc obj_z+2,x
     sta obj_z+2,x
     lda #$19
-    jsr sub_0AA2A2
+    jsr stage_object_explode_sound
     dec enemy_state,x
 @set_enemy_body_box:
     lda #$00
@@ -2365,7 +2374,7 @@ sub_0AABF1:
     rts
 sub_0AABFA:
     lda #$19
-    jmp sub_0AA2A2
+    jmp stage_object_explode_sound
 ; CDL: read by sub_0AAB80
 data_0AABFF:
     .byte $30,$50,$30,$50,$30,$50,$30,$50
