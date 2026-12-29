@@ -81,31 +81,15 @@ data_12A40F:
     .byte $B4,$AC,$ED,$AC,$22,$AD,$5F,$AD,$94,$AD,$CD,$AD,$FE,$AD,$2F,$AE
     .byte $50,$AE,$71,$AE,$92,$AE,$B3,$AE,$E8,$AE,$1D,$AF,$46,$AF,$73,$AF
     .byte $B4,$AF,$ED,$AF,$2A,$B0,$6B,$B0,$A8,$B0,$D9,$B0,$1A,$B1,$5B,$B1
-    .byte $98,$B1,$D9,$B1,$1A,$B2,$57,$B2
-loc_12A487:
-; (not executed in the CDL traces)
-    sty draw_order+2,x
-; (not executed in the CDL traces)
-    cmp (draw_order+2),y
-; (not executed in the CDL traces)
-    asl $47B3
-    .byte $B3,$80,$B3,$D9,$B3,$32,$B4,$6F,$B4,$AC,$B4,$DD,$B4,$06,$B5,$3B
-    .byte $B5,$74,$B5,$B1,$B5,$EA,$B5,$27,$B6,$68,$B6,$A1,$B6,$DA,$B6,$17
-    .byte $B7,$50,$B7,$8D,$B7,$C6,$B7,$03,$B8,$34,$B8,$69,$B8,$9E,$B8,$C7
-    .byte $B8,$FC,$B8,$2D,$B9,$62,$B9,$97,$B9,$BC,$B9,$E1,$B9,$1A,$BA,$53
-    .byte $BA,$90,$BA,$CD,$BA,$FE,$BA,$3F,$BB,$88,$BB
-sub_12A4D9:
-; (not executed in the CDL traces)
-    cmp #$BB
-; (not executed in the CDL traces)
-    asl $47BC
-; (not executed in the CDL traces)
-    ldy data_12BC90,x
-; (not executed in the CDL traces)
-    cmp draw_order+12,x
-    .byte $1A,$BD,$5F,$BD,$AC,$BD,$F5,$BD,$3E,$BE,$7F,$BE,$C4,$BE,$0D,$BF
-    .byte $4E,$BF,$93,$BF,$D4,$BF,$09,$C0,$4A,$C0,$7F,$C0,$B8,$C0,$F9,$C0
-    .byte $3E,$C1,$7F,$C1,$C4,$C1,$FD,$C1,$3E,$C2,$7F,$C2
+    .byte $98,$B1,$D9,$B1,$1A,$B2,$57,$B2,$94,$B2,$D1,$B2,$0E,$B3,$47,$B3
+    .byte $80,$B3,$D9,$B3,$32,$B4,$6F,$B4,$AC,$B4,$DD,$B4,$06,$B5,$3B,$B5
+    .byte $74,$B5,$B1,$B5,$EA,$B5,$27,$B6,$68,$B6,$A1,$B6,$DA,$B6,$17,$B7
+    .byte $50,$B7,$8D,$B7,$C6,$B7,$03,$B8,$34,$B8,$69,$B8,$9E,$B8,$C7,$B8
+    .byte $FC,$B8,$2D,$B9,$62,$B9,$97,$B9,$BC,$B9,$E1,$B9,$1A,$BA,$53,$BA
+    .byte $90,$BA,$CD,$BA,$FE,$BA,$3F,$BB,$88,$BB,$C9,$BB,$0E,$BC,$47,$BC
+    .byte $90,$BC,$D5,$BC,$1A,$BD,$5F,$BD,$AC,$BD,$F5,$BD,$3E,$BE,$7F,$BE
+    .byte $C4,$BE,$0D,$BF,$4E,$BF,$93,$BF,$D4,$BF,$09,$C0,$4A,$C0,$7F,$C0
+    .byte $B8,$C0,$F9,$C0,$3E,$C1,$7F,$C1,$C4,$C1,$FD,$C1,$3E,$C2,$7F,$C2
 ; CDL: not read in the traces
 data_12A50F:
     .byte $C0,$C2,$FD,$C2,$32,$C3,$6B,$C3,$A0,$C3,$D9,$C3,$16,$C4,$4F,$C4
@@ -377,7 +361,6 @@ data_12A50F:
     .byte $03,$F1,$0E,$C2,$81,$03,$FD,$D2,$87,$03,$F9,$D2,$89,$03,$01,$D2
     .byte $8B,$03,$09,$E2,$91,$03,$F9,$E2,$93,$03,$01,$E2,$95,$03,$09
 ; CDL: read by draw_metasprite
-sub_12B5CE:
     .byte $F2,$A3,$03,$07,$F2,$A1,$03,$FF,$F2,$9F,$03,$F7,$D2,$A9,$03,$E9
     .byte $D2,$AB,$03,$F1,$E2,$AD,$03,$E9,$E2,$AF,$03,$F1,$0F,$C2,$81,$03
     .byte $FD,$D2,$89,$03,$01,$D2,$8B,$03,$09,$E2,$91,$03,$F9,$E2,$93,$03
@@ -408,7 +391,6 @@ sub_12B5CE:
     .byte $D7,$03,$0D,$F1,$E3,$03,$F5,$F1,$E5,$03,$FD,$F1,$E7,$03,$05,$0E
     .byte $C0,$C1
 ; CDL: read by draw_metasprite
-sub_12B790:
     .byte $03,$F2,$C0,$C3,$03,$FA,$C0,$C5,$03,$02,$D0,$CD,$03,$04,$E0,$CF
     .byte $03,$ED,$E0,$D7,$03,$0D,$E0,$DD,$03,$05,$E0,$DB,$03,$FD,$E0,$D9
     .byte $03,$F5,$D0,$F5,$03,$EC,$D0,$F7,$03,$F4,$D0,$F9,$03,$FC,$F0,$E9
@@ -431,14 +413,12 @@ sub_12B790:
     .byte $9F,$03,$FF,$D0,$A1,$03,$07,$0D,$F1,$97,$43,$00,$F1,$99,$43,$F8
     .byte $E1,$8D,$43,$05,$E1
 ; CDL: read by draw_metasprite
-sub_12B8D5:
     .byte $8F,$43,$FD,$E1,$91,$43,$F5,$DF,$93,$43,$ED,$D9,$95,$43,$E5,$D1
     .byte $89,$43,$F5,$D1,$87,$43,$FD,$D1,$85,$43,$05,$D1,$83,$43,$0D,$D9
     .byte $81,$43,$15,$E1,$8B,$43,$0D,$0C,$E0,$C7,$03,$E3,$E0,$87,$03,$EB
     .byte $D0,$85,$03,$09,$D0,$83,$03,$01,$D0,$81,$03,$F9,$D0,$C3,$03,$F1
     .byte $D0,$C1,$03,$E9,$E0,$8F,$03,$F3,$E0,$91,$03
 ; CDL: read by draw_metasprite
-sub_12B920:
     .byte $FB,$E0,$93,$03,$03,$F0,$E9,$03,$F9,$F0,$EB,$03,$01,$0D,$E1,$C7
     .byte $03,$E3,$E1,$87,$03,$EB,$D1,$85,$03,$09,$D1,$83,$03,$01,$D1,$81
     .byte $03,$F9,$D1,$C3,$03,$F1,$D1,$C1,$03,$E9,$E1,$95,$03,$F3,$E1,$97
@@ -447,13 +427,11 @@ sub_12B920:
     .byte $83,$03,$00,$CF,$81,$03,$F8,$CF,$C3,$03,$F0,$CF,$C1,$03,$E8,$DF
     .byte $95,$03
 ; CDL: read by draw_metasprite
-sub_12B982:
     .byte $F2,$DF,$97,$03,$FA,$DF,$9B,$03,$02,$EF,$9D,$03,$F2,$EF,$9F,$03
     .byte $FA,$EF,$A1,$03,$02,$09,$E1,$C1,$03,$EE,$E1,$C3,$03,$F6,$F1,$A7
     .byte $03,$F0,$F1,$A9,$03,$F8,$E1,$A5,$03,$FE,$F1,$AB,$03,$00,$F1,$AD
     .byte $03,$08,$E9,$AF
 ; CDL: read by draw_metasprite
-sub_12B9B6:
     .byte $03,$13,$F1,$A3,$03,$E8,$09,$E0,$C1,$03,$EE,$E0,$C3,$03,$F6,$F0
     .byte $A7,$03,$F0,$F0,$A9,$03,$F8,$E0,$A5,$03,$FE,$F0,$AB,$03,$00,$F0
     .byte $AD,$03,$08,$EA,$AF,$03,$13,$F0,$A3,$03,$E8,$0E,$E1,$D7,$03,$0D

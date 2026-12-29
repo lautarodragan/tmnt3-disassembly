@@ -13,6 +13,10 @@ those rows in place (the ROM must not change: run `make` afterwards):
         same bank); with --name-missing, a target that has no label gets one named
         PREFIX_XXXX (in the target bank) -- only for data banks, where the
         placeholders are being replaced by names anyway
+    python3 tools/label_data.py tobytes 12 B5CE B9FF
+        rewrite the instructions in [$B5CE, $B9FF] of bank $12 as .byte rows
+        (data the generator decoded as code: false sub_/loc_ labels there that
+        nothing refers to are dropped, with their "(not executed ...)" lines)
     python3 tools/label_data.py --map FILE
         a batch: one command per line ("label ..." / "words ..."), # comments
 
@@ -185,6 +189,21 @@ class Bank:
         return "\n".join(out)
 
 
+def open_refs():
+    """{symbol: number of uses outside its definition} over src/."""
+    counts = {}
+    for f in os.listdir(SRC):
+        if not f.endswith((".asm", ".inc")):
+            continue
+        for line in open(os.path.join(SRC, f)):
+            code = line.split(";", 1)[0]
+            m = LABEL_RE.match(code)
+            body = code[m.end():] if m else code
+            for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", body):
+                counts[w] = counts.get(w, 0) + 1
+    return counts
+
+
 def main(argv):
     cmds = []
     if argv[:1] == ["--map"]:
@@ -248,6 +267,28 @@ def main(argv):
                     tbk.labels[w] = name
                 words.append(tbk.labels[w])
             bk.replace_words(addr, words, int(opts.get("--per-line", "1")))
+        elif c[0] == "tobytes":
+            b, lo, hi = int(c[1], 16), int(c[2], 16), int(c[3], 16)
+            bk = bank(b)
+            refs = open_refs()
+            for i in sorted(bk.at):
+                a, sz = bk.at[i]
+                if not (lo <= a <= hi) or sz == 0:
+                    continue
+                if bk.byte_values(i) is not None or bk.lines[i].lstrip().startswith("."):
+                    continue
+                o = b * 0x2000 + (a & 0x1FFF)
+                bk.inserts[i] = [("b", "$%02X" % v) for v in rom[o:o + sz]]
+            # drop the CDL "not executed" notes and unreferenced placeholders in the range
+            for i, line in enumerate(bk.lines):
+                a = next((bk.at[j][0] for j in range(i, min(i + 8, len(bk.lines))) if j in bk.at and bk.at[j][1]), None)
+                if a is None or not (lo <= a <= hi):
+                    continue
+                m = LABEL_RE.match(line)
+                if line.strip() == "; (not executed in the CDL traces)":
+                    bk.inserts[i] = []
+                elif m and re.match(r"^(sub|loc)_[0-9A-F]{6}$", m.group(1)) and refs.get(m.group(1), 0) == 0:
+                    bk.inserts[i] = []
         else:
             raise SystemExit("unknown command: %s" % " ".join(c))
     for bk in banks.values():
