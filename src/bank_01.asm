@@ -7,11 +7,11 @@
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -26,7 +26,7 @@
     jmp sub_01C56D
 sub_01C01A:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_01C044
 ; (not executed in the CDL traces)
@@ -47,7 +47,7 @@ loc_01C02F:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$25
 ; (not executed in the CDL traces)
@@ -69,9 +69,9 @@ loc_01C044:
 sub_01C047:
     inc aux_state,x
     lda #$40
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$00
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$06
     sta ram_06FD,x
     lda #$2A
@@ -81,7 +81,7 @@ sub_01C047:
     jsr sub_01C4D4
     jmp loc_01C5C5
 sub_01C068:
-    lda ram_0727,x
+    lda aux_hits,x
     bne loc_01C072
     jsr sub_01C5DB
     bcc loc_01C03E
@@ -238,10 +238,10 @@ loc_01C2BC:
     sta zp_08
     lda ram_06D9,x
     sta zp_09
-    jsr sub_1E8641
-    lda zp_97
+    jsr far_get_bg_collision
+    lda bg_collision
     bpl loc_01C2F8
-    lda zp_98
+    lda bg_height
     bmi loc_01C2F8
 ; (not executed in the CDL traces)
     cmp obj_z+10,x
@@ -250,7 +250,7 @@ loc_01C2BC:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_0727,x
+    sta aux_hits,x
 loc_01C2F8:
     rts
 sub_01C2F9:
@@ -659,7 +659,7 @@ loc_01C5FD:
     beq loc_01C65A
     lda #$FF
     sta zp_11
-    lda zp_79
+    lda scroll_dx
     beq loc_01C628
     eor #$FF
     clc
@@ -681,7 +681,7 @@ loc_01C617:
 loc_01C628:
     lda #$FF
     sta zp_11
-    lda zp_7A
+    lda scroll_dy
     eor #$FF
     clc
     adc #$01
@@ -892,7 +892,7 @@ loc_01C7BF:
     lda (zp_12),y
     sta ram_05A9,x
     lda (zp_14),y
-    sta ram_0611,x
+    sta enemy_body_z,x
 loc_01C7CC:
     inc ram_05A1,x
 loc_01C7CF:
@@ -1347,7 +1347,7 @@ loc_01D4F8:
     lda zp_12
     sta aux_type,y
     lda #$80
-    sta ram_0721,y
+    sta aux_hit_box,y
     lda #$00
     sta obj_flags+10,y
     sta obj_sprite+10,y
@@ -1359,8 +1359,8 @@ loc_01D4F8:
     sta ram_071B,y
     sta ram_06FD,y
     sta aux_state,y
-    sta ram_0727,y
-    sta ram_0709,y
+    sta aux_hits,y
+    sta aux_hit_kind,y
     sta ram_06CD,y
     sta ram_06C7,y
     sta ram_06D9,y
@@ -1410,7 +1410,7 @@ loc_01D589:
     iny
     lda (zp_02),y
     sta zp_01
-    lda ram_0619,x
+    lda enemy_hit,x
     rol a
     rol a
     and #$01
@@ -1950,9 +1950,9 @@ loc_01D9B1:
     jsr sub_01DAE6
     ldx #$07
 loc_01D9B9:
-    lda ram_0629,x
+    lda enemy_invuln_timer,x
     beq loc_01D9C1
-    dec ram_0629,x
+    dec enemy_invuln_timer,x
 loc_01D9C1:
     dec enemy_timer,x
     dec enemy_timer2,x
@@ -2068,7 +2068,7 @@ loc_01DAA0:
     and #$7F
     sta ram_05C9,x
     lda #$80
-    sta ram_0631,x
+    sta enemy_attack_box,x
 loc_01DABA:
     lda ram_0788
     bne loc_01DADF
@@ -2081,9 +2081,9 @@ loc_01DABA:
     lda ram_0621,x
     bne loc_01DADF
 ; (not executed in the CDL traces)
-    asl ram_0609,x
+    asl enemy_body_box,x
 ; (not executed in the CDL traces)
-    lsr ram_0609,x
+    lsr enemy_body_box,x
 ; (not executed in the CDL traces)
     lda ram_05C9,x
 ; (not executed in the CDL traces)
@@ -2105,7 +2105,7 @@ loc_01DAE8:
     beq loc_01DB60
     lda #$FF
     sta zp_11
-    lda zp_79
+    lda scroll_dx
     beq loc_01DB23
     eor #$FF
     clc
@@ -2134,7 +2134,7 @@ loc_01DB07:
 loc_01DB23:
     lda #$FF
     sta zp_11
-    lda zp_7A
+    lda scroll_dy
     eor #$FF
     clc
     adc #$01

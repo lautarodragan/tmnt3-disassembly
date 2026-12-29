@@ -5,7 +5,7 @@
 
     .byte $0E ; operand of the bne at 08:BFFF (bank 8)
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09C00E
 ; (not executed in the CDL traces)
@@ -38,13 +38,13 @@ loc_09C00F:
     sta obj_x+2
 loc_09C025:
 ; (not executed in the CDL traces)
-    dec ram_04E5,x
+    dec player_anim_timer,x
 ; (not executed in the CDL traces)
     bne loc_09C03D
 ; (not executed in the CDL traces)
-    inc ram_04E7,x
+    inc player_anim_frame,x
 ; (not executed in the CDL traces)
-    lda ram_04E7,x
+    lda player_anim_frame,x
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -54,7 +54,7 @@ loc_09C025:
 ; (not executed in the CDL traces)
     lda data_09C0B4,y
 ; (not executed in the CDL traces)
-    sta ram_04E5,x
+    sta player_anim_timer,x
 loc_09C03D:
 ; (not executed in the CDL traces)
     lda frame_counter
@@ -589,7 +589,7 @@ loc_09C288:
     lda #$01
 loc_09C28D:
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
@@ -633,7 +633,7 @@ loc_09C2B5:
 ; (not executed in the CDL traces)
     bne loc_09C2D0
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09C2CF
 ; (not executed in the CDL traces)
@@ -707,11 +707,11 @@ sub_09C2FC:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04E7
+    sta player_anim_frame
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_04E5
+    sta player_anim_timer
 ; (not executed in the CDL traces)
     jmp loc_09D0C0
 sub_09C315:
@@ -1048,7 +1048,7 @@ loc_09C48B:
     rts
 sub_09C48C:
 ; (not executed in the CDL traces)
-    lda zp_7B
+    lda camera_x
 ; (not executed in the CDL traces)
     bne loc_09C4BE
 ; (not executed in the CDL traces)
@@ -1081,7 +1081,7 @@ sub_09C498:
 ; (not executed in the CDL traces)
     stx ram_0393
 ; (not executed in the CDL traces)
-    stx zp_79
+    stx scroll_dx
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
@@ -1098,7 +1098,7 @@ loc_09C4BE:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -1405,7 +1405,7 @@ loc_09C5FF:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
@@ -1449,7 +1449,7 @@ loc_09C630:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1469,7 +1469,7 @@ loc_09C645:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$FC
 ; (not executed in the CDL traces)
@@ -1484,7 +1484,7 @@ loc_09C655:
 ; (not executed in the CDL traces)
     jsr sub_08B4E9
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09C665
 ; (not executed in the CDL traces)
@@ -1890,7 +1890,7 @@ data_09C80F:
     .byte $00,$80,$00,$00,$FF,$80,$FF,$40
 sub_09C817:
 ; (not executed in the CDL traces)
-    lda zp_7B
+    lda camera_x
 ; (not executed in the CDL traces)
     cmp #$F8
 ; (not executed in the CDL traces)
@@ -1898,7 +1898,7 @@ sub_09C817:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     inc zp_41
 ; (not executed in the CDL traces)
@@ -1909,7 +1909,7 @@ loc_09C824:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -1988,7 +1988,7 @@ loc_09C876:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -2006,11 +2006,11 @@ loc_09C887:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
     bne loc_09C882
 ; (not executed in the CDL traces)
@@ -2039,7 +2039,7 @@ loc_09C899:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
@@ -2093,7 +2093,7 @@ loc_09C8D7:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2352,7 +2352,7 @@ loc_09C9F5:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2436,7 +2436,7 @@ loc_09CA34:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 loc_09CA67:
@@ -2457,7 +2457,7 @@ loc_09CA71:
 ; (not executed in the CDL traces)
     bne loc_09CA82
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09CA81
 ; (not executed in the CDL traces)
@@ -2631,7 +2631,7 @@ sub_09CB1C:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2715,7 +2715,7 @@ loc_09CB8D:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 loc_09CB95:
@@ -2736,7 +2736,7 @@ loc_09CB9F:
 ; (not executed in the CDL traces)
     bne loc_09CBDE
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09CBDD
 ; (not executed in the CDL traces)
@@ -3095,7 +3095,7 @@ loc_09CD1A:
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 loc_09CD21:
@@ -3103,7 +3103,7 @@ loc_09CD21:
     rts
 loc_09CD22:
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09CD48
 ; (not executed in the CDL traces)
@@ -3121,11 +3121,11 @@ loc_09CD22:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
@@ -3137,7 +3137,7 @@ loc_09CD48:
     rts
 loc_09CD49:
 ; (not executed in the CDL traces)
-    dec ram_050B,x
+    dec player_hurt_timer,x
 ; (not executed in the CDL traces)
     bne loc_09CD53
 ; (not executed in the CDL traces)
@@ -3516,7 +3516,7 @@ loc_09CEE1:
 ; (not executed in the CDL traces)
     lda data_09CEF0,y
 ; (not executed in the CDL traces)
-    sta ram_04F5,x
+    sta player_attack_x,x
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
@@ -3525,7 +3525,7 @@ loc_09CEE9:
 ; (not executed in the CDL traces)
     lda data_09CEF0,y
 ; (not executed in the CDL traces)
-    sta ram_04F5,x
+    sta player_attack_x,x
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -3590,7 +3590,7 @@ sub_09CF24:
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
-    cmp ram_04F5,x
+    cmp player_attack_x,x
 ; (not executed in the CDL traces)
     beq loc_09CF46
 ; (not executed in the CDL traces)
@@ -3635,13 +3635,13 @@ loc_09CF4C:
 ; (not executed in the CDL traces)
     sbc #$68
 ; (not executed in the CDL traces)
-    sta ram_04FF,x
+    sta player_invuln_timer,x
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_04F5,x
+    sbc player_attack_x,x
 ; (not executed in the CDL traces)
     bpl loc_09CF6A
 ; (not executed in the CDL traces)
@@ -3652,9 +3652,9 @@ loc_09CF4C:
     adc #$01
 loc_09CF6A:
 ; (not executed in the CDL traces)
-    sta ram_050B,x
+    sta player_hurt_timer,x
 ; (not executed in the CDL traces)
-    cmp ram_04FF,x
+    cmp player_invuln_timer,x
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -3696,7 +3696,7 @@ loc_09CF84:
     rts
 loc_09CF9D:
 ; (not executed in the CDL traces)
-    lda ram_050B,x
+    lda player_hurt_timer,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -3791,7 +3791,7 @@ loc_09D001:
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
-    cmp ram_04F5,x
+    cmp player_attack_x,x
 ; (not executed in the CDL traces)
     beq loc_09D019
 ; (not executed in the CDL traces)
@@ -3827,7 +3827,7 @@ loc_09D01F:
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    cmp ram_04F5,x
+    cmp player_attack_x,x
 ; (not executed in the CDL traces)
     bne loc_09D039
 ; (not executed in the CDL traces)
@@ -4998,7 +4998,7 @@ loc_09D694:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
@@ -5011,7 +5011,7 @@ loc_09D6AF:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_0509,x
+    sbc player_gravity,x
 ; (not executed in the CDL traces)
     sta player_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -5094,7 +5094,7 @@ sub_09D705:
     rts
 sub_09D719:
 ; (not executed in the CDL traces)
-    lda zp_7B
+    lda camera_x
 ; (not executed in the CDL traces)
     cmp #$80
 ; (not executed in the CDL traces)
@@ -5104,7 +5104,7 @@ sub_09D719:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -5171,7 +5171,7 @@ loc_09D76C:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     inc zp_41
 ; (not executed in the CDL traces)
@@ -5205,7 +5205,7 @@ loc_09D788:
 ; (not executed in the CDL traces)
     bne loc_09D7A2
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
     beq loc_09D79E
 ; (not executed in the CDL traces)
@@ -5256,7 +5256,7 @@ loc_09D7B7:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0509,x
+    sta player_gravity,x
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5275,11 +5275,11 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     lda #<data_1FFF01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     lda #>data_1FFF01
 ; (not executed in the CDL traces)
-    sta zp_7A
+    sta scroll_dy
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -5294,9 +5294,9 @@ loc_09D7EB:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
-    sta zp_7A
+    sta scroll_dy
 loc_09D7F1:
 ; (not executed in the CDL traces)
     lda ram_07B6
@@ -5345,7 +5345,7 @@ sub_09D818:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_0509,x
+    sbc player_gravity,x
 ; (not executed in the CDL traces)
     sta player_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -5363,7 +5363,7 @@ sub_09D818:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
@@ -5381,7 +5381,7 @@ sub_09D818:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_7A
+    sbc scroll_dy
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -5517,7 +5517,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -5527,7 +5527,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     sta obj_x
 ; (not executed in the CDL traces)
@@ -5535,7 +5535,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     sta obj_x+1
 ; (not executed in the CDL traces)
@@ -5543,7 +5543,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_79
+    sbc scroll_dx
 ; (not executed in the CDL traces)
     sta obj_x+2
 ; (not executed in the CDL traces)
@@ -5606,7 +5606,7 @@ loc_09D93F:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_7B
+    sbc camera_x
 ; (not executed in the CDL traces)
     cmp obj_x+2
 ; (not executed in the CDL traces)
@@ -5616,7 +5616,7 @@ loc_09D93F:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -5666,7 +5666,7 @@ loc_09D986:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     sta ram_06AB
 ; (not executed in the CDL traces)
@@ -5686,7 +5686,7 @@ loc_09D986:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_7D
+    sbc camera_y
 ; (not executed in the CDL traces)
     and #$FF
 ; (not executed in the CDL traces)

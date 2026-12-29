@@ -49,19 +49,37 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `demo_active` | `$27` | 1 during the attract demo (setup_demo), 0 in a game (start_new_game): play_sound and check_pause do nothing while it is set |
 | `game_type` | `$28` | title choice copied from title_cursor (sub_1E8241): 0 1 TURTLE, 1 2 TURTLES A, 2 2 TURTLES B; non-zero: update_players runs player 2 too |
 | `title_cursor` | `$29` | title menu cursor 0-2; Select advances it (sub_1E8056) |
-| `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and zp_68 (data_1E8252) in setup_demo |
+| `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and p1_turtle (data_1E8252) in setup_demo |
 | `chr_bank_0000` | `$30` | MMC3 R0 (2 KB CHR at $0000), written by the NMI (set_chr_banks) |
 | `chr_bank_0800` | `$32` | MMC3 R1 (2 KB CHR at $0800), written by the NMI (set_chr_banks) |
 | `chr_banks_1000` | `$0034` | MMC3 R2-R5 (1 KB CHR at $1000/$1400/$1800/$1C00), written by the NMI (set_chr_banks), which also copies them to chr_banks_1000_lag |
 | `chr_banks_1000_lag` | `$0038` | the R2-R5 values the last full NMI wrote; a lagged NMI writes these (set_chr_banks_lag) |
+| `friendly_fire` | `$3C` | 1 in 2 TURTLES A, 0 otherwise (set from title_cursor, loc_1E8126; emulator): check_object_hits lets a player's attack hit the other player |
+| `tamper_vram` | `$3D` | 1 when the text checked by sub_0CB35D is not in the nametable ($226A) or CHR ($0B70) as expected: doubles the damage to the players and halves the players' (hit_player_by_enemy, hit_enemy_by_player) |
 | `play_state` | `$40` | step within game_mode 6, dispatched by tbl_play_states (update_game): 1-13 story and stage setup, $0E playing (update_stage) |
 | `random_hi` | `$43` | random number, high byte: a 16-bit shift register stirred by the idle loop of reset_handler (ror random_hi / ror random_lo); also bumped with inc by some routines |
 | `random_lo` | `$44` | random number, low byte (see random_hi) |
 | `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
 | `pause_step` | `$48` | routine of tbl_pause_steps run while paused (update_game); 0 when the pause starts |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
+| `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
+| `tamper_prg` | `$5C` | 1 when a checksum of data_0CA1A8 or the bytes of sub_1E810C do not match (sub_0CA177): the same effects as tamper_vram |
+| `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
+| `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (sub_06A40F) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
 | `p2_lives` | `$6B` | player 2's lives |
+| `scroll_dx` | `$79` | how far the camera moved right this frame: the player pushing the screen sets 1 (bank 6, loc_06BBDB); subtracted from the X of the objects (sub_1FFDD0, the enemy code) |
+| `scroll_dy` | `$7A` | the same vertically |
+| `camera_x` | `$007B` | X of the camera in the area's map (16 bits): scroll_x is its low byte, aligned to 8 by load_area_map; get_bg_collision adds it to screen points; stage_pos_x is copied from it |
+| `camera_y` | `$007D` | Y of the camera in the map (16 bits; bit 0 of the high byte picks the nametable, load_area_map) |
+| `map_screens` | `$0086` | table of screen pointers, index row * (map_width_m1 + 1) + column (sub_1E8DA9); each screen is 8 x 8 block numbers of 32 x 32 pixels (load_area_map) |
+| `map_blocks` | `$0088` | the blocks: 16 tile numbers each, 4 x 4 tiles of 8 x 8 (sub_1E8E17 adds 16 x block number) |
+| `map_block_attrs` | `$008A` | attribute-table byte of each block, queued for the PPU at $23C0+ (sub_1E894F) |
+| `map_tile_collision` | `$008C` | collision code of each tile number, a nibble per tile (even tile: high nibble); get_bg_collision maps it through bg_collision_flags |
+| `map_width_m1` | `$8E` | number of screens per row of the map, minus 1 (sub_1E8DA9 multiplies the screen row by it + 1) |
+| `map_flags` | `$95` | from the map header (load_area_map). Bit 7: no collision map; get_bg_collision then answers solid above Y $70 and free below |
+| `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
+| `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `irq_split_mode` | `$E0` | screen split scheme chosen by set_irq_split_mode (index into data_1FEA09) |
 | `irq_split_on` | `$E1` | non-zero: the NMI arms the MMC3 IRQ for the split (start_irq_splits) |
@@ -83,6 +101,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `ppu_ctrl_copy` | `$FF` | PPUCTRL value, written by set_scroll and the NMI |
 | `oam_buffer` | `$0200` |  |
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue): entries of a type byte (1-3: data until $FF, a run of one byte, a count of bytes), the VRAM address and the data; a 0 type ends it |
+| `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
+| `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
 | `obj_flags` | `$0400` | bit 7: not drawn (and left out of draw_order); bit 6: OR $40 into the tile numbers (draw_metasprite); bit 5: tested by sub_03D00B |
 | `obj_sprite` | `$041E` | metasprite number, 0: none. Bits 0-6 index the pointer table chosen by obj_sprite_set, bit 7 the second half (draw_metasprite) |
 | `obj_attr` | `$043C` | EORed into each sprite's OAM attributes; bit 6 also mirrors the metasprite horizontally (draw_metasprite). For enemies, set from which side the target player is (face_target_player) |
@@ -99,8 +119,26 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_y_vel_frac` | `$04DF` | Y velocity, fraction |
 | `player_z_vel` | `$04E1` | Z velocity, integer part: 6.00 at the start of a jump, -0.25 per frame (emulator) |
 | `player_z_vel_frac` | `$04E3` | Z velocity, fraction |
+| `player_anim_timer` | `$04E5` | frames left of the animation frame (animate_player) |
+| `player_anim_frame` | `$04E7` | index of the animation frame (animate_player) |
+| `player_anim` | `$04EB` | animation number (set_player_anim): $25 standing, $26 walking, $27 crouching to jump, $04 in the air, $20 punch, $23 jump kick (emulator); bit 7 set when it ends; also indexes player_attack_damage |
+| `player_body_box` | `$04ED` | body box of the player for check_object_hits (bits 0-2 index the hitbox_ranges tables); bit 7: cannot be hit (set after a hit, cleared when player_invuln_timer runs out) |
+| `player_damage` | `$04EF` | damage taken this frame, subtracted from player_hp by sub_06A442 (set by hit_player_by_enemy, hit_player_by_aux ...) |
 | `player_hp` | `$04F1` | health, $7F full, -6 per hit (emulator) |
+| `player_attack_box` | `$04F3` | attack box of the player's current animation frame (sub_07C4F6), bit 7: no attack ($80, $FE, $FF seen while not attacking) |
+| `player_attack_x` | `$04F5` | X of the attack box: obj_x + player_attack_dx (sub_07CDD2) |
+| `player_attack_z` | `$04F7` | Z of the attack box: obj_z + player_attack_dz |
+| `player_body_z` | `$04F9` | height of the player's body box above obj_z (check_object_hits) |
+| `player_attack_depth` | `$04FB` | extent of the attack box in Y (check_player_attack_vs_enemy) |
+| `player_hit_kind` | `$04FD` | how the player reacts to the hit: the routine of tbl_06A4DF the hurt state (sub_06A4D9) runs; from enemy_hit_kind or aux_hit_kind; 6 knocked back, $11 hit by the other player |
+| `player_invuln_timer` | `$04FF` | frames the player cannot be hit after a hit ($10, $20): sub_07CD9C counts it down and then clears bit 7 of player_body_box |
 | `player_state` | `$0505` | player state, dispatched by tbl_player_states (bank 7) |
+| `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_06A50D ...) |
+| `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, sub_06A88D) |
+| `player_hurt_timer` | `$050B` | frames left of the hurt reaction (sub_06A766: then sub_06A728 ends it) |
+| `player_attack` | `$051B` | attack number of the animation (player_anim - $20 when its low nibble is below 5, else $FF; set_player_anim) |
+| `player_attack_dx` | `$051D` | X offset of the attack box from the player (data_07CA46, mirrored with the facing) |
+| `player_attack_dz` | `$051F` | Z offset of the attack box |
 | `enemy_type` | `$0529` | type: 0 free; 1-$4F handlers from tbl_enemy_types, $50-$6F tbl_enemy_types_50, $70-$7F ptrs_enemy_types_70, $80-$FF tbl_enemy_types_80 (dispatch_enemy); types >= $80 include objects that are not enemies (a type $E9 stays in a slot all through stage 1) |
 | `enemy_state` | `$0531` | state: 0 enters with the entrance chosen by start_enemy_entrance; then picks the handler in the type's table (dispatch_enemy) |
 | `enemy_x_hi` | `$0539` | high byte of the X position (0 on screen; the enemy is hidden otherwise, update_enemies) |
@@ -117,11 +155,24 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_z_vel_frac` | `$0591` | Z velocity, fraction |
 | `enemy_timer` | `$05B1` | decremented every frame by update_enemies, whatever the state |
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
+| `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
+| `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
+| `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
+| `enemy_hit` | `$0619` | damage taken this frame (low bits) and the player who dealt it (bit 7), set by hit_enemy_by_player and check_thrown_enemy_vs_enemies |
+| `enemy_invuln_timer` | `$0629` | non-zero: the enemy cannot be hit (hit_enemy_by_player); counted down every frame by update_enemies |
+| `enemy_attack_box` | `$0631` | attack box of the enemy, bit 7: none |
+| `enemy_attack_x` | `$0639` | X of the enemy's attack box |
+| `enemy_attack_depth` | `$0641` | extent in Y of the enemy's attack box (centred on obj_y) |
+| `enemy_attack_z` | `$0649` | Z of the enemy's attack box |
 | `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from the table at $B7D7 (update_aux_objects). Seen: enemies' shots and thrown or rolling hazards |
 | `aux_state` | `$0697` | state, index into the type's handler table |
 | `aux_x_hi` | `$06B5` | high byte of the X position (non-zero with aux_y_hi or aux_z_hi: hidden, update_aux_objects) |
 | `aux_y_hi` | `$06BB` | high byte of the Y position |
 | `aux_z_hi` | `$06C1` | high byte of the Z position |
+| `aux_hit_kind` | `$0709` | the player_hit_kind the aux object causes |
+| `aux_hit_box` | `$0721` | hit box of the aux object (check_object_hits): bits 0-4 the index into the hitbox_ranges tables, bit 6 can be deflected by an attack, bit 7 none |
+| `aux_hits` | `$0727` | incremented when the aux object hits a player (hit_player_by_aux); $80 when an attack deflected it |
+| `hit_spark_timer` | `$0757` | frames left of the hit spark of player x (slot 28 + x, metasprite $4E): set to 6 by hit_enemy_by_player, counted down by update_hit_sparks |
 | `stage_pos_x` | `$0761` | how far the stage has scrolled horizontally (16 bits), compared with the spawn list by spawn_stage_objects; copied from zp_7B/zp_7C, or +1 per frame in area 1 (the surfing stage scrolls by itself) |
 | `stage_pos_y` | `$0763` | the same vertically (16 bits; area $0A scrolls it by itself); copied from zp_7D/zp_7E |
 | `spawn_index` | `$0766` | index of the next entry of the area's spawn list (spawn_stage_objects): grows as the stage advances |

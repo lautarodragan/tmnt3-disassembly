@@ -241,11 +241,11 @@ loc_15C4F6:
     .byte $00,$00,$48,$00,$00,$00,$48,$00,$18,$18,$18,$18,$1E,$1E,$45,$00
 loc_15CDD9:
 ; (not executed in the CDL traces)
-    rol zp_59
+    rol map_bank
 ; (not executed in the CDL traces)
     eor #$00
 ; (not executed in the CDL traces)
-    rol zp_59
+    rol map_bank
 ; (not executed in the CDL traces)
     eor $1800
 ; (not executed in the CDL traces)
@@ -752,13 +752,13 @@ loc_15D613:
 ; (not executed in the CDL traces)
     sta ram_03D8
 ; (not executed in the CDL traces)
-    ldy zp_68
+    ldy p1_turtle
 ; (not executed in the CDL traces)
     lda data_15D69A,y
 ; (not executed in the CDL traces)
     sta ram_03DC
 ; (not executed in the CDL traces)
-    ldy zp_69
+    ldy p2_turtle
 ; (not executed in the CDL traces)
     bmi loc_15D65A
 ; (not executed in the CDL traces)
@@ -949,7 +949,7 @@ sub_15D711:
 ; (not executed in the CDL traces)
     sta ram_050F,x
 ; (not executed in the CDL traces)
-    lda zp_68,x
+    lda p1_turtle,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -967,7 +967,7 @@ sub_15D711:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0507,x
+    sta player_substate,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -1004,7 +1004,7 @@ loc_15D754:
     rts
 sub_15D755:
 ; (not executed in the CDL traces)
-    lda ram_0507,x
+    lda player_substate,x
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -1023,7 +1023,7 @@ loc_15D760:
 ; (not executed in the CDL traces)
     sta obj_flags,x
 ; (not executed in the CDL traces)
-    inc ram_0507,x
+    inc player_substate,x
 loc_15D76D:
 ; (not executed in the CDL traces)
     rts
@@ -1039,7 +1039,7 @@ loc_15D76E:
 ; (not executed in the CDL traces)
     bcs loc_15D77F
 ; (not executed in the CDL traces)
-    inc ram_0507,x
+    inc player_substate,x
 ; (not executed in the CDL traces)
     lda ram_050F,x
 loc_15D77F:
@@ -1103,7 +1103,7 @@ sub_15D7AA:
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
-    lda a:zp_68,y
+    lda a:p1_turtle,y
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -2393,7 +2393,7 @@ loc_15DCFC:
 ; (not executed in the CDL traces)
     sta player_state
 ; (not executed in the CDL traces)
-    sta ram_04ED
+    sta player_body_box
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -2476,7 +2476,7 @@ sub_15DD70:
 ; (not executed in the CDL traces)
     sta zp_41
 ; (not executed in the CDL traces)
-    sta ram_04E7
+    sta player_anim_frame
 ; (not executed in the CDL traces)
     sta ram_04E8
 ; (not executed in the CDL traces)

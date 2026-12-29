@@ -137,7 +137,7 @@ loc_00A0AE:
     sta zp_14
     lda #$00
     sta zp_15
-    lda zp_79
+    lda scroll_dx
     bpl loc_00A0C6
 ; (not executed in the CDL traces)
     dec zp_15
@@ -160,7 +160,7 @@ loc_00A0DB:
     sta zp_14
     lda #$00
     sta zp_15
-    lda zp_7A
+    lda scroll_dy
     bpl loc_00A0EA
 ; (not executed in the CDL traces)
     dec zp_15
@@ -260,7 +260,7 @@ loc_00A16E:
     sta zp_14
     lda #$00
     sta zp_15
-    lda zp_79
+    lda scroll_dx
     clc
     beq loc_00A19C
     bmi loc_00A199
@@ -280,7 +280,7 @@ loc_00A19C:
     sta zp_14
     lda #$00
     sta zp_15
-    lda zp_7A
+    lda scroll_dy
     clc
     beq loc_00A1BE
 ; (not executed in the CDL traces)
@@ -706,8 +706,8 @@ loc_00A46A:
     adc random_hi,x
     sta enemy_timer2,x
     lda #$FF
-    sta ram_0631,x
-    sta ram_0609,x
+    sta enemy_attack_box,x
+    sta enemy_body_box,x
     lda #$00
     sta obj_sprite+18,x
     sta obj_z+18,x
@@ -718,11 +718,11 @@ loc_00A492:
     sta ram_05A1,x
     sta ram_05A9,x
     sta obj_attr+2,x
-    sta ram_0611,x
-    sta ram_0619,x
+    sta enemy_body_z,x
+    sta enemy_hit,x
     sta ram_05C1,x
     sta ram_05D1,x
-    sta ram_0629,x
+    sta enemy_invuln_timer,x
     sta ram_05F1,x
     sta ram_05F9,x
     sta ram_0601,x
@@ -738,9 +738,9 @@ loc_00A4BC:
     sta obj_sprite_set+2,x
     lda #$05
 loc_00A4D4:
-    sta ram_05E9,x
+    sta enemy_hit_kind,x
     lda #$12
-    sta ram_0641,x
+    sta enemy_attack_depth,x
     inc ram_076F
 loc_00A4DF:
     rts
@@ -1282,9 +1282,9 @@ sub_00B8B9:
     ldy #$08
     jsr sub_01C0AA
     lda #$00
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$09
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$02
     sta ram_06FD,x
     ldy #$01
@@ -1303,9 +1303,9 @@ sub_00B8E5:
     ldy #$08
     jsr sub_01C0AA
     lda #$40
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$05
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$00
     sta ram_06FD,x
     asl ram_0703,x
@@ -1314,10 +1314,10 @@ sub_00B8E5:
     lda #$01
     jmp sub_01C56D
 sub_00B90A:
-    lda ram_0727,x
+    lda aux_hits,x
     bpl loc_00B931
     inc aux_state,x
-    asl ram_0721,x
+    asl aux_hit_box,x
     lda obj_attr+10,x
     eor #$40
     sta obj_attr+10,x
@@ -1348,7 +1348,7 @@ sub_00B938:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1367,9 +1367,9 @@ sub_00B951:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     beq sub_00B969
 ; (not executed in the CDL traces)
@@ -1385,15 +1385,15 @@ sub_00B96A:
     ldy #$08
     jsr sub_01C0AA
     lda #$00
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$05
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$00
     sta ram_06FD,x
     lda #$01
     jmp sub_01C56D
 sub_00B988:
-    lda ram_0727,x
+    lda aux_hits,x
     bne loc_00B98E
     rts
 loc_00B98E:
@@ -1415,11 +1415,11 @@ sub_00B993:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1430,7 +1430,7 @@ sub_00B993:
     jmp sub_01C56D
 sub_00B9B4:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00B9BA
 ; (not executed in the CDL traces)
@@ -1457,9 +1457,9 @@ sub_00B9CC:
     ldy #$08
     jsr sub_01C0AA
     lda #$00
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$0A
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$03
     sta ram_06FD,x
     lda #$01
@@ -1498,15 +1498,15 @@ sub_00BA28:
     lda #$80
     sta ram_0703,x
     lda #$02
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$0E
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$04
     sta ram_06FD,x
 loc_00BA44:
     rts
 sub_00BA45:
-    lda ram_0727,x
+    lda aux_hits,x
     bne loc_00BA4F
     jsr sub_01C67B
     beq loc_00BA44
@@ -1550,11 +1550,11 @@ sub_00BA95:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1569,7 +1569,7 @@ sub_00BA95:
     jmp sub_01C5C9
 sub_00BAB8:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BAC2
 ; (not executed in the CDL traces)
@@ -1608,11 +1608,11 @@ sub_00BAD8:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1646,11 +1646,11 @@ sub_00BB05:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1671,7 +1671,7 @@ sub_00BB05:
     jmp sub_01C5C9
 sub_00BB2F:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BB39
 ; (not executed in the CDL traces)
@@ -1709,11 +1709,11 @@ sub_00BB4C:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1728,7 +1728,7 @@ sub_00BB4C:
     jmp sub_01C5C9
 sub_00BB6F:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BB7B
 ; (not executed in the CDL traces)
@@ -1913,7 +1913,7 @@ sub_00BC24:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$19
 ; (not executed in the CDL traces)
@@ -2040,11 +2040,11 @@ sub_00BCCB:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2067,11 +2067,11 @@ sub_00BCF2:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$14
 loc_00BCFE:
@@ -2156,11 +2156,11 @@ sub_00BD4C:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2171,7 +2171,7 @@ sub_00BD4C:
     jmp sub_01C56D
 sub_00BD6D:
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     bne loc_00BD73
 ; (not executed in the CDL traces)
@@ -2193,11 +2193,11 @@ sub_00BD76:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2241,7 +2241,7 @@ sub_00BDAD:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     asl ram_0703,x
 ; (not executed in the CDL traces)
@@ -2401,11 +2401,11 @@ sub_00BE85:
     lda #$80
     sta ram_0703,x
     lda #$02
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$04
     sta ram_070F,x
     lda #$05
-    sta ram_0709,x
+    sta aux_hit_kind,x
     inc aux_state,x
     lda #$1D
     jmp sub_01C097
@@ -2416,7 +2416,7 @@ sub_00BEA1:
     lda #$09
     jmp sub_01C56D
 sub_00BEAE:
-    lda ram_0727,x
+    lda aux_hits,x
     bne loc_00BEB4
 loc_00BEB3:
     rts
@@ -2456,11 +2456,11 @@ sub_00BECF:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
@@ -2519,11 +2519,11 @@ sub_00BF14:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
@@ -2538,7 +2538,7 @@ sub_00BF35:
 ; (not executed in the CDL traces)
     beq loc_00BF3F
 ; (not executed in the CDL traces)
-    lda ram_0727,x
+    lda aux_hits,x
 ; (not executed in the CDL traces)
     beq loc_00BEF6
 loc_00BF3F:
@@ -2563,15 +2563,15 @@ sub_00BF5C:
     lda #$80
     sta ram_0703,x
     lda #$02
-    sta ram_0721,x
+    sta aux_hit_box,x
     lda #$05
-    sta ram_0709,x
+    sta aux_hit_kind,x
     lda #$23
     jmp sub_01C097
 sub_00BF78:
     jsr sub_01C67B
     bne loc_00BF83
-    lda ram_0727,x
+    lda aux_hits,x
     bne loc_00BF83
     rts
 loc_00BF83:
@@ -2594,11 +2594,11 @@ sub_00BF86:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    sta ram_0709,x
+    sta aux_hit_kind,x
 ; (not executed in the CDL traces)
     lda #$24
 ; (not executed in the CDL traces)
@@ -2662,7 +2662,7 @@ sub_00BFE0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0721,x
+    sta aux_hit_box,x
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)

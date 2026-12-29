@@ -198,7 +198,7 @@ loc_1E810F:
     ldy #$01
     sty title_cursor
 loc_1E8126:
-    sta zp_3C
+    sta friendly_fire
     rts
 loc_1E8129:
 ; (not executed in the CDL traces)
@@ -206,7 +206,7 @@ loc_1E8129:
 ; (not executed in the CDL traces)
     bne loc_1E812F
 ; (not executed in the CDL traces)
-    sta zp_3C
+    sta friendly_fire
 loc_1E812F:
 ; (not executed in the CDL traces)
     rts
@@ -353,7 +353,7 @@ loc_1E81FA:
     iny
     iny
     bne loc_1E81F6
-; attract demo: the next demo's area and zp_68 (from demo_number, which
+; attract demo: the next demo's area and p1_turtle (from demo_number, which
 ; cycles through 8), 1 player, demo_active = 1.
 setup_demo:
     jsr clear_game_ram
@@ -361,7 +361,7 @@ setup_demo:
     lda data_1E824A,x
     sta area
     lda data_1E8252,x
-    sta zp_68
+    sta p1_turtle
     ldy #$01
     sty demo_active
     dey
@@ -369,7 +369,7 @@ setup_demo:
     sty game_type
     sty frame_counter
     dey
-    sta zp_69
+    sta p2_turtle
     inx
     cpx #$08
     bcc loc_1E823E
@@ -965,12 +965,12 @@ sub_1E855C:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    jsr sub_07C498
+    jsr set_player_anim
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8567:
     jsr sub_1E86B1
-    jsr sub_07C4F6
+    jsr animate_player
     jmp pop_bank_pair
 sub_1E8570:
 ; (not executed in the CDL traces)
@@ -1087,9 +1087,10 @@ sub_1E861D:
     jsr sub_0EA31A
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8626:
+; check_object_hits with banks $0E/$0F mapped
+far_check_object_hits:
     jsr sub_1E86C1
-    jsr sub_0EA744
+    jsr check_object_hits
     jmp pop_bank_pair
 sub_1E862F:
 ; (not executed in the CDL traces)
@@ -1100,29 +1101,31 @@ sub_1E862F:
     jmp pop_bank_pair
 sub_1E8638:
     jsr sub_1E86D5
-    jsr sub_1E89E7
+    jsr load_area_map
     jmp pop_bank_pair
-sub_1E8641:
-    lda zp_59
+; get_bg_collision with map_bank mapped
+far_get_bg_collision:
+    lda map_bank
     jsr push_bank_pair
-    jsr sub_1E87D9
+    jsr get_bg_collision
     jmp pop_bank_pair
 sub_1E864C:
 ; (not executed in the CDL traces)
-    lda zp_59
+    lda map_bank
 ; (not executed in the CDL traces)
     jsr push_bank_pair
 ; (not executed in the CDL traces)
     jsr sub_1E878F
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8657:
-    lda zp_59
+; get_bg_collision_16 with map_bank mapped
+far_get_bg_collision_16:
+    lda map_bank
     jsr push_bank_pair
-    jsr sub_1E87BE
+    jsr get_bg_collision_16
     jmp pop_bank_pair
 sub_1E8662:
-    lda zp_59
+    lda map_bank
     jsr push_bank_pair
     jsr sub_1E894F
     php
@@ -1130,7 +1133,7 @@ sub_1E8662:
     plp
     rts
 sub_1E8670:
-    lda zp_59
+    lda map_bank
     jsr push_bank_pair
     jsr sub_1E8E9A
     php
@@ -1139,7 +1142,7 @@ sub_1E8670:
     rts
 sub_1E867E:
 ; (not executed in the CDL traces)
-    lda zp_59
+    lda map_bank
 ; (not executed in the CDL traces)
     jsr push_bank_pair
 ; (not executed in the CDL traces)
@@ -1153,7 +1156,7 @@ sub_1E867E:
 ; (not executed in the CDL traces)
     rts
 sub_1E868C:
-    lda zp_59
+    lda map_bank
     jsr push_bank_pair
     jsr sub_1E8EC2
     php
@@ -1161,7 +1164,7 @@ sub_1E868C:
     plp
     rts
 sub_1E869A:
-    lda zp_59
+    lda map_bank
     jsr push_bank_pair
     jsr sub_1E8BD9
     jmp pop_bank_pair
@@ -1307,7 +1310,7 @@ sub_1E877A:
     jmp sub_1E8DE1
 sub_1E878F:
 ; (not executed in the CDL traces)
-    lda zp_95
+    lda map_flags
 ; (not executed in the CDL traces)
     bmi loc_1E87CA
 ; (not executed in the CDL traces)
@@ -1331,7 +1334,7 @@ sub_1E878F:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda (zp_8C),y
+    lda (map_tile_collision),y
 ; (not executed in the CDL traces)
     bcc loc_1E87B1
 ; (not executed in the CDL traces)
@@ -1351,15 +1354,17 @@ loc_1E87B5:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_1E8945,y
+    lda bg_collision_flags,y
 ; (not executed in the CDL traces)
-    sta zp_97
+    sta bg_collision
 ; (not executed in the CDL traces)
     ldx zp_15
 ; (not executed in the CDL traces)
     rts
-sub_1E87BE:
-    lda zp_95
+; get_bg_collision for a 16-bit signed point offset (zp_00/zp_01, zp_02/zp_03)
+; from the camera (sub_1E8F54)
+get_bg_collision_16:
+    lda map_flags
     bmi loc_1E87CA
     stx zp_15
     jsr sub_1E8F54
@@ -1369,13 +1374,18 @@ loc_1E87CA:
     cmp #$70
     lda #$00
     bcs loc_1E87D6
-    sta zp_98
+    sta bg_height
     lda #$80
 loc_1E87D6:
-    sta zp_97
+    sta bg_collision
     rts
-sub_1E87D9:
-    lda zp_95
+; collision of the background at the screen point (zp_00, zp_02), relative to
+; the camera (camera_x, camera_y): the tile's code in map_tile_collision ->
+; bg_collision (bg_collision_flags) and, for codes 1-7, bg_height from probing
+; the next tiles in the direction of the motion (zp_08 X, zp_09 Y). Callers:
+; the players' and the enemies' movement (bank 6, 3, 4 ...)
+get_bg_collision:
+    lda map_flags
     bmi loc_1E87CA
     stx zp_15
     lda #$00
@@ -1386,10 +1396,10 @@ loc_1E87E6:
     jsr sub_1E8E37
     jsr sub_1E8E17
     lda (zp_06),y
-    sta ram_03C1
+    sta bg_tile
     lsr a
     tay
-    lda (zp_8C),y
+    lda (map_tile_collision),y
     bcc loc_1E87FE
     and #$0F
     bcs loc_1E8802
@@ -1399,16 +1409,16 @@ loc_1E87FE:
     lsr a
     lsr a
 loc_1E8802:
-    sta ram_03C2
+    sta bg_collision_code
     tay
     bne loc_1E8810
-    lda data_1E8945,y
-    sta zp_97
+    lda bg_collision_flags,y
+    sta bg_collision
     ldx zp_15
     rts
 loc_1E8810:
-    lda data_1E8945,y
-    sta zp_97
+    lda bg_collision_flags,y
+    sta bg_collision
     dey
     bne loc_1E8850
     lda zp_09
@@ -1434,12 +1444,12 @@ loc_1E882C:
     asl zp_0D
     bcs loc_1E8849
     lda #$00
-    sta zp_98
+    sta bg_height
     ldx zp_15
     rts
 loc_1E8849:
     lda zp_0D
-    sta zp_98
+    sta bg_height
     ldx zp_15
     rts
 loc_1E8850:
@@ -1461,7 +1471,7 @@ loc_1E885F:
     bcc loc_1E8853
 loc_1E8867:
     lda #$00
-    sta zp_97
+    sta bg_collision
     ldx zp_15
     rts
 loc_1E886E:
@@ -1570,7 +1580,7 @@ loc_1E88E8:
 ; (not executed in the CDL traces)
     lda zp_0E
 ; (not executed in the CDL traces)
-    sbc zp_8E
+    sbc map_width_m1
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
@@ -1612,7 +1622,7 @@ loc_1E8919:
 ; (not executed in the CDL traces)
     lda zp_0E
 ; (not executed in the CDL traces)
-    adc zp_8E
+    adc map_width_m1
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
@@ -1632,7 +1642,7 @@ loc_1E8932:
     lda (zp_06),y
     lsr a
     tay
-    lda (zp_8C),y
+    lda (map_tile_collision),y
     bcc loc_1E893E
     and #$0F
     bcs loc_1E8942
@@ -1644,8 +1654,10 @@ loc_1E893E:
 loc_1E8942:
     cmp zp_0C
     rts
-; CDL: read by sub_1E87D9
-data_1E8945:
+; CDL: read by get_bg_collision
+; bg_collision of each collision code 0-9: 0 free; bit 7 an obstacle (the
+; player code stops or climbs: bank 6, sub_06A88D)
+bg_collision_flags:
     .byte $00,$80,$C0,$C1,$C2,$E0,$E1,$E2,$40,$41
 sub_1E894F:
     stx zp_15
@@ -1717,7 +1729,7 @@ loc_1E89BB:
     lda #$01
     sta ppu_queue+2,x
     ldy zp_08
-    lda (zp_8A),y
+    lda (map_block_attrs),y
     sta ppu_queue+3,x
     lda #$FF
     sta ppu_queue+4,x
@@ -1728,62 +1740,65 @@ loc_1E89BB:
 loc_1E89E4:
     ldx zp_15
     rts
-sub_1E89E7:
+; reads the area's map header (ptrs_area_maps, by area): map_screens,
+; map_blocks, map_block_attrs, map_tile_collision, map_width_m1, zp_8F,
+; map_bank, map_flags; aligns the camera to 8 pixels
+load_area_map:
     lda area
     asl a
     tax
-    lda data_1E8F99,x
+    lda ptrs_area_maps,x
     sta zp_08
-    lda data_1E8F99+1,x
+    lda ptrs_area_maps+1,x
     sta zp_09
     ldy #$00
     lda (zp_08),y
-    sta zp_86
+    sta map_screens
     iny
     lda (zp_08),y
-    sta zp_87
+    sta map_screens+1
     iny
     lda (zp_08),y
-    sta zp_88
+    sta map_blocks
     iny
     lda (zp_08),y
-    sta zp_89
+    sta map_blocks+1
     iny
     lda (zp_08),y
-    sta zp_8A
+    sta map_block_attrs
     iny
     lda (zp_08),y
-    sta zp_8B
+    sta map_block_attrs+1
     iny
     lda (zp_08),y
-    sta zp_8C
+    sta map_tile_collision
     iny
     lda (zp_08),y
-    sta zp_8D
+    sta map_tile_collision+1
     iny
     lda (zp_08),y
-    sta zp_8E
+    sta map_width_m1
     iny
     lda (zp_08),y
     sta zp_8F
     iny
     lda (zp_08),y
-    sta zp_59
+    sta map_bank
     iny
     lda (zp_08),y
-    sta zp_95
+    sta map_flags
     lda #$00
     sta zp_7F
     sta zp_9B
-    lda zp_7B
+    lda camera_x
     and #$F8
-    sta zp_7B
+    sta camera_x
     sta scroll_x
-    lda zp_7D
+    lda camera_y
     and #$F8
-    sta zp_7D
+    sta camera_y
     sta scroll_y
-    lda zp_7E
+    lda camera_y+1
     and #$01
     asl a
     ora #$A8
@@ -1823,7 +1838,7 @@ sub_1E8A7F:
     ldy zp_78
     bmi loc_1E8AE2
     bne loc_1E8A8E
-    lda zp_79
+    lda scroll_dx
     beq loc_1E8AE2
     bmi loc_1E8AE2
     jmp sub_1E8AE3
@@ -1831,13 +1846,13 @@ loc_1E8A8E:
     dey
     bne loc_1E8AA3
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
     beq loc_1E8AE2
 ; (not executed in the CDL traces)
     bmi loc_1E8AE2
 ; (not executed in the CDL traces)
-    lda zp_7A
+    lda scroll_dy
 ; (not executed in the CDL traces)
     beq loc_1E8AE2
 ; (not executed in the CDL traces)
@@ -1850,13 +1865,13 @@ loc_1E8AA3:
     dey
     bne loc_1E8AB6
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
     beq loc_1E8AE2
 ; (not executed in the CDL traces)
     bmi loc_1E8AE2
 ; (not executed in the CDL traces)
-    lda zp_7A
+    lda scroll_dy
 ; (not executed in the CDL traces)
     bpl loc_1E8AE2
 ; (not executed in the CDL traces)
@@ -1867,11 +1882,11 @@ loc_1E8AB6:
     dey
     bne loc_1E8AC7
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
     bpl loc_1E8AE2
 ; (not executed in the CDL traces)
-    lda zp_7A
+    lda scroll_dy
 ; (not executed in the CDL traces)
     bpl loc_1E8AE2
 ; (not executed in the CDL traces)
@@ -1879,7 +1894,7 @@ loc_1E8AB6:
 ; (not executed in the CDL traces)
     jmp loc_1E8B81
 loc_1E8AC7:
-    lda zp_79
+    lda scroll_dx
     beq loc_1E8AD6
 ; (not executed in the CDL traces)
     bmi loc_1E8AD3
@@ -1891,7 +1906,7 @@ loc_1E8AD3:
 ; (not executed in the CDL traces)
     jsr sub_1E8B07
 loc_1E8AD6:
-    lda zp_7A
+    lda scroll_dy
     beq loc_1E8AE2
     bmi loc_1E8ADF
     jmp loc_1E8B48
@@ -1902,22 +1917,22 @@ loc_1E8AE2:
     rts
 sub_1E8AE3:
     ldx #$00
-    lda zp_7B
+    lda camera_x
     sec
     sbc #$04
     and #$07
     clc
-    adc zp_79
+    adc scroll_dx
     cmp #$08
     bcc loc_1E8AF5
     inc zp_81
 loc_1E8AF5:
-    lda zp_7B
+    lda camera_x
     sec
     sbc #$08
     and #$0F
     clc
-    adc zp_79
+    adc scroll_dx
     cmp #$10
     bcc loc_1E8B29
     inc zp_83
@@ -1926,7 +1941,7 @@ sub_1E8B07:
 ; (not executed in the CDL traces)
     ldx #$FF
 ; (not executed in the CDL traces)
-    lda zp_7B
+    lda camera_x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -1936,7 +1951,7 @@ sub_1E8B07:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_79
+    adc scroll_dx
 ; (not executed in the CDL traces)
     bcs loc_1E8B19
 ; (not executed in the CDL traces)
@@ -1945,7 +1960,7 @@ sub_1E8B07:
     inc zp_81
 loc_1E8B19:
 ; (not executed in the CDL traces)
-    lda zp_7B
+    lda camera_x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -1955,7 +1970,7 @@ loc_1E8B19:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_79
+    adc scroll_dx
 ; (not executed in the CDL traces)
     bcs loc_1E8B29
 ; (not executed in the CDL traces)
@@ -1963,13 +1978,13 @@ loc_1E8B19:
 ; (not executed in the CDL traces)
     inc zp_83
 loc_1E8B29:
-    lda zp_7B
+    lda camera_x
     clc
-    adc zp_79
+    adc scroll_dx
     tay
     txa
-    adc zp_7C
-    cmp zp_8E
+    adc camera_x+1
+    cmp map_width_m1
     bcc loc_1E8B3D
 ; (not executed in the CDL traces)
     lda #$FF
@@ -1980,50 +1995,50 @@ loc_1E8B29:
 ; (not executed in the CDL traces)
     rts
 loc_1E8B3D:
-    sty zp_7B
+    sty camera_x
     sty scroll_x
-    sta zp_7C
+    sta camera_x+1
     lda #$00
     sta zp_84
     rts
 loc_1E8B48:
-    lda zp_7D
+    lda camera_y
     sec
     sbc #$04
     and #$07
     clc
-    adc zp_7A
+    adc scroll_dy
     cmp #$08
     bcc loc_1E8B58
     inc zp_80
 loc_1E8B58:
-    lda zp_7D
+    lda camera_y
     sec
     sbc #$08
     and #$0F
     clc
-    adc zp_7A
+    adc scroll_dy
     cmp #$10
     bcc loc_1E8B68
     inc zp_82
 loc_1E8B68:
-    lda zp_7D
+    lda camera_y
     clc
-    adc zp_7A
+    adc scroll_dy
     tay
     cmp #$F0
     bcc loc_1E8BCA
     adc #$0F
     tay
-    lda zp_7E
+    lda camera_y+1
     adc #$00
     cmp zp_8F
     bcs loc_1E8BC3
-    sta zp_7E
+    sta camera_y+1
     bcc loc_1E8BB4
 loc_1E8B81:
 ; (not executed in the CDL traces)
-    lda zp_7D
+    lda camera_y
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -2033,7 +2048,7 @@ loc_1E8B81:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_7A
+    adc scroll_dy
 ; (not executed in the CDL traces)
     bcs loc_1E8B91
 ; (not executed in the CDL traces)
@@ -2042,7 +2057,7 @@ loc_1E8B81:
     inc zp_80
 loc_1E8B91:
 ; (not executed in the CDL traces)
-    lda zp_7D
+    lda camera_y
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -2052,7 +2067,7 @@ loc_1E8B91:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_7A
+    adc scroll_dy
 ; (not executed in the CDL traces)
     bcs loc_1E8BA1
 ; (not executed in the CDL traces)
@@ -2061,11 +2076,11 @@ loc_1E8B91:
     inc zp_82
 loc_1E8BA1:
 ; (not executed in the CDL traces)
-    lda zp_7D
+    lda camera_y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_7A
+    adc scroll_dy
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -2077,17 +2092,17 @@ loc_1E8BA1:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda zp_7E
+    lda camera_y+1
 ; (not executed in the CDL traces)
     beq loc_1E8BC3
 ; (not executed in the CDL traces)
-    dec zp_7E
+    dec camera_y+1
 loc_1E8BB4:
     lda ppu_ctrl_copy
     eor #$02
     sta ppu_ctrl_copy
 loc_1E8BBA:
-    sty zp_7D
+    sty camera_y
     sty scroll_y
     lda #$00
     sta zp_85
@@ -2102,16 +2117,16 @@ loc_1E8BC3:
 loc_1E8BC9:
     rts
 loc_1E8BCA:
-    lda zp_7E
+    lda camera_y+1
     cmp zp_8F
     bcs loc_1E8BC3
-    sty zp_7D
+    sty camera_y
     sty scroll_y
     lda #$00
     sta zp_85
     rts
 sub_1E8BD9:
-    lda zp_59
+    lda map_bank
     jsr map_bank_pair
     jsr sub_1E8C5F
     jsr sub_1E8CAC
@@ -2134,13 +2149,13 @@ loc_1E8BF4:
     ldy zp_0F
     lda (zp_0A),y
     tay
-    lda (zp_8A),y
+    lda (map_block_attrs),y
     and #$33
     sta zp_1F
     ldy zp_0F
     lda (zp_0C),y
     tay
-    lda (zp_8A),y
+    lda (map_block_attrs),y
     and #$CC
     ora zp_1F
     sta ppu_queue+4,x
@@ -2166,7 +2181,7 @@ loc_1E8BF4:
 ; (not executed in the CDL traces)
     lda zp_0E
 ; (not executed in the CDL traces)
-    adc zp_8E
+    adc map_width_m1
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
@@ -2293,7 +2308,7 @@ loc_1E8CE1:
 ; (not executed in the CDL traces)
     lda zp_0E
 ; (not executed in the CDL traces)
-    adc zp_8E
+    adc map_width_m1
 ; (not executed in the CDL traces)
     sta zp_0E
 ; (not executed in the CDL traces)
@@ -2344,7 +2359,7 @@ loc_1E8D3D:
     ldy zp_0F
     lda (zp_0A),y
     tay
-    lda (zp_8A),y
+    lda (map_block_attrs),y
 loc_1E8D44:
     sta ppu_queue,x
     inx
@@ -2404,7 +2419,7 @@ loc_1E8D7D:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda (zp_8A),y
+    lda (map_block_attrs),y
 ; (not executed in the CDL traces)
     and #$33
 ; (not executed in the CDL traces)
@@ -2416,7 +2431,7 @@ loc_1E8D7D:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda (zp_8A),y
+    lda (map_block_attrs),y
 ; (not executed in the CDL traces)
     and #$CC
 ; (not executed in the CDL traces)
@@ -2429,7 +2444,7 @@ loc_1E8DA0:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda (zp_8A),y
+    lda (map_block_attrs),y
 ; (not executed in the CDL traces)
     jmp loc_1E8D44
     .byte $60
@@ -2439,7 +2454,7 @@ sub_1E8DA9:
     beq loc_1E8DB5
 loc_1E8DAF:
     sec
-    adc zp_8E
+    adc map_width_m1
     dey
     bne loc_1E8DAF
 loc_1E8DB5:
@@ -2517,11 +2532,11 @@ sub_1E8E1B:
     asl a
     rol zp_17
     clc
-    adc zp_88
+    adc map_blocks
     sta zp_06
     lda zp_17
     and #$0F
-    adc zp_89
+    adc map_blocks+1
     sta zp_07
     ldy zp_10
     rts
@@ -2533,10 +2548,10 @@ sub_1E8E3A:
     asl a
     tay
 sub_1E8E3C:
-    lda (zp_86),y
+    lda (map_screens),y
     sta zp_0A
     iny
-    lda (zp_86),y
+    lda (map_screens),y
     sta zp_0B
     rts
 sub_1E8E46:
@@ -2576,10 +2591,10 @@ loc_1E8E7B:
     asl a
     tay
 sub_1E8E7D:
-    lda (zp_86),y
+    lda (map_screens),y
     sta zp_0C
     iny
-    lda (zp_86),y
+    lda (map_screens),y
     sta zp_0D
     rts
 loc_1E8E87:
@@ -2604,7 +2619,7 @@ sub_1E8E9A:
     cmp #$D0
     rts
 sub_1E8EA3:
-    lda zp_59
+    lda map_bank
     jsr map_bank_pair
     lda #$00
     sta zp_80
@@ -2660,14 +2675,14 @@ sub_1E8EE8:
     lda data_1E8F36+1,y
 sub_1E8EFD:
     sta zp_03
-    lda zp_7B
+    lda camera_x
     clc
     adc zp_00
     sta zp_11
-    lda zp_7C
+    lda camera_x+1
     adc zp_01
     sta zp_12
-    lda zp_7D
+    lda camera_y
     clc
     adc zp_02
     bcs loc_1E8F26
@@ -2678,7 +2693,7 @@ sub_1E8EFD:
     adc #$0F
 loc_1E8F1D:
     sta zp_13
-    lda zp_7E
+    lda camera_y+1
     adc zp_03
     sta zp_14
     rts
@@ -2703,17 +2718,17 @@ data_1E8F36:
     .byte $00,$00,$04,$00,$00,$00,$04,$00,$CC,$00,$04,$00,$00,$00,$00,$01
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$D0,$00,$00,$00,$00,$00
 sub_1E8F54:
-    lda zp_7B
+    lda camera_x
     clc
     adc zp_00
     sta zp_11
-    lda zp_7C
+    lda camera_x+1
     adc zp_01
     sta zp_12
     lda zp_03
     bmi loc_1E8F86
     ldx #$00
-    lda zp_7D
+    lda camera_y
     clc
     adc zp_02
     bcs loc_1E8F72
@@ -2733,13 +2748,13 @@ loc_1E8F7B:
     sta zp_13
     txa
     lsr a
-    lda zp_7E
+    lda camera_y+1
     adc zp_03
     sta zp_14
     rts
 loc_1E8F86:
 ; (not executed in the CDL traces)
-    lda zp_7D
+    lda camera_y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -2754,15 +2769,18 @@ loc_1E8F90:
 ; (not executed in the CDL traces)
     sta zp_13
 ; (not executed in the CDL traces)
-    lda zp_7E
+    lda camera_y+1
 ; (not executed in the CDL traces)
     adc zp_03
 ; (not executed in the CDL traces)
     sta zp_14
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_1E89E7
-data_1E8F99:
+; CDL: read by load_area_map
+; one map header per area (load_area_map): 12 bytes: 4 pointers (map_screens,
+; map_blocks, map_block_attrs, map_tile_collision), map_width_m1, zp_8F,
+; map_bank, map_flags
+ptrs_area_maps:
     .byte $BB,$8F,$C7,$8F,$D3,$8F,$DF,$8F,$EB,$8F,$F7,$8F,$03,$90,$0F,$90
     .byte $1B,$90,$27,$90,$33,$90,$3F,$90,$4B,$90,$57,$90,$63,$90,$BB,$8F
     .byte $6F,$90,$01,$A0,$61,$A4,$21,$B2,$01,$B3,$0B,$02,$38,$00,$01,$B4
@@ -2775,7 +2793,7 @@ data_1E8F99:
     .byte $DF,$BF,$3F,$C4,$8F,$C4,$00,$00,$36,$00,$27,$C2,$67,$C2,$07,$C5
     .byte $37,$C5,$00,$00,$38,$01,$0F,$C5,$45,$C8,$F5,$D0,$85,$D1,$09,$02
     .byte $36,$01,$01,$A0,$CD,$A2,$7D,$B0,$5D,$B1,$06,$01,$34,$00,$01
-; CDL: read by sub_1E89E7
+; CDL: read by load_area_map
 data_1E9058:
     .byte $A0,$CD,$A2,$7D,$B0,$DD,$B1,$06,$01,$34,$00,$5D,$B2,$CD,$A2,$7D
     .byte $B0,$A1,$B2,$00,$00,$34,$00,$93,$BC,$EB,$BD,$CB,$C7,$A1,$B2,$00
@@ -4304,7 +4322,7 @@ sub_1E9B20:
     sta ram_0782
     rts
 sub_1E9B29:
-    sta ram_05E9,x
+    sta enemy_hit_kind,x
 sub_1E9B2C:
     lda ram_05C9,x
     ora #$04
@@ -4326,9 +4344,9 @@ sub_1E9B38:
 loc_1E9B51:
     rts
 sub_1E9B52:
-    lda ram_0631,x
+    lda enemy_attack_box,x
     ora #$80
-    sta ram_0631,x
+    sta enemy_attack_box,x
     rts
 loc_1E9B5B:
     lda obj_flags+2,x

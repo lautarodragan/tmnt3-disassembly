@@ -913,7 +913,7 @@ loc_1FEDA8:
     sta ram_0396,x
     lda ram_0399,x
     adc ram_039F,x
-    adc zp_79
+    adc scroll_dx
     sta ram_0399,x
 loc_1FEDCC:
     inc irq_count
@@ -2720,9 +2720,9 @@ loc_1FF92A:
 sub_1FF944:
     lda zp_90
     bmi loc_1FF97C
-    lda zp_7D
+    lda camera_y
     sta zp_08
-    lda zp_7E
+    lda camera_y+1
     asl zp_08
     rol a
     asl zp_08
@@ -2783,7 +2783,8 @@ sub_1FF9B0:
     beq update_game
     jmp loc_1FFAE4
 ; game_mode 6: the routine of play_state (tbl_play_states); update_stage while
-; playing ($0E), or the pause menu's routine (pause_step) while paused (game_paused,
+; playing ($0E), or the pause menu's routine (pause_step) while paused
+; (game_paused,
 ; toggled by Start in check_pause).
 update_game:
     lda play_state
@@ -2926,8 +2927,8 @@ update_stage:
     stx zp_82
     stx zp_83
     inx
-    stx zp_79
-    stx zp_7A
+    stx scroll_dx
+    stx scroll_dy
     lda frame_counter
     bne loc_1FFAC0
     lda zp_53
@@ -2939,8 +2940,8 @@ loc_1FFAC0:
     jsr sub_1FF944
     jsr sub_1E8BD9
     jsr update_stage_objects
-    jsr sub_1FFDD0
-    jsr sub_1E8626
+    jsr update_hit_sparks
+    jsr far_check_object_hits
     jsr sub_1E85A3
     lda #$2C
     jsr map_bank_pair
@@ -3020,9 +3021,9 @@ sub_1FFB36:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    stx zp_79
+    stx scroll_dx
 ; (not executed in the CDL traces)
-    stx zp_7A
+    stx scroll_dy
 ; (not executed in the CDL traces)
     dex
 ; (not executed in the CDL traces)
@@ -3041,13 +3042,13 @@ sub_1FFB36:
     rts
     .byte $A2,$FF,$D0,$EF
 sub_1FFB4E:
-    lda zp_79
+    lda scroll_dx
     beq loc_1FFB8D
 sub_1FFB52:
-    lda zp_7C
+    lda camera_x+1
     cmp zp_9A
     bcc loc_1FFB8D
-    lda zp_7B
+    lda camera_x
     cmp zp_99
     bcc loc_1FFB8D
 sub_1FFB5E:
@@ -3149,11 +3150,11 @@ loc_1FFBC9:
 ; (not executed in the CDL traces)
     lda data_1FFD88,y
 ; (not executed in the CDL traces)
-    sta zp_8C
+    sta map_tile_collision
 ; (not executed in the CDL traces)
     lda data_1FFD88+1,y
 ; (not executed in the CDL traces)
-    sta zp_8D
+    sta map_tile_collision+1
 ; (not executed in the CDL traces)
     rts
 loc_1FFBD9:
@@ -3292,20 +3293,22 @@ data_1FFDC3:
 ; CDL: not read in the traces
 data_1FFDC7:
     .byte $AC,$CC,$CE,$CA,$C8,$CE,$CC,$CA,$C8
-sub_1FFDD0:
+; slots 28-29: the hit sparks, scrolled with the camera (scroll_dx, scroll_dy)
+; until hit_spark_timer runs out
+update_hit_sparks:
     ldx #$01
 loc_1FFDD2:
     lda obj_sprite+28,x
     beq loc_1FFDEE
-    dec ram_0757,x
+    dec hit_spark_timer,x
     beq loc_1FFDF2
     lda obj_x+28,x
     sec
-    sbc zp_79
+    sbc scroll_dx
     sta obj_x+28,x
     lda obj_y+28,x
     sec
-    sbc zp_7A
+    sbc scroll_dy
     sta obj_y+28,x
 loc_1FFDEE:
     dex
@@ -3402,13 +3405,13 @@ loc_1FFE5F:
 ; (not executed in the CDL traces)
     jmp loc_1FFE8F
 loc_1FFE7B:
-    lda zp_7B
+    lda camera_x
     sta stage_pos_x
-    lda zp_7C
+    lda camera_x+1
     sta stage_pos_x+1
-    lda zp_7D
+    lda camera_y
     sta stage_pos_y
-    lda zp_7E
+    lda camera_y+1
     sta stage_pos_y+1
 loc_1FFE8F:
     jsr sub_1E8398

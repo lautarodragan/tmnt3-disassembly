@@ -746,7 +746,11 @@ data_0EA445:
     .byte $27,$17,$31,$12,$01,$20,$29,$16,$20,$29,$16,$20,$38,$16,$10,$27
     .byte $16,$32,$27,$17,$27,$17,$0F,$38,$29,$00,$38,$29,$07,$20,$38,$00
     .byte $20,$34,$29,$20,$34,$07,$38,$26,$0F,$20,$29,$12,$38,$28,$18
-sub_0EA744:
+; once per frame (update_stage, far_check_object_hits): player frame&1's body
+; against the enemies' attacks and the aux objects, the other player's attack
+; against the enemies' bodies and the aux objects, the thrown enemies against
+; the others, and with friendly_fire the attack against the other player
+check_object_hits:
     lda frame_counter
     and #$01
     sta zp_08
@@ -754,7 +758,7 @@ sub_0EA744:
     eor #$01
     sta zp_09
     tay
-    lda ram_04ED,x
+    lda player_body_box,x
     sta zp_10
     bmi loc_0EA771
     asl a
@@ -769,10 +773,10 @@ sub_0EA744:
     sta zp_12
     lda obj_z,x
     clc
-    adc ram_04F9,x
+    adc player_body_z,x
     sta zp_13
 loc_0EA771:
-    lda ram_04F3,y
+    lda player_attack_box,y
     sta zp_14
     bmi loc_0EA798
     asl a
@@ -781,37 +785,37 @@ loc_0EA771:
     asl a
     asl a
     sta zp_0B
-    lda ram_04F5,y
+    lda player_attack_x,y
     sta zp_15
-    lda ram_04FB,y
+    lda player_attack_depth,y
     sta zp_0C
     lsr a
     eor #$FF
     adc #$01
     adc obj_y,y
     sta zp_16
-    lda ram_04F7,y
+    lda player_attack_z,y
     sta zp_17
 loc_0EA798:
     ldx #$07
 loc_0EA79A:
     lda enemy_type,x
     beq loc_0EA7BE
-    lda ram_0609,x
+    lda enemy_body_box,x
     bmi loc_0EA7BE
     asl a
     sta zp_00
     ldy zp_14
     bmi loc_0EA7AE
-    jsr sub_0EA7F3
+    jsr check_player_attack_vs_enemy
 loc_0EA7AE:
-    lda ram_0631,x
+    lda enemy_attack_box,x
     bmi loc_0EA7B6
-    jsr sub_0EA82B
+    jsr check_enemy_attack_vs_player
 loc_0EA7B6:
     lda ram_05C9,x
     bpl loc_0EA7BE
-    jsr sub_0EA86A
+    jsr check_thrown_enemy_vs_enemies
 loc_0EA7BE:
     dex
     bpl loc_0EA79A
@@ -819,31 +823,33 @@ loc_0EA7BE:
 loc_0EA7C3:
     lda aux_type,x
     beq loc_0EA7E2
-    lda ram_0721,x
+    lda aux_hit_box,x
     bmi loc_0EA7E2
     asl a
     sta zp_00
     lda zp_10
     bmi loc_0EA7D7
-    jsr sub_0EA922
+    jsr check_aux_vs_player
 loc_0EA7D7:
     lda zp_00
     bpl loc_0EA7E2
     lda zp_14
     bmi loc_0EA7E2
-    jsr sub_0EA95B
+    jsr check_player_attack_vs_aux
 loc_0EA7E2:
     dex
     bpl loc_0EA7C3
-    lda zp_3C
+    lda friendly_fire
     beq loc_0EA7F2
     lda zp_10
     ora zp_14
     bmi loc_0EA7F2
-    jsr sub_0EAB02
+    jsr check_player_attack_vs_player
 loc_0EA7F2:
     rts
-sub_0EA7F3:
+; X distance and Z distance within hitbox_ranges_player_attack (attack box x
+; body box), Y within player_attack_depth: hit_enemy_by_player
+check_player_attack_vs_enemy:
     ora zp_0B
     tay
     lda zp_15
@@ -853,7 +859,7 @@ sub_0EA7F3:
     eor #$FF
     adc #$01
 loc_0EA802:
-    cmp data_0EAB77,y
+    cmp hitbox_ranges_player_attack,y
     bcs loc_0EA825
     lda obj_y+2,x
     sec
@@ -861,72 +867,76 @@ loc_0EA802:
     cmp zp_0C
     bcs loc_0EA825
     lda obj_z+2,x
-    adc ram_0611,x
+    adc enemy_body_z,x
     sec
     sbc zp_17
     bpl loc_0EA820
     eor #$FF
     adc #$01
 loc_0EA820:
-    cmp data_0EAB77+1,y
+    cmp hitbox_ranges_player_attack+1,y
     bcc loc_0EA826
 loc_0EA825:
     rts
 loc_0EA826:
     ldy zp_09
-    jmp loc_0EAA6A
-sub_0EA82B:
+    jmp hit_enemy_by_player
+; the enemy's attack box (enemy_attack_x, enemy_attack_depth, enemy_attack_z)
+; against the player's body: hit_player_by_enemy
+check_enemy_attack_vs_player:
     asl a
     bit zp_10
     bmi loc_0EA825
     ora zp_0A
     tay
-    lda ram_0639,x
+    lda enemy_attack_x,x
     sec
     sbc zp_11
     bpl loc_0EA83F
     eor #$FF
     adc #$01
 loc_0EA83F:
-    cmp data_0EAC77,y
+    cmp hitbox_ranges_enemy_attack,y
     bcs loc_0EA825
-    lda ram_0641,x
+    lda enemy_attack_depth,x
     lsr a
     adc obj_y+2,x
     sec
     sbc zp_12
-    cmp ram_0641,x
+    cmp enemy_attack_depth,x
     bcs loc_0EA825
-    lda ram_0649,x
+    lda enemy_attack_z,x
     sec
     sbc zp_13
     bpl loc_0EA85F
     eor #$FF
     adc #$01
 loc_0EA85F:
-    cmp data_0EAC77+1,y
+    cmp hitbox_ranges_enemy_attack+1,y
     bcc loc_0EA865
     rts
 loc_0EA865:
     ldy zp_08
-    jmp loc_0EA9ED
-sub_0EA86A:
+    jmp hit_player_by_enemy
+; an enemy with bit 7 of ram_05C9 against the other enemies: they get 2 damage
+; (enemy_hit) from the player who threw it (bit 7)
+check_thrown_enemy_vs_enemies:
     ldy #$07
     lda zp_08
     bne loc_0EA871
     dey
 loc_0EA871:
     sty zp_07
-    lda ram_0609,y
+    lda enemy_body_box,y
     bmi loc_0EA8C2
     cpx zp_07
     beq loc_0EA8C2
     asl a
     ora #$E0
     tay
-    lda data_0EAB77,y
+    lda hitbox_ranges_player_attack,y
     sta zp_02
-    lda data_0EAB77+1,y
+    lda hitbox_ranges_player_attack+1,y
     sta zp_03
     ldy zp_07
     lda obj_x+2,x
@@ -945,11 +955,11 @@ loc_0EA899:
     cmp #$1B
     bcs loc_0EA8C2
     lda obj_z+2,x
-    adc ram_0611,x
+    adc enemy_body_z,x
     sec
     sbc obj_z+2,y
     sec
-    sbc ram_0611,y
+    sbc enemy_body_z,y
     bpl loc_0EA8BE
     eor #$FF
     adc #$01
@@ -964,7 +974,7 @@ loc_0EA8C2:
 loc_0EA8C7:
     lda enemy_x_hi,x
     ora enemy_x_hi,y
-    ora ram_0629,y
+    ora enemy_invuln_timer,y
     bne loc_0EA8C2
     lda obj_x+2,x
     sec
@@ -973,10 +983,10 @@ loc_0EA8C7:
     ror a
     eor zp_0F
     bpl loc_0EA8C2
-    lda ram_0619,x
+    lda enemy_hit,x
     and #$80
     ora #$02
-    sta ram_0619,y
+    sta enemy_hit,y
     lda ram_05E1,y
     ora #$01
     sta ram_05E1,y
@@ -998,11 +1008,13 @@ loc_0EA911:
     lda obj_flags+2,y
     eor #$01
     sta obj_flags+2,y
-    lda ram_0619,y
+    lda enemy_hit,y
     ora #$04
-    sta ram_0619,y
+    sta enemy_hit,y
     rts
-sub_0EA922:
+; an aux object against the player's body (hitbox_ranges_aux):
+; hit_player_by_aux
+check_aux_vs_player:
     lda zp_0A
     ora zp_00
     tay
@@ -1013,7 +1025,7 @@ sub_0EA922:
     eor #$FF
     adc #$01
 loc_0EA933:
-    cmp data_0EAD77,y
+    cmp hitbox_ranges_aux,y
     bcs loc_0EA955
     lda obj_y+10,x
     adc #$08
@@ -1028,14 +1040,16 @@ loc_0EA933:
     eor #$FF
     adc #$01
 loc_0EA950:
-    cmp data_0EAD77+1,y
+    cmp hitbox_ranges_aux+1,y
     bcc loc_0EA956
 loc_0EA955:
     rts
 loc_0EA956:
     ldy zp_08
-    jmp loc_0EA9B6
-sub_0EA95B:
+    jmp hit_player_by_aux
+; the player's attack against an aux object whose ram_0721 has bit 6: deflects
+; it (aux_hits = $80)
+check_player_attack_vs_aux:
     lda zp_00
     and #$7F
     ora zp_0B
@@ -1047,7 +1061,7 @@ sub_0EA95B:
     eor #$FF
     adc #$01
 loc_0EA96E:
-    cmp data_0EAE77,y
+    cmp hitbox_ranges_player_attack_aux,y
     bcs loc_0EA9B5
     lda obj_y+10,x
     sec
@@ -1063,7 +1077,7 @@ loc_0EA96E:
 ; (not executed in the CDL traces)
     adc #$01
 loc_0EA989:
-    cmp data_0EAE77+1,y
+    cmp hitbox_ranges_player_attack_aux+1,y
     bcc loc_0EA98F
 ; (not executed in the CDL traces)
     rts
@@ -1083,15 +1097,17 @@ loc_0EA98F:
     cmp obj_x,y
     rol obj_flags+10,x
     lda #$80
-    sta ram_0727,x
+    sta aux_hits,x
 loc_0EA9B5:
     rts
-loc_0EA9B6:
+; player_hit_kind from aux_hit_kind, player_damage from aux_type_damage,
+; aux_hits + 1
+hit_player_by_aux:
     lda aux_x_hi,x
     bne loc_0EA9B5
-    lda ram_0709,x
-    sta ram_04FD,y
-    inc ram_0727,x
+    lda aux_hit_kind,x
+    sta player_hit_kind,y
+    inc aux_hits,x
     lda obj_flags,y
     lsr a
     sta zp_04
@@ -1103,26 +1119,29 @@ loc_0EA9B6:
     and #$01
     sta zp_04
     ldy aux_type,x
-    lda data_0EB087,y
+    lda aux_type_damage,y
     ldy zp_08
-    sta ram_04EF,y
+    sta player_damage,y
     lda #$00
-    sta ram_050B,y
+    sta player_hurt_timer,y
     pla
     pla
     rts
-loc_0EA9ED:
+; player_hit_kind from enemy_hit_kind, player_damage from enemy_type_damage
+; (doubled when tamper_vram or tamper_prg is set); bits 6-7 of ram_05D9 say
+; which player was hit
+hit_player_by_enemy:
     lda enemy_x_hi,x
     bne loc_0EA9B5
-    lda ram_0639,x
+    lda enemy_attack_x,x
     sec
     sbc obj_x,y
     sta zp_0F
     ror a
     eor zp_0F
     bpl loc_0EA9B5
-    lda ram_05E9,x
-    sta ram_04FD,y
+    lda enemy_hit_kind,x
+    sta player_hit_kind,y
     lda #$C0
     ldy zp_08
     bne loc_0EAA0D
@@ -1146,23 +1165,23 @@ loc_0EAA0D:
     sta obj_flags,y
     and #$01
     sta zp_04
-    lda zp_3D
-    ora zp_5C
+    lda tamper_vram
+    ora tamper_prg
     lsr a
     lda ram_05D9,x
     and #$20
     bne loc_0EAA58
     ldy enemy_type,x
-    lda data_0EAF87,y
+    lda enemy_type_damage,y
 loc_0EAA48:
     bcc loc_0EAA4B
 ; (not executed in the CDL traces)
     asl a
 loc_0EAA4B:
     ldy zp_08
-    sta ram_04EF,y
+    sta player_damage,y
     lda #$00
-    sta ram_050B,y
+    sta player_hurt_timer,y
     pla
     pla
 loc_0EAA57:
@@ -1177,12 +1196,15 @@ loc_0EAA5D:
     lsr a
     ror a
     ora #$01
-    sta ram_0619,x
+    sta enemy_hit,x
 loc_0EAA65:
     lda #$8F
     jmp play_sound
-loc_0EAA6A:
-    lda ram_0629,x
+; enemy_hit = player_attack_damage of the player's animation (halved when
+; tampered) + the player in bit 7; a hit spark in slot 28 + player
+; (hit_spark_timer)
+hit_enemy_by_player:
+    lda enemy_invuln_timer,x
     ora enemy_x_hi,x
     bne loc_0EAA57
     lda obj_x+2,x
@@ -1204,34 +1226,34 @@ loc_0EAA6A:
     sta zp_04
     lda obj_y,y
     sta obj_y+28,y
-    lda ram_04F7,y
+    lda player_attack_z,y
     adc obj_z+2,x
     clc
-    adc ram_0611,x
+    adc enemy_body_z,x
     lsr a
     sta obj_z+28,y
     sty zp_06
     lsr zp_06
     ror zp_06
-    lda ram_04EB,y
+    lda player_anim,y
     and #$03
     sta zp_07
-    lda ram_04EB,y
+    lda player_anim,y
     and #$70
     lsr a
     lsr a
     ora zp_07
     tay
-    lda zp_3D
-    ora zp_5C
+    lda tamper_vram
+    ora tamper_prg
     lsr a
-    lda data_0EAF6F,y
+    lda player_attack_damage,y
     bcc loc_0EAAD0
 ; (not executed in the CDL traces)
     lsr a
 loc_0EAAD0:
     ora zp_06
-    sta ram_0619,x
+    sta enemy_hit,x
     lda ram_05E1,x
     and #$FE
     sta ram_05E1,x
@@ -1239,13 +1261,13 @@ loc_0EAAD0:
 loc_0EAAE0:
     ldy zp_04
     clc
-    adc data_0EAB00,y
+    adc hit_spark_x_offsets,y
     ldy zp_09
     sta obj_x+28,y
     lda #$4E
     sta obj_sprite+28,y
     lda #$06
-    sta ram_0757,y
+    sta hit_spark_timer,y
     tya
     beq loc_0EAAFA
     lda #$40
@@ -1254,10 +1276,13 @@ loc_0EAAFA:
     pla
     pla
     rts
-; CDL: read by sub_0EA95B
-data_0EAB00:
+; CDL: read by check_player_attack_vs_aux
+; X offset of the hit spark from the enemy, by the side it was hit from
+hit_spark_x_offsets:
     .byte $07,$F9
-sub_0EAB02:
+; friendly_fire: one player's attack against the other's body; damage from
+; player_attack_damage, hit kind $11
+check_player_attack_vs_player:
     ldy zp_0B
     lda zp_15
     sec
@@ -1266,7 +1291,7 @@ sub_0EAB02:
     eor #$FF
     adc #$01
 loc_0EAB0F:
-    cmp data_0EAB77,y
+    cmp hitbox_ranges_player_attack,y
     bcs loc_0EAB2D
     lda zp_12
     sec
@@ -1280,7 +1305,7 @@ loc_0EAB0F:
     eor #$FF
     adc #$01
 loc_0EAB28:
-    cmp data_0EAB77+1,y
+    cmp hitbox_ranges_player_attack+1,y
     bcc loc_0EAB2E
 loc_0EAB2D:
     rts
@@ -1301,24 +1326,26 @@ loc_0EAB2E:
     lsr a
     sta obj_z+28,y
     lda #$00
-    sta ram_050B,y
-    lda ram_04EB,y
+    sta player_hurt_timer,y
+    lda player_anim,y
     and #$03
     sta zp_07
-    lda ram_04EB,y
+    lda player_anim,y
     and #$70
     lsr a
     lsr a
     ora zp_07
     tay
-    lda data_0EAF6F,y
-    sta ram_04EF,x
+    lda player_attack_damage,y
+    sta player_damage,x
     lda #$11
-    sta ram_04FD,x
+    sta player_hit_kind,x
     lda zp_11
     jmp loc_0EAAE0
-; CDL: read by sub_0EA7F3
-data_0EAB77:
+; CDL: read by check_player_attack_vs_enemy
+; pairs (X, Z) of the largest distances for a hit, by player_attack_box (index
+; bits 5-7) and enemy_body_box (bits 1-4)
+hitbox_ranges_player_attack:
     .byte $18,$1C,$18,$14,$1C,$24,$16,$12,$1A,$1C,$18,$1C,$18,$1C,$18,$1C
     .byte $18,$1C,$18,$1C,$18,$1C,$18,$1C,$18,$1C,$18,$1C,$18,$1C,$18,$1C
     .byte $0C,$14,$0C,$0C,$10,$1C,$0A,$0A,$0E,$14,$0C,$14,$0C,$14,$0C,$14
@@ -1335,8 +1362,9 @@ data_0EAB77:
     .byte $20,$1C,$20,$1C,$20,$1C,$20,$1C,$20,$1C,$20,$1C,$20,$1C,$20,$1C
     .byte $1C,$1C,$1C,$14,$20,$24,$1A,$12,$1E,$1C,$1C,$1C,$1C,$1C,$1C,$1C
     .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
-; CDL: read by sub_0EA82B
-data_0EAC77:
+; CDL: read by check_enemy_attack_vs_player
+; pairs (X, Z), by player_body_box (bits 5-7) and enemy_attack_box (bits 1-4)
+hitbox_ranges_enemy_attack:
     .byte $10,$18,$18,$14,$10,$1E,$16,$18,$18,$1A,$18,$22,$18,$22,$28,$22
     .byte $1C,$3A,$0C,$18,$18,$18,$0E,$18,$0E,$18,$0E,$18,$0E,$18,$0E,$18
     .byte $10,$16,$18,$12,$10,$1C,$16,$16,$18,$18,$18,$20,$18,$20,$28,$20
@@ -1353,8 +1381,9 @@ data_0EAC77:
     .byte $1C,$38,$0C,$16,$18,$16,$0E,$16,$0E,$16,$0E,$16,$0E,$16,$0E,$16
     .byte $18,$0E,$20,$0A,$18,$14,$1E,$0E,$20,$10,$20,$18,$20,$18,$30,$18
     .byte $24,$30,$14,$0E,$20,$0E,$16,$0E,$16,$0E,$16,$0E,$16,$0E,$16,$0E
-; CDL: read by sub_0EA922
-data_0EAD77:
+; CDL: read by check_aux_vs_player
+; pairs (X, Z), by player_body_box (bits 5-7) and ram_0721 (bits 1-4)
+hitbox_ranges_aux:
     .byte $0B,$15,$18,$22,$0E,$18,$0A,$14,$0A,$14,$0A,$14,$0A,$14,$0A,$14
     .byte $0A,$14,$0A,$14,$0A,$14,$0A,$14,$0A,$14,$0A,$14,$0A,$14,$0A,$14
     .byte $0B,$13,$18,$20,$0E,$16,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12
@@ -1371,8 +1400,9 @@ data_0EAD77:
     .byte $0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12
     .byte $13,$0B,$20,$18,$16,$0E,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A
     .byte $12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A,$12,$0A
-; CDL: read by sub_0EA95B
-data_0EAE77:
+; CDL: read by check_player_attack_vs_aux
+; pairs (X, Z), by player_attack_box and ram_0721
+hitbox_ranges_player_attack_aux:
     .byte $13,$0F,$20,$1C,$16,$12,$12,$0E,$12,$0E,$12,$0E,$12,$0E,$12,$0E
     .byte $12,$0E,$12,$0E,$12,$0E,$12,$0E,$12,$0E,$12,$0E,$12,$0E,$12,$0E
     .byte $07,$07,$14,$14,$0A,$0A,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
@@ -1389,12 +1419,16 @@ data_0EAE77:
     .byte $1A,$0E,$1A,$0E,$1A,$0E,$1A,$0E,$1A,$0E,$1A,$0E,$1A,$0E,$1A,$0E
     .byte $17,$0F,$24,$1C,$1A,$12,$16,$0E,$16,$0E,$16,$0E,$16,$0E,$16,$0E
     .byte $16,$0E,$16,$0E,$16,$0E,$16,$0E
-; CDL: read by sub_0EA95B
-data_0EAF6F:
+; CDL: read by check_player_attack_vs_aux
+; damage to an enemy, by player_anim (bits 4-6 and 0-1): punch ($20) 3, jump
+; kick ($23) 8 (emulator)
+player_attack_damage:
     .byte $16,$0E,$16,$0E,$16,$0E,$16,$0E,$03,$00,$02,$08,$03,$00,$02,$07
     .byte $03,$00,$02,$0B,$03,$00,$02,$09
-; CDL: read by sub_0EA95B
-data_0EAF87:
+; CDL: read by check_player_attack_vs_aux
+; damage to a player hit by an enemy, by enemy_type: 6 (the "-6 per hit"), $20
+; for type $8E
+enemy_type_damage:
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
@@ -1411,8 +1445,9 @@ data_0EAF87:
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
-; CDL: read by sub_0EA95B
-data_0EB087:
+; CDL: read by check_player_attack_vs_aux
+; damage to a player hit by an aux object, by aux_type: mostly 3
+aux_type_damage:
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$08,$03,$03,$03
     .byte $03,$03,$03,$00,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03

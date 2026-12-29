@@ -259,7 +259,7 @@ loc_0CA2EC:
     bne loc_0CA322
     dey
 loc_0CA322:
-    sty zp_5C
+    sty tamper_prg
     rts
 ; CDL: read by sub_0CA177
 data_0CA325:
@@ -272,9 +272,9 @@ sub_0CA329:
     cmp #$39
     beq loc_0CA3A0
 ; (not executed in the CDL traces)
-    lda zp_3D
+    lda tamper_vram
 ; (not executed in the CDL traces)
-    ora zp_5C
+    ora tamper_prg
 ; (not executed in the CDL traces)
     bne loc_0CA3A0
 ; (not executed in the CDL traces)
@@ -398,11 +398,11 @@ sub_0CA3C1:
 ; (not executed in the CDL traces)
     lda scroll_x
 ; (not executed in the CDL traces)
-    sta ram_03C1
+    sta bg_tile
 ; (not executed in the CDL traces)
     lda scroll_y
 ; (not executed in the CDL traces)
-    sta ram_03C2
+    sta bg_collision_code
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -628,11 +628,11 @@ loc_0CA4A7:
 ; (not executed in the CDL traces)
     sta ppu_ctrl_copy
 ; (not executed in the CDL traces)
-    lda ram_03C1
+    lda bg_tile
 ; (not executed in the CDL traces)
     sta scroll_x
 ; (not executed in the CDL traces)
-    lda ram_03C2
+    lda bg_collision_code
 ; (not executed in the CDL traces)
     sta scroll_y
 ; (not executed in the CDL traces)
@@ -877,11 +877,11 @@ loc_0CA598:
 ; (not executed in the CDL traces)
     lda data_0CA5CC,y
 ; (not executed in the CDL traces)
-    sta zp_79
+    sta scroll_dx
 ; (not executed in the CDL traces)
     lda data_0CA5CC+1,y
 ; (not executed in the CDL traces)
-    sta zp_7A
+    sta scroll_dy
 ; (not executed in the CDL traces)
     jsr sub_1FFB4E
 ; (not executed in the CDL traces)
@@ -895,19 +895,19 @@ loc_0CA598:
 ; (not executed in the CDL traces)
     beq loc_0CA5B9
 ; (not executed in the CDL traces)
-    sty zp_79
+    sty scroll_dx
 loc_0CA5B9:
 ; (not executed in the CDL traces)
     lda zp_85
 ; (not executed in the CDL traces)
     beq loc_0CA5BF
 ; (not executed in the CDL traces)
-    sty zp_7A
+    sty scroll_dy
 loc_0CA5BF:
 ; (not executed in the CDL traces)
-    lda zp_79
+    lda scroll_dx
 ; (not executed in the CDL traces)
-    ora zp_7A
+    ora scroll_dy
 ; (not executed in the CDL traces)
     beq loc_0CA5CB
 ; (not executed in the CDL traces)
@@ -929,8 +929,8 @@ sub_0CA62C:
     lda data_1FFFEF+1
     cmp #$4D
     bne loc_0CA679
-    lda zp_3D
-    ora zp_5C
+    lda tamper_vram
+    ora tamper_prg
     bne loc_0CA679
     ldx #$00
 loc_0CA63B:
@@ -1101,7 +1101,7 @@ loc_0CA7F5:
     asl a
     sta zp_02
     ldy zp_01
-    lda a:zp_68,y
+    lda a:p1_turtle,y
     asl a
     asl a
     sta zp_07
@@ -1424,7 +1424,7 @@ loc_0CA9ED:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda zp_69
+    lda p2_turtle
 ; (not executed in the CDL traces)
     ror a
 ; (not executed in the CDL traces)
@@ -2155,7 +2155,7 @@ loc_0CB38E:
     bpl loc_0CB38E
     dey
 loc_0CB39A:
-    sty zp_3D
+    sty tamper_vram
     rts
 ; CDL: read by sub_0CB35D
 data_0CB39D:
@@ -2308,13 +2308,13 @@ sub_0CB4C5:
     jsr sub_0CB4EE
     jsr sub_0CB4EE
     jsr sub_0CB4EE
-    lda zp_7A
+    lda scroll_dy
     cmp #$05
     bcs loc_0CB4E6
     jsr sub_0CB490
-    lda zp_7A
+    lda scroll_dy
     asl a
-    adc zp_7A
+    adc scroll_dy
     sta zp_01
     lda #$00
     sta zp_00
@@ -2335,7 +2335,7 @@ sub_0CB4EE:
     adc #$00
     sta ram_0381
     sta ram_0384
-    sta zp_7A
+    sta scroll_dy
     jsr sub_1E8A7F
     jmp sub_1E869A
 sub_0CB50D:
@@ -2344,7 +2344,7 @@ sub_0CB50D:
     jsr sub_0CB53C
     dec ram_0382
     bmi loc_0CB539
-    lda zp_7E
+    lda camera_y+1
     cmp #$05
     bcc loc_0CB4E5
     lda ppu_queue_end
@@ -2362,7 +2362,7 @@ loc_0CB539:
 sub_0CB53C:
     jsr sub_0CB836
     lda ram_0381
-    sta zp_7A
+    sta scroll_dy
     jsr sub_1E8A7F
     jmp sub_1E869A
 ; CDL: read by sub_0CB50D
@@ -2372,7 +2372,7 @@ sub_0CB54E:
     jsr sub_0CB561
     jsr sub_0CB561
     jsr sub_0CB561
-    lda zp_7A
+    lda scroll_dy
     beq loc_0CB55C
     rts
 loc_0CB55C:
@@ -2387,7 +2387,7 @@ sub_0CB561:
     lda ram_0381
     sbc #$00
     sta ram_0381
-    sta zp_7A
+    sta scroll_dy
     jsr sub_1E8A7F
     jmp sub_1E869A
 sub_0CB57D:
@@ -2742,8 +2742,8 @@ sub_0CB836:
     stx zp_82
     stx zp_83
     inx
-    stx zp_79
-    stx zp_7A
+    stx scroll_dx
+    stx scroll_dy
     rts
 sub_0CB84A:
     ldx #$0F

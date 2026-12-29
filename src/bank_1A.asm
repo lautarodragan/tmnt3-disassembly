@@ -2307,7 +2307,8 @@ data_1AB4C1:
     .byte $FF,$FB,$41,$4F,$FE,$FF
 ; CDL: read by sub_1AA97C
 data_1AB517:
-; DMC samples: rate ($4010), level ($4011), address ($4012: (sample - $C000) / 64),
+; DMC samples: rate ($4010), level ($4011), address ($4012: (sample - $C000) /
+; 64),
 ; length ($4013: (bytes - 1) / 16)
     .byte $0C, $3F, <((dpcm_1FE000 - $C000) >> 6), $14
     .byte $0D, $3F, <((dpcm_1FE000 - $C000) >> 6), $14

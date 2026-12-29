@@ -1509,7 +1509,7 @@ sub_13DC6C:
     iny
 loc_13DC75:
 ; (not executed in the CDL traces)
-    sty zp_3C
+    sty friendly_fire
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
