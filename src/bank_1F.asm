@@ -2929,7 +2929,7 @@ loc_1FFA80:
     lda #$00
     sta play_substate
     jsr map_bank_pair_0C
-    jmp loc_0CA2E6
+    jmp check_tamper_prg
 loc_1FFA8C:
     jsr map_bank_pair_08
     jmp play_area_cutscene

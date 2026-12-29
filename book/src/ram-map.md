@@ -71,7 +71,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (sub_06B920) |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
-| `tamper_prg` | `$5C` | 1 when a checksum of data_0CA1A8 or the bytes of sub_1E810C do not match (sub_0CA177): the same effects as tamper_vram |
+| `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of sub_1E810C do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |

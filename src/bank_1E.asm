@@ -31,11 +31,11 @@ loc_1E8023:
 ; game_mode 0: the licence screen shown at power-on (emulator)
 run_licence_screen:
     jsr map_bank_pair_0C
-    jmp loc_0CA001
+    jmp update_license_screen
 ; game_mode 1: the intro story, shown after each attract demo (emulator)
 run_intro_story:
     jsr map_bank_pair_0C
-    jmp loc_0CB3AD
+    jmp update_title_intro
 ; game_mode 2: the title screen, by game_submode (tbl_title_steps)
 run_title:
     lda game_submode
@@ -52,7 +52,7 @@ tbl_title_steps:
     .addr sub_1E810C
 sub_1E8043:
     jsr map_bank_pair_0C
-    jmp loc_0CA059
+    jmp init_title_menu
 sub_1E8049:
     jsr map_bank_pair_0C
     jmp loc_0CA0A4
@@ -1034,7 +1034,7 @@ sub_1E8596:
     lda #$2C
     jsr push_bank_a000
     pla
-    jsr sub_0CA135
+    jsr draw_text
     jmp pop_bank_a000
 sub_1E85A3:
     jsr push_bank_pair_0C

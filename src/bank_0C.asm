@@ -4,7 +4,10 @@
 .segment "BANK_0C"
 
     .byte $2C
-loc_0CA001:
+; game_mode 0: the licence screen (emulator: TEENAGE MUTANT NINJA TURTLES ...
+; LICENSED BY NINTENDO, the first 260 frames after power-on); a button or
+; the end of the mode timer goes on
+update_license_screen:
     lda game_submode
     bne loc_0CA03B
     jsr stop_irq_splits
@@ -49,7 +52,9 @@ loc_0CA04D:
     sty game_type
     jsr set_mode_timer_hi
     jmp next_game_mode
-loc_0CA059:
+; game_mode 2, submode 0: draws the title screen (KONAMI, the logo, 1 TURTLE /
+; 2 TURTLES A / 2 TURTLES B), title_cursor 0
+init_title_menu:
     lda #$A8
     sta ppu_ctrl_copy
     lda ram_0380
@@ -161,12 +166,15 @@ loc_0CA101:
     sta render_off_frames
     inc game_submode
     jmp stop_all_sounds
-sub_0CA135:
+; queues string A of ptrs_texts for the NMI (ppu_queue: 1, the address, the
+; tiles, $FF for each piece); with carry set the tiles are written as 0
+; (erased). The title menu's entries, SCENE CLEAR / TIME (update_scene_clear)
+draw_text:
     asl a
     tay
-    lda data_0CA17E,y
+    lda ptrs_texts,y
     sta zp_08
-    lda data_0CA17E+1,y
+    lda ptrs_texts+1,y
     sta zp_09
     lda #$FF
     adc #$00
@@ -174,69 +182,120 @@ sub_0CA135:
     ldy #$00
 loc_0CA149:
     lda #$01
-    jsr sub_0CA175
+    jsr queue_ppu_byte_at_end
     lda (zp_08),y
-    jsr sub_0CA177
+    jsr queue_ppu_byte
     iny
     lda (zp_08),y
-    jsr sub_0CA177
+    jsr queue_ppu_byte
     iny
 loc_0CA15A:
     lda (zp_08),y
     iny
     cmp #$FF
-    beq sub_0CA173
+    beq queue_ppu_end
     cmp #$7F
     beq loc_0CA16D
     and zp_0A
-    jsr sub_0CA177
+    jsr queue_ppu_byte
     jmp loc_0CA15A
 loc_0CA16D:
-    jsr sub_0CA173
+    jsr queue_ppu_end
     jmp loc_0CA149
-sub_0CA173:
+; ppu_queue gets $FF (end of a piece) at its end
+queue_ppu_end:
     lda #$FF
-sub_0CA175:
+; ppu_queue gets A at its end (X = ppu_queue_end)
+queue_ppu_byte_at_end:
     ldx ppu_queue_end
-sub_0CA177:
+; ppu_queue,X = A; X and ppu_queue_end one further
+queue_ppu_byte:
     sta ppu_queue,x
     inx
     stx ppu_queue_end
     rts
-; CDL: read by sub_0CA135
-data_0CA17E:
-    .byte $C8,$A1,$D3,$A1,$ED,$A1,$A8,$A1,$C8,$A1,$E1,$A1,$FB,$A1,$B8,$A1
-    .byte $5F,$A2,$04,$A2,$58,$A2,$6D,$A2,$84,$A2,$43,$A2,$27,$A2,$31,$A2
-    .byte $9B,$A2,$BC,$A2,$A9,$A2,$B1,$A2,$D6,$A2
-; CDL: read by sub_0CA135
-data_0CA1A8:
+; CDL: read by draw_text
+; the strings of draw_text, by number (A): a VRAM address (low byte first),
+; tiles, $7F + a new address, ..., $FF (tiles $90-$A9: A-Z, $80-$89: 0-9)
+ptrs_texts:
+    .addr text_1_turtle
+    .addr text_2_turtles_a
+    .addr text_2_turtles_b
+    .addr text_konami_1992
+    .addr text_1_turtle
+    .addr text_2_turtles
+    .addr text_option
+    .addr text_konami_1991
+    .addr text_attributes_2be2
+    .addr text_title_tiles
+    .addr text_cast
+    .addr text_scene_clear
+    .addr text_stage_clear
+    .addr text_game_type
+    .addr text_tiles_2115
+    .addr text_tiles_226c
+    .addr text_push_button
+    .addr text_challenge_normal_mode
+    .addr text_stage
+    .addr text_continue
+    .addr text_auto_mode
+; CDL: read by draw_text
+text_konami_1992:                       ; $226A: "{B7} KONAMI 1992"
     .byte $6A,$22,$B7,$00,$9A,$9E,$9D,$90,$9C,$98,$00,$81,$89,$89,$82,$FF
+text_konami_1991:                       ; $226A: "{B7} KONAMI 1991"
     .byte $6A,$22,$B7,$00,$9A,$9E,$9D,$90,$9C,$98,$00,$81,$89,$89,$81,$FF
-    .byte $CC,$22,$81,$00,$A3,$A4,$A1,$A3,$9B,$94,$FF,$0C,$23,$82,$00,$A3
-    .byte $A4,$A1,$A3,$9B,$94,$A2,$00,$90,$FF,$0C,$23,$82,$00,$A3,$A4,$A1
-    .byte $A3,$9B,$94,$A2,$FF,$4C,$23,$82,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2
-    .byte $00,$91,$FF,$4C,$23,$9E,$9F,$A3,$98,$9E,$9D,$FF,$6B,$20,$E4,$E5
-    .byte $E6,$E7,$E8,$E9,$EA,$EB,$EC,$ED,$EE,$7F,$8A,$20,$F3,$F4,$F5,$F6
-    .byte $F7,$F8,$F9,$FA,$FB,$FC,$FD,$FE,$F0,$7F,$AA,$20,$F1,$F2,$FF,$15
-    .byte $21,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$FF,$6C,$22,$3D,$3D,$3D,$3D,$3D
-    .byte $3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$FF,$06,$21,$96,$90,$9C
-    .byte $94,$3D,$A3,$A8,$9F,$94,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$FF
-    .byte $CE,$21,$92,$90,$A2,$A3,$FF,$E2,$2B,$55,$55,$55,$55,$7F,$EA,$2B
-    .byte $55,$55,$55,$55,$FF,$E9,$20,$A2,$92,$94,$9D,$94,$00,$00,$00,$92
-    .byte $9B,$94,$90,$A1,$7F,$6B,$21,$A3,$98,$9C,$94,$FF,$E9,$20,$A2,$A3
-    .byte $90,$96,$94,$00,$00,$00,$92,$9B,$94,$90,$A1,$7F,$6B,$21,$A3,$98
-    .byte $9C,$94,$FF,$4A,$23,$9F,$A4,$A2,$97,$00,$91,$A4,$A3,$A3,$9E,$9D
-    .byte $FF,$06,$21,$A2,$A3,$90,$96,$94,$FF,$06,$21,$92,$9E,$9D,$A3,$98
-    .byte $9D,$A4,$94,$FF,$C5,$21,$92,$97,$90,$9B,$9B,$94,$9D,$96,$94,$00
-    .byte $9D,$9E,$A1,$9C,$90,$9B,$00,$9C,$9E,$93,$94,$00,$AA,$FF,$EF,$20
-    .byte $AE,$00,$90,$A4,$A3,$9E,$00,$9C,$9E,$93,$94,$00,$AE,$FF
-loc_0CA2E6:
+text_1_turtle:                          ; $22CC: "1 TURTLE"
+    .byte $CC,$22,$81,$00,$A3,$A4,$A1,$A3,$9B,$94,$FF
+text_2_turtles_a:                       ; $230C: "2 TURTLES A"
+    .byte $0C,$23,$82,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$00,$90,$FF
+text_2_turtles:                         ; $230C: "2 TURTLES"
+    .byte $0C,$23,$82,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$FF
+text_2_turtles_b:                       ; $234C: "2 TURTLES B"
+    .byte $4C,$23,$82,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$00,$91,$FF
+text_option:                            ; $234C: "OPTION"
+    .byte $4C,$23,$9E,$9F,$A3,$98,$9E,$9D,$FF
+text_title_tiles:                       ; $206B: "{E4}{E5}{E6}{E7}{E8}{E9}{EA}{EB}{EC}{ED}{EE}", $208A: "{F3}{F4}{F5}{F6}{F7}{F8}{F9}{FA}{FB}{FC}{FD}{FE}{F0}", $20AA: "{F1}{F2}"
+    .byte $6B,$20,$E4,$E5,$E6,$E7,$E8,$E9,$EA,$EB,$EC,$ED,$EE,$7F,$8A,$20
+    .byte $F3,$F4,$F5,$F6,$F7,$F8,$F9,$FA,$FB,$FC,$FD,$FE,$F0,$7F,$AA,$20
+    .byte $F1,$F2,$FF
+text_tiles_2115:                        ; $2115: "{3D}{3D}{3D}{3D}{3D}{3D}{3D}"
+    .byte $15,$21,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$FF
+text_tiles_226c:                        ; $226C: "{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}"
+    .byte $6C,$22,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D
+    .byte $3D,$FF
+text_game_type:                         ; $2106: "GAME{3D}TYPE{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}{3D}"
+    .byte $06,$21,$96,$90,$9C,$94,$3D,$A3,$A8,$9F,$94,$3D,$3D,$3D,$3D,$3D
+    .byte $3D,$3D,$3D,$3D,$FF
+text_cast:                              ; $21CE: "CAST"
+    .byte $CE,$21,$92,$90,$A2,$A3,$FF
+text_attributes_2be2:                   ; $2BE2: "{55}{55}{55}{55}", $2BEA: "{55}{55}{55}{55}"
+    .byte $E2,$2B,$55,$55,$55,$55,$7F,$EA,$2B,$55,$55,$55,$55,$FF
+text_scene_clear:                       ; $20E9: "SCENE   CLEAR", $216B: "TIME"
+    .byte $E9,$20,$A2,$92,$94,$9D,$94,$00,$00,$00,$92,$9B,$94,$90,$A1,$7F
+    .byte $6B,$21,$A3,$98,$9C,$94,$FF
+text_stage_clear:                       ; $20E9: "STAGE   CLEAR", $216B: "TIME"
+    .byte $E9,$20,$A2,$A3,$90,$96,$94,$00,$00,$00,$92,$9B,$94,$90,$A1,$7F
+    .byte $6B,$21,$A3,$98,$9C,$94,$FF
+text_push_button:                       ; $234A: "PUSH BUTTON"
+    .byte $4A,$23,$9F,$A4,$A2,$97,$00,$91,$A4,$A3,$A3,$9E,$9D,$FF
+text_stage:                             ; $2106: "STAGE"
+    .byte $06,$21,$A2,$A3,$90,$96,$94,$FF
+text_continue:                          ; $2106: "CONTINUE"
+    .byte $06,$21,$92,$9E,$9D,$A3,$98,$9D,$A4,$94,$FF
+text_challenge_normal_mode:             ; $21C5: "CHALLENGE NORMAL MODE {AA}"
+    .byte $C5,$21,$92,$97,$90,$9B,$9B,$94,$9D,$96,$94,$00,$9D,$9E,$A1,$9C
+    .byte $90,$9B,$00,$9C,$9E,$93,$94,$00,$AA,$FF
+text_auto_mode:                         ; $20EF: "{AE} AUTO MODE {AE}"
+    .byte $EF,$20,$AE,$00,$90,$A4,$A3,$9E,$00,$9C,$9E,$93,$94,$00,$AE,$FF
+; play_state 13: tamper_prg = 1 unless the 32 bytes of text_konami_1992 and
+; text_konami_1991 add up to $DF and sub_1E810C's bytes are as built
+check_tamper_prg:
     ldy #$01
     lda #$00
     ldx #$1F
 loc_0CA2EC:
     clc
-    adc data_0CA1A8,x
+    adc text_konami_1992,x
     dex
     bpl loc_0CA2EC
     cmp #$DF
@@ -261,10 +320,10 @@ loc_0CA2EC:
 loc_0CA322:
     sty tamper_prg
     rts
-; CDL: read by sub_0CA177
+; CDL: read by queue_ppu_byte
 data_0CA325:
     .byte $ED,$86
-; CDL: read by sub_0CA177
+; CDL: read by queue_ppu_byte
 data_0CA327:
     .byte $5D,$B3
 sub_0CA329:
@@ -2180,7 +2239,9 @@ data_0CB39D:
 ; CDL: read by sub_0CB35D
 data_0CB3A5:
     .byte $3C,$42,$99,$A1,$A1,$99,$42,$3C
-loc_0CB3AD:
+; game_mode 1: the animated intro before the title (emulator: the city at
+; night, a sewer tunnel, the turtles' close-ups), by game_submode
+update_title_intro:
     lda p1_buttons_new
     and #$30
     bne loc_0CB3DF

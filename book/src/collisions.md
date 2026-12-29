@@ -86,7 +86,7 @@ What happens next:
 
 ### The tamper flags
 
-`tamper_prg` (`sub_0CA177`: a checksum of a block of bank 12 and four
+`tamper_prg` (`queue_ppu_byte`: a checksum of a block of bank 12 and four
 bytes of `sub_1E810C`) and `tamper_vram` (`sub_0CB35D`: 8 bytes of a
 nametable text and 8 bytes of CHR read back from the PPU) are 1 when the
 check fails, 0 in the original game (emulator). When either is set,
