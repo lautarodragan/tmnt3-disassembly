@@ -97,6 +97,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
+| `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of ram_05D9 (a boss); set with the attack by set_boss_attack (Y) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
 | `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |

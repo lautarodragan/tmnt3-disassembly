@@ -1188,7 +1188,7 @@ loc_0EAA57:
     rts
 loc_0EAA58:
 ; (not executed in the CDL traces)
-    lda zp_A5
+    lda boss_attack_damage
 ; (not executed in the CDL traces)
     jmp loc_0EAA48
 loc_0EAA5D:

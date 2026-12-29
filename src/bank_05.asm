@@ -9,7 +9,7 @@
 ; (not executed in the CDL traces)
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -56,7 +56,7 @@ loc_05C03F:
 ; (not executed in the CDL traces)
     lda #$16
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 loc_05C044:
 ; (not executed in the CDL traces)
     lda ram_05D9,x
@@ -200,7 +200,7 @@ sub_05C0BF:
 ; (not executed in the CDL traces)
     jsr sub_1E9BFB
 ; (not executed in the CDL traces)
-    jsr sub_04A458
+    jsr boss_approach_target
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 sub_05C0E5:
@@ -211,7 +211,7 @@ sub_05C0E5:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9A35
 ; (not executed in the CDL traces)
@@ -221,7 +221,7 @@ sub_05C0E5:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -240,7 +240,7 @@ sub_05C109:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -267,9 +267,9 @@ sub_05C126:
 ; (not executed in the CDL traces)
     beq loc_05C146
 ; (not executed in the CDL traces)
-    jsr sub_04A5B1
+    jsr clear_enemy_hit
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
     .byte $20,$76,$BC,$A9,$10,$9D,$29,$06,$20,$35,$9A,$B0,$EA
@@ -316,7 +316,7 @@ loc_05C15D:
     lda #$00
 loc_05C170:
 ; (not executed in the CDL traces)
-    jsr sub_04A407
+    jsr set_boss_velocity
 ; (not executed in the CDL traces)
     jsr sub_04A5A8
 ; (not executed in the CDL traces)
@@ -428,7 +428,7 @@ sub_05C1EC:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$5C
 ; (not executed in the CDL traces)
@@ -575,7 +575,7 @@ sub_05C273:
     lda #$0E
 loc_05C2A2:
 ; (not executed in the CDL traces)
-    jmp sub_04A3CC
+    jmp set_boss_chr
 ; CDL: not read in the traces
 data_05C2A5:
     .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$01,$07,$02,$06,$03,$05
@@ -608,7 +608,7 @@ loc_05C2DF:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$5F
 ; (not executed in the CDL traces)
@@ -636,15 +636,15 @@ sub_05C2F7:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_04A553
+    jsr set_boss_resume
 ; (not executed in the CDL traces)
     jsr sub_1E9AB1
 ; (not executed in the CDL traces)
-    jmp sub_04A48A
+    jmp release_face_lock
 sub_05C311:
 ; (not executed in the CDL traces)
     lda #$06
@@ -653,7 +653,7 @@ sub_05C311:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -764,7 +764,7 @@ loc_05C385:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jmp sub_04A482
+    jmp set_boss_attack
 loc_05C397:
 ; (not executed in the CDL traces)
     lda #$07
@@ -781,7 +781,7 @@ loc_05C397:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jmp sub_04A482
+    jmp set_boss_attack
 loc_05C3AB:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -958,7 +958,7 @@ sub_05C471:
 ; (not executed in the CDL traces)
     lda #$19
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -970,7 +970,7 @@ sub_05C471:
 ; (not executed in the CDL traces)
     beq loc_05C48E
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 loc_05C48E:
@@ -987,13 +987,13 @@ sub_05C493:
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
     beq loc_05C48E
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_05C4A8:
@@ -1012,7 +1012,7 @@ sub_05C4A8:
 ; (not executed in the CDL traces)
     jsr sub_1E9BFB
 ; (not executed in the CDL traces)
-    jsr sub_04A458
+    jsr boss_approach_target
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -1146,7 +1146,7 @@ sub_05C549:
     bcc loc_05C531
 loc_05C551:
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -1167,7 +1167,7 @@ sub_05C55B:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_04A407
+    jsr set_boss_velocity
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -1466,7 +1466,7 @@ loc_05C6B9:
 ; (not executed in the CDL traces)
     bne loc_05C6D2
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_05C6C4:
@@ -1524,7 +1524,7 @@ sub_05C6D3:
     lda #$00
 loc_05C6FC:
 ; (not executed in the CDL traces)
-    jsr sub_04A407
+    jsr set_boss_velocity
 ; (not executed in the CDL traces)
     jsr sub_04A5A8
 ; (not executed in the CDL traces)
@@ -1765,7 +1765,7 @@ sub_05C8B3:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$6A
 ; (not executed in the CDL traces)
@@ -1773,7 +1773,7 @@ sub_05C8B3:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jmp sub_04A553
+    jmp set_boss_resume
 sub_05C8C2:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
@@ -1835,7 +1835,7 @@ sub_05C90C:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$6B
 ; (not executed in the CDL traces)
@@ -1850,7 +1850,7 @@ sub_05C91A:
 ; (not executed in the CDL traces)
     dec ram_07AE
 ; (not executed in the CDL traces)
-    jsr sub_04A44F
+    jsr move_boss
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1860,7 +1860,7 @@ sub_05C91A:
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
-    jmp sub_04A48A
+    jmp release_face_lock
 sub_05C92E:
 ; (not executed in the CDL traces)
     lda #$02
@@ -2021,7 +2021,7 @@ loc_05C9C9:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_04A482
+    jsr set_boss_attack
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 loc_05C9E6:
@@ -2045,7 +2045,7 @@ loc_05C9EE:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$70
 ; (not executed in the CDL traces)
@@ -2074,7 +2074,7 @@ loc_05CA08:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$71
 ; (not executed in the CDL traces)
@@ -2128,7 +2128,7 @@ loc_05CA08:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jmp sub_04A553
+    jmp set_boss_resume
 sub_05CA63:
 ; (not executed in the CDL traces)
     jsr sub_05D0F4
@@ -2185,7 +2185,7 @@ sub_05CA87:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_05CAA5:
@@ -2194,7 +2194,7 @@ sub_05CAA5:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2215,11 +2215,11 @@ loc_05CAC0:
 ; (not executed in the CDL traces)
     jsr sub_1E9B20
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 loc_05CACE:
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
@@ -2295,11 +2295,11 @@ sub_05CB10:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 sub_05CB2A:
@@ -2390,7 +2390,7 @@ loc_05CB7C:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jmp sub_04A482
+    jmp set_boss_attack
 loc_05CB92:
 ; (not executed in the CDL traces)
     lda frame_counter
@@ -2427,7 +2427,7 @@ loc_05CBB4:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jmp sub_04A482
+    jmp set_boss_attack
 loc_05CBBB:
 ; (not executed in the CDL traces)
     jsr get_target_dy
@@ -2466,7 +2466,7 @@ loc_05CBBB:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_04A482
+    jsr set_boss_attack
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -2522,14 +2522,14 @@ loc_05CC20:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
     beq loc_05CC11
 loc_05CC2A:
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     lda #$85
 ; (not executed in the CDL traces)
@@ -2559,7 +2559,7 @@ loc_05CC49:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_04A458
+    jsr boss_approach_target
 loc_05CC4F:
 ; (not executed in the CDL traces)
     lda #$85
@@ -2594,7 +2594,7 @@ loc_05CC70:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9A35
 ; (not executed in the CDL traces)
@@ -2635,7 +2635,7 @@ sub_05CC9B:
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9A35
 ; (not executed in the CDL traces)
@@ -2691,7 +2691,7 @@ loc_05CCCB:
 ; (not executed in the CDL traces)
     jsr sub_04A67F
 ; (not executed in the CDL traces)
-    jmp sub_04A44F
+    jmp move_boss
 loc_05CCE2:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2752,7 +2752,7 @@ sub_05CD0D:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -2788,7 +2788,7 @@ sub_05CD40:
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     jsr sub_05C90C
 ; (not executed in the CDL traces)
@@ -2838,7 +2838,7 @@ loc_05CD74:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jmp sub_04A553
+    jmp set_boss_resume
 ; (unreferenced: found by the scan after a routine end)
 sub_05CD8D:
 ; (not executed in the CDL traces)
@@ -2937,7 +2937,7 @@ loc_05CDC4:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jmp sub_04A482
+    jmp set_boss_attack
 loc_05CE05:
 ; (not executed in the CDL traces)
     lda ram_05D9,x
@@ -3034,7 +3034,7 @@ sub_05CE61:
 ; (not executed in the CDL traces)
     bne loc_05CE2E
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
@@ -3086,7 +3086,7 @@ sub_05CE98:
 ; (not executed in the CDL traces)
     jsr sub_1E9BFB
 ; (not executed in the CDL traces)
-    jsr sub_04A458
+    jsr boss_approach_target
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
@@ -3172,7 +3172,7 @@ sub_05CEFA:
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda enemy_anim_timer,x
 ; (not executed in the CDL traces)
@@ -3227,7 +3227,7 @@ sub_05CF3D:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     jsr sub_1E9AB1
 ; (not executed in the CDL traces)
@@ -3263,13 +3263,13 @@ sub_05CF6F:
 ; (not executed in the CDL traces)
     bcc loc_05CF55
 ; (not executed in the CDL traces)
-    jsr sub_04A5B1
+    jsr clear_enemy_hit
 ; (not executed in the CDL traces)
-    jsr sub_04A487
+    jsr boss_attack_off
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     jmp sub_1E9AB1
 ; (unreferenced: found by the scan after a routine end)
@@ -3330,7 +3330,7 @@ loc_05CF93:
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$7A
 ; (not executed in the CDL traces)
@@ -3547,9 +3547,9 @@ loc_05D0C0:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
-    jsr sub_04A5E8
+    jsr award_boss_points
 ; (not executed in the CDL traces)
-    jmp sub_04A5BF
+    jmp remove_boss
 loc_05D0DA:
 ; (not executed in the CDL traces)
     lda #$00
@@ -3568,7 +3568,7 @@ loc_05D0DA:
 ; (not executed in the CDL traces)
     jsr sub_05CF56
 ; (not executed in the CDL traces)
-    jsr sub_04A44F
+    jsr move_boss
 ; (not executed in the CDL traces)
     jmp sub_1E8505
 sub_05D0F4:
@@ -3638,7 +3638,7 @@ loc_05D108:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$6D
 ; (not executed in the CDL traces)
@@ -3669,7 +3669,7 @@ loc_05D155:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     ldy #$6E
 ; (not executed in the CDL traces)
@@ -4048,7 +4048,7 @@ sub_05D32B:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -4068,7 +4068,7 @@ sub_05D32B:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_04A553
+    jsr set_boss_resume
 ; (not executed in the CDL traces)
     lda #$59
 ; (not executed in the CDL traces)
@@ -4076,7 +4076,7 @@ sub_05D32B:
 sub_05D357:
     jsr far_set_enemy_anim
     ldy #$08
-    sty zp_A5
+    sty boss_attack_damage
     jmp sub_1E9B2C
 sub_05D361:
 ; (not executed in the CDL traces)
@@ -4108,7 +4108,7 @@ sub_05D380:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -4207,7 +4207,7 @@ sub_05D3F0:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -4299,7 +4299,7 @@ loc_05D45B:
     sta enemy_hit,x
     inc enemy_state,x
     jsr sub_1E9BD0
-    jmp sub_04A48A
+    jmp release_face_lock
 sub_05D46C:
 ; (not executed in the CDL traces)
     jsr sub_05D62F
@@ -4539,7 +4539,7 @@ sub_05D562:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
@@ -4614,7 +4614,7 @@ sub_05D5B5:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
 ; (not executed in the CDL traces)
@@ -4701,7 +4701,7 @@ sub_05D618:
 ; (not executed in the CDL traces)
     bcc loc_05D5B4
 ; (not executed in the CDL traces)
-    jsr sub_04A48A
+    jsr release_face_lock
 ; (not executed in the CDL traces)
     lda ram_0689,x
 ; (not executed in the CDL traces)
@@ -4752,7 +4752,7 @@ sub_05D62F:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_04A407
+    jsr set_boss_velocity
 loc_05D65F:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
@@ -4830,7 +4830,7 @@ sub_05D6AA:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_04A553
+    jsr set_boss_resume
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4879,7 +4879,7 @@ loc_05D6F4:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
@@ -5041,7 +5041,7 @@ sub_05D7CD:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_04A3CC
+    jsr set_boss_chr
 ; (not executed in the CDL traces)
     lda #$E4
 ; (not executed in the CDL traces)
@@ -5089,7 +5089,7 @@ sub_05D7F3:
     sta obj_attr+2,x
 loc_05D80B:
 ; (not executed in the CDL traces)
-    jmp sub_04A44F
+    jmp move_boss
 loc_05D80E:
 ; (not executed in the CDL traces)
     bne loc_05D82A
@@ -5703,9 +5703,9 @@ sub_05DAA9:
 ; (not executed in the CDL traces)
     bne loc_05DAC7
 ; (not executed in the CDL traces)
-    jsr sub_04A5E8
+    jsr award_boss_points
 ; (not executed in the CDL traces)
-    jsr sub_04A5BF
+    jsr remove_boss
 ; (not executed in the CDL traces)
     lda area
 ; (not executed in the CDL traces)
@@ -5794,7 +5794,7 @@ loc_05DB07:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jmp sub_04A407
+    jmp set_boss_velocity
 loc_05DB0C:
 ; (not executed in the CDL traces)
     lda ram_05D9,x
@@ -5860,7 +5860,7 @@ loc_05DB51:
     lda #$42
     jsr sub_1E9B20
     lda #$07
-    jsr sub_04A3CC
+    jsr set_boss_chr
     lda #$2F
     jsr sub_05D357
     lda #$01
@@ -5872,7 +5872,7 @@ loc_05DB51:
     sta obj_flags+2,x
     inc enemy_state,x
     lda #$07
-    jmp sub_04A553
+    jmp set_boss_resume
 sub_05DBA8:
     dec ram_05F1,x
     bne loc_05DBB8
@@ -5912,7 +5912,7 @@ sub_05DBD9:
     jmp loc_05D37A
 sub_05DBF8:
     jsr sub_1E8505
-    jsr sub_04A44F
+    jsr move_boss
     lda obj_x+2,x
     cmp #$A0
     bcs loc_05DC3E
@@ -5930,7 +5930,7 @@ sub_05DBF8:
     jmp loc_05D37A
 sub_05DC23:
     jsr sub_1E8505
-    jsr sub_04A44F
+    jsr move_boss
     jsr sub_1E9A35
     bcc loc_05DC3E
     lda ram_05E1,x
@@ -6007,7 +6007,7 @@ loc_05DCA8:
 loc_05DCB3:
     jsr clear_enemy_velocity
     lda #$01
-    jsr sub_04A407
+    jsr set_boss_velocity
     lda #$1B
     sta enemy_timer,x
     lda #$6D
@@ -6080,7 +6080,7 @@ sub_05DD27:
     inc enemy_invuln_timer,x
     jsr sub_05DF80
     lda #$0C
-    jsr sub_04A493
+    jsr set_boss_attack_box
     jsr sub_1E9AA2
     bne loc_05DD43
     lda enemy_timer,x
@@ -6210,7 +6210,7 @@ loc_05DE0F:
 ; (not executed in the CDL traces)
     jsr sub_1E9BFB
 ; (not executed in the CDL traces)
-    jsr sub_04A458
+    jsr boss_approach_target
 loc_05DE24:
 ; (not executed in the CDL traces)
     lda ram_05D9,x
@@ -6230,7 +6230,7 @@ sub_05DE2D:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jsr sub_04A493
+    jsr set_boss_attack_box
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6242,7 +6242,7 @@ sub_05DE2D:
 ; (not executed in the CDL traces)
     jsr face_target_player
 ; (not executed in the CDL traces)
-    jmp sub_04A458
+    jmp boss_approach_target
 loc_05DE49:
 ; (not executed in the CDL traces)
     jsr sub_1E9B52
@@ -6467,7 +6467,7 @@ sub_05DF26:
 ; (not executed in the CDL traces)
     sta ram_05F9,x
 ; (not executed in the CDL traces)
-    jsr sub_04A5E8
+    jsr award_boss_points
 ; (not executed in the CDL traces)
     lda #$8E
 ; (not executed in the CDL traces)
@@ -6501,7 +6501,7 @@ loc_05DF6F:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
-    jmp sub_04A5BF
+    jmp remove_boss
 sub_05DF80:
     lda enemy_hit,x
     beq loc_05DF95
@@ -6547,7 +6547,7 @@ loc_05DFB0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_04A407
+    jsr set_boss_velocity
 loc_05DFCE:
     pla
     pla

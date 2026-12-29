@@ -60,7 +60,7 @@ routines drop the return address with `pla`/`pla`).
 
 | who is hit | damage | where |
 |---|---|---|
-| player, by an enemy | `enemy_type_damage` by `enemy_type`: 6 for every type except `$8E` (`$20`); bosses (bit 5 of `ram_05D9`) use `zp_A5` | `player_damage`, `player_hit_kind` = the enemy's `enemy_hit_kind` |
+| player, by an enemy | `enemy_type_damage` by `enemy_type`: 6 for every type except `$8E` (`$20`); bosses (bit 5 of `ram_05D9`) use `boss_attack_damage` | `player_damage`, `player_hit_kind` = the enemy's `enemy_hit_kind` |
 | player, by an aux object | `aux_type_damage` by `aux_type`: mostly 3 | `player_hit_kind` = `aux_hit_kind` |
 | player, by the other player | `player_attack_damage` of the attacker's animation | `player_hit_kind` = `$11` |
 | enemy | `player_attack_damage`, by the attacking turtle and attack: 4 entries per turtle; the special attack does 8 (Leonardo), 7 (Raphael), 11 (Michelangelo), 9 (Donatello), the ordinary attack 3 | `enemy_hit` (damage, and the player in bit 7) |
