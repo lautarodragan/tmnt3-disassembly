@@ -156,27 +156,39 @@ build/snes/chr_00.2bpp: assets/chr/chr_00.bin tools/snes/chr.py | build/snes
 build/snes/view_table.bin: snes/views.txt tools/snes/views.py | build/snes
 	$(PYTHON) -m tools.snes.views --views snes/views.txt --table $@
 
-build/snes/runtime.o: $(snes_src) build/snes/chr_00.2bpp build/snes/view_table.bin | build/snes
+build/snes/runtime.o: $(snes_src) | build/snes
 	$(CA65) $(SNES_CA65FLAGS) -o $@ snes/boot.asm
 
 # The runtime (snes/runtime/*.asm, linked with the start-up stub) and its
 # data: the CHR images and the sound program, placed by tools/snes/layout.py
 # in the lower halves of banks $C1 and up (build/snes/layout.inc, .json).
-rt_modules := ppu oam vblank apu data verify init
+rt_modules := ppu oam vblank apu data verify init hwentry nmi
 rt_objs    := $(patsubst %,build/snes/rt_%.o,$(rt_modules))
 rt_src     := $(wildcard snes/runtime/*.asm snes/runtime/*.inc)
 
 build/snes/layout.inc: $(rom) build/snes/apu.bin snes/runtime/nes_palette.txt tools/snes/layout.py | build/snes
 	$(PYTHON) -m tools.snes.layout --nes $(rom) --apu build/snes/apu.bin
 
-build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc | build/snes
+build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc build/snes/view_table.bin | build/snes
 	$(CA65) $(SNES_CA65FLAGS) -I snes/runtime -I build/snes -o $@ $<
 
 build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
 	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o $(rt_objs)
 
-$(snes_rom): $(rom) build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py
-	$(PYTHON) -m tools.snes.mkrom --prg $(rom) --views snes/views.txt \
+# The program: src/ assembled with -D SNES (src/hw.inc calls the runtime,
+# whose addresses build/snes/rt_symbols.inc gives), linked in the shape of
+# the cartridge by snes/program.cfg: the banks the views are made of.
+build/snes/rt_symbols.inc: build/snes/runtime.bin
+	sed -n 's/^al \(C0[0-9A-F]*\) \.\(rt_[A-Za-z0-9_]*\)$$/\2 = $$\1/p' build/tmnt3-snes.lbl > $@
+
+build/snes/program.o: $(src_files) $(asset_files) build/snes/rt_symbols.inc | build/snes
+	$(CA65) $(CA65FLAGS) -D SNES -I build/snes -o $@ src/main.asm
+
+build/snes/program.nes: build/snes/program.o snes/program.cfg
+	$(LD65) -C snes/program.cfg -m build/snes/program.map -Ln build/snes/program.lbl -o $@ build/snes/program.o
+
+$(snes_rom): build/snes/program.nes build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py
+	$(PYTHON) -m tools.snes.mkrom --prg build/snes/program.nes --views snes/views.txt \
 	    --runtime build/snes/runtime.bin --layout build/snes/layout.json \
 	    --out $@ --map build/tmnt3-snes.views
 
