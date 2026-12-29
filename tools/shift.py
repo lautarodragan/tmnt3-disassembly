@@ -522,9 +522,7 @@ def cmd_diff(args):
     rom_a = open(os.path.join(args.out, "base", "tmnt3.nes"), "rb").read()[16:]
     rom_b = open(os.path.join(args.out, "tmnt3.nes"), "rb").read()[16:]
 
-    def off(addr, merged_b):
-        return srcmap.rom_offset(addr)
-
+    off = srcmap.rom_offset
     nlines = nbytes = 0
     for path, lines in sorted(a.lines.items()):
         pb = os.path.join(args.out, "src", os.path.basename(path))
@@ -533,7 +531,7 @@ def cmd_diff(args):
             sb = bl.get(ln)
             if not sb:
                 continue
-            da = b"".join(rom_a[off(x, 0):off(x, 0) + n] for x, n in spans)
+            da = b"".join(rom_a[off(x):off(x) + n] for x, n in spans)
             db = b"".join(rom_b[shifted_offset(x):shifted_offset(x) + n] for x, n in sb)
             if len(da) == len(db) and da != db:
                 nlines += 1
@@ -545,11 +543,10 @@ def cmd_diff(args):
 
 
 def shifted_offset(addr):
-    """PRG offset of an address of the shifted build (a merged pair's odd
-    bank is linked as part of the even one: its addresses are $C000-$DFFF
-    of the even bank's memory area, which lands at the same offsets)."""
+    """PRG offset of an address of the shifted build: the tail of a merged
+    pair's even bank may run past $C000 (into the odd bank's 8 KB)."""
     b, a = addr >> 16, addr & 0xFFFF
-    if a >= 0xC000 and b % 2 == 0 and b < 0x1A and srcmap.HOME[b] == 0xA000:
+    if a >= 0xC000 and srcmap.HOME[b] == 0xA000:
         return b * 0x2000 + a - 0xA000
     return srcmap.rom_offset(addr)
 

@@ -149,7 +149,7 @@ shift-build:
 	$(PYTHON) tools/shift.py diff
 
 shift-test: shift-build compare cores
-	$(PYTHON) -m pytest -ra tests/test_shift.py
+	SHIFT_TEST=1 $(PYTHON) -m pytest -ra tests/test_shift.py
 
 shift-scan:
 	$(PYTHON) tools/shift.py scan

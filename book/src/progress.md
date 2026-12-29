@@ -47,14 +47,20 @@ are not renamed unless a reader needs them. Names of the form
 `<reader>_<field>_table` say only who reads a table and where its value is
 stored; they can be refined as the readers are understood.
 
+**Milestone 3 (shiftable) is under way:** a build with filler bytes in
+every bank (`make shift-test`) plays the same as the normal one through the
+attract mode, every stage start and the scripted plays. How references are
+written, what the test does and what is still fixed:
+[Shiftability](shiftability.md).
+
 What is left:
 
 - longer traces (whole stages, every boss, the ending) to confirm the code
   the static analysis found but the traces never ran, and to find code only
   reached through data;
 - real names (milestone 2; see [Related disassemblies](references.md) for
-  candidates) and the remaining number operands and pointers in data
-  (milestone 3).
+  candidates); pointers in data that only untraced code reads (milestone 3,
+  see [Shiftability](shiftability.md#known-fixed-references)).
 
 The rest of this page is `docs/disasm_report.md`, as the generator wrote it.
 

@@ -18,3 +18,5 @@ NEW2
 ROUTINE
 ram_047A
 ram_0480
+data_1FFF01
+build/shift_x

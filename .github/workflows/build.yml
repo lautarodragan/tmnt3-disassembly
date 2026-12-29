@@ -40,6 +40,17 @@ jobs:
           ca65 --version
           make compare
 
+      - name: Shiftability (milestone 3)
+        # no hardcoded ROM reference of the forms tools/shift.py scan knows;
+        # a build with filler bytes in every bank and moved data labels
+        # links (the emulator comparison runs in shift.yml)
+        run: |
+          export PATH="$HOME/cc65/bin:$PATH"
+          python3 tools/shift.py scan
+          python3 tools/shift.py build --labels 0.3 --seed 1
+          python3 tools/shift.py diff
+          python3 tools/shift.py build --out build/shift_max --amounts max
+
       - name: Disassembler smoke test
         # the generator's own code must at least import (it needs the ROM to run)
         run: python3 -c "import sys; sys.path.insert(0, 'tools'); import disasm, cdl, opcodes6502"

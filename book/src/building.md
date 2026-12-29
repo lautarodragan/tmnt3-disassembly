@@ -35,6 +35,18 @@ home window (see [The cartridge](cartridge.md)) and writes the iNES file in
 order: header, PRG, CHR. ld65 also writes `build/tmnt3.map` and
 `build/tmnt3.lbl` (every label with its address, usable by emulators).
 
+## Shifted builds
+
+```sh
+make shift-scan    # hardcoded ROM references left in the source (must be none)
+make shift-build   # build/shift/tmnt3.nes: filler bytes in every bank
+make shift-test    # the shifted build against the normal one in the emulator
+```
+
+See [Shiftability](shiftability.md). CI runs the scan and a shifted build on
+every push (`.github/workflows/build.yml`) and the emulator comparison on
+pushes to `main` (`.github/workflows/shift.yml`).
+
 ## Rerunning the generator
 
 ```sh

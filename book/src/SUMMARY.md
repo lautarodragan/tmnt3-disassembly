@@ -7,6 +7,7 @@
 - [Building](building.md)
 - [The disassembler](disassembler.md)
 - [Progress](progress.md)
+- [Shiftability](shiftability.md)
 - [Contributing: naming](contributing.md)
 - [Related disassemblies](references.md)
 

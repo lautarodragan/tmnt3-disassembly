@@ -8,9 +8,10 @@ frame) must stay the same. A reference written as a number shows as a
 wrong tile, sprite, palette or sound, or as a game that goes another way.
 
     SHIFT_DIR=build/shift_x python3 -m pytest tests/test_shift.py
-    SHIFT_PLAY_FRAMES=40000 python3 -m pytest tests/test_shift.py -k play
+    SHIFT_TEST=1 SHIFT_PLAY_FRAMES=40000 python3 -m pytest tests/test_shift.py -k play
 
-Skipped when there is no shifted build or no core.
+Skipped unless SHIFT_TEST or SHIFT_DIR is set (it takes about 15 minutes;
+`make emu-test` leaves it out), or when there is no shifted build or core.
 """
 import os
 
@@ -31,6 +32,8 @@ PLAYS = sorted(plays.PLAYS)
 
 @pytest.fixture(scope="module")
 def roms(request, core):
+    if not (os.environ.get("SHIFT_TEST") or os.environ.get("SHIFT_DIR")):
+        pytest.skip("the shift comparison runs with make shift-test (SHIFT_TEST=1)")
     d = os.environ.get("SHIFT_DIR") or os.path.join(ROOT, "build", "shift")
     rom, base = os.path.join(d, "tmnt3.nes"), os.path.join(d, "base", "tmnt3.nes")
     if not (os.path.exists(rom) and os.path.exists(base)):

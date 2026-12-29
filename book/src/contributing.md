@@ -121,7 +121,11 @@ More rules:
   (`p1_lives`, `p2_lives`).
 - **References are labels** (milestone 3): never write a ROM address as a
   number. Pointers in code are `#<label` / `#>label`, pointers in data
-  `.addr`.
+  `.addr`, bank numbers `BANK_NUMBER(label)` / `PAIR_NUMBER(label)`. A
+  value checked to be a number where `tools/shift.py scan --list` suspects a
+  pointer gets `[num]` in its comment; a block that the code reads on into
+  from the block before gets a `LAYOUT:` comment by its label (see
+  [Shiftability](shiftability.md)); `make shift-scan` must stay clean.
 - **Zero-page scratch.** `$00-$0F` (and `$10-$1F`, which most routines use
   as locals too) are temporaries used by many routines with different
   meanings: leave them as `zp_XX` (or name them generically) rather than

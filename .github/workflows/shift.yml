@@ -1,0 +1,73 @@
+# Milestone 3 (book: Shiftability): build the ROM with filler bytes in every
+# bank and moved data labels (tools/shift.py), and its unshifted twin, and run
+# both side by side in the patched Mesen core (tests/test_shift.py): the
+# attract mode, every stage start and the scripted plays must look and sound
+# the same. Everything is built from src/; the original ROM is not needed.
+# The ROMs it builds hold the game's code: they are never uploaded.
+name: shift
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CC65_TAG: V2.19
+
+jobs:
+  shift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache cc65
+        id: cache-cc65
+        uses: actions/cache@v4
+        with:
+          path: ~/cc65
+          key: cc65-${{ env.CC65_TAG }}-${{ runner.os }}
+
+      - name: Build cc65
+        if: steps.cache-cc65.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$CC65_TAG" https://github.com/cc65/cc65 /tmp/cc65-src
+          make -C /tmp/cc65-src -j"$(nproc)" bin
+          mkdir -p "$HOME/cc65/bin"
+          cp /tmp/cc65-src/bin/ca65 /tmp/cc65-src/bin/ld65 "$HOME/cc65/bin/"
+
+      - name: Cache the NES core
+        id: nes-core-cache
+        uses: actions/cache@v4
+        with:
+          path: build/cores/mesen_libretro.so
+          key: mesen-core-${{ runner.os }}-${{ hashFiles('cores/build.sh', 'cores/patches/mesen-*') }}
+
+      - name: Build the NES core
+        if: steps.nes-core-cache.outputs.cache-hit != 'true'
+        run: cores/build.sh mesen
+
+      - name: Build the ROM and a shifted ROM
+        run: |
+          export PATH="$HOME/cc65/bin:$PATH"
+          make compare
+          python3 tools/shift.py scan
+          python3 tools/shift.py build --labels 0.3 --seed 1
+          python3 tools/shift.py diff
+
+      - name: The shifted build against the normal one
+        run: SHIFT_TEST=1 SHIFT_PLAY_FRAMES=3000 python3 -m pytest -ra tests/test_shift.py
+
+      - name: Upload failure pictures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shift-out
+          path: out/shift/
+          if-no-files-found: ignore
