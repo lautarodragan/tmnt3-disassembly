@@ -1235,6 +1235,7 @@ loc_02A733:
 thrown_enemy_x_vel:
     .byte $18,$00
 ; CDL: read by enemy_defeated_thrown
+; LAYOUT: read through thrown_enemy_x_vel (bank_02.asm:1130)
 thrown_enemy_z_vel:
     .byte $08,$00,$FC,$FF,$10,$00,$FC,$FF,$20,$00,$E8,$FF,$08,$00,$04,$00
     .byte $10,$00,$04,$00,$20,$00

@@ -764,6 +764,7 @@ set_aux_velocity_aux_x_vel_frac_table:
 set_aux_velocity_aux_z_vel_frac_table:
     .byte $00,$03
 ; CDL: read by set_aux_velocity
+; LAYOUT: read through set_aux_velocity_aux_z_vel_frac_table (bank_01.asm:750)
 set_aux_velocity_aux_gravity_frac_table:
     .byte $60,$00,$00,$02,$20,$00,$00,$FE,$00,$00,$00,$01,$00,$00,$00,$01
     .byte $30,$00,$00,$0A,$60,$00,$00,$03,$00,$00,$00,$04,$00,$00,$00,$05
@@ -3809,6 +3810,7 @@ update_boss_flash:
     rts
 ; per boss_number 1-12 (read as boss_flash_offsets-1,y): the boss's three
 ; entries in data_01DE78 / data_01DE9C
+; LAYOUT: boss_number 0 reads the byte before it (the end of the code above)
 boss_flash_offsets:
     .byte $00,$03,$06,$09,$0C,$0F,$12,$15,$18,$1B,$1E,$21
 ; CDL: read by update_boss_flash

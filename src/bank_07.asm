@@ -1455,6 +1455,7 @@ player_anim_58:
 data_07CA46:
     .byte $20,$16
 ; CDL: read by animate_player
+; LAYOUT: read through data_07CA46 (bank_07.asm:1192)
 data_07CA48:
     .byte $00,$1C,$16,$00,$00,$00,$00,$00,$18,$03,$18,$16,$00,$00,$00,$00
     .byte $00,$04,$04,$18,$16,$00,$00,$00,$00,$18,$18,$05,$20,$18,$00,$00
@@ -1603,6 +1604,7 @@ loc_07CB3F:
 place_player_for_area_obj_z_table:
     .byte $00,$00
 ; CDL: read by place_player_for_area
+; LAYOUT: read through place_player_for_area_obj_z_table (bank_07.asm:1517)
 place_player_for_area_obj_x_table:
     .byte $80,$A0,$60,$B0,$00,$00,$80,$A0,$60,$B0,$00,$00,$48,$78,$2C,$8C
     .byte $20,$00,$80,$A0,$60,$B0,$00,$00,$5C,$6C,$2C,$78,$20,$00,$38,$80
@@ -3486,6 +3488,7 @@ loc_07D89E:
 data_07D8A1:
     .byte $00,$00
 ; CDL: read by update_player_control
+; LAYOUT: read through data_07D8A1 (bank_07.asm:2990)
 data_07D8A3:
     .byte $00,$00,$00,$01,$00,$00,$00,$FF,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $AB,$00,$CD,$00,$CD,$00,$33,$FF,$78,$00,$00,$00,$00,$00,$00,$00

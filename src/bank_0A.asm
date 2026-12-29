@@ -2972,7 +2972,7 @@ loc_0AAE32:
 ; (not executed in the CDL traces)
     ldy enemy_type,x
 ; (not executed in the CDL traces)
-    lda loc_0AADB9+1,y
+    lda loc_0AAE32-$78,y
 ; (not executed in the CDL traces)
     sta enemy_state,x
 ; (not executed in the CDL traces)
@@ -4716,6 +4716,7 @@ loc_0AB9DD:
     jmp remove_stage_object
     .byte $58,$40
 ; CDL: not read in the traces
+; LAYOUT: read through loc_0AB9DD (bank_0A.asm:4697)
 data_0AB9E2:
     .byte $28,$E0,$00,$20
 ; CDL: read by dispatch_stage_object
@@ -5011,6 +5012,7 @@ loc_0ABB50:
 formation_counts:
     .byte $02,$00
 ; CDL: not read in the traces
+; LAYOUT: read through formation_counts (bank_0A.asm:4924)
 formation_flags:
     .byte $00,$00,$02,$01,$01,$00,$02,$02,$02,$00,$02,$03,$03,$00,$02,$00
     .byte $00,$00,$02,$01,$01,$00,$02,$02,$02,$00,$02,$03,$03,$00
@@ -5794,6 +5796,7 @@ loc_0ABFC3:
 truck_moves:
     .byte $00,$00
 ; CDL: not read in the traces
+; LAYOUT: read through truck_moves (bank_0A.asm:5765)
 truck_moves_vel:
     .byte $FE,$00,$80,$00,$02,$00,$80,$00,$FE,$00,$00,$00,$02,$00
 ; sound $12 every 4 frames

@@ -54,7 +54,7 @@ class Mapper:
             r = self.m.line_at(bb << 16 | (home + (off & 0x1FFF)))
             if r:
                 break
-        v = (os.path.basename(r[0]), r[1], (off & 0x1FFF) - (r[2] & 0x1FFF)) if r else None
+        v = (os.path.basename(r[0]), r[1], srcmap.HOME[b] + (off & 0x1FFF) - (r[2] & 0xFFFF)) if r else None
         self.cache[off] = v
         return v
 

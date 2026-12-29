@@ -334,10 +334,10 @@ type_70_hurt_start:
     and #$38
     ora zp_00
     tay
-    lda loc_0DCA06,y
+    lda loc_0DCA0E-8,y
     asl a
     sta zp_00
-    lda loc_0DCA06+1,y
+    lda loc_0DCA0E-7,y
     tay
 loc_0DC9EA:
     lda obj_flags+2,x
@@ -3557,15 +3557,15 @@ loc_0DDC0B:
     lda enemy_state,x
     sta zp_00
     ldy enemy_type,x
-    lda loc_0DDC2D,y
+    lda loc_0DDC97-$6A,y
     beq loc_0DDC3D
     sta enemy_state,x
-    lda loc_0DDC3A+1,y
+    lda loc_0DDC97-$5C,y
     bpl loc_0DDC2D
     lda zp_00
 loc_0DDC2D:
     sta enemy_resume_state,x
-    lda loc_0DDC57,y
+    lda loc_0DDC97-$40,y
     beq loc_0DDC3A
     ldy #$00
     jsr far_set_enemy_anim_timed
@@ -3599,9 +3599,9 @@ loc_0DDC63:
     jsr sub_1E9BD0
     jsr clear_enemy_velocity
     ldy enemy_type,x
-    lda loc_0DDC47+2,y
+    lda loc_0DDC97-$4E,y
     sta enemy_state,x
-    lda loc_0DDC63+2,y
+    lda loc_0DDC97-$32,y
     beq loc_0DDC82
     ldy #$00
     jsr far_set_enemy_anim_timed
@@ -3644,9 +3644,12 @@ flyer_path_x_vel:
     .byte $00,$00,$B5,$00
 ; CDL: read by flyer_patrol
 ; read by set_x_vel_by_row at + row (14-23)
+; LAYOUT: read through flyer_path_x_vel (bank_0D.asm:1673)
 x_vel_by_row:
     .byte $00,$01,$B5,$00,$00,$00,$4B,$FF,$00,$FF
 ; CDL: read by flyer_patrol
+; LAYOUT: read through x_vel_by_row (bank_0D.asm:245)
+; LAYOUT: read through flyer_path_x_vel (bank_0D.asm:1673)
 x_vel_frac_by_row:
     .byte $4B,$FF,$00,$00,$FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83
     .byte $3B,$EF,$A3,$5B,$0F,$C6,$7B,$2F
@@ -3701,6 +3704,7 @@ set_type_70_velocity_enemy_x_vel_frac_table:
 set_type_70_velocity_enemy_z_vel_frac_table:
     .byte $80,$03
 ; CDL: read by set_type_70_velocity
+; LAYOUT: read through set_type_70_velocity_enemy_z_vel_frac_table (bank_0D.asm:3687)
 set_type_70_velocity_enemy_var_1_table:
     .byte $30,$00,$00,$00,$40,$00,$00,$00,$50,$00,$80,$03,$40,$00,$00,$07
     .byte $40,$00,$00,$04,$40,$00,$40,$04,$3C,$00,$00,$02,$40,$00,$00,$04
@@ -3764,6 +3768,7 @@ loc_0DDE55:
 set_type_70_attack_box_enemy_attack_box_table:
     .byte $02,$00
 ; CDL: read by set_type_70_attack_box
+; LAYOUT: read through set_type_70_attack_box_enemy_attack_box_table (bank_0D.asm:3721)
 data_0DDE58:
     .byte $00,$00,$F8,$08,$00,$FC,$FC,$00,$FC,$00,$03,$00,$10,$03,$00,$04
     .byte $03,$00,$00,$02,$F4,$08,$04,$03,$8A,$18,$69,$05,$85,$26,$60,$8D

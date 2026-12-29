@@ -651,6 +651,7 @@ set_boss_velocity:
 set_boss_velocity_enemy_x_vel_frac_table:
     .byte $00,$02
 ; CDL: read by set_boss_velocity
+; LAYOUT: read through set_boss_velocity_enemy_x_vel_frac_table (bank_04.asm:623)
 set_boss_velocity_enemy_y_vel_frac_table:
     .byte $00,$00,$C0,$FF,$00,$00,$80,$00,$00,$00,$80,$FE,$00,$00,$00,$03
     .byte $00,$00
@@ -786,6 +787,7 @@ loc_04A4F2:
 set_boss_attack_box_enemy_attack_box_table:
     .byte $04,$EC
 ; CDL: read by set_boss_attack_box
+; LAYOUT: read through set_boss_attack_box_enemy_attack_box_table (bank_04.asm:731)
 data_04A4F5:
     .byte $1C,$04,$F6,$1C,$04,$F6,$1C,$04,$00,$10,$00,$F9,$23,$05,$E7,$27
     .byte $04,$E4,$1B,$00,$EE,$0F,$04,$F0,$20,$05,$F8,$30,$03,$00,$00,$05
@@ -811,6 +813,7 @@ set_boss_resume:
 set_boss_resume_enemy_resume_anim_table:
     .byte $02,$01
 ; CDL: read by set_boss_resume
+; LAYOUT: read through set_boss_resume_enemy_resume_anim_table (bank_04.asm:803)
 set_boss_resume_enemy_resume_state_table:
     .byte $04,$0A,$02,$03,$10,$02,$09,$12,$03,$04,$1A,$04,$02,$25,$05,$06
     .byte $29,$06,$04,$33,$07,$05,$3A,$0A,$03,$41,$0A,$07,$45,$08,$06,$44
@@ -990,6 +993,7 @@ sub_04A65E:
 data_04A676:
     .byte $02,$02,$02,$02,$02,$01,$01,$01,$01
 ; within $30 pixels of the point zp_18 / zp_19 the X and Y velocities drop to 0.5
+; LAYOUT: read through data_04A676 (bank_04.asm:975)
 slow_boss_near_point:
 ; (not executed in the CDL traces)
     lda obj_x+2,x

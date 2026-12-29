@@ -775,6 +775,7 @@ enemy_hp_table:
 ; per boss_number (2 bytes, from entry 1): the boss's first enemy_flags and its
 ; enemy_hp; four tables: one player / two players (neither p1_lives nor
 ; p2_lives with bit 7), normal / EASY (init_enemy_type)
+; LAYOUT: read through enemy_hp_table (bank_00.asm:551)
 boss_hp_1p:
     .byte $00,$00,$00,$40,$00,$80,$00,$40,$00,$A0,$00,$A0,$00,$50,$00,$C0
     .byte $00,$C0,$01,$00,$00,$D0,$01,$80

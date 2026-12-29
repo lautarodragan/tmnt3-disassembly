@@ -137,7 +137,116 @@ def scan(src):
         findings += scan_data(src, path, lines)
     findings += scan_tables(src)
     findings += scan_word_runs(src)
+    findings += scan_read_past(src)
     return findings
+
+
+def has_layout(src, path, label):
+    """Whether the label carries a LAYOUT: comment (on the comment lines just
+    before or after it)."""
+    lines = src.files[path]
+    k = next((i for i, ln in enumerate(lines) if ln.label == label), None)
+    if k is None:
+        return False
+    for j in list(range(k - 1, max(-1, k - 6), -1)) + list(range(k + 1, min(len(lines), k + 4))):
+        t = lines[j].text.strip()
+        if t.startswith(";"):
+            if "LAYOUT:" in t:
+                return True
+        elif t:
+            if j < k:
+                continue
+            break
+    return False
+
+
+def read_past(src, cdl_path=None):
+    """From the CDL traces: for every instruction that reads ROM data with an
+    absolute (indexed) operand, the data labels whose blocks it read.
+    Returns {reader line (path, no): (base address, bank, [labels read], text)}."""
+    import bisect
+    import cdl as cdlmod
+    path = cdl_path or os.path.join(srcmap.ROOT, "cdl", "tmnt3.cdl")
+    if not os.path.exists(path):
+        return {}
+    c = cdlmod.load(path, 0x40000, 0x40000)
+    if not c.readers:
+        return {}
+    by_bank = {}
+    for name, a in src.m.labels.items():
+        if not name.startswith("@"):
+            by_bank.setdefault(a >> 16, []).append((a & 0xFFFF, name))
+    for b in by_bank:
+        by_bank[b].sort()
+
+    def label_before(b, addr):
+        lst = by_bank.get(b, [])
+        i = bisect.bisect_right(lst, (addr, "\xff")) - 1
+        return lst[i] if i >= 0 else None
+
+    out = {}
+    for off in range(0x40000):
+        if not c.flags[off] & 0x04:
+            continue
+        r = c.readers[off]
+        if not r or r == 0xFFFFFFFF or (r - 1) & 0x01000000:
+            continue
+        ro = (r - 1) & 0xFFFFFF
+        op = src.rom[ro]
+        if op not in opcodes6502.OPCODES or opcodes6502.OPCODES[op][1] not in ("abs", "absx", "absy"):
+            continue
+        base = src.rom[ro + 1] | src.rom[ro + 2] << 8
+        b = off >> 13
+        addr = srcmap.HOME[b] + (off & 0x1FFF)
+        if not (srcmap.HOME[b] <= base < srcmap.HOME[b] + 0x2000) or base > addr:
+            continue
+        rb = ro >> 13
+        rl = src.m.line_at(rb << 16 | (srcmap.HOME[rb] + (ro & 0x1FFF)))
+        if not rl:
+            continue
+        key = (rl[0], rl[1])
+        lb = label_before(b, addr)
+        ent = out.setdefault(key, [base, b, set(), label_before(b, base)])
+        if lb:
+            ent[2].add(lb)
+    return out
+
+
+def scan_read_past(src, cdl_path=None):
+    """Instructions whose operand names one label and which read another
+    block: rebase (one block read: the operand should name it, as
+    block-K,x) or layout (several blocks: the later ones need a LAYOUT:
+    comment, which tools/shift.py --labels respects)."""
+    out = []
+    label_path = {}
+    for p, lines in src.files.items():
+        for ln in lines:
+            if ln.label and not ln.label.startswith("@"):
+                label_path[ln.label] = (p, ln.no)
+    for (rp, rno), (base, b, blocks, lbase) in sorted(read_past(src, cdl_path).items()):
+        blocks = sorted(blocks)
+        others = [x for x in blocks if x != lbase]
+        if not others:
+            continue
+        reader = src.files[rp][rno - 1]
+        named = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", reader.code.split(None, 1)[-1])
+        if len(blocks) == 1 and blocks[0][1] in named:
+            continue            # block-K,y: indexed from K, named after the block it reads
+        if len(blocks) > 1 and blocks[0][1] in named:
+            pass
+        elif len(blocks) == 1:
+            lp = label_path.get(blocks[0][1])
+            if reader.marked or (lp and has_layout(src, lp[0], blocks[0][1])):
+                continue
+            out.append(("rebase", rp, rno, "%s  (reads only %s, at %s%+d)" % (
+                reader.text.strip(), blocks[0][1], blocks[0][1], base - blocks[0][0])))
+        else:
+            for a, name in blocks[1:]:
+                lp = label_path.get(name)
+                if lp and not has_layout(src, lp[0], name):
+                    out.append(("read-past", lp[0], lp[1], "%s is read through %s by %s:%d" % (
+                        name, blocks[0][1], os.path.basename(rp), rno)))
+    return out
 
 
 def scan_word_runs(src):

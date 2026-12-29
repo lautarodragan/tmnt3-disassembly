@@ -886,6 +886,7 @@ data_0BC477:
     .byte $D9,$D6,$F9,$D7,$D9,$D2,$F9,$D3,$D9,$C8,$F9,$C9,$D9,$D4,$F9,$D5
     .byte $D9,$D0,$F9,$D1,$D9,$C8,$F9,$C9,$D9,$D8,$F9,$D9,$D9,$DA,$F9,$DB
     .byte $D9
+; LAYOUT: read through data_0BC477 (bank_0B.asm:863)
 sub_0BC498:
 ; (not executed in the CDL traces)
     pla
@@ -1328,11 +1329,11 @@ train_arrive:
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda loc_0BC869+1,y
+    lda data_0BC86D-3,y
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda loc_0BC869+2,y
+    lda data_0BC86D-2,y
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
@@ -1340,7 +1341,7 @@ train_arrive:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    lda loc_0BC86C,y
+    lda data_0BC86D-1,y
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -1525,6 +1526,7 @@ train_brake:
 data_0BC902:
     .byte $20,$20
 ; CDL: not read in the traces
+; LAYOUT: read through data_0BC902 (bank_0B.asm:1467)
 data_0BC904:
     .byte $13,$00,$20,$00,$0F,$00,$00,$20,$12,$00,$00,$00,$0E,$00
 ; scroll_x (and the nametable bit) so that the train's background sits at its X
@@ -1781,6 +1783,7 @@ loc_0BCA16:
 data_0BCA18:
     .byte $40,$00
 ; CDL: not read in the traces
+; LAYOUT: read through data_0BCA18 (bank_0B.asm:1673)
 data_0BCA1A:
     .byte $28,$00,$60,$00,$29,$00,$40,$20,$1E,$00,$60,$20,$18,$00,$40,$00
     .byte $26,$00,$60,$00,$27,$00,$40,$20,$17,$00,$60,$20,$1B,$00,$40,$00
@@ -2655,6 +2658,7 @@ loc_0BCE1F:
 set_stage_object_attack_box_enemy_attack_box_table:
     .byte $00,$00
 ; CDL: read by set_stage_object_attack_box
+; LAYOUT: read through set_stage_object_attack_box_enemy_attack_box_table (bank_0B.asm:2594)
 data_0BCE22:
     .byte $04,$09,$00,$04,$03,$00,$00,$01,$00,$00
 ; enemy_resume_anim / _type / _state from set_resume_from_table_enemy_resume_anim_table (3 bytes per entry A)
@@ -2773,6 +2777,7 @@ set_stage_object_velocity_enemy_x_vel_frac_table:
 set_stage_object_velocity_enemy_z_vel_frac_table:
     .byte $00,$01
 ; CDL: not read in the traces
+; LAYOUT: read through set_stage_object_velocity_enemy_z_vel_frac_table (bank_0B.asm:2752)
 set_stage_object_velocity_enemy_var_1_table:
     .byte $60,$00,$00,$00,$D8,$FF,$00,$FF,$E0,$FF,$00,$01,$20,$00,$00,$FD
     .byte $E0,$FF,$00,$01,$08,$00,$00,$FF,$E8,$FF,$00,$01,$18,$00,$00,$00

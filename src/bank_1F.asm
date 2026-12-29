@@ -3459,6 +3459,7 @@ camera_event_chr:
 data_1FFD51:
     .byte $16,$17
 ; CDL: not read in the traces
+; LAYOUT: read through data_1FFD51 (bank_1F.asm:3238)
 data_1FFD53:
     .byte $19,$00,$00,$00,$06,$00,$00,$00,$27,$00,$00,$40,$06,$00,$00,$24
     .byte $00,$00,$00,$00,$47,$00,$00,$6C,$00,$00,$00,$66,$67,$00,$00,$6A
@@ -3476,6 +3477,7 @@ camera_event_collision:
 data_1FFD94:
     .byte $7F,$01
 ; CDL: not read in the traces
+; LAYOUT: read through data_1FFD94 (bank_1F.asm:3313)
 data_1FFD96:
     .byte $00,$7F,$01,$01,$7F,$01,$FF
 ; cycles chr_bank_0800 through a background animation: set bg_chr_anim

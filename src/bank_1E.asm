@@ -3080,6 +3080,7 @@ set_chr_0000:
 data_1E90D5:
     .byte $D3,$D9
 ; CDL: read by set_chr_1000_and_1800
+; LAYOUT: read through data_1E90D5 (bank_1E.asm:3042)
 data_1E90D7:
     .byte $8C,$8D,$4A,$4B,$48,$3E,$49,$40,$4E,$28,$4C,$28,$4D,$28,$21,$28
     .byte $20,$28,$D7,$D8,$8D,$8E,$F0,$F2,$D7,$8E,$8C,$8D,$8E,$E0,$47,$3E
@@ -4980,6 +4981,7 @@ data_1E9CEF:
 data_1E9D17:
     .byte $00,$06
 ; CDL: read by set_enemy_jump
+; LAYOUT: read through data_1E9D17 (bank_1E.asm:4965)
 data_1E9D19:
     .byte $50,$00,$00,$03,$20,$00,$00,$03,$30,$00,$00,$02,$30,$00,$00,$06
     .byte $40,$00,$00,$06,$40,$00,$80,$01,$40,$00,$80,$05,$40,$00,$00,$05

@@ -3409,6 +3409,7 @@ data_03D04B:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$80,$80,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; LAYOUT: read through data_03D04B (bank_03.asm:3389)
 update_enemy_movement:
     lda enemy_flags_2,x
     and #$30
@@ -4393,6 +4394,7 @@ loc_03D786:
 wander_point_dx:
     .byte $20,$00
 ; CDL: not read in the traces
+; LAYOUT: read through wander_point_dx (bank_03.asm:4362)
 wander_point_dy:
     .byte $20,$00,$20,$00,$E0,$FF,$E0,$FF,$20,$00,$E0,$FF,$E0,$FF
 ; mode 2: now and then (random) the approach or a wander
@@ -4819,6 +4821,7 @@ set_enemy_leap_enemy_x_vel_frac_table:
 set_enemy_leap_enemy_z_vel_frac_table:
     .byte $00,$03
 ; CDL: read by set_enemy_leap
+; LAYOUT: read through set_enemy_leap_enemy_z_vel_frac_table (bank_03.asm:4781)
 set_enemy_leap_enemy_var_1_table:
     .byte $30,$00,$80,$01,$40,$00,$00,$08,$60,$00,$00,$08,$C0,$00,$00,$03
     .byte $08,$00,$00,$06,$20,$00,$00,$0D,$C0,$00,$00,$01,$60,$00,$00,$05
@@ -5029,6 +5032,7 @@ set_enemy_resume:
 set_enemy_resume_enemy_resume_anim_table:
     .byte $04,$06
 ; CDL: read by set_enemy_resume
+; LAYOUT: read through set_enemy_resume_enemy_resume_anim_table (bank_03.asm:5021)
 set_enemy_resume_enemy_resume_state_table:
     .byte $05,$04,$05,$04,$04,$07,$02,$04,$08,$02,$04,$09,$02,$04,$0A,$04
     .byte $04,$05,$02,$04,$0B,$04,$04,$0C,$04,$04,$0D,$05,$1C,$0E,$02,$1E
@@ -5100,6 +5104,7 @@ loc_03DE5C:
 set_enemy_attack_box_enemy_attack_box_table:
     .byte $02,$FC
 ; CDL: read by set_enemy_attack_box
+; LAYOUT: read through set_enemy_attack_box_enemy_attack_box_table (bank_03.asm:5053)
 data_03DE5F:
     .byte $08,$02,$EF,$22,$00,$FD,$18,$00,$FC,$1D,$00,$00,$07,$00,$F0,$17
     .byte $00,$EB,$14,$0A,$EC,$1F,$00,$FB,$1C,$00,$00,$13,$00,$00,$0F,$00

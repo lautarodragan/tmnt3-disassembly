@@ -31,7 +31,7 @@ loc_0EA00D:
     adc fade_delay
 loc_0EA02F:
     sta ram_03A0
-    lda loc_0EA286,x
+    lda data_0EA2FF-$79,x
     sta ram_03A1
     lda irq_split_mode
     sta ram_03A3

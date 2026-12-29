@@ -292,6 +292,7 @@ intro_story_split_dy:
 intro_story_obj_sprite_table_4:
     .byte $AE,$78
 ; CDL: read by intro_story_step_21
+; LAYOUT: read through intro_story_obj_sprite_table_4 (bank_08.asm:273)
 intro_story_obj_y_table:
     .byte $7F,$00,$AF,$84,$7B,$00,$AE,$58,$77,$00,$AF,$98,$6F,$00,$4C,$D0
     .byte $A2
@@ -1897,6 +1898,7 @@ setup_area_for_set_chr_0000_table:
 setup_area_chr_banks_1000_table:
     .byte $04,$08,$0C,$10
 ; CDL: read by setup_area
+; LAYOUT: read through setup_area_chr_banks_1000_table (bank_08.asm:1857)
 setup_area_palette_numbers_table:
     .byte $05,$13,$14,$15,$05,$1B,$1E,$18,$05,$1F,$20,$21,$05,$20,$28,$29
     .byte $05,$20,$68,$69,$05,$74,$75,$76,$05,$35,$36,$38,$05,$35,$36,$38
@@ -1905,6 +1907,7 @@ setup_area_palette_numbers_table:
 ; CDL: read by setup_area
 setup_area_bg_chr_anim_table:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$01,$FF,$FF,$FF,$FF,$FF
+; LAYOUT: read through setup_area_chr_banks_1000_table (bank_08.asm:1861)
 loc_08AE52:
     jsr far_draw_map_rows_to_d0
     bcc loc_08AE67
@@ -2841,6 +2844,7 @@ place_scene_sprites:
 scene_sprite_sets:
     .byte $B0,$70
 ; CDL: read by place_scene_sprites
+; LAYOUT: read through scene_sprite_sets (bank_08.asm:2802)
 scene_sprite_sets_y:
     .byte $98,$00,$B2,$94,$6F,$01,$C6,$94,$70,$02,$B8,$7C,$5F,$03,$BA,$80
     .byte $5F,$03,$BC,$90,$70,$04,$C7,$80,$60,$04,$B7,$4A,$4C,$06,$B3,$5C
@@ -2863,6 +2867,7 @@ scene_sprite_chr:
 scene_sprite_palettes:
     .byte $51,$00
 ; CDL: read by place_scene_sprites
+; LAYOUT: read through scene_sprite_palettes (bank_08.asm:2831)
 scene_sprite_palettes_2:
     .byte $00,$00,$02,$01,$56,$00,$5C,$5D,$00,$00,$61,$00,$00,$00,$64,$7E
     .byte $00,$00,$00,$7E,$65,$61,$5C,$5D,$00,$00,$7A,$7B,$7C,$7D,$F6,$7C
@@ -2905,6 +2910,7 @@ scene_screen_numbers:
 scene_screen_palettes:
     .byte $52,$53
 ; CDL: read by draw_scene_screen
+; LAYOUT: read through scene_screen_palettes (bank_08.asm:2883)
 scene_screen_palettes_2:
     .byte $54,$55,$91,$92,$54,$93,$5E,$5F,$60,$00,$91,$92,$54,$93,$5E,$62
     .byte $60,$63,$85,$4B,$68,$86,$5E,$62,$60,$63,$88,$89,$8A,$8B,$4B,$24

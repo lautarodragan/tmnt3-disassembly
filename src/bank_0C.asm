@@ -242,6 +242,7 @@ ptrs_texts:
 ; CDL: read by draw_text
 text_konami_1992:                       ; $226A: "{B7} KONAMI 1992"
     .byte $6A,$22,$B7,$00,$9A,$9E,$9D,$90,$9C,$98,$00,$81,$89,$89,$82,$FF
+; LAYOUT: read through text_konami_1992 (bank_0C.asm:298)
 text_konami_1991:                       ; $226A: "{B7} KONAMI 1991"
     .byte $6A,$22,$B7,$00,$9A,$9E,$9D,$90,$9C,$98,$00,$81,$89,$89,$81,$FF
 text_1_turtle:                          ; $22CC: "1 TURTLE"
@@ -2862,6 +2863,7 @@ title_intro_ppu_ctrl_copy_table:
 title_intro_scroll_y_table:
     .byte $90,$90,$80
 ; CDL: read by title_intro_step_13
+; LAYOUT: read through title_intro_scroll_y_table (bank_0C.asm:2840)
 sub_0CB790:
     .byte $80,$F0,$10,$F0,$10
 ; CDL: read by title_intro_step_13
@@ -3112,6 +3114,7 @@ place_intro_sprites:
 draw_intro_tiles_ppu_queue_table:
     .byte $00,$F0
 ; CDL: read by draw_intro_tiles
+; LAYOUT: read through draw_intro_tiles_ppu_queue_table (bank_0C.asm:3064)
 draw_intro_tiles_ppu_queue_table_2:
     .byte $B4,$FF,$00,$F0,$94,$FF,$5F,$5F,$07,$41,$77,$5F,$07,$11,$7F,$EF
     .byte $AB,$AA,$9F,$FF,$AA,$AA,$66,$55,$55,$95,$66,$55,$55,$95
