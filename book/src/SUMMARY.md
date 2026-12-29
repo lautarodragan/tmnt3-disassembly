@@ -13,3 +13,5 @@
 # The game
 
 - [The cartridge](cartridge.md)
+- [Objects](objects.md)
+- [RAM map](ram-map.md)

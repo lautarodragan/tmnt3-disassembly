@@ -1,14 +1,7 @@
 # Names the book mentions on purpose although the source doesn't define them
 # (examples of the naming conventions), one per line.
-push_bank_pair
-play_dmc_sample
 is_object_on_screen
-tbl_irq_handlers
-ptrs_stage_palettes
 dmc_samples
-bank_stack_depth
-frame_counter
-OBJ_STATE
 is_
 has_
 check_

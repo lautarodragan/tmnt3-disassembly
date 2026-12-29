@@ -58,25 +58,66 @@ ca65 symbols are case-sensitive; use these forms consistently.
 
 | kind | style | examples |
 |---|---|---|
-| routine (called, or dispatched from a table) | `snake_case`, verb first | `push_bank_pair`, `play_dmc_sample` |
+| routine (called, or dispatched from a table) | `snake_case`, verb first | `push_bank_pair`, `update_enemies`, `draw_metasprite` |
 | predicate routine (returns a flag in carry or A) | `is_` / `has_` / `check_` | `is_object_on_screen` |
+| interrupt entry | `_handler` | `nmi_handler`, `reset_handler` |
 | jump target inside a routine | keep `loc_XXXXXX`, or a cheap local `@name` | `@loop`, `@done` |
-| jump table (code pointers) | `tbl_` + what it dispatches | `tbl_irq_handlers` |
-| table of data pointers | `ptrs_` + what they point to | `ptrs_stage_palettes` |
+| jump table (code pointers) | `tbl_` + what it dispatches | `tbl_irq_handlers`, `tbl_play_states` |
+| table of data pointers | `ptrs_` + what they point to | `ptrs_spawn_lists` |
 | other data | plain noun phrase, plural for arrays | `dmc_samples` |
-| RAM variable | `snake_case` noun, no prefix; `p1_` / `p2_` for per-player copies | `bank_stack_depth`, `frame_counter` |
-| constant, structure field offset | `UPPER_CASE` | `OBJ_STATE` |
+| RAM variable | `snake_case` noun, no prefix; `p1_` / `p2_` for per-player copies | `bank_stack_depth`, `frame_counter`, `p1_lives` |
+| object field (an array of slots) | class prefix + noun: `obj_` (all 30 slots), `player_`, `enemy_`, `aux_` | `obj_x`, `player_hp`, `enemy_state` |
+| constant, slot number, structure size | `UPPER_CASE` | `OBJ_SLOTS`, `SLOT_ENEMIES` |
 | hardware register | as in `src/nes.inc` | `PPUCTRL`, `MMC3_BANK_SELECT` |
 
-(The example names are illustrations, not names in the source yet.)
+(`is_object_on_screen` and `dmc_samples` are illustrations, not names in
+the source yet; the others are real.)
 
-- **Placeholders.** `sub_`, `loc_`, `tbl_`, `data_`, `dpcm_` + six hex
-  digits (bank, address) and `zp_XX` / `ram_XXXX` (RAM) mean "not named
-  yet". Don't create new names in those forms.
+More rules:
+
+- **Placeholders.** `sub_`, `loc_`, `tbl_`, `ptrs_`, `data_`, `dpcm_` + six
+  hex digits (bank, address) and `zp_XX` / `ram_XXXX` (RAM, see
+  [RAM map](ram-map.md)) mean "not named yet". Don't create new names in
+  those forms.
+- **Evidence.** Next to each name you give, a comment says how you know:
+  the routine that shows it (`dispatched by tbl_play_states`), or the
+  emulator experiment (`grows during a jump while obj_y stays`). The CDL
+  comments (`; CDL: read by ...`, `; (not executed in the CDL traces)`) are
+  evidence too; keep them. They come from the trace the generator used at
+  milestone 1 (`docs/disasm_report.md`): code a later trace runs may still
+  say "not executed".
+- **Arrays and structure fields.** One name per array, at its first byte;
+  the other bytes are `name+N` (`tools/rename.py --array`). The object
+  slots are a structure of arrays (see [Objects](objects.md)): `lda
+  obj_x+2,x` with X an enemy index is that enemy's X. Check what X (or Y)
+  holds at the instruction before reading an operand as a field: an enemy
+  index (0-7, offset `+2` in the `obj_` arrays), an aux index (0-5, `+10`),
+  a player (0-1) or a slot (0-29).
+- **Per-player variables.** Arrays of two (the `player_` fields) are
+  indexed by the player; separate variables get `p1_` / `p2_`
+  (`p1_lives`, `p2_lives`).
 - **References are labels** (milestone 3): never write a ROM address as a
   number. Pointers in code are `#<label` / `#>label`, pointers in data
   `.addr`.
-- **Zero-page scratch.** `$00-$0F` are temporaries used by many routines with
-  different meanings: leave them as `zp_XX` (or name them generically) rather
-  than after their meaning in one routine.
+- **Zero-page scratch.** `$00-$0F` (and `$10-$1F`, which most routines use
+  as locals too) are temporaries used by many routines with different
+  meanings: leave them as `zp_XX` (or name them generically) rather than
+  after their meaning in one routine.
 - **English**, everywhere: names, comments, commit messages.
+
+## Checking a change
+
+```sh
+make                  # the ROM must still match tmnt3.sha1
+make book-check       # every name the book mentions must exist
+make emu-test         # when code or data moves (needs make cores)
+```
+
+A rename that keeps `make` matching changes nothing in the ROM. When you
+rename something the book names, `tools/rename.py` fixes the code spans in
+the book and in `docs/`; check the prose around them still reads right.
+Document what you name in [Objects](objects.md) or [RAM map](ram-map.md)
+(the named-variables table there mirrors the comments of `src/ram.inc`).
+Commit in small steps (one subsystem or one batch of names at a time),
+`git fetch && git rebase origin/main` before pushing, and rerun `make`
+after the rebase.

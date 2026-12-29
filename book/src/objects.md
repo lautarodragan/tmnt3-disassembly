@@ -1,0 +1,146 @@
+# Objects
+
+Everything that moves on screen in a stage is an **object slot**. The slots
+are a structure of arrays: each field is an array of 30 bytes
+(`OBJ_SLOTS`), one per slot, at `$0400-$04D1`; each class of object has
+more fields in its own arrays after them. The names are in `src/ram.inc`;
+`tools/emu/game.py` reads them (`game.objects`, `game.players`,
+`game.enemies`, `game.aux_objects`).
+
+## Slots
+
+| slots | class | own fields | updated by |
+|---|---|---|---|
+| 0-1 | players 1 and 2 | `player_` (2 bytes each, `$04D3-$0528`), indexed by player 0/1 | `update_players` (bank 7) |
+| 2-9 | enemies (and some stage objects) | `enemy_` (8 bytes each, `$0529-$0690`), indexed by enemy 0-7 = slot − 2 | `update_enemies` (bank 1) |
+| 10-15 | aux objects: enemies' shots, thrown and rolling hazards | `aux_` (6 bytes each, `$0691-$074C`), indexed by 0-5 = slot − 10 | `update_aux_objects` (bank 0) |
+| 16-29 | linked slots: slot *i* + 16 follows slot *i* | none | the owner's code |
+
+So the same X means two things: in `update_enemies` X is an enemy index,
+and the common fields of that enemy are `obj_x+2,x`, `obj_y+2,x` ... (the
+`+2` is `SLOT_ENEMIES`); the aux code uses `obj_flags+10,x` and so on
+(`SLOT_AUX`). The linked slots' fields appear as `obj_x+16,x` (player),
+`obj_x+18,x` (enemy).
+
+How this was found: the write watch of the emulator harness over
+`$0300-$07FF` during a stage (the writers of each address), dumps of the
+RAM as a 7 × 30 grid with enemies on screen, and the code that reads the
+fields: `draw_objects` (every common field, slots 0-29), `update_enemies`
+(eight slots from 7 down to 0, indexing both the 8-byte arrays and the
+30-byte ones at +2) and `update_aux_objects` (six slots, `obj_flags+10,x`).
+
+## Common fields
+
+| field | meaning |
+|---|---|
+| `obj_flags` | bit 7: not drawn (and left out of the draw order); the enemy and aux loops set it when the object is off screen. Bit 6: OR `$40` into the tile numbers. Bit 5: tested by `sub_03D00B`. |
+| `obj_sprite` | metasprite number, 0 for none |
+| `obj_attr` | EORed into the OAM attributes of every sprite; bit 6 also mirrors the metasprite (the object's facing: `face_target_player`) |
+| `obj_sprite_set` | which metasprite pointer tables (banks `$10`-`$12`) |
+| `obj_x` | X on screen |
+| `obj_y` | Y of the object's ground position on screen; the draw order sorts by it, so objects lower on screen are drawn in front |
+| `obj_z` | height above the ground: the sprite is drawn at `obj_y` − `obj_z`. Seen in the emulator: when player 1 jumps, `obj_z` goes up and down (velocity 6.00, −0.25 per frame) while `obj_y` stays. |
+
+Positions are bytes on screen; the classes add the rest. Players have
+fractions (`player_x_frac`, `player_y_frac`, `player_z_frac`) and 8.8
+velocities (`player_x_vel` / `player_x_vel_frac`, and so on for Y and Z),
+added every frame by the movement code of bank 6. Enemies have the same
+plus a high byte per axis (`enemy_x_hi`: 0 while on screen; the enemy is
+hidden otherwise) and velocities `enemy_x_vel` ... `enemy_z_vel_frac`
+(cleared by `clear_enemy_velocity`). Aux objects have the high bytes
+(`aux_x_hi`, `aux_y_hi`, `aux_z_hi`).
+
+Other named fields: `player_hp` (health, `$7F` full), `player_state`
+(dispatched by `tbl_player_states`), `enemy_type` and `enemy_state`,
+`enemy_timer` and `enemy_timer2` (decremented every frame), `aux_type` and
+`aux_state`. The other `ram_` placeholders in `$0529-$074C` are fields not named
+yet; their address tells the class and the slot (an 8-byte array from
+`$0529` is an enemy field, a 6-byte one from `$0691` an aux field).
+
+## A frame of a stage
+
+`nmi_handler` → `run_game_frame` → `update_game` (play state `$0E`) →
+`update_stage`, which runs, among others:
+
+1. `update_players` (through a far call to bank 7): player 2 if there is
+   one (`game_type`), then player 1, each through `tbl_player_states` by
+   `player_state`;
+2. `update_stage_objects`:
+   - `stage_pos_x` / `stage_pos_y` (how far the stage has scrolled);
+   - `spawn_stage_objects`: the area's spawn list (`ptrs_spawn_lists`,
+     by `area`), read from `spawn_index` while its positions are reached;
+   - `update_enemies`: for each enemy slot 7 … 0, its timers, then
+     `dispatch_enemy`, then common steps (`sub_1E8478`, a far call to
+     bank 3's `sub_03D00B`, which among others calls `face_target_player`;
+     `sub_01DCD1`, which sets the linked slot's metasprite), then
+     off-screen hiding;
+   - `update_aux_objects`: for each aux slot 5 … 0, `dispatch_aux`, then
+     off-screen hiding.
+
+and at the end of the NMI, `draw_objects` builds `oam_buffer` for the next
+frame.
+
+## Dispatch
+
+**Enemies.** `dispatch_enemy` is a two-level jump table: `enemy_type`
+picks a table of handlers and `enemy_state` the handler in it, with the
+banks `$02`/`$03` mapped. The type range picks the outer table:
+
+| `enemy_type` | outer table | state 0 |
+|---|---|---|
+| `$01-$4F` | `tbl_enemy_types` | for types ≥ 5, `start_enemy_entrance` (entry point chosen by `ram_076E`); state *n* is entry *n* − 1 |
+| `$50-$6F` | `tbl_enemy_types_50` | `start_enemy_entrance` |
+| `$70-$7F` | `ptrs_enemy_types_70` (handlers in banks `$2C`/`$2D`) | `start_enemy_entrance` |
+| `$80-$FF` | `tbl_enemy_types_80` | entry 0 |
+
+Types `$C0` and up take another path in `update_enemies` (`loc_01DB7F`).
+Not every type is an enemy: a type `$E9` with no sprite stays in a slot all
+through stage 1, and stages 3 and 8 have such objects too (types `$C1`,
+`$C2`, `$F6`, `$FC` ...).
+
+**Aux objects.** `dispatch_aux`: `aux_type` picks a table of handlers from
+the table of tables at `$B7D7` (bank 0; the code reads it as
+`loc_00B7D4+1`, 2 × type − 2), `aux_state` the handler.
+
+**Players.** `player_state` indexes `tbl_player_states` (bank 7).
+
+## Spawning
+
+`spawn_stage_objects` (bank 0) reads the spawn list of the current `area`
+(`ptrs_spawn_lists`): entries keyed by a stage position, compared with
+`stage_pos_x` (or `stage_pos_y`, when bit 7 of the entry's first byte is
+set). While the position is reached, the entry is applied and
+`spawn_index` grows; it never goes back, which makes it a good measure of
+how far a stage has advanced (the scripted plays use it). An enemy starts
+in state 0, where `start_enemy_entrance` places it (at the position the
+spawner left in `ram_0767`-`ram_0769`, or at a screen edge).
+
+## Drawing
+
+`draw_objects` (from `nmi_handler`, bank 30) fills `oam_buffer`:
+
+1. slots 26-29;
+2. slots 0-15, in `draw_order` (`sort_draw_order`: those with a sprite and
+   not hidden, sorted by `obj_y`): first the ones whose `obj_x` bit 6
+   matches the frame's parity, then the rest, so that when there are more
+   than 64 sprites the ones dropped alternate between frames;
+3. the linked slots 16-25, odd ones first on one frame and even ones on the
+   next (`draw_linked_slots_odd`, `draw_linked_slots_even`);
+4. the rest of `oam_buffer` with Y = `$F4` (off screen).
+
+`draw_metasprite` reads a metasprite (a count, then Y offset, tile,
+attributes and X offset per sprite) from the tables chosen by
+`obj_sprite_set`, at `obj_x`, `obj_y` − `obj_z` (minus `sprite_wave_y` on the
+surfing stage), mirrored if bit 6 of `obj_attr` is set. Slot 1 goes
+through a variant (`sub_1E94B2`) with fixed tables.
+
+## Open questions
+
+- What the linked slots are. Slot 16 holds player 1's position with
+  metasprite `$44` but stays hidden (`obj_flags` bit 7) in the frames
+  looked at; the enemies' linked slots get metasprites `$0A`, `$56`,
+  `$57`, `$5D` from the code after `update_enemies`' handlers. Shadows,
+  weapons or hit boxes are all possible; check before naming.
+- Why slot 1 is drawn with `sub_1E94B2`.
+- The meaning of the remaining fields, and which enemy types are which
+  enemies (a table of types per stage from the plays would help).
