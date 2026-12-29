@@ -396,24 +396,29 @@ data_13CDD9:
     .byte $00,$00,$01,$00,$7D,$00,$00,$01,$00,$7E,$00,$00
 ; play_state 2: the OPTION menu (SCENE, DIFFICULTY, PLAYERS, SOUND, EXIT; emulator)
 ; when option_code_entered is set (a title code, check_title_codes), else on at
-; goes on at once (sub_13D8FE)
+; goes on at once (leave_option_menu)
 update_option_menu:
     ldy option_code_entered
     bne loc_13D7CC
-    jmp sub_13D8FE
+    jmp leave_option_menu
 loc_13D7CC:
 ; (not executed in the CDL traces)
     lda option_menu
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D7D1:
-    .addr sub_13D7DB
-    .addr sub_13D7E6
-    .addr sub_13D7F1
-    .addr sub_13D7FC
-    .addr sub_13D809
-sub_13D7DB:
+; the menus play_state 2 can show, by option_menu: 0 the OPTION menu (the one
+; the title code of this ROM opens); the others draw text_game_type,
+; text_stage or text_continue (draw_text $0D, $12, $13) and belong to the
+; codes this ROM does not accept (check_title_codes)
+tbl_option_menus:
+    .addr run_option_menu
+    .addr run_game_type_menu
+    .addr run_stage_menu
+    .addr run_option_menu_3
+    .addr run_continue_menu
+; the OPTION menu (emulator), by play_substate
+run_option_menu:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -422,8 +427,8 @@ sub_13D7DB:
 tbl_13D7E0:
     .addr sub_13D814
     .addr sub_13D950
-    .addr sub_13D8FE
-sub_13D7E6:
+    .addr leave_option_menu
+run_game_type_menu:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -432,8 +437,8 @@ sub_13D7E6:
 tbl_13D7EB:
     .addr sub_13D817
     .addr sub_13D964
-    .addr sub_13D91B
-sub_13D7F1:
+    .addr leave_option_menu_to_title
+run_stage_menu:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -442,8 +447,8 @@ sub_13D7F1:
 tbl_13D7F6:
     .addr sub_13D828
     .addr sub_13D978
-    .addr sub_13D92F
-sub_13D7FC:
+    .addr leave_option_menu_to_scene
+run_option_menu_3:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -453,8 +458,8 @@ tbl_13D801:
     .addr sub_13D8E7
     .addr sub_13DCDB
     .addr sub_13DCF7
-    .addr sub_13D91B
-sub_13D809:
+    .addr leave_option_menu_to_title
+run_continue_menu:
 ; (not executed in the CDL traces)
     lda play_substate
 ; (not executed in the CDL traces)
@@ -463,13 +468,13 @@ sub_13D809:
 tbl_13D80E:
     .addr sub_13D83D
     .addr sub_13D98C
-    .addr sub_13D92F
+    .addr leave_option_menu_to_scene
 sub_13D814:
 ; (not executed in the CDL traces)
-    jmp sub_13D84A
+    jmp init_option_screen
 sub_13D817:
 ; (not executed in the CDL traces)
-    jsr sub_13D84A
+    jsr init_option_screen
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
@@ -482,7 +487,7 @@ sub_13D817:
     jmp loc_13DAE6
 sub_13D828:
 ; (not executed in the CDL traces)
-    jsr sub_13D84A
+    jsr init_option_screen
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
@@ -501,7 +506,7 @@ sub_13D828:
     jmp loc_13DA03
 sub_13D83D:
 ; (not executed in the CDL traces)
-    jsr sub_13D84A
+    jsr init_option_screen
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
@@ -510,7 +515,8 @@ sub_13D83D:
     ldy #$00
 ; (not executed in the CDL traces)
     jmp loc_13DCAE
-sub_13D84A:
+; draws the menu screen (draw_vram_screen by option_menu), the cursor sprite, the menu music
+init_option_screen:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -540,7 +546,7 @@ sub_13D84A:
 ; (not executed in the CDL traces)
     sta obj_x
 ; (not executed in the CDL traces)
-    jsr sub_13D8AC
+    jsr place_option_cursor
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
@@ -584,7 +590,8 @@ sub_13D84A:
 ; (not executed in the CDL traces)
     jmp draw_vram_screen
     .byte $B9,$C4,$D8,$8D,$96,$04
-sub_13D8AC:
+; the cursor sprite's Y for the row option_code_entered (data_13D8C4, by menu)
+place_option_cursor:
 ; (not executed in the CDL traces)
     lda option_menu
 ; (not executed in the CDL traces)
@@ -636,7 +643,8 @@ sub_13D8E7:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_13D8FE:
+; clears the menu state and goes on to the next play_state (two on in the attract demo)
+leave_option_menu:
     lda #$00
     sta zp_2B
     sta option_code_entered
@@ -653,7 +661,8 @@ loc_13D918:
     inc play_state
 loc_13D91A:
     rts
-sub_13D91B:
+; clears the menu state and goes back to the title (game_mode 2)
+leave_option_menu_to_title:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -674,7 +683,8 @@ sub_13D91B:
     sta game_mode
 ; (not executed in the CDL traces)
     rts
-sub_13D92F:
+; as leave_option_menu, with area from game_options
+leave_option_menu_to_scene:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -711,22 +721,23 @@ loc_13D94F:
     rts
 sub_13D950:
 ; (not executed in the CDL traces)
-    jsr sub_13D9A0
+    jsr move_option_cursor
 ; (not executed in the CDL traces)
     lda option_code_entered
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_13D958:
+; what Left / Right / A do on each row of the OPTION menu, by option_code_entered
+tbl_option_rows:
     .addr sub_13D978
-    .addr sub_13D9D4
-    .addr sub_13DA4F
-    .addr sub_13DA9E
-    .addr sub_13DB16
-    .addr sub_13DC3B
+    .addr option_row_scene
+    .addr option_row_difficulty
+    .addr option_row_players
+    .addr option_row_sound
+    .addr option_row_exit
 sub_13D964:
 ; (not executed in the CDL traces)
-    jsr sub_13D9A0
+    jsr move_option_cursor
 ; (not executed in the CDL traces)
     lda option_code_entered
 ; (not executed in the CDL traces)
@@ -735,10 +746,10 @@ sub_13D964:
 tbl_13D96C:
     .addr sub_13D978
     .addr sub_13DC5F
-    .addr sub_13DA4F
-    .addr sub_13DA9E
-    .addr sub_13DB16
-    .addr sub_13DC3B
+    .addr option_row_difficulty
+    .addr option_row_players
+    .addr option_row_sound
+    .addr option_row_exit
 sub_13D978:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
@@ -749,11 +760,11 @@ sub_13D978:
 ; CDL: not read in the traces
 tbl_13D980:
     .addr sub_13D978
-    .addr sub_13D9D4
+    .addr option_row_scene
     .addr sub_13D978
     .addr sub_13D978
     .addr sub_13D978
-    .addr sub_13DC3B
+    .addr option_row_exit
 sub_13D98C:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
@@ -768,8 +779,9 @@ tbl_13D994:
     .addr sub_13D978
     .addr sub_13D978
     .addr sub_13D978
-    .addr sub_13DC3B
-sub_13D9A0:
+    .addr option_row_exit
+; Up / Down / Select move the cursor row (option_code_entered, 1-5, wrapping)
+move_option_cursor:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -806,7 +818,7 @@ loc_13D9BE:
     sta option_code_entered
 loc_13D9C0:
 ; (not executed in the CDL traces)
-    jmp sub_13D8AC
+    jmp place_option_cursor
 loc_13D9C3:
 ; (not executed in the CDL traces)
     rts
@@ -824,11 +836,12 @@ sub_13D9C4:
 ; (not executed in the CDL traces)
     sta option_code_entered
 ; (not executed in the CDL traces)
-    jmp sub_13D8AC
+    jmp place_option_cursor
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_13D9D4:
+; SCENE: Left / Right change the starting area (game_options bits 0-3)
+option_row_scene:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -946,7 +959,8 @@ loc_13DA24:
 ; (not executed in the CDL traces)
     rts
     .byte $80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$90,$91,$92,$93,$94,$95
-sub_13DA4F:
+; DIFFICULTY: NORMAL or EASY (bit 7 of game_options)
+option_row_difficulty:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -1024,7 +1038,8 @@ loc_13DA65:
 ; CDL: not read in the traces
 data_13DA92:
     .byte $9D,$9E,$A1,$9C,$90,$9B,$94,$90,$A2,$A8,$3D,$3D
-sub_13DA9E:
+; PLAYERS: the lives (bits 4-5 of game_options)
+option_row_players:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -1147,7 +1162,8 @@ loc_13DAE6:
 ; CDL: not read in the traces
 data_13DB12:
     .byte $30,$20,$40,$30
-sub_13DB16:
+; SOUND: the sound test
+option_row_sound:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -1447,7 +1463,8 @@ loc_13DC09:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     rts
-sub_13DC3B:
+; EXIT: A, B or Start leave the menu (sound $3C)
+option_row_exit:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
