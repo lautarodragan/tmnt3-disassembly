@@ -1057,9 +1057,10 @@ data_0BC5AC:
     .byte $FF,$FF,$FF
 ; CDL: read by dispatch_stage_object
 tbl_enemy_CC_states:
-    .addr sub_0BC5B3
-    .addr sub_0BC5D2
-sub_0BC5B3:
+    .addr jumper_spawner_start
+    .addr jumper_spawner_spawn
+; type $CC (area 1, emulator), state 1: palette 6, CHR $38, enemy_var_3 = 0; state 2
+jumper_spawner_start:
     inc enemy_state,x
     lda enemy_target,x
     ora #$03
@@ -1072,15 +1073,18 @@ sub_0BC5B3:
     jsr set_sprite_palette_3
     ldy #$38
     jmp loc_0BCECE
-sub_0BC5D2:
+; state 2: at each enemy_timer the next record of its pattern (jumper_patterns
+; by variant): a Foot soldier jumping out of the water (enemy type $15) at an
+; X / Y offset; the record's first byte is the wait before the next
+jumper_spawner_spawn:
     lda enemy_timer,x
     bne loc_0BC582
     jsr get_enemy_variant
     asl a
     tay
-    lda data_0BC60B,y
+    lda jumper_patterns,y
     sta zp_00
-    lda data_0BC60B+1,y
+    lda jumper_patterns+1,y
     sta zp_01
     ldy enemy_var_3,x
     lda (zp_00),y
@@ -1101,24 +1105,36 @@ sub_0BC5D2:
     ldy #$00
     lda #$15
     jmp far_spawn_enemy_from_enemy
-; CDL: read by sub_0BC5D2
-data_0BC60B:
-    .byte $13,$C6,$4C,$C6,$C5,$C6,$06,$C7,$10,$00,$90,$B2,$10,$00,$B0,$BE
+; CDL: read by jumper_spawner_spawn
+; by variant: records of 4 bytes (wait, zp_17 flags, X offset, Y offset), 0 ends
+jumper_patterns:
+    .addr jumper_pattern_0
+    .addr jumper_pattern_1
+    .addr jumper_pattern_2
+    .addr jumper_pattern_3
+jumper_pattern_0:
+    .byte $10,$00,$90,$B2,$10,$00,$B0,$BE
     .byte $10,$00,$D0,$CA,$10,$00,$F0,$D6,$10,$00,$10,$E2,$10,$00,$30,$EE
     .byte $40,$00,$50,$FA,$10,$00,$90,$FA,$10,$00,$B0,$EE,$10,$00,$D0,$E2
     .byte $10,$00,$F0,$D6,$10,$00,$10,$CA,$10,$00,$30,$BE,$01,$00,$50,$B2
-    .byte $00,$04,$00,$00,$D6,$04,$00,$20,$CA,$04,$00,$20,$E2,$04,$00,$40
+    .byte $00
+jumper_pattern_1:
+    .byte $04,$00,$00,$D6,$04,$00,$20,$CA,$04,$00,$20,$E2,$04,$00,$40
     .byte $BE,$04,$00,$40,$EE,$04,$00,$60,$B2,$40,$00,$60,$FA,$04,$00,$00
     .byte $B2,$04,$00,$00,$FA,$04,$00,$20,$BE,$04,$00,$20,$EE,$04,$00,$40
     .byte $CA,$04,$00,$40,$E2,$40,$00,$60,$D6,$40,$00,$70,$D6,$01,$00,$40
     .byte $CA,$01,$00,$50,$D6,$40,$00,$40,$E2,$01,$00,$10,$BE,$01,$00,$20
     .byte $CA,$01,$00,$30,$D6,$01,$00,$20,$E2,$40,$00,$10,$EE,$01,$00,$E0
     .byte $B2,$01,$00,$F0,$BE,$01,$00,$00,$CA,$01,$00,$10,$D6,$01,$00,$00
-    .byte $E2,$01,$00,$F0,$EE,$01,$00,$E0,$FA,$00,$08,$01,$A0,$C2,$08,$00
+    .byte $E2,$01,$00,$F0,$EE,$01,$00,$E0,$FA,$00
+jumper_pattern_2:
+    .byte $08,$01,$A0,$C2,$08,$00
     .byte $60,$CA,$08,$01,$A0,$D2,$08,$00,$60,$DA,$08,$01,$A0,$E2,$08,$00
     .byte $60,$EA,$08,$01,$A0,$F2,$40,$00,$60,$FA,$04,$01,$00,$C2,$04,$00
     .byte $00,$CA,$04,$01,$00,$D2,$04,$00,$00,$DA,$04,$01,$00,$E2,$00,$00
-    .byte $00,$EA,$04,$01,$00,$F2,$01,$00,$00,$FA,$00,$04,$01,$90,$B2,$04
+    .byte $00,$EA,$04,$01,$00,$F2,$01,$00,$00,$FA,$00
+jumper_pattern_3:
+    .byte $04,$01,$90,$B2,$04
     .byte $00,$70,$C2,$04,$01,$90,$D2,$04,$00,$70,$E2,$04,$01,$90,$F2,$40
     .byte $00,$70,$00,$01,$01,$90,$C2,$01,$00,$70,$C2,$01,$01,$90,$F0,$20
     .byte $00,$70,$F0,$01,$00,$E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01
