@@ -43,7 +43,11 @@ MMC3_BANK_DATA       = $8001  ; value for the selected register
 MMC3_MIRRORING       = $A000  ; 0 vertical, 1 horizontal
 MMC3_PRG_RAM_PROTECT = $A001
 
+.ifdef SNES
+VERIFY_RNG_MAILBOX   = rt_verify_rng  ; (the SNES VERIFY build: the runtime's, snes/runtime/verify.asm)
+.else
 VERIFY_RNG_MAILBOX   = $6000  ; VERIFY builds: random_hi, random_lo from here (reset_handler)
+.endif
 MMC3_IRQ_LATCH       = $C000
 MMC3_IRQ_RELOAD      = $C001
 MMC3_IRQ_DISABLE     = $E000  ; also acknowledges a pending IRQ
