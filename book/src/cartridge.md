@@ -58,9 +58,9 @@ The game keeps a stack of mapped banks in zero page (`bank_stack_depth` is its d
 | `push_bank_a000` / `pop_bank_a000` | the same as `push_bank_pair` / `pop_bank_pair` for `$A000` only |
 | `sub_1E8763` | R7 = A, R6 = bank 15 |
 
-and a row of entry points before them (`sub_1E86A5`: `lda #$20` /
+and a row of entry points before them (`push_bank_pair_00`: `lda #$20` /
 `bne push_bank_pair`, and so on for every pair) used by far-call veneers of the
-form `jsr sub_1E86A5` / `jsr routine` / `jmp pop_bank_pair`. The disassembler
+form `jsr push_bank_pair_00` / `jsr routine` / `jmp pop_bank_pair`. The disassembler
 knows the push and pop helpers from the hints (`bank_push`, `bank_pop`) and
 simulates the others, so it knows which bank a call like that reaches.
 

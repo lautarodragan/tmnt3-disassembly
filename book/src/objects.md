@@ -33,7 +33,7 @@ fields: `draw_objects` (every common field, slots 0-29), `update_enemies`
 
 | field | meaning |
 |---|---|
-| `obj_flags` | bit 7: not drawn (and left out of the draw order); the enemy and aux loops set it when the object is off screen. Bit 6: OR `$40` into the tile numbers. Bit 5: tested by `sub_03D00B`. |
+| `obj_flags` | bit 7: not drawn (and left out of the draw order); the enemy and aux loops set it when the object is off screen. Bit 6: OR `$40` into the tile numbers. Bit 5: tested by `update_enemy_common`. |
 | `obj_sprite` | metasprite number, 0 for none |
 | `obj_attr` | EORed into the OAM attributes of every sprite; bit 6 also mirrors the metasprite (the object's facing: `face_target_player`) |
 | `obj_sprite_set` | which metasprite pointer tables (banks `$10`-`$12`) |
@@ -70,8 +70,8 @@ yet; their address tells the class and the slot (an 8-byte array from
    - `spawn_stage_objects`: the area's spawn list (`ptrs_spawn_lists`,
      by `area`), read from `spawn_index` while its positions are reached;
    - `update_enemies`: for each enemy slot 7 … 0, its timers, then
-     `dispatch_enemy`, then common steps (`sub_1E8478`, a far call to
-     bank 3's `sub_03D00B`, which among others calls `face_target_player`;
+     `dispatch_enemy`, then common steps (`far_update_enemy_common`, a far call to
+     bank 3's `update_enemy_common`, which among others calls `face_target_player`;
      `sub_01DCD1`, which sets the linked slot's metasprite), then
      off-screen hiding;
    - `update_aux_objects`: for each aux slot 5 … 0, `dispatch_aux`, then

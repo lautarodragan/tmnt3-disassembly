@@ -53,8 +53,8 @@ What the numbers say:
   29130. A 10% heavier frame is enough to lag.
 * **What tips it over is the enemies.** From on-time to lagged runs the
   work grows by 9334 cycles on average (2 players): 6100 of them are
-  `update_enemies` (more enemies alive and acting: `sub_1E8478` and
-  `sub_03D00B`, the per-enemy behaviour and hit checks, grow from 1672 to
+  `update_enemies` (more enemies alive and acting: `far_update_enemy_common` and
+  `update_enemy_common`, the per-enemy common steps: facing, damage taken, movement, grow from 1672 to
   4788), 2700 are `draw_objects` (more sprites), 250 the sound driver.
   The raster IRQs and the short-path NMI then add their own cycles to the
   longer run.
@@ -85,9 +85,9 @@ stack), per run, all runs, 2 players:
 | 7 | `read_joypad_bits` | 760 | 2.9% | both pads read twice (the usual DPCM-safe double read), 8 bits x 2 reads, 45 cycles a bit for both pads |
 | 8 | `nmi_handler` | 694 | 2.6% | 513-514 of them are the OAM DMA |
 | 9 | `sort_draw_order` | 677 | 2.6% | a bubble sort of the drawn slots by Y, every pair every time (n(n-1)/2 compares, no early exit): 529 on time, 1087 lagged |
-| 10 | `sub_03D00B` | 643 | 2.4% | per-enemy behaviour and hit checks against the players |
+| 10 | `update_enemy_common` | 643 | 2.4% | per-enemy common steps: facing, damage taken (take_enemy_damage), movement; the hit tests themselves are in check_object_hits |
 | 11 | `sub_1FE800` | 609 | 2.3% | the IRQ delay loop (`DEY` / `BPL`) |
-| 12 | `map_bank_pair` and the bank stack (`sub_1E86A5`, `sub_1E86A9`, the restore `pop_bank_pair`) | ~1200 | ~4.5% | every enemy handler and every metasprite maps a bank pair (two MMC3 registers) and restores it: 11.4 + 7.5 calls per run, 36-65 cycles each, often mapping the pair already there |
+| 12 | `map_bank_pair` and the bank stack (`push_bank_pair_00`, `push_bank_pair_02`, the restore `pop_bank_pair`) | ~1200 | ~4.5% | every enemy handler and every metasprite maps a bank pair (two MMC3 registers) and restores it: 11.4 + 7.5 calls per run, 36-65 cycles each, often mapping the pair already there |
 
 Not significant: DMC DMA stalls (13 fetches per on-time run, 24 per
 lagged run: about 4 cycles each, 50-100 cycles), the PPU queue
