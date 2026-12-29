@@ -315,7 +315,7 @@ tbl_enemy_C1_C4_states:
     .addr cannon_fire
     .addr $0000
     .addr $0000
-    .addr cannon_sink
+    .addr cannon_wreck
     .addr stage_object_explode
     .addr stage_object_defeated
 ; types $C1 / $C4 (the battleship's cannons, area 2, emulator), state 1: once on screen: CHR 9, visible, no body box; state 2
@@ -436,8 +436,8 @@ loc_0AA289:
 loc_0AA28A:
     jmp remove_stage_object
 ; (decoded by hand: it was bytes; tbl_enemy_C1_C4_states points here)
-; state 6 (defeated): the blocks drawn back two a frame; state 7
-cannon_sink:
+; state 6 (defeated): draws the last pair of its blocks (6-7), one a frame; state 7
+cannon_wreck:
     jsr draw_cannon_blocks
     bcs loc_0AA29F
     inc enemy_var_2,x
