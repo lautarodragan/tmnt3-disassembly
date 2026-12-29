@@ -59,6 +59,50 @@ of the characters are left for later, only what they look like):
 | 11 | 13 | `tbl_boss_11_states` | red-and-white armoured fighter among white soldiers | ![11](img/bosses/boss11.png) |
 | 12 | 14 | `tbl_boss_12_states` | in front of a large blue machine (the last area) | ![12](img/bosses/boss12.png) |
 
+## Aux objects
+
+Aux slots (object slots 10-15) hold what enemies throw, shoot or leave
+behind. `aux_type` picks a handler table from `ptrs_aux_types`
+(`tbl_aux_01_states` …, 35 types; types 5-6 and `$0E`-`$0F` share one)
+and `aux_state` the handler; `move_aux` then moves the object by its
+movement routine (bits 0-4 of `aux_move_flags`, `tbl_aux_movements`), and
+`spawn_aux_from_enemy` makes one at an enemy's position, keeping the enemy
+in `aux_owner`.
+
+Census of the eight plays, as for the enemies (play N starts at area
+N − 1): the frames each type was in a slot, the `enemy_type` of its
+`aux_owner` slot (an owner that is hurt or defeated meanwhile shows as `$03`
+or `$04`; a boss's type is its `boss_number`), and a crop around it the
+first time it was drawn. Descriptions only where the picture is clear:
+
+| type | plays | handlers | frames | owner types | what | crop |
+|---|---|---|---|---|---|---|
+| `$01` | 1 | `tbl_aux_01_states` | 576 | `$06`, `$03`, `$04` |  | ![01](img/aux/a01.png) |
+| `$02` | 1, 4, 7, 8 | `tbl_aux_02_states` | 8877 | `$07`, `$04`, `$03` | a star (shuriken) thrown by the red Foot soldiers (`$07`) | ![02](img/aux/a02.png) |
+| `$03` | 4, 5, 7 | `tbl_aux_03_states` | 1878 | `$08`, `$04`, `$03` |  | ![03](img/aux/a03.png) |
+| `$04` | 4, 5 | `tbl_aux_04_states` | 1218 | `$09`, `$04`, `$03` |  | ![04](img/aux/a04.png) |
+| `$06` | 3, 5, 7 | `tbl_aux_05_06_states` | 1823 | `$12`, `$04` |  | ![06](img/aux/a06.png) |
+| `$07` | 3 | `tbl_aux_07_states` | 16963 | `$C1`, `$00` | the ship's cannon shots (the cannons are type `$C1`, area 2) | ![07](img/aux/a07.png) |
+| `$08` | 6, 7 | `tbl_aux_08_states` | 218 | `$13` | a dashed red beam fired by the cyan soldier with a gun (`$13`) | ![08](img/aux/a08.png) |
+| `$09` | 2 | `tbl_aux_09_states` | 3217 | `$15`, `$00`, `$70` | a splash in the water (surfing stage) | ![09](img/aux/a09.png) |
+| `$0A` | 4 | `tbl_aux_0A_states` | 3226 | `$50`, `$04`, `$03` |  | ![0A](img/aux/a0A.png) |
+| `$0B` | 8 | `tbl_aux_0B_states` | 4426 | `$72` |  | ![0B](img/aux/a0B.png) |
+| `$11` | 1 | `tbl_aux_11_states` | 379 | `$01` |  | ![11](img/aux/a11.png) |
+| `$12` | 1 | `tbl_aux_12_states` | 510 | `$01` |  | ![12](img/aux/a12.png) |
+| `$13` | 1 | `tbl_aux_13_states` | 24 | `$01` | dust under boss 1 when it lands | ![13](img/aux/a13.png) |
+| `$14` | 4 | `tbl_aux_14_states` | 1673 | `$D3`, `$00` |  | ![14](img/aux/a14.png) |
+| `$15` | 3 | `tbl_aux_15_states` | 3054 | `$C2` |  | ![15](img/aux/a15.png) |
+| `$17` | 6 | `tbl_aux_17_states` | 32349 | `$05` |  | ![17](img/aux/a17.png) |
+| `$18` | 1 | `tbl_aux_18_states` | 168 | `$06` |  | ![18](img/aux/a18.png) |
+| `$1A` | 8 | `tbl_aux_1A_states` | 18 | `$07` | a splash in the water (area 7, boss 7) | ![1A](img/aux/a1A.png) |
+| `$1B` | 8 | `tbl_aux_1B_states` | 10792 | `$07` |  | ![1B](img/aux/a1B.png) |
+| `$1D` | 2 | `tbl_aux_1D_states` | 96 | `$7D` |  | ![1D](img/aux/a1D.png) |
+| `$1E` | 5 | `tbl_aux_1E_states` | 64 | `$00` | electric sparks (area 4) | ![1E](img/aux/a1E.png) |
+| `$20` | 2 | `tbl_aux_20_states` | 2188 | `$7D` |  | ![20](img/aux/a20.png) |
+| `$21` | 8 | `tbl_aux_21_states` | 14290 | `$40`, `$04` |  | ![21](img/aux/a21.png) |
+| `$22` | 3, 5, 7 | `tbl_aux_22_states` | 2618 | `$12`, `$04`, `$03` |  | ![22](img/aux/a22.png) |
+| `$23` | 8 | `tbl_aux_23_states` | 308 | `$F6` |  | ![23](img/aux/a23.png) |
+
 ## Fields
 
 Named so far (the rest are `ram_` placeholders in `$0529-$0690`, eight

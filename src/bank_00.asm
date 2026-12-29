@@ -1940,182 +1940,182 @@ loc_00B7D4:
 ; the handler table of each aux type 1-35 (dispatch_aux: read as
 ; ptrs_aux_types-2,y with Y = 2 x aux_type); aux_state indexes the table
 ptrs_aux_types:
-    .addr tbl_00B81D
-    .addr tbl_00B821
-    .addr tbl_00B827
-    .addr tbl_00B82D
-    .addr tbl_00B831
-    .addr tbl_00B831
-    .addr tbl_00B839
-    .addr tbl_00B83D
-    .addr tbl_00B841
-    .addr tbl_00B845
-    .addr tbl_00B84B
-    .addr tbl_00B84F
-    .addr tbl_00B855
-    .addr tbl_00B85D
-    .addr tbl_00B85D
-    .addr tbl_00B861
-    .addr tbl_00B869
-    .addr tbl_00B86D
-    .addr tbl_00B871
-    .addr tbl_00B875
-    .addr tbl_00B87B
-    .addr tbl_00B881
-    .addr tbl_00B885
-    .addr tbl_00B889
-    .addr tbl_00B88D
-    .addr tbl_00B891
-    .addr tbl_00B895
-    .addr tbl_00B899
-    .addr tbl_00B89D
-    .addr tbl_00B8A1
-    .addr tbl_00B8A5
-    .addr tbl_00B8AD
-    .addr tbl_00B8A9
-    .addr tbl_00B835
-    .addr tbl_00B8B3
+    .addr tbl_aux_01_states
+    .addr tbl_aux_02_states
+    .addr tbl_aux_03_states
+    .addr tbl_aux_04_states
+    .addr tbl_aux_05_06_states
+    .addr tbl_aux_05_06_states
+    .addr tbl_aux_07_states
+    .addr tbl_aux_08_states
+    .addr tbl_aux_09_states
+    .addr tbl_aux_0A_states
+    .addr tbl_aux_0B_states
+    .addr tbl_aux_0C_states
+    .addr tbl_aux_0D_states
+    .addr tbl_aux_0E_0F_states
+    .addr tbl_aux_0E_0F_states
+    .addr tbl_aux_10_states
+    .addr tbl_aux_11_states
+    .addr tbl_aux_12_states
+    .addr tbl_aux_13_states
+    .addr tbl_aux_14_states
+    .addr tbl_aux_15_states
+    .addr tbl_aux_16_states
+    .addr tbl_aux_17_states
+    .addr tbl_aux_18_states
+    .addr tbl_aux_19_states
+    .addr tbl_aux_1A_states
+    .addr tbl_aux_1B_states
+    .addr tbl_aux_1C_states
+    .addr tbl_aux_1D_states
+    .addr tbl_aux_1E_states
+    .addr tbl_aux_1F_states
+    .addr tbl_aux_20_states
+    .addr tbl_aux_21_states
+    .addr tbl_aux_22_states
+    .addr tbl_aux_23_states
 ; CDL: read by dispatch_aux
-tbl_00B81D:
+tbl_aux_01_states:
     .addr sub_00B8B9
     .addr sub_00B8DC
 ; CDL: read by dispatch_aux
-tbl_00B821:
+tbl_aux_02_states:
     .addr sub_00B8E5
     .addr sub_00B90A
     .addr sub_00B937
 ; CDL: not read in the traces
-tbl_00B827:
+tbl_aux_03_states:
     .addr sub_00B938
     .addr sub_00B951
     .addr sub_00B969
 ; CDL: read by dispatch_aux
-tbl_00B82D:
+tbl_aux_04_states:
     .addr sub_00B96A
     .addr sub_00B988
 ; CDL: not read in the traces
-tbl_00B831:
+tbl_aux_05_06_states:
     .addr sub_00B991
     .addr sub_00B9B4
 ; CDL: not read in the traces
-tbl_00B835:
+tbl_aux_22_states:
     .addr sub_00B9BD
     .addr sub_00B9B4
 ; CDL: read by dispatch_aux
-tbl_00B839:
+tbl_aux_07_states:
     .addr sub_00BA28
     .addr sub_00BA45
 ; CDL: read by dispatch_aux
-tbl_00B83D:
+tbl_aux_08_states:
     .addr sub_00B9CC
     .addr sub_00B9F1
 ; CDL: read by dispatch_aux
-tbl_00B841:
+tbl_aux_09_states:
     .addr sub_00BA52
     .addr sub_00BA8D
 ; CDL: not read in the traces
-tbl_00B845:
+tbl_aux_0A_states:
     .addr sub_00BA95
     .addr sub_00BAB8
     .addr sub_00BACF
 ; CDL: not read in the traces
-tbl_00B84B:
+tbl_aux_0B_states:
     .addr sub_00BAD8
     .addr sub_00BAFD
 ; CDL: not read in the traces
-tbl_00B84F:
+tbl_aux_0C_states:
     .addr sub_00BB05
     .addr sub_00BB2F
     .addr sub_00BB43
 ; CDL: not read in the traces
-tbl_00B855:
+tbl_aux_0D_states:
     .addr sub_00BB4C
     .addr sub_00BB6F
     .addr sub_00BBA3
     .addr sub_00BBAB
 ; CDL: not read in the traces
-tbl_00B85D:
+tbl_aux_0E_0F_states:
     .addr sub_00BCCB
     .addr sub_00BCE9
 ; CDL: not read in the traces
-tbl_00B861:
+tbl_aux_10_states:
     .addr sub_00BCF2
     .addr sub_00BD04
     .addr sub_00BD3A
     .addr sub_00BD44
 ; CDL: not read in the traces
-tbl_00B869:
+tbl_aux_11_states:
     .addr sub_00BD4C
     .addr sub_00BD6D
 ; CDL: not read in the traces
-tbl_00B86D:
+tbl_aux_12_states:
     .addr sub_00BD76
     .addr sub_00BD6D
 ; CDL: not read in the traces
-tbl_00B871:
+tbl_aux_13_states:
     .addr sub_00BD9C
     .addr sub_00BDA4
 ; CDL: not read in the traces
-tbl_00B875:
+tbl_aux_14_states:
     .addr sub_00BDAD
     .addr sub_00BC24
     .addr sub_00BC4E
 ; CDL: read by dispatch_aux
-tbl_00B87B:
+tbl_aux_15_states:
     .addr sub_00BE85
     .addr sub_00BEA1
     .addr sub_00BEAE
 ; CDL: not read in the traces
-tbl_00B881:
+tbl_aux_16_states:
     .addr sub_00BEB7
     .addr sub_00BACF
 ; CDL: not read in the traces
-tbl_00B885:
+tbl_aux_17_states:
     .addr sub_00BECF
     .addr sub_00BEE6
 ; CDL: not read in the traces
-tbl_00B889:
+tbl_aux_18_states:
     .addr sub_00BEFA
     .addr sub_00BF02
 ; CDL: not read in the traces
-tbl_00B88D:
+tbl_aux_19_states:
     .addr sub_00BF14
     .addr sub_00BF35
 ; CDL: read by dispatch_aux
-tbl_00B891:
+tbl_aux_1A_states:
     .addr sub_00BF42
     .addr sub_00BF54
 ; CDL: read by dispatch_aux
-tbl_00B895:
+tbl_aux_1B_states:
     .addr sub_00BF5C
     .addr sub_00BF78
 ; CDL: not read in the traces
-tbl_00B899:
+tbl_aux_1C_states:
     .addr sub_00BF86
     .addr sub_00BF78
 ; CDL: not read in the traces
-tbl_00B89D:
+tbl_aux_1D_states:
     .addr sub_00BFBC
     .addr sub_00BFC4
 ; CDL: not read in the traces
-tbl_00B8A1:
+tbl_aux_1E_states:
     .addr sub_00BFCC
     .addr sub_00BFD8
 ; CDL: not read in the traces
-tbl_00B8A5:
+tbl_aux_1F_states:
     .addr sub_00BFD4
     .addr sub_00BFD8
 ; CDL: not read in the traces
-tbl_00B8A9:
+tbl_aux_21_states:
     .addr sub_00BFE0
     .addr sub_00B988
 ; CDL: not read in the traces
-tbl_00B8AD:
+tbl_aux_20_states:
     .addr sub_00BFF7
     .addr sub_01C01A
     .addr sub_01C03F
 ; CDL: read by dispatch_aux
-tbl_00B8B3:
+tbl_aux_23_states:
     .addr sub_01C047
     .addr sub_01C068
     .addr sub_01C08F
