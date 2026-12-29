@@ -4655,7 +4655,7 @@ loc_06B9EE:
     tya
 @set_x:
     sta zp_1D
-; Y + Y velocity, stopped at the floor line zp_AE, with the vertical scroll modes
+; Y + Y velocity, stopped at area_y_max (the bottom line), with the vertical scroll modes
 move_player_y_scrolled:
     lda scroll_mode
     and #$7F
@@ -4671,7 +4671,7 @@ move_player_y_scrolled:
     lda obj_y,x
     sec
     sbc obj_z+SLOT_SHADOWS,x
-    cmp zp_AE
+    cmp area_y_max
     bcc @move_y
     lda #$00
     sta player_y_vel,x

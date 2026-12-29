@@ -453,7 +453,7 @@ aux_move_xyz_accel:
     sta aux_x_vel,x
 ; (not executed in the CDL traces)
     jmp loc_01C396
-; X, Y and Z, kept below the floor line zp_AE (area 3: $5A)
+; X, Y and Z, kept above area_y_max (the bottom line) (area 3: $5A)
 aux_move_xyz_floor:
 ; (not executed in the CDL traces)
     jsr move_aux_x
@@ -481,7 +481,7 @@ aux_move_xyz_floor:
 ; (not executed in the CDL traces)
     sbc aux_ground_z,x
 ; (not executed in the CDL traces)
-    cmp zp_AE
+    cmp area_y_max
 ; (not executed in the CDL traces)
     bcs @undo_y_move
 ; (not executed in the CDL traces)

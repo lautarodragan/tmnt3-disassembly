@@ -4055,13 +4055,13 @@ sort_draw_order:
 @loop3:
     ldy draw_order,x
     lda obj_y,y
-    ldy zp_AF,x
+    ldy area_y_min,x
     cmp obj_y,y
     bcc @next2
     ldy draw_order,x
-    lda zp_AF,x
+    lda area_y_min,x
     sta draw_order,x
-    sty zp_AF,x
+    sty area_y_min,x
 @next2:
     dex
     cpx zp_1A

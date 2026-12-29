@@ -534,7 +534,7 @@ loc_04A315:
     sta zp_08
     sta ram_0783
     rts
-; ram_0779-ram_077B = the boss's Y after this frame's velocity, kept above the floor line zp_AE
+; ram_0779-ram_077B = the boss's Y after this frame's velocity, kept above area_y_max (the bottom line)
 boss_next_y:
     lda #$00
     sta zp_10
@@ -561,7 +561,7 @@ boss_next_y:
     lda ram_077A
     sec
     sbc obj_z+2,x
-    cmp zp_AE
+    cmp area_y_max
     php
     rol obj_flags+2,x
     rol obj_flags+2,x
@@ -574,7 +574,7 @@ loc_04A366:
     lda ram_077A
     sec
     sbc obj_z+18,x
-    cmp zp_AE
+    cmp area_y_max
     php
     rol obj_flags+2,x
     rol obj_flags+2,x

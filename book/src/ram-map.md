@@ -110,6 +110,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
 | `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of enemy_flags_3 (a boss); set with the attack by set_boss_attack (Y) |
 | `auto_mode` | `$A7` | AUTO MODE, entered by pressing Down at the turtle select (select_check_auto_mode): each lost life brings a random turtle (pick_random_turtle), and the respawn waits are shorter |
+| `area_y_max` | `$AE` | the bottom of the walkable band (area_y_maxes: $BE, $A0 in area 2, $90 in area 7) |
+| `area_y_min` | `$AF` | the top of the walkable band: the least Y a player or enemy may have (init_area_state, area_y_mins: $40, $5A in area 3) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
 | `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |

@@ -1962,7 +1962,7 @@ update_player_control_or_hit:
     beq update_player_control
     jmp update_player_hurt
 ; player_state 0 on the ground: the pad's directions walk (velocities by
-; ptrs_walk_velocities, kept inside X $18-$E3 and below the floor line zp_AF) and turn
+; ptrs_walk_velocities, kept inside X $18-$E3 and at or below area_y_min (the top line)) and turn
 ; the turtle; B attacks (animation $88: Leonardo's $20, with Down $90: $24,
 ; the throw: an enemy it finishes is lifted over the head and thrown, emulator), A jumps (animation $98, crouching; z velocity 6,
 ; player_hurt_timer 8 frames for the special); in a jump, update_player_jump
@@ -2236,7 +2236,7 @@ loc_07CED7:
     lda obj_y,x
     sec
     sbc obj_z+SLOT_SHADOWS,x
-    cmp zp_AF
+    cmp area_y_min
     beq @block_up
     bcc @block_up
     jmp @x_velocity
@@ -2859,7 +2859,7 @@ loc_07D419:
     lda obj_y,x
     sec
     sbc obj_z+SLOT_SHADOWS,x
-    cmp zp_AF
+    cmp area_y_min
     bcc @block_up
     jmp @check_knockback
 @block_up:
@@ -4300,7 +4300,7 @@ animate_player_splash:
     sta obj_flags+26,x
 @return:
     rts
-; adds this frame's step (zp_08 X, zp_09 Y) to the player's position, the Y kept below the floor line zp_AF
+; adds this frame's step (zp_08 X, zp_09 Y) to the player's position, the Y kept at or below area_y_min (the top line)
 move_player_by_step:
     lda bg_collision
     beq @return
@@ -4310,7 +4310,7 @@ move_player_by_step:
     lda obj_y,x
     clc
     adc zp_09
-    cmp zp_AF
+    cmp area_y_min
     bcc @move_x
     sta obj_y,x
 @move_x:

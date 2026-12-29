@@ -4050,7 +4050,7 @@ loc_03D589:
     bmi loc_03D5A0
 @check_zp_11:
     lda zp_11
-    cmp zp_AE
+    cmp area_y_max
     bcc loc_03D5A0
     lda enemy_y_vel,x
     bpl loc_03D5A0

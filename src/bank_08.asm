@@ -1769,7 +1769,7 @@ apply_game_options:
     sta play_state
 ; (not executed in the CDL traces)
     rts
-; play_state 5: per-area settings (zp_A2, zp_A3, zp_A1, zp_AF, zp_AE from the
+; play_state 5: per-area settings (zp_A2, zp_A3, zp_A1, area_y_min, area_y_max from the
 ; tables after it, by area), the HUD flags hud_redraw-hud_redraw_2+1
 init_area_state:
     jsr stop_irq_splits
@@ -1794,18 +1794,18 @@ init_area_state:
     sta hud_redraw_2
     sta hud_redraw_2+1
     ldy area
-    lda data_08AD18,y
+    lda area_zp_A2_values,y
     sta zp_A2
-    lda data_08AD28,y
+    lda area_zp_A3_values,y
     sta zp_A3
     ldy area
-    lda data_08AD38,y
+    lda area_zp_A1_values,y
     sta zp_A1
     ldy area
-    lda data_08AD48,y
-    sta zp_AF
-    lda data_08AD58,y
-    sta zp_AE
+    lda area_y_mins,y
+    sta area_y_min
+    lda area_y_maxes,y
+    sta area_y_max
     lda #$A0
     sta zp_AC
     lda #$00
@@ -1817,19 +1817,19 @@ init_area_state:
     jsr clear_aux_slots
     jmp clear_linked_slots
 ; CDL: read by area_cutscene_04_step_5
-data_08AD18:
+area_zp_A2_values:
     .byte $00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; CDL: read by area_cutscene_04_step_5
-data_08AD28:
+area_zp_A3_values:
     .byte $00,$00,$00,$00,$00,$00,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; CDL: read by area_cutscene_04_step_5
-data_08AD38:
+area_zp_A1_values:
     .byte $00,$00,$00,$20,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; CDL: read by area_cutscene_04_step_5
-data_08AD48:
+area_y_mins:
     .byte $40,$40,$40,$5A,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40,$40
 ; CDL: read by area_cutscene_04_step_5
-data_08AD58:
+area_y_maxes:
     .byte $BE,$BE,$A0,$BE,$BE,$BE,$BE,$90,$BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE
 ; part of play_state 8: the camera and stage_pos at the area's start
 ; (setup_area_camera_x_table), spawn_index 0, the turtles' CHR banks, the area's palettes in
@@ -4135,7 +4135,7 @@ sub_08BA5C:
 ; (not executed in the CDL traces)
     ldy scene_vars+$2C
 ; (not executed in the CDL traces)
-    lda data_08BA84,y
+    lda text_congratulations,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -4153,7 +4153,7 @@ sub_08BA5C:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_08BA84:
+text_congratulations:
     .byte $92,$9E,$9D,$96,$A1,$90,$A3,$A4,$9B,$90,$A3,$98,$9E,$9D,$A2,$00
     .byte $AA
 loc_08BA95:
