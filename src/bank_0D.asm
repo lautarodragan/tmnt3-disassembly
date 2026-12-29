@@ -1739,19 +1739,20 @@ flyer_defeated:
     jmp sub_0DCA5A
 ; CDL: not read in the traces
 tbl_enemy_76_states:
-    .addr sub_0DD266
-    .addr sub_0DD27B
-    .addr sub_0DD2B6
-    .addr sub_0DD2CE
-    .addr sub_0DD2D7
-    .addr sub_0DD30D
-    .addr sub_0DD3C1
-    .addr sub_0DD402
+    .addr steering_flyer_start
+    .addr steering_flyer_appear
+    .addr steering_flyer_rise
+    .addr steering_flyer_wait
+    .addr steering_flyer_ready
+    .addr steering_flyer_main
+    .addr steering_flyer_shoot
+    .addr steering_flyer_hover
     .addr type_70_blink
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD266:
+; type $76 (not seen in the plays), state 0: animation $55, $40 frames; state 1
+steering_flyer_start:
 ; (not executed in the CDL traces)
     lda #$55
 ; (not executed in the CDL traces)
@@ -1768,7 +1769,8 @@ sub_0DD266:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DD27B:
+; state 1: flickering until enemy_timer $10: palette $E5; then rises (Y velocity 2); state 2
+steering_flyer_appear:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1822,7 +1824,8 @@ loc_0DD29F:
     jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_0DD2B6:
+; state 2: hovering at height $34 until enemy_timer; $30 frames; state 3
+steering_flyer_rise:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1845,7 +1848,8 @@ loc_0DD2C2:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD2CE:
+; state 3: hovering until enemy_timer; state 4
+steering_flyer_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1854,7 +1858,8 @@ sub_0DD2CE:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD2D7:
+; state 4: the first of its 16 directions from enemy_flags (2, 6, $0A or $0E), body box 1; state 5
+steering_flyer_ready:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -1866,7 +1871,7 @@ sub_0DD2D7:
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    jsr sub_0DD357
+    jsr steering_flyer_set_direction
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1900,7 +1905,13 @@ loc_0DD2F8:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD30D:
+; state 5: hovering at height $38, flying in its direction (enemy_resume_type,
+; 0-15: steering_flyer_x_vel / _y_vel, animation and facing from data_0DD475);
+; every few frames it turns one step toward the target
+; (get_direction_to_player); at the top and bottom rows it turns away; facing
+; the target from close enough it stops to shoot (state 6); late in each 256
+; frames it stops and hovers (state 7)
+steering_flyer_main:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -1954,16 +1965,17 @@ sub_0DD30D:
 ; (not executed in the CDL traces)
     and #$08
 ; (not executed in the CDL traces)
-    bne sub_0DD34C
+    bne steering_flyer_turn_left
 loc_0DD348:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    bne sub_0DD34E
-sub_0DD34C:
+    bne steering_flyer_turn
+steering_flyer_turn_left:
 ; (not executed in the CDL traces)
     lda #$FF
-sub_0DD34E:
+; turns by A steps (direction + A, 0-15), then steering_flyer_set_direction
+steering_flyer_turn:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -1972,7 +1984,8 @@ sub_0DD34E:
     and #$0F
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
-sub_0DD357:
+; the velocities, facing and animation of direction A
+steering_flyer_set_direction:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1987,19 +2000,19 @@ loc_0DD35D:
 ; (not executed in the CDL traces)
     sta enemy_resume_anim,x
 ; (not executed in the CDL traces)
-    lda data_0DD455,y
+    lda steering_flyer_x_vel,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_0DD455+1,y
+    lda steering_flyer_x_vel+1,y
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
-    lda data_0DD44D,y
+    lda steering_flyer_y_vel,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    lda data_0DD44D+1,y
+    lda steering_flyer_y_vel+1,y
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -2014,7 +2027,7 @@ loc_0DD384:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    bne sub_0DD34E
+    bne steering_flyer_turn
 loc_0DD388:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
@@ -2072,7 +2085,8 @@ loc_0DD3B7:
 loc_0DD3C0:
 ; (not executed in the CDL traces)
     rts
-sub_0DD3C1:
+; state 6: at enemy_timer 6 a shot (aux type $10, its direction from the animation; sound $2A); then turns away from the edge and back to state 5
+steering_flyer_shoot:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2128,12 +2142,13 @@ loc_0DD3EB:
     lda #$08
 loc_0DD3F9:
 ; (not executed in the CDL traces)
-    jsr sub_0DD34E
+    jsr steering_flyer_turn
 ; (not executed in the CDL traces)
     dec enemy_state,x
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
-sub_0DD402:
+; state 7: hovering in place, turning toward the target every 16 frames; then back to state 5
+steering_flyer_hover:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2200,12 +2215,12 @@ loc_0DD441:
 ; (not executed in the CDL traces)
     lda enemy_resume_type,x
 ; (not executed in the CDL traces)
-    jmp sub_0DD357
+    jmp steering_flyer_set_direction
 ; CDL: not read in the traces
-data_0DD44D:
+steering_flyer_y_vel:
     .byte $00,$00,$62,$00,$B5,$00,$ED,$00
 ; CDL: not read in the traces
-data_0DD455:
+steering_flyer_x_vel:
     .byte $00,$01,$ED,$00,$B5,$00,$62,$00,$00,$00,$9E,$FF,$4B,$FF,$13,$FF
     .byte $00,$FF,$13,$FF,$4B,$FF,$9E,$FF,$00,$00,$62,$00,$B5,$00,$ED,$00
 ; CDL: not read in the traces
@@ -2214,18 +2229,21 @@ data_0DD475:
     .byte $54,$00,$54,$00,$53,$00,$53,$00,$53,$00,$53,$40,$53,$40,$54,$40
 ; CDL: not read in the traces
 tbl_enemy_77_states:
-    .addr sub_0DD4AB
-    .addr sub_0DD4EC
-    .addr sub_0DD514
-    .addr sub_0DD54B
+    .addr rolling_ball_start
+    .addr rolling_ball_bounce
+    .addr rolling_ball_roll_start
+    .addr rolling_ball_roll
     .addr $0000
     .addr $0000
     .addr $0000
-    .addr sub_0DD55B
+    .addr rolling_ball_knocked
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD4AB:
+; type $77 (not seen in the plays), state 0: CHR $22, palette $C6, bounces in
+; toward the middle of the screen (animation $77), two bounces, contact hit
+; kind 6, attack depth $1C; state 1
+rolling_ball_start:
 ; (not executed in the CDL traces)
     lda #$22
 ; (not executed in the CDL traces)
@@ -2278,7 +2296,8 @@ sub_0DD4AB:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DD4EC:
+; state 1: unhittable, attack box 0, until it lands
+rolling_ball_bounce:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2289,7 +2308,8 @@ sub_0DD4EC:
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
     bcc loc_0DD513
-sub_0DD4F9:
+; at a landing: sound $35; another bounce, or (after the last) the next state
+rolling_ball_landed:
 ; (not executed in the CDL traces)
     lda #$35
 ; (not executed in the CDL traces)
@@ -2314,9 +2334,10 @@ loc_0DD510:
 loc_0DD513:
 ; (not executed in the CDL traces)
     rts
-sub_0DD514:
+; state 2: rolls (X velocity +-2), contact hit kind $0F (hit_kind_flattened), animation flipped; state 3
+rolling_ball_roll_start:
 ; (not executed in the CDL traces)
-    jsr sub_0DD539
+    jsr rolling_ball_flip
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -2346,7 +2367,8 @@ loc_0DD52D:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD539:
+; the other direction: animation $77 / $78
+rolling_ball_flip:
 ; (not executed in the CDL traces)
     lda enemy_resume_type,x
 ; (not executed in the CDL traces)
@@ -2363,7 +2385,8 @@ sub_0DD539:
     adc #$00
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_0DD54B:
+; state 3: attack box 0 until off screen (removed)
+rolling_ball_roll:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -2376,7 +2399,8 @@ sub_0DD54B:
     beq loc_0DD513
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_0DD55B:
+; state 7 (its hurt state): body box 1, hit kind 6, two more bounces (state 2)
+rolling_ball_knocked:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2392,7 +2416,7 @@ sub_0DD55B:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    jsr sub_0DD4F9
+    jsr rolling_ball_landed
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
