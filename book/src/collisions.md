@@ -123,7 +123,7 @@ block → tile and returns the tile's collision code (0-9, `bg_collision_code`)
 mapped through `bg_collision_flags` in `bg_collision`: 0 free, bit 7 an
 obstacle. For the codes 1-7 it also probes the next tiles in the direction
 of motion, 16 pixels at a time, to measure the obstacle: `bg_height`
-(signed; negative is a drop). The players' movement (`sub_06A88D`)
+(signed; negative is a drop). The players' movement (`move_player_knocked`)
 compares `obj_z+16` (the ground under the player) + `bg_height` with the
 player's height: if the player is not above the obstacle it stops,
 otherwise the obstacle's top becomes the new ground; walking off a ledge

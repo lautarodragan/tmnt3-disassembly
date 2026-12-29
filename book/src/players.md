@@ -80,7 +80,7 @@ read so far gives `$0B` or `$13`.)
 
 Positions are `obj_x`, `obj_y` (ground plane) and `obj_z` (height), with
 fractions (`player_x_frac` …) and 8.8 velocities (`player_x_vel` …); the
-movement code (bank 6, `sub_06A88D`) adds them every frame, subtracts
+movement code (bank 6, `move_player_knocked`) adds them every frame, subtracts
 `player_gravity` (`$40`: 0.25 per frame) from `player_z_vel` in the air,
 and asks `get_bg_collision` about the point in front of the player
 ([Collisions](collisions.md#the-background)).

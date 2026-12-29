@@ -1068,7 +1068,8 @@ hit_knocked_back_step_1:
 hit_flinch_step_2:
     lda player_anim,x
     bpl loc_06A74A
-sub_06A728:
+; the end of a hurt reaction: player_action cleared, then (unless ram_050D) $20 frames unhittable and back to player_state 0
+end_player_hurt:
     lda player_action,x
     and #$F0
     sta player_action,x
@@ -1119,7 +1120,7 @@ loc_06A74B:
     rts
 hit_flinch_step_6:
     dec player_hurt_timer,x
-    beq sub_06A728
+    beq end_player_hurt
     rts
 hit_flinch_step_3:
     lda obj_attr,x
@@ -1136,7 +1137,7 @@ hit_flinch_step_3:
     cmp #$18
     bcc loc_06A7BB
 @move:
-    jsr sub_06A88D
+    jsr move_player_knocked
     lda player_z_vel,x
     bpl @return
     inc player_substate,x
@@ -1199,9 +1200,10 @@ hit_flinch_step_4:
     cmp #$18
     bcc loc_06A7BB
 @move_2:
-    jmp sub_06A88D
+    jmp move_player_knocked
 ; (unreferenced: found by the scan after a routine end)
-sub_06A805:
+; animation 2, stopped, gravity $40, substate 7; player_return_z cleared when it is back down
+player_land_after_hit:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1276,7 +1278,7 @@ hit_shocked_step_2:
 ; (not executed in the CDL traces)
     jmp loc_06A487
 @end_hurt:
-    jmp sub_06A728
+    jmp end_player_hurt
 ; player_z_vel -= player_gravity (16 bits)
 apply_player_gravity:
     lda player_z_vel_frac,x
@@ -1287,7 +1289,8 @@ apply_player_gravity:
     sbc #$00
     sta player_z_vel,x
     rts
-sub_06A88D:
+; a knocked player's move: X/Y with the wall collision (far_get_bg_collision), then gravity until landing
+move_player_knocked:
     asl obj_flags,x
     lda obj_y,x
     sec
@@ -1523,7 +1526,7 @@ sub_06A88D:
 hit_flinch_step_5:
     dec player_invuln_timer,x
     bmi @return
-    jmp sub_06A728
+    jmp end_player_hurt
 @return:
     rts
 hit_held_by_boss_step_0:
@@ -1717,7 +1720,7 @@ hit_held_by_boss_step_4:
 ; (not executed in the CDL traces)
     bmi @dying
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
@@ -1861,7 +1864,7 @@ hit_flattened_step_2:
     lda #$80
     jsr set_player_anim
     jsr clear_player_velocity
-    jmp sub_06A728
+    jmp end_player_hurt
 @fall:
     lda player_z_vel_frac,x
     sec
@@ -1923,7 +1926,7 @@ hit_dizzy_step_1:
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 @check_frame:
     lda player_anim_frame,x
     cmp #$07
@@ -1974,7 +1977,7 @@ hit_shocked_step_1:
 ; (not executed in the CDL traces)
     jmp loc_06A487
 @end_hurt:
-    jmp sub_06A728
+    jmp end_player_hurt
 @shadow:
 ; (not executed in the CDL traces)
     lda #$40
@@ -2158,7 +2161,7 @@ hit_swarmed_step_2:
 ; (not executed in the CDL traces)
     sta player_hurt_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 loc_06AD6A:
 ; (not executed in the CDL traces)
     rts
@@ -2250,7 +2253,7 @@ hit_0B_step_1:
     bcs loc_06ADDE
 loc_06ADC5:
 ; (not executed in the CDL traces)
-    jsr sub_06A728
+    jsr end_player_hurt
 ; (not executed in the CDL traces)
     lda player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -2375,7 +2378,7 @@ hit_82_step_1:
 ; (not executed in the CDL traces)
     bmi loc_06AE47
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 hit_pinned_step_0:
 ; (not executed in the CDL traces)
     lda player_action,x
@@ -2464,7 +2467,7 @@ hit_pinned_step_3:
 ; (not executed in the CDL traces)
     bmi loc_06AE93
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 hit_super_shredder_shot_step_0:
 ; (not executed in the CDL traces)
     jsr apply_player_damage
@@ -2539,7 +2542,7 @@ hit_super_shredder_shot_step_1:
     iny
 @read_table:
 ; (not executed in the CDL traces)
-    lda data_06AF63,y
+    lda super_shot_dx,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 ; (not executed in the CDL traces)
@@ -2580,11 +2583,11 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_06AF66,y
+    lda super_shot_x_vel,y
 ; (not executed in the CDL traces)
     sta player_y_vel,x
 ; (not executed in the CDL traces)
-    lda data_06AF66+1,y
+    lda super_shot_x_vel+1,y
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
@@ -2596,7 +2599,7 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_06AF63,y
+    lda super_shot_dx,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 @blink:
@@ -2630,10 +2633,10 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_06AF63:
+super_shot_dx:
     .byte $00,$01,$FF
 ; CDL: not read in the traces
-data_06AF66:
+super_shot_x_vel:
     .byte $00,$00,$00,$60,$FF,$A0
 hit_super_shredder_shot_step_3:
 ; (not executed in the CDL traces)
@@ -2641,7 +2644,7 @@ hit_super_shredder_shot_step_3:
 ; (not executed in the CDL traces)
     bmi @return
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -2768,7 +2771,7 @@ hit_burned_step_1:
     lda player_action,x
     lsr a
     bcs @fall
-    jmp sub_06A728
+    jmp end_player_hurt
 @fall:
     lda #$40
     sta player_gravity,x
@@ -2776,7 +2779,8 @@ hit_burned_step_1:
 @return:
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_06B02E:
+; above its shadow: gravity; at or below it: loc_06A487 (the death)
+player_fall_or_die:
 ; (not executed in the CDL traces)
     lda obj_z+16,x
 ; (not executed in the CDL traces)
@@ -2944,7 +2948,7 @@ hit_tokka_attack_step_2:
 ; (not executed in the CDL traces)
     bmi @dying
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
@@ -3175,7 +3179,7 @@ hit_tokka_pounce_step_4:
 ; (not executed in the CDL traces)
     bmi @dying
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
@@ -3255,7 +3259,7 @@ hit_grabbed_step_3:
 ; (not executed in the CDL traces)
     jmp loc_06A487
 @end_hurt:
-    jmp sub_06A728
+    jmp end_player_hurt
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -3363,11 +3367,11 @@ hit_shredder_dash_step_3:
     ldy #$02
 @read_table:
 ; (not executed in the CDL traces)
-    lda data_06B323,y
+    lda shredder_dash_push,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 ; (not executed in the CDL traces)
-    lda data_06B323+1,y
+    lda shredder_dash_push+1,y
 ; (not executed in the CDL traces)
     sta player_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -3403,7 +3407,7 @@ hit_shredder_dash_step_3:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_06B323:
+shredder_dash_push:
     .byte $07,$00,$F9,$00
 hit_shredder_dash_step_4:
 ; (not executed in the CDL traces)
@@ -3462,11 +3466,11 @@ hit_shredder_dash_step_4:
     ldy #$04
 @read_table:
 ; (not executed in the CDL traces)
-    lda data_06B3A4,y
+    lda shredder_dash_hold_offsets,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    lda data_06B3A4+1,y
+    lda shredder_dash_hold_offsets+1,y
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
@@ -3517,7 +3521,7 @@ hit_shredder_dash_step_4:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_06B3A4:
+shredder_dash_hold_offsets:
     .byte $E4,$18,$DC,$20,$D2,$2A
 hit_shredder_dash_step_5:
 ; (not executed in the CDL traces)
@@ -3575,7 +3579,7 @@ hit_shredder_dash_step_6:
 ; (not executed in the CDL traces)
     bpl loc_06B3C3
 ; (not executed in the CDL traces)
-    jmp sub_06A728
+    jmp end_player_hurt
 ; player_state 2: waits for player_invuln_timer, then removes the turtle's
 ; sprite and makes it unhittable
 update_player_dying:
@@ -4035,7 +4039,7 @@ update_player_respawn:
 ; (not executed in the CDL traces)
     rts
 ; player_state 5 (player_state_hanging). Substate 0: sinks to the ledge's height
-; (data_06B638 + player_return_z), animation $12 (bottom edge) or $13 (a side),
+; (hanging_anims + player_return_z), animation $12 (bottom edge) or $13 (a side),
 ; player_hurt_timer $80. Substate 1: hangs; A (bit 7 of player_input_new)
 ; jumps back up (substate 2, velocity 7), the end of the timer or health below
 ; 0 lets go (start_player_ledge_fall). Substate 2: lands on player_return_z,
@@ -4056,7 +4060,7 @@ update_player_hanging:
     sta player_z_vel,x
     lda player_ledge_side,x
     tay
-    lda data_06B638,y
+    lda hanging_anims,y
     clc
     adc player_return_z,x
     sta zp_00
@@ -4094,7 +4098,7 @@ update_player_hanging:
 @return:
     rts
 ; CDL: read by update_player_hanging
-data_06B638:
+hanging_anims:
     .byte $D0,$CC,$CC
 loc_06B63B:
     lda play_state
@@ -4471,7 +4475,8 @@ loc_06B86C:
     sta player_invuln_timer,x
 ; (not executed in the CDL traces)
     rts
-sub_06B8D5:
+; Z by its velocity; when it first drops below its shadow: sound $10 in the water (area 2, or area 7 with the water up) or $78 (ram_0527 keeps it once)
+move_player_z_fall_sound:
     lda player_z_frac,x
     clc
     adc player_z_vel_frac,x
@@ -4510,7 +4515,8 @@ sub_06B8D5:
     jmp play_sound
 @return:
     rts
-sub_06B920:
+; Z and X by their velocities, stopped at the edges ($18 / $E4), then move_player_y_scrolled
+move_player_airborne:
     lda player_z_frac,x
     clc
     adc player_z_vel_frac,x
@@ -4558,7 +4564,8 @@ sub_06B920:
     sta player_z_vel_frac,x
 @to_vertical:
     jmp move_player_y_scrolled
-sub_06B982:
+; Z by its velocity, held at the shadow height while the action's bit 6 is set
+move_player_z_rise:
     lda player_z_vel_frac,x
     ora player_z_vel,x
     beq loc_06B9EE
@@ -4584,7 +4591,7 @@ sub_06B982:
     sta obj_z,x
     jmp loc_06B9EE
     .byte $60
-sub_06B9B6:
+move_player_z_rise_2:
     lda player_z_vel_frac,x
     ora player_z_vel,x
     beq loc_06B9EE
@@ -4795,7 +4802,8 @@ move_player_y_scrolled:
 @return:
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_06BB05:
+; in area 6 with scroll mode 2, standing on height $20: one pixel down a frame
+sewer_slope_step:
 ; (not executed in the CDL traces)
     lda scroll_mode
 ; (not executed in the CDL traces)
@@ -5412,7 +5420,8 @@ loc_06BD06:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_06BDD9:
+; the X from zp_1C / zp_1D; Y rounded up to a multiple of 8
+snap_player_y:
 ; (not executed in the CDL traces)
     lda zp_1C
 ; (not executed in the CDL traces)

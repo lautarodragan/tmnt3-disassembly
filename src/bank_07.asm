@@ -29,7 +29,7 @@ loc_07C01C:
 ; CDL: not read in the traces
 data_07C03B:
     .byte $00,$C1,$E1
-; CDL: read by sub_06BDD9
+; CDL: read by snap_player_y
 data_07C03E:
     .byte $00,$00,$00,$00,$88,$00,$82,$81
 loc_07C046:
@@ -1724,7 +1724,7 @@ player_state_dying:
 loc_07CC90:
     ldy zp_10
     jsr animate_player
-    jsr sub_06B982
+    jsr move_player_z_rise
     jmp loc_07CE00
 ; player_state 3: the special attack (A and B together: enter_special_state takes 8
 ; health and sets the turtle's animation $1C (set_player_anim $9C); emulator: state 3
@@ -1751,7 +1751,7 @@ player_state_hanging:
     jsr update_player_hanging
     ldy zp_10
     jsr animate_player
-    jsr sub_06B920
+    jsr move_player_airborne
     lda ram_0733,x
     beq @follow
     sec
@@ -1775,7 +1775,7 @@ player_state_pit_fall:
     jsr update_player_control
     ldy zp_10
     jsr animate_player
-    jsr sub_06B920
+    jsr move_player_airborne
     jmp loc_07CE12
 ; player_state 7: fallen off the screen (player_fell_off_screen: -16 health); waits
 ; $80 frames hidden, then jumps back in at player_pit_x/_y (update_player_fallen;
@@ -1784,7 +1784,7 @@ player_state_fallen:
     jsr update_player_fallen
     ldy zp_10
     jsr animate_player
-    jsr sub_06B920
+    jsr move_player_airborne
     jmp loc_07CE00
 ; player_state 8: letting go of the ledge (start_player_ledge_fall: the hanging
 ; time ran out or health below 0); falls until player_fell_off_screen (state 7)
@@ -1792,7 +1792,7 @@ player_state_ledge_fall:
     jsr update_player_control_or_hit
     ldy zp_10
     jsr animate_player
-    jsr sub_06B8D5
+    jsr move_player_z_fall_sound
     jmp loc_07CE12
 ; player_state 9 (loc_07D35C, after the ground under the player changes by
 ; bg_height): falls until obj_z reaches the ground height obj_z+16, then back
@@ -1841,7 +1841,7 @@ player_state_airborne:
 @animate:
     ldy zp_10
     jsr animate_player
-    jsr sub_06B8D5
+    jsr move_player_z_fall_sound
     jmp loc_07CE12
 ; player_state 10: player 2 has just joined a 1-player game (check_player2_join);
 ; update_player_joining waits for zp_5E to reach $10, then state 11
@@ -1931,7 +1931,7 @@ loc_07CDDE:
 loc_07CDE1:
     ldy zp_10
     jsr animate_player
-    jsr sub_06B9B6
+    jsr move_player_z_rise_2
     lda obj_x,x
     clc
     adc player_attack_dx,x

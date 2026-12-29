@@ -1755,7 +1755,7 @@ sub_1E88CE:
     rts
 ; CDL: read by get_bg_collision
 ; bg_collision of each collision code 0-9: 0 free; bit 7 an obstacle (the
-; player code stops or climbs: bank 6, sub_06A88D)
+; player code stops or climbs: bank 6, move_player_knocked)
 bg_collision_flags:
     .byte $00,$80,$C0,$C1,$C2,$E0,$E1,$E2,$40,$41
 ; queue the 16 tiles and the attribute of the map block (32x32) at the screen

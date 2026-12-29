@@ -70,7 +70,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `mode_timer` | `$004A` | 16-bit countdown of the screens outside the stages (title, demo, story; tick_mode_timer, set_mode_timer) |
 | `area_time` | `$53` | TIME of the SCENE CLEAR screen: set when an area starts (set_area_time, area_time_limits: 150 or 200, 0 for the areas that go on with the scene's time), -1 every 256 frames in update_stage, counted into the score on the SCENE CLEAR screen (update_scene_clear; emulator: TIME 018 after area 0) |
 | `player_input_new` | `$0054` | 2 bytes, per player: the game's copy of p1_buttons_new / p2_buttons_new (update_pad_buttons), which the player code reads and update_players clears while zp_A4 is set; bit 7 (A) climbs up from a ledge (update_player_hanging), A on pad 2 makes player 2 join (check_player2_join) |
-| `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (sub_06B920) |
+| `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (move_player_airborne) |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when the sum of text_konami_1992 and text_konami_1991 or the bytes of start_from_title do not match (check_tamper_prg, play_state 13): the same effects as tamper_vram |
@@ -97,8 +97,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `hud_draw_step` | `$91` | HUD row that irq_status_bar draws this frame: location x 8 + row (rows 0-3, then 4 the attribute row, which ends it); bit 7: nothing to draw (update_hud_location starts it) |
 | `hud_vram_addr` | `$0092` | VRAM address of the HUD (2 bytes), set by set_hud_location from hud_location_vram: irq_status_bar points the PPU there for the bottom of the screen |
 | `map_flags` | `$95` | from the map header (load_area_map). Bit 7: no collision map; get_bg_collision then answers solid above Y $70 and free below |
-| `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
-| `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
+| `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, move_player_knocked) |
+| `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (move_player_knocked) |
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
 | `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of enemy_flags_3 (a boss); set with the attack by set_boss_attack (Y) |
 | `auto_mode` | `$A7` | AUTO MODE, entered by pressing Down at the turtle select (select_check_auto_mode): each lost life brings a random turtle (pick_random_turtle), and the respawn waits are shorter |
@@ -235,8 +235,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_invuln_timer` | `$04FF` | frames the player cannot be hit after a hit ($10, $20): update_player_invuln counts it down and then clears bit 7 of player_body_box |
 | `player_state` | `$0505` | player state, dispatched by tbl_player_states (bank 7) |
 | `player_substate` | `$0507` | step within player_state (dispatched by the tables of the hurt state, tbl_hit_flinch_steps ...) |
-| `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, sub_06A88D) |
-| `player_hurt_timer` | `$050B` | frames left of the hurt reaction (hit_flinch_step_6: then sub_06A728 ends it) |
+| `player_gravity` | `$0509` | subtracted from player_z_vel_frac every frame in the air ($40: -0.25, move_player_knocked) |
+| `player_hurt_timer` | `$050B` | frames left of the hurt reaction (hit_flinch_step_6: then end_player_hurt ends it) |
 | `player_ledge_side` | `$0511` | which edge the player hangs from (start_player_hanging, from bg_collision): 0 the bottom edge (climbing back moves up: emulator, stage 3), 1 / 2 a side (facing, animation $13 instead of $12) |
 | `player_return_z` | `$0513` | the ground height to come back to: the shadow's obj_z when the player grabs a ledge (start_player_hanging); update_player_hanging and update_player_fallen land on it |
 | `player_attack` | `$051B` | attack number of the animation (player_anim - $20 when its low nibble is below 5, else $FF; set_player_anim) |
