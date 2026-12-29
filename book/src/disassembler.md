@@ -1,0 +1,119 @@
+# The disassembler
+
+`tools/disasm.py` reads the ROM (with or without its iNES header) and writes
+the bank files `src/bank_00.asm` … `src/bank_1F.asm`, `src/ram.inc`, `src/tmnt3.cfg` and `assets/chr/`; the
+hand-written files (`src/main.asm`, `src/header.asm`, `src/nes.inc`,
+`src/chr.asm`) are not generated. Everything it knows that it doesn't work
+out by itself is in `tools/disasm_hints.json`; `tools/opcodes6502.py` is the
+instruction set (the 151 documented opcodes: an undocumented opcode or `BRK`
+ends a path as "not code").
+
+```sh
+python3 tools/disasm.py ROM.nes [--hints tools/disasm_hints.json] \
+    [--cdl cdl/tmnt3.cdl] [--out build/disasm] [--report build/disasm/disasm_report.md]
+```
+
+## Recursive descent with a bank mapping
+
+The seeds are the RESET and NMI vectors, the hinted tables (the IRQ
+handlers, the object handlers) and, with a CDL, every executed instruction.
+From each seed the descent follows branches, jumps and calls. Each path
+carries an abstract **state**:
+
+- the last value written to `MMC3_BANK_SELECT`, and R6 and R7, the banks at
+  `$C000` and `$A000` (or "unknown");
+- the game's **bank stack** (see [The cartridge](cartridge.md#the-bank-stack));
+- the constants known to be in A, X and Y, the carry, and "the last
+  immediate load was zero/non-zero" (so `lda #$20` / `bne` is an
+  unconditional branch; a flag computed in a loop never decides a branch);
+- where the bytes of a few zero-page pointers were loaded from (for jump
+  tables, below).
+
+A code address is analysed once per distinct mapping (R6, R7, stack) it is
+reached with — up to 12 per address, past which it is analysed once more with
+everything unknown. Code running in a switchable bank fixes its own window to
+itself, and for the 16 KB pairs assumes the partner in the other window if
+the state doesn't know it.
+
+An absolute operand of `$8000` or more becomes a **label** when every
+mapping the instruction was analysed with puts the same bank there;
+otherwise it stays a number with a comment (`; bank depends on the caller`
+or `; ROM, bank unknown`). Writes there are MMC3 registers (`src/nes.inc`).
+
+### Calls and bank switches
+
+After a `jsr`, the state is, in order of preference:
+
+1. the result of **simulating** the callee, if it is a short straight-line
+   bank-switch helper (with the caller's A, X, Y); the push and pop of the
+   bank stack are given by the hints (`bank_push`, `bank_pop`: where the
+   helper resumes after its bookkeeping);
+2. the caller's own mapping, if the callee never writes `MMC3_BANK_DATA`,
+   directly or through its callees (computed on the call graph of the
+   previous pass);
+3. the mapping the callee leaves on every exit, as seen in the previous pass
+   for this exact entry mapping (so routines that push, switch and pop keep
+   the caller's mapping);
+4. otherwise unknown.
+
+The analysis repeats until the set of mapping-changing routines and the
+decoded code stop changing (usually 3 passes).
+
+## Jump tables
+
+- **Inline tables** (Konami's `jsr` + `.addr` list): a call to an "engine"
+  whose code starts `asl a` / `tay` / `iny` / `pla` / `sta` / `pla` / `sta`
+  (`sub_1E8283`) — or one listed in the hints' `jump_engines`, such as the
+  sound driver's `sub_1AAED4` — is followed by a table of code pointers, not
+  by code.
+- **Indexed tables**: `lda tbl,y` / `sta p` / `lda tbl+1,y` / `sta p+1` /
+  `jmp (p)`, also with split low/high tables, and the RTS trick
+  (`lda hi,x` / `pha` / `lda lo,x` / `pha` / `rts`, entries minus one).
+- **Tables of tables**: `lda tbl,y` / `sta p` … / `lda (p),y` / `sta q` /
+  `iny` / `lda (p),y` / `sta q+1` / `jmp (q)` — the object handlers, a table
+  per object type of handlers per state. The outer table ends where the
+  first inner one starts; each inner one ends at the next or at the first
+  word that isn't a plausible code pointer into the same bank pair.
+- **Hinted tables** (`code_tables`): `words`, `rts` or `ptrs` (a table of
+  pointers to tables of code pointers), with the mapping their targets run
+  with.
+
+Lengths of unhinted tables are guesses: they stop at the first entry that
+isn't a plausible code pointer, at code or labels already known, and at the
+lowest target that falls after the table. The report lists every table and
+whether its length is guessed.
+
+## Unreferenced code
+
+After the descent, bytes right after the end of a routine (`rts`, `rti`,
+`jmp`) that decode as a plausible routine of their own (at least four
+instructions, ending in `rts`/`rti`/`jmp`, branches nearby, no absolute
+addressing of the zero page or the unused RAM mirrors) are decoded too,
+marked `; (unreferenced: found by the scan after a routine end)`. Many are
+far-call veneers whose callers are reached only through data.
+
+## Emission
+
+Every byte not decoded as an instruction is `.byte` data. Labels:
+
+| prefix | for |
+|---|---|
+| `sub_` | routines (`jsr` targets, table entries, entry points) |
+| `loc_` | other jump and branch targets |
+| `tbl_` | jump tables |
+| `data_` | data an operand points to |
+| `dpcm_` | DMC samples |
+
+followed by the bank and the address in hex (`sub_1E8705` = bank `$1E`,
+`$8705`). A reference into the middle of an instruction or right after
+another data label is written `label+n`. RAM operands are the placeholders
+of `src/ram.inc` (`zp_XX`, `ram_XXXX`); an absolute operand below `$100` is
+written `a:zp_XX`, to keep the encoding.
+
+## The CDL
+
+With `--cdl`, every executed instruction start of the code/data log is a
+seed, and bytes the log saw read as data but never executed are never
+decoded as code (`tools/cdl.py` reads it). The emulator and its CDL tracer
+are being written in parallel; until their log is committed (as `cdl/tmnt3.cdl`), the
+disassembly is static only.

@@ -5,6 +5,7 @@
 #   make disasm BASEROM=path/to/tmnt3.nes [CDL=cdl/tmnt3.cdl]
 #                   rerun the generator into build/disasm/ (src/ untouched)
 #   make clean
+#   make book       the mdBook in book/ (needs mdbook), after book-check
 #
 # The build doesn't need the original ROM: everything is in src/ and assets/.
 
@@ -24,7 +25,7 @@ asset_files := $(shell find assets -type f)
 
 .DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
-.PHONY: all compare clean disasm
+.PHONY: all compare clean disasm book book-check
 
 all: compare
 
@@ -67,3 +68,13 @@ disasm:
 	@test -n "$(BASEROM)" || { echo 'usage: make disasm BASEROM=path/to/tmnt3.nes [CDL=...]'; exit 1; }
 	$(PYTHON) tools/disasm.py $(BASEROM) $(if $(CDL),--cdl $(CDL)) \
 	    --out build/disasm --report build/disasm/disasm_report.md
+
+# The book (book/, published to GitHub Pages by .github/workflows/book.yml).
+# book-check: every label, constant and path the book names must exist.
+MDBOOK ?= mdbook
+
+book-check:
+	$(PYTHON) tools/check_book_names.py
+
+book: book-check
+	$(MDBOOK) build book

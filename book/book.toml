@@ -1,0 +1,19 @@
+[book]
+title = "TMNT III: The Manhattan Project — Disassembly"
+description = "Notes on the ca65 disassembly of Teenage Mutant Ninja Turtles III: The Manhattan Project (NES, USA): how to build it, the cartridge and its mapper, how the disassembler works, and progress."
+authors = ["taro"]
+language = "en"
+src = "src"
+
+[build]
+# A page in SUMMARY.md without a file is an error, not a new empty page.
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/lautarodragan/tmnt3-disassembly"
+edit-url-template = "https://github.com/lautarodragan/tmnt3-disassembly/edit/main/book/{path}"
+sidebar-header-nav = false
+
+[output.html.fold]
+enable = true
+level = 0

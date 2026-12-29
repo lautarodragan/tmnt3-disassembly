@@ -16,6 +16,10 @@ what as data and what is still unknown is in
 (milestone 2), and the code/data split is static only until the emulator's
 code/data log (CDL) lands in `cdl/`.
 
+**[The book](https://lautarodragan.github.io/tmnt3-disassembly/)** (sources
+in [`book/`](book/)) explains the project at length: building, the
+cartridge and its mapper, how the disassembler works, and progress.
+
 ## Building
 
 Requirements:

@@ -1,0 +1,55 @@
+# Building
+
+## Requirements
+
+- GNU make, Python 3 (only for the tools, not for the build);
+- [cc65](https://github.com/cc65/cc65): `ca65` and `ld65`. CI builds tag
+  V2.19 from source (`.github/workflows/build.yml`); `apt install cc65` on
+  Debian/Ubuntu gives a 2.19 as well. Only the assembler and the linker are
+  needed:
+
+```sh
+git clone --depth 1 --branch V2.19 https://github.com/cc65/cc65
+make -C cc65 bin
+sudo cp cc65/bin/ca65 cc65/bin/ld65 /usr/local/bin/
+```
+
+## Building and checking
+
+```sh
+make            # build/tmnt3.nes, then compare
+make compare    # check build/tmnt3.nes against tmnt3.sha1
+make clean
+```
+
+`tmnt3.sha1` has two lines: the SHA-1 of the whole iNES file
+(`30b6afb694ab5045b88f723a1ade44575c33fb69`) and of the same without its
+16-byte header (`b3228341c41edd6751af37fd3dc83b07899a6d55`, the hash ROM
+databases list for headerless dumps). `make compare` checks both.
+
+The build is one ca65 translation unit, `src/main.asm`, which includes the
+header (`src/header.asm`), the 32 PRG bank files `src/bank_00.asm` …
+`src/bank_1F.asm` and the CHR ROM (`src/chr.asm`, which includes the 32 files
+of `assets/chr/` with `.incbin`). `src/tmnt3.cfg` places each bank at its
+home window (see [The cartridge](cartridge.md)) and writes the iNES file in
+order: header, PRG, CHR. ld65 also writes `build/tmnt3.map` and
+`build/tmnt3.lbl` (every label with its address, usable by emulators).
+
+## Rerunning the generator
+
+```sh
+make disasm BASEROM=path/to/tmnt3.nes [CDL=cdl/tmnt3.cdl]
+diff -r src build/disasm/src
+```
+
+writes the generator's output into `build/disasm/` without touching
+`src/`. While `src/` is still the generator's output (milestone 1), the
+repository can be regenerated in place:
+
+```sh
+python3 tools/disasm.py path/to/tmnt3.nes --out . --report docs/disasm_report.md
+make
+```
+
+The generator reads `tools/disasm_hints.json`, so the same ROM (and CDL)
+always gives the same files.
