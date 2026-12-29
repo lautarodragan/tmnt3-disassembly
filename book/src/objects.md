@@ -100,7 +100,7 @@ banks `$02`/`$03` mapped. The type range picks the outer table:
 |---|---|---|
 | `$01-$4F` | `tbl_enemy_types` | for types ≥ 5, `start_enemy_entrance` (entry point chosen by `spawn_group_entrance`); state *n* is entry *n* − 1 |
 | `$50-$6F` | `tbl_enemy_types_50` | `start_enemy_entrance` |
-| `$70-$7F` | `ptrs_enemy_types_70` (handlers in banks `$2C`/`$2D`) | `start_enemy_entrance` |
+| `$70-$7E` | `ptrs_enemy_types_70` (tables in bank `$0D`, handlers in banks `$0C`/`$0D`) | `start_enemy_entrance` |
 | `$80-$FF` | `tbl_enemy_types_80` | entry 0 |
 
 Types `$C0` and up take another path in `update_enemies` (`loc_01DB7F`).

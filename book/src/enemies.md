@@ -216,13 +216,13 @@ later).
 | `$46` | 5 | `tbl_enemy_types` | 158 | wave |  |  |
 | `$50` | 4 | `tbl_enemy_types_50` | 7215 | wave |  | ![50](img/enemies/e50.png) |
 | `$54` | 4 | `tbl_enemy_types_50` | 4588 | wave |  | ![54](img/enemies/e54.png) |
-| `$70` | 2 | `ptrs_enemy_types_70` | 7105 | — | purple Foot soldiers on surfboards (surfing stage, handlers in banks $2C/$2D) | ![70](img/enemies/e70.png) |
+| `$70` | 2 | `ptrs_enemy_types_70` | 7105 | — | purple Foot soldiers on surfboards (surfing stage, handlers in banks $0C/$0D) | ![70](img/enemies/e70.png) |
 | `$71` | 7 | `ptrs_enemy_types_70` | 1663 | — |  | ![71](img/enemies/e71.png) |
 | `$72` | 8 | `ptrs_enemy_types_70` | 15034 | — |  | ![72](img/enemies/e72.png) |
 | `$75` | 7 | `ptrs_enemy_types_70` | 4743 | — |  | ![75](img/enemies/e75.png) |
 | `$79` | 6 | `ptrs_enemy_types_70` | 43 | — |  | ![79](img/enemies/e79.png) |
 | `$7C` | 8 | `ptrs_enemy_types_70` | 988 | wave |  | ![7C](img/enemies/e7C.png) |
-| `$7D` | 2 | `ptrs_enemy_types_70` | 4813 | wave | large enemy of the surfing stage (handlers in banks $2C/$2D) | ![7D](img/enemies/e7D.png) |
+| `$7D` | 2 | `ptrs_enemy_types_70` | 4813 | wave | large enemy of the surfing stage (handlers in banks $0C/$0D) | ![7D](img/enemies/e7D.png) |
 | `$80` | 5 | `tbl_enemy_types_80` | 137 | — |  | ![80](img/enemies/e80.png) |
 | `$81` | 4 | `tbl_enemy_types_80` | 171 | — |  | ![81](img/enemies/e81.png) |
 | `$83` | 5, 8 | `tbl_enemy_types_80` | 200 | — |  | ![83](img/enemies/e83.png) |
