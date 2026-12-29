@@ -59,11 +59,11 @@ tbl_enemy_07_states:
     .addr star_thrower_holding
 ; CDL: not read in the traces
 tbl_enemy_08_states:
-    .addr sub_02AC68
-    .addr sub_02AC86
-    .addr sub_02ACE2
-    .addr sub_02AD0D
-    .addr sub_02AD25
+    .addr boomerang_thrower_start
+    .addr boomerang_thrower_main
+    .addr boomerang_thrower_throw
+    .addr boomerang_thrower_wait
+    .addr boomerang_thrower_catch
     .addr brawler_attack
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_09_states:
@@ -2025,7 +2025,8 @@ sub_02AC62:
     jsr sub_02AC6D
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02AC68:
+; enemy type 8 (the olive Foot soldier; census: it makes aux type 3), state 1: palette $0B, CHR $2E; state 2
+boomerang_thrower_start:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -2052,7 +2053,8 @@ sub_02AC72:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-sub_02AC86:
+; state 2: as the star thrower: walks to its place, attacks close up (state 6, brawler_attack), by chance throws (state 3)
+boomerang_thrower_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2132,7 +2134,8 @@ loc_02ACD2:
 loc_02ACE1:
 ; (not executed in the CDL traces)
     rts
-sub_02ACE2:
+; state 3: throws aux type 3 at animation frame 4; state 4
+boomerang_thrower_throw:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2173,9 +2176,10 @@ sub_02ACE2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02AD0D:
+; state 4: waits for its throw to come back (catch_returning_aux): the catching animation ($0E), state 5; or, once it is gone, resume_enemy
+boomerang_thrower_wait:
 ; (not executed in the CDL traces)
-    jsr sub_1E9C26
+    jsr catch_returning_aux
 ; (not executed in the CDL traces)
     bcc loc_02AD1C
 ; (not executed in the CDL traces)
@@ -2196,7 +2200,8 @@ loc_02AD1C:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02AD25:
+; state 5: until the catching animation ends, then resume_enemy
+boomerang_thrower_catch:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4264,7 +4269,7 @@ loc_02B7F3:
     jmp resume_enemy
 sub_02B804:
 ; (not executed in the CDL traces)
-    jsr sub_02AC68
+    jsr boomerang_thrower_start
 ; (not executed in the CDL traces)
     lda #$3E
 ; (not executed in the CDL traces)
