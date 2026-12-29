@@ -90,8 +90,9 @@ code runs from the end of the even bank into the odd one (bank 0's last
 `jsr` has its high byte at `$C000` of bank 1) and tables continue across the
 boundary. A pair is merged when its odd bank's first byte is not under a
 label; the shifted build links it as one memory area, so whatever crosses
-`$C000` stays contiguous and the odd bank moves with the even one. Banks 15
-(the DMC sample, songs), 26-31 are units of their own. A merged pair is only
+`$C000` stays contiguous and the odd bank moves with the even one. Banks 14
+and 15 (nothing crosses: bank 15 starts with its DMC sample) and 26-31 are
+units of their own. A merged pair is only
 correct because the game never runs the code at the end of an even bank, or
 reads the data at the start of the odd one, with another bank mapped beside
 it (`snes/views.txt` lists the combinations the traces saw).
