@@ -103,7 +103,7 @@ first time it was drawn. Descriptions only where the picture is clear:
 | `$14` | 4 | `tbl_aux_14_states` | 1673 | `$D3`, `$00` |  | ![14](img/aux/a14.png) |
 | `$15` | 3 | `tbl_aux_15_states` | 3054 | `$C2` |  | ![15](img/aux/a15.png) |
 | `$17` | 6 | `tbl_aux_17_states` | 32349 | `$05` |  | ![17](img/aux/a17.png) |
-| `$18` | 1 | `tbl_aux_18_states` | 168 | `$06` |  | ![18](img/aux/a18.png) |
+| `$18` | 1 | `tbl_aux_18_states` | 168 | `$06` | the hole the burrower (type 6) jumps out of | ![18](img/aux/a18.png) |
 | `$1A` | 8 | `tbl_aux_1A_states` | 18 | `$07` | a splash in the water (area 7, boss 7) | ![1A](img/aux/a1A.png) |
 | `$1B` | 8 | `tbl_aux_1B_states` | 10792 | `$07` |  | ![1B](img/aux/a1B.png) |
 | `$1D` | 2 | `tbl_aux_1D_states` | 96 | `$7D` |  | ![1D](img/aux/a1D.png) |

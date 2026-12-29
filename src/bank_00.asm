@@ -2101,7 +2101,7 @@ tbl_aux_17_states:
     .addr sub_00BECF
     .addr sub_00BEE6
 ; CDL: not read in the traces
-; aux type 18: made by type $06 (census of the plays, book: Enemies)
+; aux type 18: the hole the burrower (type $06) jumps out of (burrower_wait; census of the plays, book: Enemies)
 tbl_aux_18_states:
     .addr sub_00BEFA
     .addr sub_00BF02
