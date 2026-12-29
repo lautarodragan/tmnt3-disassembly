@@ -180,13 +180,13 @@ through a variant (`sub_1E94B2`) with fixed tables.
 
 ## Open questions
 
-- The linked slots. Slots 16-17 are the players' shadows
-  (`set_player_shadow`: metasprite `$44`, the player's X and Y, `obj_z`
+- The linked slots. Slots 16-17 are the players' shadows (`SLOT_SHADOWS`;
+  `set_player_shadow`: metasprite `$44`, the player's X and Y, `obj_z`
   the height of the ground under the player, which the movement code
   compares with the player's `obj_z` to land and to climb: see
   [Players](players.md)); shadows show under jumping turtles in the
   screenshots. Slots 28-29 are the hit sparks of the players' attacks
-  (`update_hit_sparks`). The enemies' linked slots get metasprites `$0A`,
+  (`SLOT_HIT_SPARKS`, `update_hit_sparks`). The enemies' linked slots get metasprites `$0A`,
   `$56`, `$57`, `$5D` from `sub_01DCD1`: probably their shadows (the
   screenshots show one under each enemy), not checked.
 - Why slot 1 is drawn with `sub_1E94B2`.

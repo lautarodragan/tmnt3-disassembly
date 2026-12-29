@@ -854,19 +854,19 @@ check_player_attack_vs_enemy:
     tay
     lda zp_15
     sec
-    sbc obj_x+2,x
+    sbc obj_x+SLOT_ENEMIES,x
     bpl @abs_dx
     eor #$FF
     adc #$01
 @abs_dx:
     cmp hitbox_ranges_player_attack,y
     bcs loc_0EA825
-    lda obj_y+2,x
+    lda obj_y+SLOT_ENEMIES,x
     sec
     sbc zp_16
     cmp zp_0C
     bcs loc_0EA825
-    lda obj_z+2,x
+    lda obj_z+SLOT_ENEMIES,x
     adc enemy_body_z,x
     sec
     sbc zp_17
@@ -900,7 +900,7 @@ check_enemy_attack_vs_player:
     bcs loc_0EA825
     lda enemy_attack_depth,x
     lsr a
-    adc obj_y+2,x
+    adc obj_y+SLOT_ENEMIES,x
     sec
     sbc zp_12
     cmp enemy_attack_depth,x
@@ -939,25 +939,25 @@ check_thrown_enemy_vs_enemies:
     lda hitbox_ranges_player_attack+1,y
     sta zp_03
     ldy zp_07
-    lda obj_x+2,x
+    lda obj_x+SLOT_ENEMIES,x
     sec
-    sbc obj_x+2,y
+    sbc obj_x+SLOT_ENEMIES,y
     bpl @abs_dx
     eor #$FF
     adc #$01
 @abs_dx:
     cmp zp_02
     bcs @next
-    lda obj_y+2,x
+    lda obj_y+SLOT_ENEMIES,x
     adc #$0D
     sec
-    sbc obj_y+2,y
+    sbc obj_y+SLOT_ENEMIES,y
     cmp #$1B
     bcs @next
-    lda obj_z+2,x
+    lda obj_z+SLOT_ENEMIES,x
     adc enemy_body_z,x
     sec
-    sbc obj_z+2,y
+    sbc obj_z+SLOT_ENEMIES,y
     sec
     sbc enemy_body_z,y
     bpl @abs_dz
@@ -976,9 +976,9 @@ check_thrown_enemy_vs_enemies:
     ora enemy_x_hi,y
     ora enemy_invuln_timer,y
     bne @next
-    lda obj_x+2,x
+    lda obj_x+SLOT_ENEMIES,x
     sec
-    sbc obj_x+2,y
+    sbc obj_x+SLOT_ENEMIES,y
     sta zp_0F
     ror a
     eor zp_0F
@@ -990,14 +990,14 @@ check_thrown_enemy_vs_enemies:
     lda ram_05E1,y
     ora #$01
     sta ram_05E1,y
-    lda obj_flags+2,y
+    lda obj_flags+SLOT_ENEMIES,y
     and #$FE
     sta zp_04
-    lda obj_flags+2,x
+    lda obj_flags+SLOT_ENEMIES,x
     and #$01
     eor #$01
     ora zp_04
-    sta obj_flags+2,y
+    sta obj_flags+SLOT_ENEMIES,y
     lda enemy_type,x
     cmp #$80
     beq @type_80_or_df
@@ -1005,9 +1005,9 @@ check_thrown_enemy_vs_enemies:
     beq @type_80_or_df
     rts
 @type_80_or_df:
-    lda obj_flags+2,y
+    lda obj_flags+SLOT_ENEMIES,y
     eor #$01
-    sta obj_flags+2,y
+    sta obj_flags+SLOT_ENEMIES,y
     lda enemy_hit,y
     ora #$04
     sta enemy_hit,y
@@ -1018,7 +1018,7 @@ check_aux_vs_player:
     lda zp_0A
     ora zp_00
     tay
-    lda obj_x+10,x
+    lda obj_x+SLOT_AUX,x
     sec
     sbc zp_11
     bpl @abs_dx
@@ -1027,13 +1027,13 @@ check_aux_vs_player:
 @abs_dx:
     cmp hitbox_ranges_aux,y
     bcs @return
-    lda obj_y+10,x
+    lda obj_y+SLOT_AUX,x
     adc #$08
     sec
     sbc zp_12
     cmp #$11
     bcs @return
-    lda obj_z+10,x
+    lda obj_z+SLOT_AUX,x
     sec
     sbc zp_13
     bpl @abs_dz
@@ -1054,7 +1054,7 @@ check_player_attack_vs_aux:
     and #$7F
     ora zp_0B
     tay
-    lda obj_x+10,x
+    lda obj_x+SLOT_AUX,x
     sec
     sbc zp_15
     bpl @abs_dx
@@ -1063,12 +1063,12 @@ check_player_attack_vs_aux:
 @abs_dx:
     cmp hitbox_ranges_player_attack_aux,y
     bcs loc_0EA9B5
-    lda obj_y+10,x
+    lda obj_y+SLOT_AUX,x
     sec
     sbc zp_16
     cmp zp_0C
     bcs loc_0EA9B5
-    lda obj_z+10,x
+    lda obj_z+SLOT_AUX,x
     sec
     sbc zp_17
     bpl @abs_dz
@@ -1085,17 +1085,17 @@ check_player_attack_vs_aux:
     lda aux_x_hi,x
     bne loc_0EA9B5
     ldy zp_09
-    lda obj_x+10,x
+    lda obj_x+SLOT_AUX,x
     sec
     sbc obj_x,y
     sta zp_0F
     ror a
     eor zp_0F
     bpl loc_0EA9B5
-    lsr obj_flags+10,x
-    lda obj_x+10,x
+    lsr obj_flags+SLOT_AUX,x
+    lda obj_x+SLOT_AUX,x
     cmp obj_x,y
-    rol obj_flags+10,x
+    rol obj_flags+SLOT_AUX,x
     lda #$80
     sta aux_hits,x
 loc_0EA9B5:
@@ -1112,7 +1112,7 @@ hit_player_by_aux:
     lsr a
     sta zp_04
     lda zp_11
-    cmp obj_x+10,x
+    cmp obj_x+SLOT_AUX,x
     rol zp_04
     lda zp_04
     sta obj_flags,y
@@ -1159,7 +1159,7 @@ hit_player_by_enemy:
     lsr a
     sta zp_04
     lda zp_11
-    cmp obj_x+2,x
+    cmp obj_x+SLOT_ENEMIES,x
     rol zp_04
     lda zp_04
     sta obj_flags,y
@@ -1207,7 +1207,7 @@ hit_enemy_by_player:
     lda enemy_invuln_timer,x
     ora enemy_x_hi,x
     bne loc_0EAA57
-    lda obj_x+2,x
+    lda obj_x+SLOT_ENEMIES,x
     sec
     sbc obj_x,y
     sta zp_0F
@@ -1217,21 +1217,21 @@ hit_enemy_by_player:
     lda enemy_type,x
     cmp #$FC
     bcs loc_0EAA5D
-    lsr obj_flags+2,x
-    lda obj_x+2,x
+    lsr obj_flags+SLOT_ENEMIES,x
+    lda obj_x+SLOT_ENEMIES,x
     cmp obj_x,y
-    rol obj_flags+2,x
-    lda obj_flags+2,x
+    rol obj_flags+SLOT_ENEMIES,x
+    lda obj_flags+SLOT_ENEMIES,x
     and #$01
     sta zp_04
     lda obj_y,y
-    sta obj_y+28,y
+    sta obj_y+SLOT_HIT_SPARKS,y
     lda player_attack_z,y
-    adc obj_z+2,x
+    adc obj_z+SLOT_ENEMIES,x
     clc
     adc enemy_body_z,x
     lsr a
-    sta obj_z+28,y
+    sta obj_z+SLOT_HIT_SPARKS,y
     sty zp_06
     lsr zp_06
     ror zp_06
@@ -1257,22 +1257,22 @@ hit_enemy_by_player:
     lda ram_05E1,x
     and #$FE
     sta ram_05E1,x
-    lda obj_x+2,x
+    lda obj_x+SLOT_ENEMIES,x
 loc_0EAAE0:
     ldy zp_04
     clc
     adc hit_spark_x_offsets,y
     ldy zp_09
-    sta obj_x+28,y
+    sta obj_x+SLOT_HIT_SPARKS,y
     lda #$4E
-    sta obj_sprite+28,y
+    sta obj_sprite+SLOT_HIT_SPARKS,y
     lda #$06
     sta hit_spark_timer,y
     tya
     beq @spark_flags
     lda #$40
 @spark_flags:
-    sta obj_flags+28,y
+    sta obj_flags+SLOT_HIT_SPARKS,y
     pla
     pla
     rts
@@ -1320,11 +1320,11 @@ check_player_attack_vs_player:
     and #$01
     sta zp_04
     lda zp_12
-    sta obj_y+28,y
+    sta obj_y+SLOT_HIT_SPARKS,y
     lda zp_17
     adc zp_13
     lsr a
-    sta obj_z+28,y
+    sta obj_z+SLOT_HIT_SPARKS,y
     lda #$00
     sta player_hurt_timer,y
     lda player_anim,y

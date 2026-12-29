@@ -343,6 +343,8 @@ OBJ_SLOTS        = 30
 SLOT_ENEMIES     = 2            ; first enemy slot (8)
 SLOT_AUX         = 10           ; first aux slot (6)
 SLOT_LINKED      = 16           ; slot i + SLOT_LINKED is linked to slot i
+SLOT_SHADOWS     = 16           ; slots 16-17: the players' shadows (set_player_shadow; obj_z = the ground height under the player)
+SLOT_HIT_SPARKS  = 28           ; slots 28-29: the hit sparks of the players' attacks (hit_enemy_by_player, update_hit_sparks)
 ENEMY_SLOTS      = 8
 AUX_SLOTS        = 6
 ENEMY_TYPE_HURT     = 3        ; enemy_type of any enemy while hurt (take_enemy_damage, tbl_enemy_hurt)

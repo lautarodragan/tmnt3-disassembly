@@ -654,11 +654,11 @@ loc_06A4AE:
 ; (not executed in the CDL traces)
     sta obj_y,x
 ; (not executed in the CDL traces)
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
 loc_06A4C1:
 ; (not executed in the CDL traces)
     lda #$02
@@ -989,7 +989,7 @@ loc_06A6B4:
 ; (not executed in the CDL traces)
     lda #$40
 loc_06A6CC:
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 loc_06A6CF:
     lda obj_attr,x
     asl a
@@ -1223,7 +1223,7 @@ sub_06A839:
     asl a
     ror obj_flags,x
 sub_06A84A:
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
     cmp obj_z,x
     bcc loc_06A87A
     sta obj_z,x
@@ -1236,7 +1236,7 @@ sub_06A84A:
     lda #$80
     ldy zp_A2
     bne loc_06A86F
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 loc_06A86F:
     lda player_hp,x
     bpl loc_06A877
@@ -1280,7 +1280,7 @@ loc_06A8A6:
     lda obj_y,x
     adc player_y_vel,x
     sec
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
     cmp #$40
     bcs loc_06A8D8
 ; (not executed in the CDL traces)
@@ -1336,7 +1336,7 @@ loc_06A8FC:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc obj_z+16,x
+    adc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta zp_1B
 ; (not executed in the CDL traces)
@@ -1375,7 +1375,7 @@ loc_06A928:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda bg_height
 ; (not executed in the CDL traces)
@@ -1395,7 +1395,7 @@ loc_06A928:
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    sta obj_x+16,x
+    sta obj_x+SLOT_SHADOWS,x
 loc_06A957:
 ; (not executed in the CDL traces)
     jmp loc_06A96D
@@ -1414,9 +1414,9 @@ loc_06A964:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc obj_z+16,x
+    adc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
 loc_06A96D:
     lda player_z_vel_frac,x
     sec
@@ -1429,13 +1429,13 @@ loc_06A96D:
     rts
 loc_06A982:
     lda obj_z,x
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
     beq loc_06A98C
     bcs loc_06A9DC
 loc_06A98C:
     lda ram_0519,x
     bne loc_06A9DD
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     lda #$00
     sta player_z_frac,x
@@ -1449,7 +1449,7 @@ loc_06A98C:
     beq loc_06A9B3
     lda #$00
 loc_06A9B3:
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     lda player_hp,x
     bpl loc_06A9BE
 ; (not executed in the CDL traces)
@@ -1479,11 +1479,11 @@ loc_06A9DD:
 ; (not executed in the CDL traces)
     sta player_substate,x
 ; (not executed in the CDL traces)
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     rts
 sub_06A9EF:
@@ -1662,12 +1662,12 @@ sub_06AAA6:
 ; (not executed in the CDL traces)
     bmi loc_06AAB3
 ; (not executed in the CDL traces)
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bcs loc_06AACE
 loc_06AAB3:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -1677,7 +1677,7 @@ loc_06AAB3:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda player_hp,x
 ; (not executed in the CDL traces)
@@ -1733,7 +1733,7 @@ loc_06AB1B:
 ; (not executed in the CDL traces)
     bcs loc_06AB2A
 ; (not executed in the CDL traces)
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bcs loc_06AB2A
 ; (not executed in the CDL traces)
@@ -1763,7 +1763,7 @@ sub_06AB38:
     lsr a
     bcc loc_06AB60
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -1773,7 +1773,7 @@ sub_06AB38:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 loc_06AB60:
     lda obj_attr,x
     and #$BF
@@ -1799,7 +1799,7 @@ sub_06AB78:
 ; (not executed in the CDL traces)
     lda #$40
 loc_06AB8F:
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     inc player_substate,x
     lda #$04
     jmp $C498                            ; bank depends on the caller
@@ -1810,20 +1810,20 @@ sub_06AB9B:
     bpl loc_06ABC9
     lda obj_z,x
     bmi loc_06ABAC
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
     beq loc_06ABB2
     bcs loc_06ABC9
 loc_06ABAC:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06ABB2:
     lda #$00
     sta player_z_frac,x
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
     sec
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
     lda #$80
     jsr $C498                            ; bank depends on the caller
     jsr $DDEC                            ; bank depends on the caller
@@ -1851,9 +1851,9 @@ loc_06ABE7:
     lda obj_attr,x
     sta ram_0519,x
     inc player_substate,x
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
     sec
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
     lda #$5C
     jsr play_sound
     lda #$1E
@@ -1873,7 +1873,7 @@ loc_06AC23:
     lda player_anim,x
     bpl loc_06AC40
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -2255,14 +2255,14 @@ sub_06ADE7:
 ; (not executed in the CDL traces)
     bmi loc_06ADF3
 ; (not executed in the CDL traces)
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     beq loc_06ADF9
 ; (not executed in the CDL traces)
     bcs loc_06AE0F
 loc_06ADF3:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06ADF9:
@@ -2279,7 +2279,7 @@ loc_06ADF9:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     jmp loc_06ADC5
 loc_06AE0F:
@@ -2613,7 +2613,7 @@ sub_06AF6C:
     rts
 sub_06AF75:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     cmp obj_z,x
 ; (not executed in the CDL traces)
@@ -2639,7 +2639,7 @@ sub_06AF75:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda player_hp,x
 ; (not executed in the CDL traces)
@@ -2882,14 +2882,14 @@ sub_06B0A6:
 ; (not executed in the CDL traces)
     bmi loc_06B0D4
 ; (not executed in the CDL traces)
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     beq loc_06B0DA
 ; (not executed in the CDL traces)
     bcs loc_06B0A5
 loc_06B0D4:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06B0DA:
@@ -2900,7 +2900,7 @@ loc_06B0DA:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     asl player_body_box,x
 ; (not executed in the CDL traces)
@@ -2951,7 +2951,7 @@ sub_06B0F5:
     lda #$40
 loc_06B120:
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda #$70
 ; (not executed in the CDL traces)
@@ -3080,7 +3080,7 @@ sub_06B1AC:
     lda #$40
 loc_06B1B4:
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
@@ -3122,7 +3122,7 @@ sub_06B1DC:
 ; (not executed in the CDL traces)
     bpl loc_06B201
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06B1E9:
@@ -3135,7 +3135,7 @@ loc_06B1E9:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda player_hp,x
 ; (not executed in the CDL traces)
@@ -3155,7 +3155,7 @@ sub_06B202:
     lda #$04
     sta player_invuln_timer,x
     lda #$FF
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     inc player_substate,x
     lda #$19
     jmp $C498                            ; bank depends on the caller
@@ -3201,13 +3201,13 @@ sub_06B250:
 sub_06B25E:
     lda obj_z,x
     bmi loc_06B26A
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
     beq loc_06B270
 ; (not executed in the CDL traces)
     bcs loc_06B288
 loc_06B26A:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06B270:
@@ -3215,7 +3215,7 @@ loc_06B270:
     sta player_z_frac,x
     sta player_z_vel,x
     lda #$FF
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     lda player_hp,x
     bpl loc_06B285
 ; (not executed in the CDL traces)
@@ -3354,7 +3354,7 @@ loc_06B2F4:
     lda #$40
 loc_06B312:
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
@@ -3519,7 +3519,7 @@ loc_06B3C4:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     lda player_hp,x
 ; (not executed in the CDL traces)
@@ -3575,11 +3575,11 @@ loc_06B3F6:
 ; (not executed in the CDL traces)
     ror obj_flags,x
 ; (not executed in the CDL traces)
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
 loc_06B417:
 ; (not executed in the CDL traces)
     cpx #$00
@@ -3838,7 +3838,7 @@ loc_06B4ED:
 ; (not executed in the CDL traces)
     lda obj_z+16,y
 ; (not executed in the CDL traces)
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     inc p1_lives,x
 ; (not executed in the CDL traces)
@@ -3939,7 +3939,7 @@ sub_06B571:
 ; (not executed in the CDL traces)
     bpl loc_06B5CD
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     cmp obj_z,x
 ; (not executed in the CDL traces)
@@ -4128,7 +4128,7 @@ loc_06B695:
     sta ram_04E9,x
     sta player_hurt_timer,x
     lda ram_0513,x
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
     lda #$80
     sta player_body_box,x
     inc player_substate,x
@@ -4148,9 +4148,9 @@ loc_06B6C3:
     sta ram_0523,x
     lda obj_y,x
     sta ram_0525,x
-    lda obj_flags+16,x
+    lda obj_flags+SLOT_SHADOWS,x
     ora #$80
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     lda #$01
     sta ram_04E9,x
     lda area
@@ -4236,7 +4236,7 @@ loc_06B75D:
     sta player_hit_kind,x
     sta player_damage,x
     lda #$80
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     asl player_body_box,x
     lsr player_body_box,x
 loc_06B78F:
@@ -4269,7 +4269,7 @@ loc_06B7A4:
     lda #$40
 loc_06B7BE:
 ; (not executed in the CDL traces)
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
 loc_06B7C1:
     inc player_substate,x
 loc_06B7C4:
@@ -4289,7 +4289,7 @@ loc_06B7C5:
     sta ram_0519,x
     sta player_anim_timer,x
     lda ram_0513,x
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     asl obj_flags,x
     lsr obj_flags,x
@@ -4319,7 +4319,7 @@ loc_06B810:
 ; (not executed in the CDL traces)
     sta obj_z,x
 loc_06B834:
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
     lda #$00
     sta player_z_frac,x
     lda #$00
@@ -4330,9 +4330,9 @@ loc_06B834:
     sta player_substate,x
     sta player_gravity,x
     sta ram_0521,x
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
     sec
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
     asl p1_lives,x
     lsr p1_lives,x
     lda #$00
@@ -4435,7 +4435,7 @@ sub_06B8D5:
     bne loc_06B91F
     lda obj_z,x
     bmi loc_06B8FE
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
     bcs loc_06B91F
 loc_06B8FE:
     lda area
@@ -4528,7 +4528,7 @@ sub_06B982:
 ; (not executed in the CDL traces)
     sta player_z_frac,x
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 loc_06B9AF:
     sta obj_z,x
     jmp loc_06B9EE
@@ -4560,7 +4560,7 @@ sub_06B9B6:
 ; (not executed in the CDL traces)
     sta player_z_frac,x
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 loc_06B9EB:
     sta obj_z,x
 loc_06B9EE:
@@ -4611,7 +4611,7 @@ loc_06BA39:
 loc_06BA3E:
     lda obj_y,x
     sec
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
     cmp zp_AE
     bcc loc_06BA51
     lda #$00
@@ -4636,7 +4636,7 @@ loc_06BA65:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bit zp_78
 ; (not executed in the CDL traces)
@@ -4679,7 +4679,7 @@ loc_06BA94:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bit zp_78
 ; (not executed in the CDL traces)
@@ -4728,7 +4728,7 @@ loc_06BAC2:
     sta zp_00
     lda zp_1F
     sec
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
     sta zp_02
     jsr far_get_bg_collision
     lda bg_collision
@@ -4795,14 +4795,14 @@ loc_06BB2C:
     bne loc_06BB58
     asl obj_flags,x
     lsr obj_flags,x
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
     sec
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
 loc_06BB58:
     lda obj_z,x
     bmi loc_06BB63
-    asl obj_flags+16,x
-    lsr obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
+    lsr obj_flags+SLOT_SHADOWS,x
 loc_06BB63:
     lda ram_04E9,x
     and #$02
@@ -4878,7 +4878,7 @@ loc_06BBDB:
     inc zp_00
     lda obj_y,x
     sec
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
     sta zp_02
     lda #$01
     sta zp_08
@@ -5034,7 +5034,7 @@ loc_06BC89:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -5251,7 +5251,7 @@ loc_06BD67:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -5390,7 +5390,7 @@ loc_06BDF4:
 ; (not executed in the CDL traces)
     sta player_y_frac,x
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bne loc_06BDFF
 ; (not executed in the CDL traces)
@@ -5407,14 +5407,14 @@ loc_06BE08:
     lda bg_collision
     cmp #$80
     beq loc_06BE05
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
     cmp obj_z,x
     beq loc_06BE23
     clc
     adc bg_height
     bmi loc_06BE23
 ; (not executed in the CDL traces)
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     cmp obj_z,x
 ; (not executed in the CDL traces)
@@ -5470,7 +5470,7 @@ loc_06BE60:
 ; (not executed in the CDL traces)
     lda data_07C0ED,y
 ; (not executed in the CDL traces)
-    cmp obj_z+16,x
+    cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     beq loc_06BE6D
 ; (not executed in the CDL traces)
@@ -5494,7 +5494,7 @@ loc_06BE6D:
     jmp loc_07C046
 loc_06BE7F:
 ; (not executed in the CDL traces)
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     jsr sub_07DE49
 ; (not executed in the CDL traces)
@@ -5517,7 +5517,7 @@ loc_06BE88:
 ; (not executed in the CDL traces)
     sta obj_x,x
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bne loc_06BF0F
 ; (not executed in the CDL traces)
@@ -5536,7 +5536,7 @@ loc_06BEA0:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc obj_z+16,x
+    sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -5639,9 +5639,9 @@ loc_06BF12:
 loc_06BF17:
     lda bg_height
     clc
-    adc obj_z+16,x
+    adc obj_z+SLOT_SHADOWS,x
     bmi loc_06BF4A
-    sta obj_z+16,x
+    sta obj_z+SLOT_SHADOWS,x
     jsr sub_07DE49
     lda #$01
     ldy bg_collision
@@ -5661,12 +5661,12 @@ loc_06BF33:
 ; (not executed in the CDL traces)
     sta obj_x,x
 loc_06BF3A:
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
     bne loc_06BF54
     ldy zp_A3
     beq loc_06BF54
     lda #$54
-    sta obj_sprite+16,x
+    sta obj_sprite+SLOT_SHADOWS,x
     bpl loc_06BF54
 loc_06BF4A:
     lda bg_collision
@@ -5674,7 +5674,7 @@ loc_06BF4A:
     bcc loc_06BF9C
 loc_06BF4F:
 ; (not executed in the CDL traces)
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bmi loc_06BF9C
 loc_06BF54:
@@ -5684,7 +5684,7 @@ loc_06BF54:
 ; (not executed in the CDL traces)
     lda #$40
 loc_06BF5C:
-    sta obj_flags+16,x
+    sta obj_flags+SLOT_SHADOWS,x
     lda ram_04E9,x
     lsr a
     bcs loc_06BF9B
@@ -5735,12 +5735,12 @@ loc_06BF9C:
     asl player_body_box,x
     sec
     ror player_body_box,x
-    asl obj_flags+16,x
+    asl obj_flags+SLOT_SHADOWS,x
     sec
-    ror obj_flags+16,x
+    ror obj_flags+SLOT_SHADOWS,x
     lda #$40
     sta player_gravity,x
-    lda obj_z+16,x
+    lda obj_z+SLOT_SHADOWS,x
     sta ram_0513,x
     lda #$00
     sta player_z_frac,x

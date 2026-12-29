@@ -3314,25 +3314,25 @@ data_1FFDC7:
 update_hit_sparks:
     ldx #$01
 loc_1FFDD2:
-    lda obj_sprite+28,x
+    lda obj_sprite+SLOT_HIT_SPARKS,x
     beq loc_1FFDEE
     dec hit_spark_timer,x
     beq loc_1FFDF2
-    lda obj_x+28,x
+    lda obj_x+SLOT_HIT_SPARKS,x
     sec
     sbc scroll_dx
-    sta obj_x+28,x
-    lda obj_y+28,x
+    sta obj_x+SLOT_HIT_SPARKS,x
+    lda obj_y+SLOT_HIT_SPARKS,x
     sec
     sbc scroll_dy
-    sta obj_y+28,x
+    sta obj_y+SLOT_HIT_SPARKS,x
 loc_1FFDEE:
     dex
     bpl loc_1FFDD2
     rts
 loc_1FFDF2:
     lda #$00
-    sta obj_sprite+28,x
+    sta obj_sprite+SLOT_HIT_SPARKS,x
     beq loc_1FFDEE
 ; in a stage (play_state $0E, no demo): Start toggles game_paused (pause
 ; sound $94 when it starts).
