@@ -118,6 +118,40 @@ The bosses share `check_boss_hit` (or their own), `boss_state_hurt`,
 counts from 0 (`dispatch_boss`), the other enemies' from 1 (state 0 is the
 entrance).
 
+## Stage objects
+
+Types `$C0`-`$FF` are run by `dispatch_stage_object` (bank `$0A`;
+`tbl_stage_object_types`, by type & `$3F`; state 1 is the table's first
+entry). Most draw nothing themselves: they change the background (map
+blocks) or spawn enemies. Read so far, with the area each was seen in (an
+emulator census of the plays) and screenshots of it at work:
+
+| machine | type | area | what it does |
+|---|---|---|---|
+| `falling_sign_*` | `$C0` | 0 | a "Beach" sign: its blocks are cleared, it tips over as a sprite (hit kind `$0F`, flattening) and the area's screen data changes to the fallen sign; spawns type `$88` |
+| `cannon_*` | `$C1`, `$C4` | 2 | the battleship's cannons: come up out of the deck (map blocks), fire three shots in a spread (aux 7) |
+| `deck_gun_*` | `$C2` | 2 | waits for a player to its left, comes out of the deck, shoots (aux `$15`) |
+| `type_84_spawner_*` | `$C3` | 0 | five enemies of type `$84`, while there are fewer than four others |
+| `board_holes_*` | `$C6` | 0 | holes opening in the boardwalk (map blocks); spawns type `$86` |
+| `dizzy_trap*` | `$C7` | 0, 4 | invisible; its touch is hit kind `$10` (`hit_kind_dizzy`) and holds the player at it; opens the scroll lock when only these are left |
+| `surfer_spawner_*` | `$C8` | 1 | four rounds of surfers (type `$70`) |
+| `creature_spawner_*` | `$C9` | 6 | eight water creatures (type `$71`) |
+| `pod_spawner_*` | `$CA` | 8 | four pods (type `$72`) near a player |
+| `jumper_spawner_*` | `$CC` | 1 | Foot soldiers jumping out of the water (type `$15`) by one of four patterns (`jumper_patterns`) |
+| `hatch_*` | `$D1` | 2 | a hatch in the deck opens, a type `$87` enemy comes out, it closes; three times |
+| `ship_door_*` | `$D6` | 2 | a door of the ship opens and closes (map blocks) |
+| `squad_spawner_*` | `$DD` | 4, 6 | a group of three enemies by its variant (`squad_groups`) |
+| `hopper_spawner_*` | `$DE` | | six hoppers (type `$74`) out of an opening |
+| `hover_spawner_*` | `$E4`-`$E6` | | seven hovering enemies (type `$7A` or `$7C`) |
+| `split_off_trigger` | `$E9` | 0 | invisible, from the start of the area: turns the IRQ split off when the camera reaches `$0390` |
+| `shutter_*` | `$EB` | 4 | a doorway's shutter opens row by row, three type `$31` enemies come out, it closes |
+| `camera_trigger` | `$F1` | 5 | invisible: when it is the last of the wave, sets `camera_x` |
+| `dropper_*` | `$F6` | 7 | every `$80` frames an aux object of type `$23` from above |
+
+They share `check_stage_object_hit`, `stage_object_explode`,
+`stage_object_defeated`, `remove_stage_object`, `set_stage_object_velocity`
+and `set_stage_object_attack_box`; the spawners count down `spawn_count`.
+
 ## Aux objects
 
 Aux slots (object slots 10-15) hold what enemies throw, shoot or leave
