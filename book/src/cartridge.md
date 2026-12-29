@@ -47,24 +47,24 @@ assembled for (`src/tmnt3.cfg`):
 
 ### The bank stack
 
-The game keeps a stack of mapped banks in zero page (`zp_F2` is its depth,
-`zp_F3` up its entries). In the fixed bank 30:
+The game keeps a stack of mapped banks in zero page (`bank_stack_depth` is its depth,
+`bank_stack` up its entries). In the fixed bank 30:
 
 | routine | does |
 |---|---|
-| `sub_1E86F9` | push the bank number read at `$A000`, then map the pair A (R7 = A, R6 = A + 1) |
-| `sub_1E8705` | map the pair A without pushing |
-| `sub_1E871C` | pop and map that pair |
-| `sub_1E873A` / `loc_1E8751` | the same as `sub_1E86F9` / `sub_1E871C` for `$A000` only |
+| `push_bank_pair` | push the bank number read at `$A000`, then map the pair A (R7 = A, R6 = A + 1) |
+| `map_bank_pair` | map the pair A without pushing |
+| `pop_bank_pair` | pop and map that pair |
+| `push_bank_a000` / `pop_bank_a000` | the same as `push_bank_pair` / `pop_bank_pair` for `$A000` only |
 | `sub_1E8763` | R7 = A, R6 = bank 15 |
 
 and a row of entry points before them (`sub_1E86A5`: `lda #$20` /
-`bne sub_1E86F9`, and so on for every pair) used by far-call veneers of the
-form `jsr sub_1E86A5` / `jsr routine` / `jmp sub_1E871C`. The disassembler
+`bne push_bank_pair`, and so on for every pair) used by far-call veneers of the
+form `jsr sub_1E86A5` / `jsr routine` / `jmp pop_bank_pair`. The disassembler
 knows the push and pop helpers from the hints (`bank_push`, `bank_pop`) and
 simulates the others, so it knows which bank a call like that reaches.
 
-`zp_E9` is a copy of the last value written to `MMC3_BANK_SELECT`; the
+`bank_select_copy` is a copy of the last value written to `MMC3_BANK_SELECT`; the
 interrupt handlers that select other registers (CHR banks, the sound driver's
 bank) write it back to `MMC3_BANK_SELECT` before returning, so that an
 interrupted `sty MMC3_BANK_SELECT` / `sta MMC3_BANK_DATA` pair still writes
@@ -72,18 +72,18 @@ the register it selected.
 
 ## Interrupts
 
-- **RESET** (`sub_1FF7A8`) waits two frames, clears RAM and then spins in a
-  loop that only stirs a random number (`zp_43`/`zp_44`): the game runs from
+- **RESET** (`reset_handler`) waits two frames, clears RAM and then spins in a
+  loop that only stirs a random number (`random_hi`/`random_lo`): the game runs from
   the NMI.
-- **NMI** (`sub_1FF814`) does the sprite DMA and the PPU updates, then calls
-  the frame's routines (`sub_1E81A9`, `sub_1E8000`, `sub_1E9300` …) and the
-  sound driver (`sub_1E9155`, which maps bank 26 at `$A000` and calls it).
-  A busy flag (`zp_24`) turns an NMI that arrives while the previous one is
+- **NMI** (`nmi_handler`) does the sprite DMA and the PPU updates, then calls
+  the frame's routines (`flush_ppu_queue`, `run_game_frame`, `draw_objects` …) and the
+  sound driver (`update_sound`, which maps bank 26 at `$A000` and calls it).
+  A busy flag (`nmi_busy`) turns an NMI that arrives while the previous one is
   still running (a lag frame) into a short one that only refreshes the
-  scroll and the sound (`sub_1E9169`).
+  scroll and the sound (`update_sound_lagged`).
 - **IRQ**: the vector points to RAM, **`$00E3`**, where the game writes a
-  `JMP` (`$4C`, `zp_E3`) and the handler's address (`zp_E4`/`zp_E5`), taken
-  from the table `tbl_1FEA20` (23 handlers, `sub_1FE9FA`). The MMC3 scanline
+  `JMP` (`$4C`, `irq_trampoline`) and the handler's address (`irq_trampoline+1`/`irq_trampoline+2`), taken
+  from the table `tbl_irq_handlers` (23 handlers, `install_irq_handler`). The MMC3 scanline
   counter (`MMC3_IRQ_LATCH`, `MMC3_IRQ_ENABLE` …) splits the screen; the
   handlers switch CHR banks and scroll mid-frame. This trampoline is the only
   code that runs from RAM; there is no self-modifying code in ROM.

@@ -22,11 +22,12 @@ once.
 ## Renaming: `tools/rename.py`
 
 ```sh
-python3 tools/rename.py sub_1E8283 NEW_NAME                # one symbol
+python3 tools/rename.py sub_1E818A NEW_NAME                 # one symbol
 python3 tools/rename.py OLD1 NEW1 OLD2 NEW2                 # several
 python3 tools/rename.py --map names.txt                     # a batch: "OLD NEW" per line, # comments
 python3 tools/rename.py -n --map names.txt                  # dry run: show the files it would change
 python3 tools/rename.py --scope ROUTINE @old @new           # a cheap local label, inside one scope
+python3 tools/rename.py --array obj_x '$0478' 30           # fold an array's placeholders into obj_x+N
 ```
 
 It replaces whole words (a name inside a path such as `src/bank_1F.asm` is
@@ -39,6 +40,12 @@ collision), is not a valid ca65 identifier, or is a mnemonic or a register
 name. A batch is checked as a whole and applied all at once. The files the
 tools write (`tools/disasm_hints.json`, `docs/disasm_report.md`,
 `docs/lag-report.md`) are not changed.
+
+`--array NAME ADDR LEN` is for arrays and the fields of the object slots
+(structures of arrays): every placeholder in the range (`ram_047A`,
+`ram_0480` ...) becomes `NAME+offset` (`obj_x+2`, `obj_x+8`), and
+`src/ram.inc` keeps one line, `NAME = $ADDR`. It refuses a range that holds
+a name already.
 
 Rename a placeholder rather than defining a second name for the same thing,
 so that every use changes with it. After a rename: `make` (the ROM must

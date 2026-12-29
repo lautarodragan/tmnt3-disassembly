@@ -4,26 +4,26 @@
 .segment "BANK_07"
 
     .byte $19, $05 ; operand of the sta at 06:BFFF (bank 6)
-    lda ram_0505,x
+    lda player_state,x
     sta ram_0521,x
     cmp #$03
     beq loc_07C01C
     lda #$06
-    sta ram_0505,x
+    sta player_state,x
     lda #$00
     sta ram_0517,x
-    asl ram_0400,x
-    lsr ram_0400,x
+    asl obj_flags,x
+    lsr obj_flags,x
 loc_07C01C:
-    asl ram_0410,x
+    asl obj_flags+16,x
     sec
-    ror ram_0410,x
+    ror obj_flags+16,x
     inc ram_07BE,x
-    lda ram_0478,x
+    lda obj_x,x
     sta ram_0523,x
-    lda ram_0496,x
+    lda obj_y,x
     sta ram_0525,x
-    lda ram_04C4,x
+    lda obj_z+16,x
     sta ram_0513,x
     jmp loc_07C0CE
 ; CDL: not read in the traces
@@ -52,7 +52,7 @@ loc_07C046:
 ; (not executed in the CDL traces)
     beq loc_07C063
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -61,7 +61,7 @@ loc_07C046:
     jmp loc_07C06F
 loc_07C063:
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -70,28 +70,28 @@ loc_07C063:
     jmp loc_07C06F
 loc_07C06C:
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 loc_07C06F:
 ; (not executed in the CDL traces)
     sta ram_0523,x
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sta ram_0525,x
 ; (not executed in the CDL traces)
-    asl ram_0410,x
+    asl obj_flags+16,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    ror ram_0410,x
+    ror obj_flags+16,x
 ; (not executed in the CDL traces)
     lda zp_A1
 ; (not executed in the CDL traces)
-    cmp ram_04C4,x
+    cmp obj_z+16,x
 ; (not executed in the CDL traces)
     bne loc_07C0B1
 ; (not executed in the CDL traces)
-    lda ram_0505,x
+    lda player_state,x
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -99,13 +99,13 @@ loc_07C06F:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta ram_0507,x
 ; (not executed in the CDL traces)
-    lda ram_04C4,x
+    lda obj_z+16,x
 ; (not executed in the CDL traces)
     sta ram_0513,x
 ; (not executed in the CDL traces)
@@ -134,11 +134,11 @@ loc_07C0B2:
     ldy zp_98
     bmi loc_07C0C9
 ; (not executed in the CDL traces)
-    ldy zp_58
+    ldy area
 ; (not executed in the CDL traces)
     lda data_07C0ED,y
 ; (not executed in the CDL traces)
-    sta ram_04C4,x
+    sta obj_z+16,x
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -155,7 +155,7 @@ loc_07C0CE:
     bne loc_07C0E7
     lda zp_78
     and #$80
-    ora ram_0505,x
+    ora player_state,x
     ora zp_A2
     beq loc_07C0EA
 loc_07C0E7:
@@ -190,7 +190,7 @@ sub_07C12F:
 ; (not executed in the CDL traces)
     bne loc_07C12E
 ; (not executed in the CDL traces)
-    lda zp_40
+    lda play_state
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
@@ -288,21 +288,21 @@ loc_07C198:
     ldy #$01
 loc_07C19A:
 ; (not executed in the CDL traces)
-    lda ram_0478,y
+    lda obj_x,y
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc zp_79
 ; (not executed in the CDL traces)
-    sta ram_0478,y
+    sta obj_x,y
 ; (not executed in the CDL traces)
-    lda ram_0496,y
+    lda obj_y,y
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc zp_7A
 ; (not executed in the CDL traces)
-    sta ram_0496,y
+    sta obj_y,y
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
@@ -312,7 +312,7 @@ loc_07C1AF:
     rts
 sub_07C1B0:
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
@@ -331,11 +331,11 @@ sub_07C1B0:
     jmp loc_07C1DC
 loc_07C1C4:
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_04C4,x
+    sbc obj_z+16,x
 ; (not executed in the CDL traces)
     cmp #$BC
 ; (not executed in the CDL traces)
@@ -344,11 +344,11 @@ loc_07C1C4:
     bcs loc_07C1DE
 loc_07C1D1:
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_04C4,x
+    sbc obj_z+16,x
 ; (not executed in the CDL traces)
     cmp #$40
 ; (not executed in the CDL traces)
@@ -379,7 +379,7 @@ loc_07C1E0:
 ; (not executed in the CDL traces)
     lda #$94
 ; (not executed in the CDL traces)
-    jmp sub_1E919E
+    jmp play_sound
 loc_07C1F1:
 ; (not executed in the CDL traces)
     lda ram_07B1
@@ -397,13 +397,13 @@ loc_07C1F1:
     rts
 loc_07C1FF:
 ; (not executed in the CDL traces)
-    lda zp_40
+    lda play_state
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
     bne loc_07C1F1
 ; (not executed in the CDL traces)
-    lda zp_23
+    lda frame_counter
 ; (not executed in the CDL traces)
     and #$07
 ; (not executed in the CDL traces)
@@ -462,19 +462,19 @@ loc_07C238:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    ldx zp_26
+    ldx ppu_queue_end
 ; (not executed in the CDL traces)
     lda data_07C269,y
 ; (not executed in the CDL traces)
-    sta ram_0301,x
+    sta ppu_queue+1,x
 ; (not executed in the CDL traces)
     lda data_07C269+1,y
 ; (not executed in the CDL traces)
-    sta ram_0302,x
+    sta ppu_queue+2,x
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_0300,x
+    sta ppu_queue,x
 ; (not executed in the CDL traces)
     lda ram_050B,x
 ; (not executed in the CDL traces)
@@ -490,11 +490,11 @@ loc_07C238:
 ; (not executed in the CDL traces)
     lda data_07C275,y
 ; (not executed in the CDL traces)
-    sta ram_0303,x
+    sta ppu_queue+3,x
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta ram_0304,x
+    sta ppu_queue+4,x
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
@@ -502,7 +502,7 @@ loc_07C238:
 ; (not executed in the CDL traces)
     adc #$05
 ; (not executed in the CDL traces)
-    sta zp_26
+    sta ppu_queue_end
 ; (not executed in the CDL traces)
     rts
 loc_07C266:
@@ -603,7 +603,7 @@ loc_07C2BA:
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
-    jmp sub_1E919E
+    jmp play_sound
 loc_07C2CD:
 ; (not executed in the CDL traces)
     lda #$00
@@ -641,32 +641,32 @@ loc_07C2E7:
     ldy #$00
 loc_07C2F1:
 ; (not executed in the CDL traces)
-    lda zp_6A,x
+    lda p1_lives,x
 ; (not executed in the CDL traces)
     and #$20
 ; (not executed in the CDL traces)
     bne loc_07C2FE
 ; (not executed in the CDL traces)
-    lda zp_6A,x
+    lda p1_lives,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc #$01
 ; (not executed in the CDL traces)
-    sta zp_6A,x
+    sta p1_lives,x
 loc_07C2FE:
 ; (not executed in the CDL traces)
-    lda zp_6A,x
+    lda p1_lives,x
 ; (not executed in the CDL traces)
     and #$3F
 ; (not executed in the CDL traces)
-    sta zp_6A,x
+    sta p1_lives,x
 ; (not executed in the CDL traces)
     and #$3F
 ; (not executed in the CDL traces)
     bne loc_07C319
 ; (not executed in the CDL traces)
-    lda ram_0505,y
+    lda player_state,y
 ; (not executed in the CDL traces)
     cmp #$0C
 ; (not executed in the CDL traces)
@@ -674,7 +674,7 @@ loc_07C2FE:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta ram_0505,y
+    sta player_state,y
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -683,7 +683,7 @@ loc_07C319:
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
-    sta ram_04F1,x
+    sta player_hp,x
 ; (not executed in the CDL traces)
     lda zp_74,x
 ; (not executed in the CDL traces)
@@ -722,20 +722,20 @@ loc_07C319:
     lda #$40
 loc_07C344:
 ; (not executed in the CDL traces)
-    sta ram_0400,x
+    sta obj_flags,x
 ; (not executed in the CDL traces)
     ldy zp_A2
 ; (not executed in the CDL traces)
     beq loc_07C34E
 ; (not executed in the CDL traces)
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07C34E:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
-    ldy zp_40
+    ldy play_state
 ; (not executed in the CDL traces)
     cpy #$0E
 ; (not executed in the CDL traces)
@@ -754,11 +754,11 @@ loc_07C35C:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04E3,x
+    sta player_z_vel_frac,x
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    sta ram_04E1,x
+    sta player_z_vel,x
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -773,7 +773,7 @@ loc_07C35C:
     jmp loc_07C22E
 sub_07C380:
 ; (not executed in the CDL traces)
-    ldy zp_43
+    ldy random_hi
 loc_07C382:
 ; (not executed in the CDL traces)
     tya
@@ -824,7 +824,7 @@ sub_07C3A6:
 ; (not executed in the CDL traces)
     bne loc_07C3C9
 ; (not executed in the CDL traces)
-    lda zp_6A
+    lda p1_lives
 ; (not executed in the CDL traces)
     and #$1F
 ; (not executed in the CDL traces)
@@ -834,7 +834,7 @@ sub_07C3A6:
 ; (not executed in the CDL traces)
     bcs loc_07C3BF
 ; (not executed in the CDL traces)
-    lda ram_0505
+    lda player_state
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)
@@ -845,7 +845,7 @@ loc_07C3BF:
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    ora ram_0505
+    ora player_state
 ; (not executed in the CDL traces)
     beq loc_07C3CA
 loc_07C3C9:
@@ -856,21 +856,21 @@ loc_07C3CA:
 ; (not executed in the CDL traces)
     sta zp_46
 ; (not executed in the CDL traces)
-    lda zp_6A
+    lda p1_lives
 ; (not executed in the CDL traces)
     and #$20
 ; (not executed in the CDL traces)
     ora #$41
 ; (not executed in the CDL traces)
-    sta zp_6B
+    sta p2_lives
 ; (not executed in the CDL traces)
-    lda zp_6A
+    lda p1_lives
 ; (not executed in the CDL traces)
     and #$20
 ; (not executed in the CDL traces)
     bne loc_07C3EA
 ; (not executed in the CDL traces)
-    dec zp_6A
+    dec p1_lives
 ; (not executed in the CDL traces)
     lda zp_74
 ; (not executed in the CDL traces)
@@ -909,7 +909,7 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_28
+    sta game_type
 ; (not executed in the CDL traces)
     sta zp_61
 ; (not executed in the CDL traces)
@@ -921,45 +921,45 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     sta zp_AA
 ; (not executed in the CDL traces)
-    lda ram_0478
+    lda obj_x
 ; (not executed in the CDL traces)
-    sta ram_0479
+    sta obj_x+1
 ; (not executed in the CDL traces)
-    lda ram_0496
+    lda obj_y
 ; (not executed in the CDL traces)
-    sta ram_0497
+    sta obj_y+1
 ; (not executed in the CDL traces)
-    lda ram_04B4
+    lda obj_z
 ; (not executed in the CDL traces)
-    sta ram_04B5
+    sta obj_z+1
 ; (not executed in the CDL traces)
-    lda ram_04D3
+    lda player_x_frac
 ; (not executed in the CDL traces)
-    sta ram_04D4
+    sta player_x_frac+1
 ; (not executed in the CDL traces)
-    lda ram_04D5
+    lda player_y_frac
 ; (not executed in the CDL traces)
-    sta ram_04D6
+    sta player_y_frac+1
 ; (not executed in the CDL traces)
     lda ram_0513
 ; (not executed in the CDL traces)
     sta ram_0514
 ; (not executed in the CDL traces)
-    lda ram_045A
+    lda obj_sprite_set
 ; (not executed in the CDL traces)
-    sta ram_045B
+    sta obj_sprite_set+1
 ; (not executed in the CDL traces)
-    lda ram_04C4
+    lda obj_z+16
 ; (not executed in the CDL traces)
-    sta ram_04C5
+    sta obj_z+17
 ; (not executed in the CDL traces)
     lda #$C0
 ; (not executed in the CDL traces)
-    sta ram_0401
+    sta obj_flags+1
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    sty ram_043D
+    sty obj_attr+1
 ; (not executed in the CDL traces)
     sty ram_07BF
 ; (not executed in the CDL traces)
@@ -967,7 +967,7 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    sty ram_044D
+    sty obj_attr+17
 ; (not executed in the CDL traces)
     jsr sub_07CB07
 ; (not executed in the CDL traces)
@@ -983,7 +983,7 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1030,7 +1030,7 @@ loc_07C485:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -1144,7 +1144,7 @@ loc_07C533:
     beq loc_07C4E6
     cmp #$FD
     beq loc_07C4ED
-    sta ram_041E,x
+    sta obj_sprite,x
     iny
     lda (zp_08),y
     cmp #$FF
@@ -1154,7 +1154,7 @@ loc_07C533:
     cpx #$00
     bne loc_07C558
 loc_07C556:
-    sta zp_34,x
+    sta chr_banks_1000,x
 loc_07C558:
     iny
     lda (zp_08),y
@@ -1168,7 +1168,7 @@ loc_07C558:
     lda ram_04F3,x
     cmp #$FF
     beq loc_07C5BE
-    lda ram_043C,x
+    lda obj_attr,x
     asl a
     asl a
     lda data_07CA46,y
@@ -1179,9 +1179,9 @@ loc_07C558:
 loc_07C57E:
     sta ram_051D,x
     clc
-    adc ram_0478,x
+    adc obj_x,x
     sta ram_04F5,x
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$40
     bcc loc_07C593
     cmp #$C0
@@ -1196,11 +1196,11 @@ loc_07C59D:
     lda data_07CA46+1,y
     sta ram_051F,x
     clc
-    adc ram_04B4,x
+    adc obj_z,x
     sta ram_04F7,x
     lda data_07CA48,y
 loc_07C5AD:
-    ldy ram_0505,x
+    ldy player_state,x
     beq loc_07C5BA
     cpy #$03
     beq loc_07C5BA
@@ -1326,46 +1326,46 @@ sub_07CA7F:
     jsr sub_07CAAE
     ldx #$01
     ldy #$01
-    lda zp_28
+    lda game_type
     bne loc_07CA99
     lda #$80
-    sta ram_0400,x
+    sta obj_flags,x
     sta ram_04ED,x
     jmp loc_07CB3F
 loc_07CA99:
     lda #$00
     sta ram_04ED,x
-    sta ram_043C,x
+    sta obj_attr,x
     lda #$01
-    sta ram_044C,x
+    sta obj_attr+16,x
     lda #$40
-    sta ram_0400,x
+    sta obj_flags,x
     jmp loc_07CABC
 sub_07CAAE:
     lda #$00
     sta ram_04ED,x
-    sta ram_043C,x
-    sta ram_044C,x
-    sta ram_0400,x
+    sta obj_attr,x
+    sta obj_attr+16,x
+    sta obj_flags,x
 loc_07CABC:
-    lda ram_0505,x
+    lda player_state,x
     cmp #$02
     beq loc_07CAC7
     cmp #$0A
     bcc loc_07CAD4
 loc_07CAC7:
 ; (not executed in the CDL traces)
-    lda ram_0400,x
+    lda obj_flags,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
-    sta ram_0400,x
+    sta obj_flags,x
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
     sta ram_04ED,x
 loc_07CAD4:
-    lda zp_58
+    lda area
     asl a
     sta zp_00
     asl a
@@ -1373,22 +1373,22 @@ loc_07CAD4:
     adc zp_00
     tay
     lda data_07CB99,y
-    sta ram_04B4,x
+    sta obj_z,x
     sta ram_0513,x
-    sta ram_04C4,x
+    sta obj_z+16,x
     lda zp_A3
-    sta ram_045A,x
+    sta obj_sprite_set,x
     cpx #$00
     beq loc_07CAF5
     iny
     iny
 loc_07CAF5:
     lda data_07CB9B,y
-    sta ram_0478,x
-    sta ram_0488,x
+    sta obj_x,x
+    sta obj_x+16,x
     lda data_07CB9B+1,y
-    sta ram_0496,x
-    sta ram_04A6,x
+    sta obj_y,x
+    sta obj_y+16,x
 sub_07CB07:
     lda #$80
     jsr sub_07C498
@@ -1396,7 +1396,7 @@ sub_07CB07:
     sta ram_04F9,x
     lda #$FF
     sta ram_051B,x
-    sta ram_041A,x
+    sta obj_flags+26,x
     lda #$00
     sta ram_0507,x
     sta ram_04E9,x
@@ -1418,8 +1418,8 @@ loc_07CB3F:
     sta ram_07BC,x
     sta ram_07BE,x
     sta ram_0517,x
-    sta ram_046A,x
-    ldy ram_0505,x
+    sta obj_sprite_set+16,x
+    ldy player_state,x
     cpy #$0B
     bne loc_07CB65
 ; (not executed in the CDL traces)
@@ -1439,8 +1439,8 @@ loc_07CB65:
     beq loc_07CB76
     lda #$C0
 loc_07CB76:
-    sta ram_0410,x
-    lda ram_0400,x
+    sta obj_flags+16,x
+    lda obj_flags,x
     bpl loc_07CB83
     lda #$00
     sta ram_04EB,x
@@ -1449,12 +1449,12 @@ loc_07CB83:
     ldy zp_A2
     beq loc_07CB95
     lda #$3E
-    sta zp_37
-    lda ram_0400,x
-    sta ram_0410,x
+    sta chr_banks_1000+3
+    lda obj_flags,x
+    sta obj_flags+16,x
     lda #$A0
 loc_07CB95:
-    sta ram_042E,x
+    sta obj_sprite+16,x
     rts
 ; CDL: read by sub_07CAAE
 data_07CB99:
@@ -1474,67 +1474,68 @@ data_07CBF3:
 data_07CBF8:
     .byte $04,$04,$01,$06,$03
 sub_07CBFD:
-    ldy zp_28
+    ldy game_type
     beq loc_07CC3B
     ldx #$00
     ldy #$01
-    lda ram_0505,x
+    lda player_state,x
     cmp #$0B
     beq loc_07CC17
     ldx #$01
     ldy #$00
-    lda ram_0505,x
+    lda player_state,x
     cmp #$0B
     bne loc_07CC3B
 loc_07CC17:
 ; (not executed in the CDL traces)
-    lda ram_0478,y
+    lda obj_x,y
 ; (not executed in the CDL traces)
-    sta ram_0478,x
+    sta obj_x,x
 ; (not executed in the CDL traces)
-    lda ram_0496,y
+    lda obj_y,y
 ; (not executed in the CDL traces)
-    sta ram_0496,x
+    sta obj_y,x
 ; (not executed in the CDL traces)
-    lda ram_04B4,y
+    lda obj_z,y
 ; (not executed in the CDL traces)
-    sta ram_04B4,x
+    sta obj_z,x
 ; (not executed in the CDL traces)
-    lda ram_04D3,y
+    lda player_x_frac,y
 ; (not executed in the CDL traces)
-    sta ram_04D3,x
+    sta player_x_frac,x
 ; (not executed in the CDL traces)
-    lda ram_04D5,y
+    lda player_y_frac,y
 ; (not executed in the CDL traces)
-    sta ram_04D5,x
+    sta player_y_frac,x
 ; (not executed in the CDL traces)
-    lda ram_04D7,y
+    lda player_z_frac,y
 ; (not executed in the CDL traces)
-    sta ram_04D7,x
+    sta player_z_frac,x
 loc_07CC3B:
     rts
 sub_07CC3C:
-    lda zp_58
+    lda area
     cmp #$01
     beq loc_07CC54
     lda zp_A3
     bpl loc_07CC4F
-    lda ram_04C4,x
+    lda obj_z+16,x
     bne loc_07CC4F
     lda #$54
     bne loc_07CC51
 loc_07CC4F:
     lda #$44
 loc_07CC51:
-    sta ram_042E,x
+    sta obj_sprite+16,x
 loc_07CC54:
     rts
-sub_07CC55:
+; player 2 (if game_type is non-zero), then player 1 (sub_07CDD2, sub_07CC3C).
+update_players:
     lda zp_A4
     bne loc_07CC7B
 loc_07CC59:
     ldx #$01
-    lda zp_28
+    lda game_type
     beq loc_07CC75
     ldy #$01
     jsr sub_07CDD2
@@ -1576,9 +1577,9 @@ loc_07CC90:
 sub_07CC9B:
     jsr sub_07D8F5
     lda #$00
-    sta ram_0438,x
+    sta obj_sprite+26,x
     ora #$80
-    sta ram_041A,x
+    sta obj_flags+26,x
     jmp loc_07CDE1
 sub_07CCAB:
 ; (not executed in the CDL traces)
@@ -1600,7 +1601,7 @@ sub_07CCB1:
     beq loc_07CCCF
     lda #$40
 loc_07CCCF:
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07CCD2:
     jmp loc_07CE12
 sub_07CCD5:
@@ -1627,32 +1628,32 @@ sub_07CCF8:
 sub_07CD06:
     lda ram_04EF,x
     beq loc_07CD1D
-    lda ram_04B4,x
+    lda obj_z,x
     cmp #$FF
     bne loc_07CD1A
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04B4,x
+    sta obj_z,x
 ; (not executed in the CDL traces)
-    sta ram_04D7,x
+    sta player_z_frac,x
 loc_07CD1A:
     jmp $A4D9                            ; bank depends on the caller
 loc_07CD1D:
-    lda ram_04B4,x
+    lda obj_z,x
     bmi loc_07CD29
-    cmp ram_04C4,x
+    cmp obj_z+16,x
     beq loc_07CD2F
     bcs loc_07CD5A
 loc_07CD29:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
 loc_07CD2F:
     lda #$00
-    sta ram_0505,x
+    sta player_state,x
     sta ram_0507,x
     sta ram_04ED,x
-    sta ram_04D7,x
+    sta player_z_frac,x
     sta ram_04E9,x
     sta ram_0519,x
     sta ram_0509,x
@@ -1660,7 +1661,7 @@ loc_07CD2F:
     sta ram_04F3,x
     ldy zp_A2
     bne loc_07CD52
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07CD52:
     jsr sub_07DDEC
     lda #$80
@@ -1693,10 +1694,11 @@ loc_07CD6E:
 ; (not executed in the CDL traces)
     sta zp_57
 loc_07CD7C:
-    lda ram_0505,x
-    jsr sub_1E8283
-; CDL: read by sub_1E8283
-tbl_07CD82:
+    lda player_state,x
+    jsr dispatch_jump_table
+; CDL: read by dispatch_jump_table
+; routine of each player_state (bank 7).
+tbl_player_states:
     .addr sub_07CD9C
     .addr sub_07CC87
     .addr sub_07CC8D
@@ -1715,8 +1717,8 @@ sub_07CD9C:
     bne loc_07CDBA
     asl ram_04ED,x
     lsr ram_04ED,x
-    asl ram_0400,x
-    lsr ram_0400,x
+    asl obj_flags,x
+    lsr obj_flags,x
     lda #$00
     sta ram_0517,x
     sta ram_04EF,x
@@ -1725,9 +1727,9 @@ sub_07CD9C:
 loc_07CDBA:
     lda ram_0517,x
     beq loc_07CDC9
-    lda ram_0400,x
+    lda obj_flags,x
     eor #$80
-    sta ram_0400,x
+    sta obj_flags,x
     lda #$00
 loc_07CDC9:
     sta ram_04EF,x
@@ -1735,7 +1737,7 @@ loc_07CDC9:
     jmp loc_07CDE1
 sub_07CDD2:
     sty zp_10
-    lda ram_0505,x
+    lda player_state,x
     bne loc_07CD6E
 loc_07CDD9:
     lda ram_04FF,x
@@ -1746,11 +1748,11 @@ loc_07CDE1:
     ldy zp_10
     jsr sub_07C4F6
     jsr $B9B6                            ; bank depends on the caller
-    lda ram_0478,x
+    lda obj_x,x
     clc
     adc ram_051D,x
     sta ram_04F5,x
-    lda ram_04B4,x
+    lda obj_z,x
     clc
     adc ram_051F,x
     sta ram_04F7,x
@@ -1758,17 +1760,17 @@ loc_07CDE1:
 loc_07CE00:
     lda zp_A2
     beq loc_07CE12
-    lda zp_23
+    lda frame_counter
     and #$07
     bne loc_07CE12
-    lda ram_042E,x
+    lda obj_sprite+16,x
     eor #$01
-    sta ram_042E,x
+    sta obj_sprite+16,x
 loc_07CE12:
-    lda ram_0478,x
-    sta ram_0488,x
-    lda ram_0496,x
-    sta ram_04A6,x
+    lda obj_x,x
+    sta obj_x+16,x
+    lda obj_y,x
+    sta obj_y+16,x
     rts
 sub_07CE1F:
     lda ram_04EF,x
@@ -1803,7 +1805,7 @@ loc_07CE59:
     lda zp_68,x
     cmp #$02
     bne loc_07CE86
-    lda ram_041E,x
+    lda obj_sprite,x
     cmp #$61
     bne loc_07CE86
 ; (not executed in the CDL traces)
@@ -1813,7 +1815,7 @@ loc_07CE59:
 ; (not executed in the CDL traces)
     sta ram_04E9,x
 ; (not executed in the CDL traces)
-    lda ram_043C,x
+    lda obj_attr,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1826,7 +1828,7 @@ loc_07CE59:
     lda #$FD
 loc_07CE79:
 ; (not executed in the CDL traces)
-    sta ram_04D9,x
+    sta player_x_vel,x
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -1834,7 +1836,7 @@ loc_07CE79:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    sta ram_04E1,x
+    sta player_z_vel,x
 loc_07CE86:
     rts
 loc_07CE87:
@@ -1843,14 +1845,14 @@ loc_07CE87:
     beq loc_07CE9F
     lsr a
     bcs loc_07CE97
-    lda ram_043C,x
+    lda obj_attr,x
     ora #$40
     bne loc_07CE9C
 loc_07CE97:
-    lda ram_043C,x
+    lda obj_attr,x
     and #$BF
 loc_07CE9C:
-    sta ram_043C,x
+    sta obj_attr,x
 loc_07CE9F:
     lda zp_54,x
     and #$40
@@ -1869,12 +1871,12 @@ loc_07CE9F:
     lda zp_68,x
     tay
     lda data_07CED3,y
-    jmp sub_1E919E
+    jmp play_sound
 loc_07CEC9:
     lda #$90
     jsr sub_07C498
     lda #$0A
-    jmp sub_1E919E
+    jmp play_sound
 ; CDL: read by sub_07CE27
 data_07CED3:
     .byte $09,$08,$07,$06
@@ -1886,8 +1888,8 @@ loc_07CED9:
 loc_07CEDD:
     jmp loc_07CF81
 loc_07CEE0:
-    lda ram_04B4,x
-    cmp ram_04C4,x
+    lda obj_z,x
+    cmp obj_z+16,x
     bne loc_07CEDD
     and #$0F
     bne loc_07CEDD
@@ -1896,15 +1898,15 @@ loc_07CEE0:
     sta ram_04E9,x
     lda #$08
     sta ram_050B,x
-    lda ram_0478,x
-    sta ram_0488,x
-    sta ram_0492,x
-    lda ram_0496,x
-    sta ram_04A6,x
-    sta ram_04B0,x
-    lda ram_04B4,x
-    sta ram_04C4,x
-    sta ram_04CE,x
+    lda obj_x,x
+    sta obj_x+16,x
+    sta obj_x+26,x
+    lda obj_y,x
+    sta obj_y+16,x
+    sta obj_y+26,x
+    lda obj_z,x
+    sta obj_z+16,x
+    sta obj_z+26,x
     lda #$00
     ldy zp_A2
     bne loc_07CF20
@@ -1912,14 +1914,14 @@ loc_07CEE0:
     beq loc_07CF20
     lda #$40
 loc_07CF20:
-    sta ram_0410,x
+    sta obj_flags+16,x
     lda #$00
     sta ram_0511,x
     sta ram_04FD,x
     lda #$00
-    sta ram_04E3,x
+    sta player_z_vel_frac,x
     lda #$06
-    sta ram_04E1,x
+    sta player_z_vel,x
     lda #$40
     sta ram_0509,x
     lda #$A0
@@ -1927,12 +1929,12 @@ loc_07CF20:
     bne loc_07CF79
     lda zp_A3
     beq loc_07CF77
-    lda ram_04C4,x
+    lda obj_z+16,x
     bne loc_07CF77
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E919E
+    jsr play_sound
 ; (not executed in the CDL traces)
     cpx #$00
 ; (not executed in the CDL traces)
@@ -1941,19 +1943,19 @@ loc_07CF20:
     lda #$40
 loc_07CF54:
 ; (not executed in the CDL traces)
-    sta ram_041A,x
+    sta obj_flags+26,x
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 ; (not executed in the CDL traces)
-    sta ram_0492,x
+    sta obj_x+26,x
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
-    sta ram_04B0,x
+    sta obj_y+26,x
 ; (not executed in the CDL traces)
-    lda ram_04B4,x
+    lda obj_z,x
 ; (not executed in the CDL traces)
-    sta ram_04CE,x
+    sta obj_z+26,x
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -1969,7 +1971,7 @@ loc_07CF54:
 loc_07CF77:
     lda #$44
 loc_07CF79:
-    sta ram_042E,x
+    sta obj_sprite+16,x
     lda #$98
     jmp sub_07C498
 loc_07CF81:
@@ -1978,14 +1980,14 @@ loc_07CF81:
     beq loc_07CF99
     lsr a
     bcs loc_07CF91
-    lda ram_043C,x
+    lda obj_attr,x
     ora #$40
     bne loc_07CF96
 loc_07CF91:
-    lda ram_043C,x
+    lda obj_attr,x
     and #$BF
 loc_07CF96:
-    sta ram_043C,x
+    sta obj_attr,x
 loc_07CF99:
     lda zp_A2
     beq loc_07CFA1
@@ -2001,10 +2003,10 @@ loc_07CFAA:
 loc_07CFAD:
     ldy zp_10
     lda #$00
-    sta ram_04D9,x
-    sta ram_04DB,x
-    sta ram_04DD,x
-    sta ram_04DF,x
+    sta player_x_vel,x
+    sta player_x_vel_frac,x
+    sta player_y_vel,x
+    sta player_y_vel_frac,x
     lda zp_56,x
     and #$0F
     pha
@@ -2019,7 +2021,7 @@ loc_07CFAD:
     beq loc_07CFF5
     lsr a
     bcc loc_07CFE6
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$E4
     bcc loc_07CFF5
     lda zp_56,x
@@ -2027,7 +2029,7 @@ loc_07CFAD:
     sta zp_56,x
     jmp loc_07CFF5
 loc_07CFE6:
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$18
     bcc loc_07CFEF
     bcs loc_07CFF5
@@ -2041,9 +2043,9 @@ loc_07CFF5:
     beq loc_07D018
     and #$08
     beq loc_07D018
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp zp_AF
     beq loc_07D00F
     bcc loc_07D00F
@@ -2061,17 +2063,17 @@ loc_07D018:
     bcc loc_07D031
     ldy #$00
     lda (zp_18),y
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
     iny
     lda (zp_18),y
-    sta ram_04D9,x
+    sta player_x_vel,x
     jmp loc_07D03D
 loc_07D031:
     ldy #$02
     lda (zp_18),y
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
     lda #$FF
-    sta ram_04D9,x
+    sta player_x_vel,x
 loc_07D03D:
     lda zp_56,x
     and #$0C
@@ -2080,15 +2082,15 @@ loc_07D03D:
     beq loc_07D04F
     ldy #$04
     lda (zp_18),y
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
     rts
 loc_07D04F:
     ldy #$06
     lda (zp_18),y
     beq loc_07D05D
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
     lda #$FF
-    sta ram_04DD,x
+    sta player_y_vel,x
 loc_07D05D:
     rts
 ; CDL: read by sub_07CE27
@@ -2110,7 +2112,7 @@ loc_07D0CE:
     beq loc_07D0D8
     jmp loc_07D319
 loc_07D0D8:
-    lda ram_0505,x
+    lda player_state,x
     bne loc_07D0E3
     lda zp_54,x
     and #$40
@@ -2123,26 +2125,26 @@ loc_07D0E6:
     beq loc_07D0FE
     lsr a
     bcs loc_07D0F6
-    lda ram_043C,x
+    lda obj_attr,x
     ora #$40
     bne loc_07D0FB
 loc_07D0F6:
-    lda ram_043C,x
+    lda obj_attr,x
     and #$BF
 loc_07D0FB:
-    sta ram_043C,x
+    sta obj_attr,x
 loc_07D0FE:
     lda #$00
     sta ram_0517,x
-    asl ram_0400,x
-    lsr ram_0400,x
+    asl obj_flags,x
+    lsr obj_flags,x
     lda ram_050B,x
     bne loc_07D124
-    lda ram_04E1,x
+    lda player_z_vel,x
     bpl loc_07D121
-    lda ram_04B4,x
+    lda obj_z,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp #$03
     bcs loc_07D121
 loc_07D11E:
@@ -2161,28 +2163,28 @@ loc_07D124:
     beq loc_07D138
     jmp loc_07D208
 loc_07D138:
-    lda ram_043C,x
+    lda obj_attr,x
     asl a
     asl a
     lda #$02
     bcc loc_07D143
     lda #$FE
 loc_07D143:
-    sta ram_04D9,x
+    sta player_x_vel,x
     lda #$00
-    sta ram_04DB,x
-    lda ram_04B4,x
+    sta player_x_vel_frac,x
+    lda obj_z,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp #$10
     bcs loc_07D15E
-    lda ram_04C4,x
+    lda obj_z+16,x
     adc #$10
-    sta ram_04B4,x
+    sta obj_z,x
 loc_07D15E:
     jmp loc_07D208
 loc_07D161:
-    lda ram_043C,x
+    lda obj_attr,x
     asl a
     asl a
     lda #$04
@@ -2191,7 +2193,7 @@ loc_07D161:
 loc_07D16C:
     sta zp_18
     bmi loc_07D17F
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$E0
     bcs loc_07D11E
     clc
@@ -2199,18 +2201,18 @@ loc_07D16C:
     sta zp_00
     jmp loc_07D18B
 loc_07D17F:
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$1C
     bcc loc_07D11E
     sec
     sbc #$04
     sta zp_00
 loc_07D18B:
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     sta zp_02
-    lda ram_04D9,x
+    lda player_x_vel,x
     sta zp_08
     lda #$00
     sta zp_09
@@ -2218,15 +2220,15 @@ loc_07D18B:
     lda zp_97
     bpl loc_07D1F4
 ; (not executed in the CDL traces)
-    lda ram_04C4,x
+    lda obj_z+16,x
 ; (not executed in the CDL traces)
-    cmp ram_04B4,x
+    cmp obj_z,x
 ; (not executed in the CDL traces)
     bcc loc_07D1F4
 ; (not executed in the CDL traces)
     jmp loc_07D419
 loc_07D1AF:
-    lda ram_043C,x
+    lda obj_attr,x
     asl a
     asl a
     lda #$04
@@ -2235,7 +2237,7 @@ loc_07D1AF:
 loc_07D1BA:
     sta zp_18
     bmi loc_07D1CC
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$E0
     bcs loc_07D1F1
     clc
@@ -2243,18 +2245,18 @@ loc_07D1BA:
     sta zp_00
     bne loc_07D1D8
 loc_07D1CC:
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$1C
     bcc loc_07D1F1
     sec
     sbc #$04
     sta zp_00
 loc_07D1D8:
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     sta zp_02
-    lda ram_04D9,x
+    lda player_x_vel,x
     sta zp_08
     lda #$00
     sta zp_09
@@ -2265,15 +2267,15 @@ loc_07D1F1:
     jmp loc_07D419
 loc_07D1F4:
     lda zp_18
-    sta ram_04D9,x
-    lda ram_04C4,x
+    sta player_x_vel,x
+    lda obj_z+16,x
     sta ram_0501,x
-    lda ram_04B4,x
+    lda obj_z,x
     clc
     adc #$20
-    sta ram_04B4,x
+    sta obj_z,x
 loc_07D208:
-    lda ram_04F1,x
+    lda player_hp,x
     beq loc_07D223
     sec
     sbc #$08
@@ -2281,7 +2283,7 @@ loc_07D208:
 ; (not executed in the CDL traces)
     lda #$00
 loc_07D214:
-    sta ram_04F1,x
+    sta player_hp,x
     lda zp_74,x
     ora #$01
     sta zp_74,x
@@ -2290,7 +2292,7 @@ loc_07D214:
     sta zp_76,x
 loc_07D223:
     lda #$03
-    sta ram_0505,x
+    sta player_state,x
     lda #$00
     sta ram_0507,x
     sta ram_050B,x
@@ -2302,15 +2304,15 @@ loc_07D223:
     lda data_07D29E,y
     sta ram_04FB,x
     lda data_07D296,y
-    sta ram_04E1,x
+    sta player_z_vel,x
     lda data_07D29A,y
     sta ram_0509,x
     lda #$00
-    sta ram_04E3,x
+    sta player_z_vel_frac,x
     sta ram_0517,x
     sta ram_04EF,x
-    asl ram_0400,x
-    lsr ram_0400,x
+    asl obj_flags,x
+    lsr obj_flags,x
     asl ram_04ED,x
     sec
     ror ram_04ED,x
@@ -2325,16 +2327,16 @@ loc_07D223:
     lda data_07D2A2,y
     sta ram_0527,x
     lda data_07D2A6,y
-    jsr sub_1E919E
+    jsr play_sound
     lda zp_A3
     bne loc_07D288
     rts
 loc_07D288:
     lda #$00
     sta ram_0759,x
-    sta ram_0438,x
+    sta obj_sprite+26,x
     lda #$FF
-    sta ram_041A,x
+    sta obj_flags+26,x
     rts
 ; CDL: read by sub_07CE27
 data_07D296:
@@ -2358,14 +2360,14 @@ loc_07D2AA:
     lda ram_0511,x
     beq loc_07D2C4
     lsr a
-    lda ram_043C,x
+    lda obj_attr,x
     bcs loc_07D2BF
     ora #$40
     bne loc_07D2C1
 loc_07D2BF:
     and #$BF
 loc_07D2C1:
-    sta ram_043C,x
+    sta obj_attr,x
 loc_07D2C4:
     lda ram_04E9,x
     ora #$02
@@ -2380,37 +2382,37 @@ loc_07D2C4:
     lda #$03
     sta ram_04ED,x
     ldy #$00
-    lda ram_043C,x
+    lda obj_attr,x
     and #$40
     beq loc_07D2EE
     ldy #$02
 loc_07D2EE:
     lda data_07D8F1,y
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
     lda data_07D8F1+1,y
-    sta ram_04D9,x
+    sta player_x_vel,x
     lda #$00
-    sta ram_04DF,x
-    sta ram_04DD,x
-    sta ram_04E3,x
+    sta player_y_vel_frac,x
+    sta player_y_vel,x
+    sta player_z_vel_frac,x
     lda #$08
     sta ram_0509,x
     lda #$FD
-    sta ram_04E1,x
+    sta player_z_vel,x
     lda #$9C
     jsr sub_07C498
     lda #$05
-    jsr sub_1E919E
+    jsr play_sound
 loc_07D319:
-    lda ram_043C,x
+    lda obj_attr,x
     and #$40
     bne loc_07D338
-    lda ram_0478,x
+    lda obj_x,x
     clc
-    adc ram_04D9,x
+    adc player_x_vel,x
     cmp #$E4
     bcs loc_07D375
-    lda ram_0505,x
+    lda player_state,x
     cmp #$03
     beq loc_07D335
     jmp loc_07D543
@@ -2418,12 +2420,12 @@ loc_07D335:
 ; (not executed in the CDL traces)
     jmp loc_07D543
 loc_07D338:
-    lda ram_0478,x
+    lda obj_x,x
     clc
-    adc ram_04D9,x
+    adc player_x_vel,x
     cmp #$18
     bcc loc_07D375
-    lda ram_0505,x
+    lda player_state,x
     cmp #$03
     beq loc_07D34D
     jmp loc_07D543
@@ -2436,14 +2438,14 @@ loc_07D350:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_04C4,x
+    adc obj_z+16,x
 ; (not executed in the CDL traces)
-    sta ram_04C4,x
+    sta obj_z+16,x
 ; (not executed in the CDL traces)
     jsr sub_07DE49
 loc_07D35C:
     lda #$09
-    sta ram_0505,x
+    sta player_state,x
     lda #$FF
     sta ram_051B,x
     lda ram_04E9,x
@@ -2455,14 +2457,14 @@ loc_07D35C:
 loc_07D375:
     lda ram_0519,x
     bne loc_07D3F9
-    lda ram_0496,x
+    lda obj_y,x
     cmp #$C0
     bcs loc_07D35C
-    lda ram_0478,x
+    lda obj_x,x
     sta zp_00
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     sta zp_02
     lda #$00
     sta zp_08
@@ -2480,7 +2482,7 @@ loc_07D375:
 ; (not executed in the CDL traces)
     bcc loc_07D3AB
 ; (not executed in the CDL traces)
-    lda ram_04C4,x
+    lda obj_z+16,x
 ; (not executed in the CDL traces)
     cmp zp_A1
 ; (not executed in the CDL traces)
@@ -2489,11 +2491,11 @@ loc_07D3AB:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    cmp ram_0505,x
+    cmp player_state,x
 ; (not executed in the CDL traces)
     beq loc_07D3F6
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda ram_0519,x
 ; (not executed in the CDL traces)
@@ -2509,16 +2511,16 @@ loc_07D3AB:
 ; (not executed in the CDL traces)
     bne loc_07D3CD
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc #$04
 ; (not executed in the CDL traces)
-    sta ram_0496,x
+    sta obj_y,x
 loc_07D3CD:
 ; (not executed in the CDL traces)
-    lda ram_04D9,x
+    lda player_x_vel,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -2531,11 +2533,11 @@ loc_07D3D7:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_0478,x
+    adc obj_x,x
 ; (not executed in the CDL traces)
     sta ram_0523,x
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sta ram_0525,x
 loc_07D3E4:
@@ -2550,7 +2552,7 @@ loc_07D3E4:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    sta ram_0410,x
+    sta obj_flags+16,x
 ; (not executed in the CDL traces)
     jsr sub_07DDEC
 loc_07D3F6:
@@ -2558,7 +2560,7 @@ loc_07D3F6:
     jmp loc_07D543
 loc_07D3F9:
     lda #$06
-    sta ram_0505,x
+    sta player_state,x
     lda #$00
     sta ram_0507,x
     lda ram_04EB,x
@@ -2594,9 +2596,9 @@ loc_07D424:
     beq loc_07D463
     lsr a
     bcc loc_07D453
-    lda ram_0478,x
+    lda obj_x,x
     clc
-    adc ram_04D9,x
+    adc player_x_vel,x
     cmp #$E4
     bcc loc_07D463
     inc ram_07BC,x
@@ -2605,7 +2607,7 @@ loc_07D424:
     sta zp_0A
     jmp loc_07D463
 loc_07D453:
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$18
     bcs loc_07D463
     inc ram_07BC,x
@@ -2625,9 +2627,9 @@ loc_07D463:
     sta ram_0511,x
 loc_07D475:
     bcs loc_07D48E
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp zp_AF
     bcc loc_07D485
     jmp loc_07D49B
@@ -2637,7 +2639,7 @@ loc_07D485:
     sta zp_0A
     jmp loc_07D49B
 loc_07D48E:
-    lda ram_0496,x
+    lda obj_y,x
     cmp #$E0
     bcc loc_07D49B
 ; (not executed in the CDL traces)
@@ -2664,13 +2666,13 @@ loc_07D49B:
     jmp loc_07D4C7
 loc_07D4B1:
 ; (not executed in the CDL traces)
-    lda ram_04D9,x
+    lda player_x_vel,x
 ; (not executed in the CDL traces)
-    ora ram_04DB,x
+    ora player_x_vel_frac,x
 ; (not executed in the CDL traces)
     beq loc_07D4DD
 ; (not executed in the CDL traces)
-    lda ram_04D9,x
+    lda player_x_vel,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -2686,7 +2688,7 @@ loc_07D4C2:
     jmp loc_07D508
 loc_07D4C7:
 ; (not executed in the CDL traces)
-    lda ram_043C,x
+    lda obj_attr,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -2720,9 +2722,9 @@ loc_07D4E1:
     asl a
     tay
     lda data_07D8E1,y
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
     lda data_07D8E1+1,y
-    sta ram_04D9,x
+    sta player_x_vel,x
     lda zp_0A
     and #$0F
     asl a
@@ -2757,30 +2759,30 @@ loc_07D524:
     tay
 loc_07D52B:
     lda data_07D8A1,y
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
     lda data_07D8A1+1,y
-    sta ram_04D9,x
+    sta player_x_vel,x
 loc_07D537:
     lda data_07D8A3,y
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
     lda data_07D8A3+1,y
-    sta ram_04DD,x
+    sta player_y_vel,x
 loc_07D543:
-    lda ram_04D3,x
+    lda player_x_frac,x
     clc
-    adc ram_04DB,x
+    adc player_x_vel_frac,x
     sta zp_1C
-    lda ram_0478,x
-    adc ram_04D9,x
+    lda obj_x,x
+    adc player_x_vel,x
     sta zp_00
-    lda ram_04D5,x
+    lda player_y_frac,x
     clc
-    adc ram_04DF,x
+    adc player_y_vel_frac,x
     sta zp_1D
-    lda ram_0496,x
-    adc ram_04DD,x
+    lda obj_y,x
+    adc player_y_vel,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp #$40
     bcs loc_07D57C
 ; (not executed in the CDL traces)
@@ -2792,24 +2794,24 @@ loc_07D543:
 ; (not executed in the CDL traces)
     sta zp_98
 ; (not executed in the CDL traces)
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04DD,x
+    sta player_y_vel,x
 ; (not executed in the CDL traces)
     jmp loc_07D705
 loc_07D57C:
     sta zp_02
-    lda ram_04D3,x
+    lda player_x_frac,x
     clc
-    adc ram_04DB,x
+    adc player_x_vel_frac,x
     lda #$00
-    adc ram_04D9,x
+    adc player_x_vel,x
     sta zp_08
-    lda ram_04D5,x
+    lda player_y_frac,x
     clc
-    adc ram_04DF,x
+    adc player_y_vel_frac,x
     lda #$00
-    adc ram_04DD,x
+    adc player_y_vel,x
     sta zp_09
     ora zp_08
     beq loc_07D5AA
@@ -2846,33 +2848,33 @@ loc_07D5CC:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04DD,x
+    sta player_y_vel,x
 ; (not executed in the CDL traces)
     sta zp_09
 loc_07D5DA:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    lda ram_04E1,x
+    lda player_z_vel,x
     sbc #$00
     clc
-    adc ram_04B4,x
+    adc obj_z,x
     sta zp_1C
     bpl loc_07D602
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04D9,x
+    sta player_x_vel,x
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04DD,x
+    sta player_y_vel,x
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
@@ -2880,16 +2882,16 @@ loc_07D5DA:
 loc_07D602:
     lda zp_98
     clc
-    adc ram_04C4,x
+    adc obj_z+16,x
     sta zp_1D
     cmp zp_1C
     bcc loc_07D620
     lda #$00
-    sta ram_04DB,x
-    sta ram_04D9,x
+    sta player_x_vel_frac,x
+    sta player_x_vel,x
     sta zp_08
-    sta ram_04DF,x
-    sta ram_04DD,x
+    sta player_y_vel_frac,x
+    sta player_y_vel,x
     sta zp_09
 loc_07D620:
     lda zp_1D
@@ -2898,7 +2900,7 @@ loc_07D620:
     ldy zp_1C
     cpy #$F8
     bcs loc_07D649
-    sta ram_04C4,x
+    sta obj_z+16,x
     ldy zp_97
     cpy #$80
     beq loc_07D644
@@ -2914,12 +2916,12 @@ loc_07D63D:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_0478,x
+    adc obj_x,x
 ; (not executed in the CDL traces)
-    sta ram_0478,x
+    sta obj_x,x
 loc_07D644:
     lda #$44
-    sta ram_042E,x
+    sta obj_sprite+16,x
 loc_07D649:
     jsr sub_07DE49
     jmp loc_07D705
@@ -2935,25 +2937,25 @@ loc_07D652:
     bne loc_07D69B
     lda ram_0519,x
     bne loc_07D6A5
-    lda ram_04C4,x
+    lda obj_z+16,x
     bne loc_07D6A5
-    lda ram_0496,x
+    lda obj_y,x
     cmp #$C0
     bcs loc_07D6A5
-    lda ram_0478,x
+    lda obj_x,x
     sta ram_0523,x
-    lda ram_0496,x
+    lda obj_y,x
     sta ram_0525,x
     asl ram_04ED,x
     sec
     ror ram_04ED,x
-    asl ram_0400,x
-    lsr ram_0400,x
-    asl ram_0410,x
+    asl obj_flags,x
+    lsr obj_flags,x
+    asl obj_flags+16,x
     sec
-    ror ram_0410,x
+    ror obj_flags+16,x
     lda #$06
-    sta ram_0505,x
+    sta player_state,x
     bne loc_07D6A0
 loc_07D69B:
     lda ram_0519,x
@@ -2973,10 +2975,10 @@ loc_07D6AB:
 loc_07D6B3:
     lda zp_98
     clc
-    adc ram_04C4,x
+    adc obj_z+16,x
     bpl loc_07D6C2
     tay
-    lda ram_04C4,x
+    lda obj_z+16,x
     bpl loc_07D705
 ; (not executed in the CDL traces)
     tya
@@ -2994,20 +2996,20 @@ loc_07D6C2:
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04D9,x
+    sta player_x_vel,x
 ; (not executed in the CDL traces)
-    sta ram_04DF,x
+    sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04DD,x
+    sta player_y_vel,x
 ; (not executed in the CDL traces)
-    ldy ram_04C4,x
+    ldy obj_z+16,x
 loc_07D6DC:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    sta ram_04C4,x
+    sta obj_z+16,x
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -3028,9 +3030,9 @@ loc_07D6EF:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_0478,x
+    adc obj_x,x
 ; (not executed in the CDL traces)
-    sta ram_0478,x
+    sta obj_x,x
 loc_07D6F6:
 ; (not executed in the CDL traces)
     jsr sub_07DE49
@@ -3045,22 +3047,22 @@ loc_07D6F6:
 ; (not executed in the CDL traces)
     lda #$54
 ; (not executed in the CDL traces)
-    sta ram_042E,x
+    sta obj_sprite+16,x
 loc_07D705:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
+    sta player_z_vel,x
     bpl loc_07D722
     cmp #$FA
     bcs loc_07D722
     lda #$FA
-    sta ram_04E1,x
+    sta player_z_vel,x
 loc_07D722:
-    lda ram_04E1,x
+    lda player_z_vel,x
     cmp #$04
     bcs loc_07D735
     lda ram_04E9,x
@@ -3069,21 +3071,21 @@ loc_07D722:
     lda #$04
     jsr sub_07C498
 loc_07D735:
-    ldy zp_58
+    ldy area
     lda data_07C0ED,y
-    cmp ram_04C4,x
+    cmp obj_z+16,x
     bne loc_07D76E
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04B4,x
+    sbc obj_z,x
     cmp #$E1
     bcc loc_07D76E
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp #$69
     bcc loc_07D76E
-    ldy zp_58
+    ldy area
     lda data_07D75F,y
     bpl loc_07D76E
     jmp loc_07D831
@@ -3106,22 +3108,22 @@ loc_07D76E:
 loc_07D788:
     jmp loc_07D826
 loc_07D78B:
-    lda ram_04E1,x
+    lda player_z_vel,x
     bpl loc_07D7D4
-    lda ram_04B4,x
-    cmp ram_04C4,x
+    lda obj_z,x
+    cmp obj_z+16,x
     beq loc_07D79A
     bcs loc_07D7D4
 loc_07D79A:
-    ldy zp_58
+    ldy area
     lda data_07C0ED,y
-    cmp ram_04C4,x
+    cmp obj_z+16,x
     bne loc_07D7D8
-    lda ram_0478,x
+    lda obj_x,x
     sta zp_00
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     sta zp_02
     lda #$00
     sta zp_08
@@ -3134,7 +3136,7 @@ loc_07D79A:
 ; (not executed in the CDL traces)
     bne loc_07D7D8
 ; (not executed in the CDL traces)
-    lda ram_0505,x
+    lda player_state,x
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
@@ -3142,7 +3144,7 @@ loc_07D79A:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3151,13 +3153,13 @@ loc_07D7D4:
     rts
     .byte $DE,$96,$04
 loc_07D7D8:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
     lda #$00
-    sta ram_04D7,x
+    sta player_z_frac,x
     lda #$00
-    sta ram_04E3,x
-    sta ram_04E1,x
+    sta player_z_vel_frac,x
+    sta player_z_vel,x
     sta ram_050B,x
     sta ram_0509,x
     sta ram_0519,x
@@ -3173,22 +3175,22 @@ loc_07D7FD:
     sta ram_04ED,x
     lda #$FF
     sta ram_04F3,x
-    sta ram_041A,x
+    sta obj_flags+26,x
     ldy zp_A2
     bne loc_07D81F
-    asl ram_0410,x
+    asl obj_flags+16,x
     sec
-    ror ram_0410,x
+    ror obj_flags+16,x
     lda #$00
     sta ram_07BE,x
 loc_07D81F:
     jsr sub_07DDEC
-    sta ram_0505,x
+    sta player_state,x
     rts
 loc_07D826:
-    lda ram_0496,x
+    lda obj_y,x
     sec
-    sbc ram_04B4,x
+    sbc obj_z,x
     cmp #$D6
     bcc loc_07D89D
 loc_07D831:
@@ -3196,12 +3198,12 @@ loc_07D831:
     sta ram_0507,x
     sta ram_04E9,x
     sta ram_0519,x
-    asl ram_0400,x
+    asl obj_flags,x
     sec
-    ror ram_0400,x
-    lda zp_6A,x
+    ror obj_flags,x
+    lda p1_lives,x
     ora #$C0
-    sta zp_6A,x
+    sta p1_lives,x
     lda #$01
     sta ram_07BE,x
     lda zp_74,x
@@ -3210,15 +3212,15 @@ loc_07D831:
     lda zp_76,x
     ora #$01
     sta zp_76,x
-    lda ram_04F1,x
+    lda player_hp,x
     sec
     sbc #$10
-    sta ram_04F1,x
+    sta player_hp,x
     bmi loc_07D89E
-    lda ram_0505,x
+    lda player_state,x
     cmp #$08
     beq loc_07D88B
-    lda zp_58
+    lda area
     cmp #$02
     beq loc_07D87E
     cmp #$07
@@ -3228,16 +3230,16 @@ loc_07D831:
     bcc loc_07D886
 loc_07D87E:
     lda #$5E
-    jsr sub_1E919E
+    jsr play_sound
     jmp loc_07D88B
 loc_07D886:
 ; (not executed in the CDL traces)
     lda #$78
 ; (not executed in the CDL traces)
-    jsr sub_1E919E
+    jsr play_sound
 loc_07D88B:
     lda #$07
-    sta ram_0505,x
+    sta player_state,x
     sta ram_0517,x
     lda #$00
     sta ram_04FD,x
@@ -3281,19 +3283,19 @@ loc_07D908:
     bcc loc_07D914
     jmp loc_07D995
 loc_07D914:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
+    sta player_z_vel,x
     bpl loc_07D956
-    lda ram_042E,x
+    lda obj_sprite+16,x
     cmp #$54
     bne loc_07D940
 ; (not executed in the CDL traces)
-    lda ram_04B4,x
+    lda obj_z,x
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
@@ -3301,15 +3303,15 @@ loc_07D914:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_042E,x
+    sta obj_sprite+16,x
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07D940:
-    lda ram_04B4,x
+    lda obj_z,x
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     cmp #$06
     bcs loc_07D956
     inc ram_0507,x
@@ -3323,7 +3325,7 @@ loc_07D956:
     lda #$09
     sta ram_0527,x
     lda #$45
-    jmp sub_1E919E
+    jmp play_sound
 loc_07D968:
     rts
 loc_07D969:
@@ -3337,41 +3339,41 @@ loc_07D969:
 ; (not executed in the CDL traces)
     lda ram_0523,x
 ; (not executed in the CDL traces)
-    sta ram_0478,x
+    sta obj_x,x
 ; (not executed in the CDL traces)
     lda ram_0525,x
 ; (not executed in the CDL traces)
-    sta ram_0496,x
+    sta obj_y,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04D3,x
+    sta player_x_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04D5,x
+    sta player_y_frac,x
 ; (not executed in the CDL traces)
     sta ram_0519,x
 loc_07D992:
     jmp loc_07D956
 loc_07D995:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
+    sta player_z_vel,x
     bpl loc_07D9EC
-    lda ram_04B4,x
+    lda obj_z,x
     bmi loc_07D9B5
-    cmp ram_04C4,x
+    cmp obj_z+16,x
     beq loc_07D9BB
     bcs loc_07D9EC
 loc_07D9B5:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
 loc_07D9BB:
     lda #$00
-    sta ram_04D7,x
+    sta player_z_frac,x
     sta ram_0527,x
     lda ram_04E9,x
     and #$F9
@@ -3380,7 +3382,7 @@ loc_07D9BB:
     lda zp_A2
     bne loc_07D9D7
     lda #$80
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07D9D7:
     lda #$00
     sta ram_0507,x
@@ -3391,7 +3393,7 @@ loc_07D9D7:
 ; (not executed in the CDL traces)
     lda #$06
 loc_07D9E9:
-    sta ram_0505,x
+    sta player_state,x
 loc_07D9EC:
     rts
 loc_07D9ED:
@@ -3403,29 +3405,29 @@ loc_07D9F5:
     lda ram_04FF,x
     cmp #$F8
     bne loc_07DA08
-    lda ram_04B4,x
+    lda obj_z,x
     clc
     adc #$F0
-    sta ram_04B4,x
+    sta obj_z,x
 loc_07DA08:
-    lda ram_04B4,x
+    lda obj_z,x
     sec
     sbc ram_0501,x
     cmp #$22
     bcc loc_07DA1D
-    lda zp_23
+    lda frame_counter
     lsr a
     bcc loc_07DA25
-    dec ram_04B4,x
+    dec obj_z,x
     bcs loc_07DA25
 loc_07DA1D:
     lda #$22
     adc ram_0501,x
-    sta ram_04B4,x
+    sta obj_z,x
 loc_07DA25:
-    lda ram_04D9,x
+    lda player_x_vel,x
     bmi loc_07DA38
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$E0
     bcs loc_07DA7F
     clc
@@ -3433,7 +3435,7 @@ loc_07DA25:
     sta zp_00
     bne loc_07DA44
 loc_07DA38:
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$1C
     bcc loc_07DA7F
     sec
@@ -3445,9 +3447,9 @@ sub_07DA45:
 ; (not executed in the CDL traces)
     stx zp_04,y
     sec
-    sbc ram_04C4,x
+    sbc obj_z+16,x
     sta zp_02
-    lda ram_04D9,x
+    lda player_x_vel,x
     sta zp_08
     lda #$00
     .byte $85 ; sta (overlapping code)
@@ -3459,9 +3461,9 @@ sub_07DA55:
     lda zp_97
     bpl loc_07DA65
 ; (not executed in the CDL traces)
-    lda ram_04B4,x
+    lda obj_z,x
 ; (not executed in the CDL traces)
-    cmp ram_04C4,x
+    cmp obj_z+16,x
 ; (not executed in the CDL traces)
     bcc loc_07DA7F
 loc_07DA65:
@@ -3473,7 +3475,7 @@ loc_07DA65:
     lda #$02
     sta ram_0527,x
     lda #$44
-    jsr sub_1E919E
+    jsr play_sound
 loc_07DA7C:
     jmp loc_07D543
 loc_07DA7F:
@@ -3502,29 +3504,29 @@ loc_07DA87:
 loc_07DAAF:
     rts
 loc_07DAB0:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
-    lda ram_04B4,x
+    sta player_z_vel,x
+    lda obj_z,x
     bmi loc_07DAD3
     sec
     sbc #$22
     bmi loc_07DAD3
 ; (not executed in the CDL traces)
-    cmp ram_04C4,x
+    cmp obj_z+16,x
 ; (not executed in the CDL traces)
     beq loc_07DAD3
 ; (not executed in the CDL traces)
     bcs loc_07DB32
 loc_07DAD3:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
     lda #$00
-    sta ram_04D7,x
+    sta player_z_frac,x
     sta ram_0527,x
     lda ram_04E9,x
     and #$F9
@@ -3535,7 +3537,7 @@ loc_07DAD3:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07DAF5:
     lda #$00
     sta ram_0507,x
@@ -3544,14 +3546,14 @@ loc_07DAF5:
     lda ram_0519,x
     bne loc_07DB0F
     lda #$00
-    sta ram_0505,x
+    sta player_state,x
     lda #$80
     jmp sub_07C498
 loc_07DB0F:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda ram_07BC,x
 ; (not executed in the CDL traces)
@@ -3562,7 +3564,7 @@ sub_07DB1C:
 ; (not executed in the CDL traces)
     lda #$5B
 ; (not executed in the CDL traces)
-    sta ram_041E,x
+    sta obj_sprite,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3572,7 +3574,7 @@ sub_07DB1C:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    sta zp_34,x
+    sta chr_banks_1000,x
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -3588,24 +3590,24 @@ loc_07DB33:
     bcc loc_07DB81
     jmp loc_07DBC9
 loc_07DB41:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
-    lda ram_04B4,x
-    cmp ram_04C4,x
+    sta player_z_vel,x
+    lda obj_z,x
+    cmp obj_z+16,x
     beq loc_07DB63
     bcs loc_07DB80
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
 loc_07DB63:
     lda #$00
-    sta ram_04D7,x
-    sta ram_04E1,x
-    sta ram_04E3,x
+    sta player_z_frac,x
+    sta player_z_vel,x
+    sta player_z_vel_frac,x
     lda #$88
     sta ram_04FF,x
     lda #$00
@@ -3621,32 +3623,32 @@ loc_07DB81:
     lda ram_04E9,x
     ora #$01
     sta ram_04E9,x
-    lda ram_043C,x
+    lda obj_attr,x
     asl a
     asl a
     lda #$03
     bcc loc_07DB99
     lda #$FD
 loc_07DB99:
-    sta ram_04D9,x
+    sta player_x_vel,x
     lda #$40
     sta ram_0509,x
     lda #$05
-    sta ram_04E1,x
+    sta player_z_vel,x
     inc ram_0507,x
 loc_07DBA9:
     rts
 loc_07DBAA:
-    lda ram_04E1,x
+    lda player_z_vel,x
     bpl loc_07DBC6
-    lda ram_04D9,x
+    lda player_x_vel,x
     beq loc_07DBBE
     asl a
     lda #$02
     bcc loc_07DBBB
     lda #$FE
 loc_07DBBB:
-    sta ram_04D9,x
+    sta player_x_vel,x
 loc_07DBBE:
     lda #$40
     sta ram_0509,x
@@ -3654,30 +3656,30 @@ loc_07DBBE:
 loc_07DBC6:
     jmp loc_07D543
 loc_07DBC9:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
+    sta player_z_vel,x
     bpl loc_07DC2C
-    lda ram_04B4,x
+    lda obj_z,x
     bmi loc_07DBE9
-    cmp ram_04C4,x
+    cmp obj_z+16,x
     beq loc_07DBE9
     bcs loc_07DC2C
 loc_07DBE9:
     lda ram_0519,x
     beq loc_07DBF5
     lda #$06
-    sta ram_0505,x
+    sta player_state,x
     bne loc_07DC2C
 loc_07DBF5:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
     lda #$00
-    sta ram_04D7,x
+    sta player_z_frac,x
     lda ram_04E9,x
     and #$F9
     sta ram_04E9,x
@@ -3685,15 +3687,15 @@ loc_07DBF5:
     lda zp_A2
     bne loc_07DC14
     lda #$80
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07DC14:
     lda #$00
     sta ram_0507,x
     sta ram_04FF,x
     sta ram_04ED,x
-    lda ram_043C,x
+    lda obj_attr,x
     eor #$40
-    sta ram_043C,x
+    sta obj_attr,x
     lda #$80
     jsr sub_07C498
 loc_07DC2C:
@@ -3715,7 +3717,7 @@ loc_07DC3B:
     lda data_07DC81,y
     sta ram_0527,x
     lda data_07DC86,y
-    jsr sub_1E919E
+    jsr play_sound
 loc_07DC5A:
     dec ram_04FF,x
     lda ram_04FF,x
@@ -3727,12 +3729,12 @@ loc_07DC64:
     lda #$00
     sta ram_0509,x
     lda #$F0
-    sta ram_04E1,x
+    sta player_z_vel,x
     lda #$00
-    sta ram_04E3,x
+    sta player_z_vel_frac,x
     inc ram_0507,x
     lda #$42
-    jmp sub_1E919E
+    jmp play_sound
 loc_07DC80:
     rts
 ; CDL: read by sub_07DB1C
@@ -3742,22 +3744,22 @@ data_07DC81:
 data_07DC86:
     .byte $41,$41,$41,$41,$41
 loc_07DC8B:
-    lda ram_04E3,x
+    lda player_z_vel_frac,x
     sec
     sbc ram_0509,x
-    sta ram_04E3,x
-    lda ram_04E1,x
+    sta player_z_vel_frac,x
+    lda player_z_vel,x
     sbc #$00
-    sta ram_04E1,x
+    sta player_z_vel,x
     bpl loc_07DD06
-    lda ram_04D7,x
+    lda player_z_frac,x
     clc
-    adc ram_04E3,x
-    lda ram_04B4,x
-    adc ram_04E1,x
+    adc player_z_vel_frac,x
+    lda obj_z,x
+    adc player_z_vel,x
     bmi loc_07DCB5
 ; (not executed in the CDL traces)
-    cmp ram_04C4,x
+    cmp obj_z+16,x
 ; (not executed in the CDL traces)
     beq loc_07DCB5
 ; (not executed in the CDL traces)
@@ -3768,7 +3770,7 @@ loc_07DCB5:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0505,x
+    sta player_state,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3780,24 +3782,24 @@ loc_07DCB5:
 ; (not executed in the CDL traces)
     lda #$FE
 ; (not executed in the CDL traces)
-    sta ram_04E1,x
+    sta player_z_vel,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_04E3,x
+    sta player_z_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_04D9,x
+    sta player_x_vel,x
 ; (not executed in the CDL traces)
-    sta ram_04DB,x
+    sta player_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
     jmp sub_07C498
 loc_07DCDE:
-    lda ram_04C4,x
-    sta ram_04B4,x
+    lda obj_z+16,x
+    sta obj_z,x
     lda #$00
-    sta ram_04D7,x
+    sta player_z_frac,x
     lda ram_04E9,x
     and #$F8
     sta ram_04E9,x
@@ -3805,7 +3807,7 @@ loc_07DCDE:
     lda zp_A2
     bne loc_07DCFD
     lda #$80
-    sta ram_0410,x
+    sta obj_flags+16,x
 loc_07DCFD:
     lda #$10
     sta ram_04FF,x
@@ -3825,21 +3827,21 @@ loc_07DD09:
     lda #$FE
     sta ram_04F3,x
     lda #$00
-    sta ram_0505,x
+    sta player_state,x
     sta ram_0507,x
     sta ram_04ED,x
 loc_07DD2B:
     rts
     .byte $05,$28
 loc_07DD2E:
-    lda zp_40
+    lda play_state
     cmp #$0E
     bne loc_07DD55
     lda zp_78
     and #$80
     ora zp_A8
     bne loc_07DD55
-    lda zp_28
+    lda game_type
     beq loc_07DD49
     lda zp_79
     ora zp_7A
@@ -3859,7 +3861,7 @@ loc_07DD55:
 loc_07DD58:
     lda zp_A2
     bne loc_07DD55
-    lda ram_0478,x
+    lda obj_x,x
     cmp #$A0
     bcc loc_07DD55
     lda #$01
@@ -3872,21 +3874,21 @@ loc_07DD69:
     tax
     lda zp_84
     bne loc_07DDE1
-    dec ram_0478,x
+    dec obj_x,x
     jmp loc_07DDE7
 loc_07DD78:
 ; (not executed in the CDL traces)
-    lda ram_0478,x
+    lda obj_x,x
 ; (not executed in the CDL traces)
     cmp #$18
 ; (not executed in the CDL traces)
     bcc loc_07DDE7
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_04C4,x
+    sbc obj_z+16,x
 ; (not executed in the CDL traces)
     cmp #$B0
 ; (not executed in the CDL traces)
@@ -3924,18 +3926,18 @@ loc_07DD78:
 ; (not executed in the CDL traces)
     bne loc_07DDE1
 ; (not executed in the CDL traces)
-    dec ram_0478,x
+    dec obj_x,x
 ; (not executed in the CDL traces)
-    dec ram_0496,x
+    dec obj_y,x
 ; (not executed in the CDL traces)
     jmp loc_07DDE7
 loc_07DDAF:
 ; (not executed in the CDL traces)
-    lda ram_0496,x
+    lda obj_y,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_04C4,x
+    sbc obj_z+16,x
 ; (not executed in the CDL traces)
     cmp #$50
 ; (not executed in the CDL traces)
@@ -3975,9 +3977,9 @@ loc_07DDAF:
 ; (not executed in the CDL traces)
     bne loc_07DDE1
 ; (not executed in the CDL traces)
-    dec ram_0478,x
+    dec obj_x,x
 ; (not executed in the CDL traces)
-    inc ram_0496,x
+    inc obj_y,x
 ; (not executed in the CDL traces)
     jmp loc_07DDE7
 loc_07DDE1:
@@ -3992,20 +3994,20 @@ loc_07DDE7:
     jsr sub_07C498
 sub_07DDEC:
     lda #$00
-    sta ram_04E1,x
-    sta ram_04E3,x
+    sta player_z_vel,x
+    sta player_z_vel_frac,x
 sub_07DDF4:
     lda #$00
-    sta ram_04D9,x
-    sta ram_04DB,x
-    sta ram_04DD,x
-    sta ram_04DF,x
+    sta player_x_vel,x
+    sta player_x_vel_frac,x
+    sta player_y_vel,x
+    sta player_y_vel_frac,x
     rts
 sub_07DE03:
     lda ram_0759,x
     beq loc_07DE48
 ; (not executed in the CDL traces)
-    lda zp_34,x
+    lda chr_banks_1000,x
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
@@ -4025,7 +4027,7 @@ sub_07DE03:
 ; (not executed in the CDL traces)
     lda data_07CBF3,y
 ; (not executed in the CDL traces)
-    sta ram_0438,x
+    sta obj_sprite+26,x
 ; (not executed in the CDL traces)
     beq loc_07DE43
 ; (not executed in the CDL traces)
@@ -4034,21 +4036,21 @@ sub_07DE03:
     sta ram_0755,x
 loc_07DE2B:
 ; (not executed in the CDL traces)
-    lda ram_04B0,x
+    lda obj_y+26,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc zp_7A
 ; (not executed in the CDL traces)
-    sta ram_04B0,x
+    sta obj_y+26,x
 ; (not executed in the CDL traces)
-    lda ram_0492,x
+    lda obj_x+26,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     sbc zp_79
 ; (not executed in the CDL traces)
-    sta ram_0492,x
+    sta obj_x+26,x
 ; (not executed in the CDL traces)
     rts
 loc_07DE3E:
@@ -4060,7 +4062,7 @@ loc_07DE43:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta ram_041A,x
+    sta obj_flags+26,x
 loc_07DE48:
     rts
 sub_07DE49:
@@ -4069,17 +4071,17 @@ sub_07DE49:
     asl a
     beq loc_07DE67
 loc_07DE50:
-    lda ram_0496,x
+    lda obj_y,x
     clc
     adc zp_09
     cmp zp_AF
     bcc loc_07DE5D
-    sta ram_0496,x
+    sta obj_y,x
 loc_07DE5D:
-    lda ram_0478,x
+    lda obj_x,x
     clc
     adc zp_08
-    sta ram_0478,x
+    sta obj_x,x
 loc_07DE66:
     rts
 loc_07DE67:
@@ -4091,9 +4093,9 @@ loc_07DE67:
 ; (not executed in the CDL traces)
     and loc_1FE9DF,x
 ; (not executed in the CDL traces)
-    ora (zp_E2,x)
+    ora (irq_first_line,x)
 ; (not executed in the CDL traces)
-    ldx zp_F3,y
+    ldx bank_stack,y
 ; (not executed in the CDL traces)
     sty zp_A2
     .byte $82,$A1,$82,$81,$A2,$82,$E8,$01,$FD,$05,$DF,$E8,$01,$FD,$3D,$DF

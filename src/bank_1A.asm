@@ -266,7 +266,7 @@ loc_1AA1DE:
     lda ram_010C,x
     beq loc_1AA1F9
     lda #$46
-    sta zp_E9
+    sta bank_select_copy
     sta MMC3_BANK_SELECT
     lda ram_0112,x
     sta MMC3_BANK_DATA
@@ -2330,9 +2330,9 @@ data_1AB517:
     .byte $EA,$02,$E5
 sub_1AB5CE:
 ; (not executed in the CDL traces)
-    rol zp_E4
+    rol irq_trampoline+1
 ; (not executed in the CDL traces)
-    sty zp_E3
+    sty irq_trampoline
 ; (not executed in the CDL traces)
     ora #$61
     .byte $D3,$81,$61,$31,$F0,$A1,$F1,$11,$21,$D1,$31,$31,$FF,$E0,$01,$01

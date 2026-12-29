@@ -3,25 +3,28 @@
 
 .segment "BANK_1E"
 
-sub_1E8000:
-    inc zp_23
+; the frame's game logic (from nmi_handler): frame_counter + 1, then the
+; routine of game_mode (tbl_game_modes).
+run_game_frame:
+    inc frame_counter
     lda ram_03D0
     bne loc_1E8023
-    lda zp_20
+    lda game_mode
     cmp #$06
     bne loc_1E8010
-    jmp sub_1FF9BD
+    jmp update_game
 loc_1E8010:
-    jsr sub_1E8283
-; CDL: read by sub_1E8283
-tbl_1E8013:
+    jsr dispatch_jump_table
+; CDL: read by dispatch_jump_table
+; routine of each game_mode (run_game_frame).
+tbl_game_modes:
     .addr sub_1E8026
     .addr sub_1E802C
     .addr sub_1E8032
     .addr sub_1E8130
     .addr sub_1E8161
     .addr sub_1E816E
-    .addr sub_1FF9BD
+    .addr update_game
     .addr sub_1E8178
 loc_1E8023:
     jmp loc_1E85DE
@@ -32,9 +35,9 @@ sub_1E802C:
     jsr sub_1E86ED
     jmp loc_0CB3AD
 sub_1E8032:
-    lda zp_21
-    jsr sub_1E8283
-; CDL: read by sub_1E8283
+    lda game_submode
+    jsr dispatch_jump_table
+; CDL: read by dispatch_jump_table
 tbl_1E8037:
     .addr sub_1E8043
     .addr sub_1E8049
@@ -51,7 +54,7 @@ sub_1E8049:
 sub_1E804F:
     lda #$01
     sta zp_5D
-    inc zp_21
+    inc game_submode
     rts
 sub_1E8056:
     jsr sub_1E818A
@@ -62,41 +65,41 @@ sub_1E8056:
     jmp loc_1E817E
 loc_1E8064:
     lda #$2C
-    jsr sub_1E8746
+    jsr map_bank_a000
     jsr sub_0CA62C
-    lda zp_F8
-    ora zp_F9
+    lda p1_buttons_new
+    ora p2_buttons_new
     and #$20
     beq loc_1E8090
-    lda zp_29
+    lda title_cursor
     clc
     adc #$01
     cmp #$03
     bne loc_1E807F
     lda #$00
 loc_1E807F:
-    sta zp_29
+    sta title_cursor
     tay
     lda data_1E80FB,y
-    sta ram_0496
+    sta obj_y
     lda #$3B
-    jsr sub_1E919E
+    jsr play_sound
     jsr sub_1E819B
 loc_1E8090:
-    lda zp_F8
-    ora zp_F9
+    lda p1_buttons_new
+    ora p2_buttons_new
     and #$10
     beq loc_1E80FA
     lda #$70
     sta zp_4A
-    inc zp_21
+    inc game_submode
     lda data_1FFFEF+1
     cmp #$4D
     bne loc_1E80B4
     ldy data_1FFFEF
     beq loc_1E80C6
 ; (not executed in the CDL traces)
-    lda zp_29
+    lda title_cursor
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -115,7 +118,7 @@ loc_1E80B4:
 ; (not executed in the CDL traces)
     sty zp_2F
 ; (not executed in the CDL traces)
-    lda zp_FA
+    lda p1_buttons
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -130,12 +133,12 @@ loc_1E80C6:
     lda #$2C
     jsr sub_1E8763
     lda #$BB
-    jmp sub_1E919E
+    jmp play_sound
 loc_1E80D3:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    lda zp_29
+    lda title_cursor
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -143,7 +146,7 @@ loc_1E80D3:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    lda zp_FA
+    lda p1_buttons
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -160,7 +163,7 @@ loc_1E80E5:
 ; (not executed in the CDL traces)
     sta zp_2F
 ; (not executed in the CDL traces)
-    lda zp_29
+    lda title_cursor
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -168,7 +171,7 @@ loc_1E80E5:
 ; (not executed in the CDL traces)
     lda #$3C
 ; (not executed in the CDL traces)
-    jmp sub_1E919E
+    jmp play_sound
 loc_1E80FA:
     rts
 ; CDL: read by 0C:A0D9
@@ -179,7 +182,7 @@ data_1E80FE:
     .byte $01,$01,$00,$00,$01,$02
 sub_1E8104:
     lda #$2C
-    jsr sub_1E8746
+    jsr map_bank_a000
     jmp loc_0CA101
 sub_1E810C:
     jsr sub_1E86ED
@@ -189,17 +192,17 @@ loc_1E810F:
     jsr sub_1E8185
     lda data_1FFFEF
     bne loc_1E8129
-    lda zp_29
+    lda title_cursor
     beq loc_1E8126
     and #$01
     ldy #$01
-    sty zp_29
+    sty title_cursor
 loc_1E8126:
     sta zp_3C
     rts
 loc_1E8129:
 ; (not executed in the CDL traces)
-    lda zp_29
+    lda title_cursor
 ; (not executed in the CDL traces)
     bne loc_1E812F
 ; (not executed in the CDL traces)
@@ -208,14 +211,14 @@ loc_1E812F:
 ; (not executed in the CDL traces)
     rts
 sub_1E8130:
-    ldx zp_21
+    ldx game_submode
     bne loc_1E813C
     jsr sub_1E821A
-    inc zp_21
+    inc game_submode
     jmp sub_1E819B
 loc_1E813C:
-    lda zp_F8
-    ora zp_F9
+    lda p1_buttons_new
+    ora p2_buttons_new
     and #$30
     bne loc_1E8159
     jsr sub_1FF9B0
@@ -235,14 +238,14 @@ loc_1E8159:
 ; (not executed in the CDL traces)
     jmp sub_1E8185
 sub_1E8161:
-    jsr sub_1E825A
+    jsr clear_game_ram
     lda #$00
     sta zp_27
     jsr sub_1E8241
     jmp loc_1E817E
 sub_1E816E:
     lda #$00
-    sta zp_40
+    sta play_state
     jsr sub_1E825E
     jmp loc_1E817E
 sub_1E8178:
@@ -251,14 +254,14 @@ sub_1E8178:
 ; (not executed in the CDL traces)
     jmp loc_0BCF62
 loc_1E817E:
-    inc zp_20
+    inc game_mode
 loc_1E8180:
     lda #$00
-    sta zp_21
+    sta game_submode
 loc_1E8184:
     rts
 sub_1E8185:
-    sta zp_20
+    sta game_mode
     jmp loc_1E8180
 sub_1E818A:
     lda zp_4A
@@ -282,19 +285,21 @@ sub_1E819F:
 loc_1E81A3:
     rts
     .byte $00,$04,$00,$00,$04
-sub_1E81A9:
+; copy ppu_queue to VRAM (format at ppu_queue in ram.inc), then empty it
+; (ppu_queue_end = 0).
+flush_ppu_queue:
     ldy #$00
 loc_1E81AB:
-    ldx ram_0300,y
+    ldx ppu_queue,y
     beq loc_1E81D1
-    lda zp_FF
+    lda ppu_ctrl_copy
     and #$7B
     ora loc_1E81A3,x
     sta PPUCTRL
     iny
-    lda ram_0301,y
+    lda ppu_queue+1,y
     sta PPUADDR
-    lda ram_0300,y
+    lda ppu_queue,y
     sta PPUADDR
     iny
     iny
@@ -304,21 +309,21 @@ loc_1E81AB:
     bne loc_1E81E6
 loc_1E81D1:
     lda #$00
-    sta ram_0300
-    sta zp_26
+    sta ppu_queue
+    sta ppu_queue_end
     rts
 loc_1E81D9:
     sta PPUDATA
 loc_1E81DC:
-    lda ram_0300,y
+    lda ppu_queue,y
     iny
     cmp #$FF
     bne loc_1E81D9
     beq loc_1E81AB
 loc_1E81E6:
-    ldx ram_0300,y
+    ldx ppu_queue,y
     iny
-    lda ram_0300,y
+    lda ppu_queue,y
     iny
 loc_1E81EE:
     sta PPUDATA
@@ -326,10 +331,10 @@ loc_1E81EE:
     bne loc_1E81EE
     beq loc_1E81AB
 loc_1E81F6:
-    ldx ram_0300,y
+    ldx ppu_queue,y
     iny
 loc_1E81FA:
-    lda ram_0300,y
+    lda ppu_queue,y
     iny
     sta PPUDATA
     dex
@@ -337,26 +342,26 @@ loc_1E81FA:
     iny
     lda ram_02FF,y
     bmi loc_1E81AB
-    lda ram_0301,y
+    lda ppu_queue+1,y
     sta PPUADDR
-    lda ram_0300,y
+    lda ppu_queue,y
     sta PPUADDR
     iny
     iny
     bne loc_1E81F6
 sub_1E821A:
-    jsr sub_1E825A
+    jsr clear_game_ram
     ldx zp_2C
     lda data_1E824A,x
-    sta zp_58
+    sta area
     lda data_1E8252,x
     sta zp_68
     ldy #$01
     sty zp_27
     dey
-    sty zp_29
-    sty zp_28
-    sty zp_23
+    sty title_cursor
+    sty game_type
+    sty frame_counter
     dey
     sta zp_69
     inx
@@ -369,9 +374,9 @@ loc_1E823E:
     rts
 sub_1E8241:
     lda #$00
-    sta zp_58
-    lda zp_29
-    sta zp_28
+    sta area
+    lda title_cursor
+    sta game_type
     rts
 ; CDL: read by sub_1E821A
 data_1E824A:
@@ -379,7 +384,8 @@ data_1E824A:
 ; CDL: read by sub_1E821A
 data_1E8252:
     .byte $00,$01,$02,$03,$00,$01,$02,$03
-sub_1E825A:
+; zero $40-$CF, $0380-$03FF and $0400-$07FF (all object slots).
+clear_game_ram:
     ldx #$40
     bne loc_1E8260
 sub_1E825E:
@@ -393,7 +399,7 @@ loc_1E8262:
     bne loc_1E8262
     ldx #$00
 loc_1E826B:
-    sta ram_0400,x
+    sta obj_flags,x
     sta ram_0500,x
     sta ram_0600,x
     sta ram_0700,x
@@ -401,11 +407,13 @@ loc_1E826B:
     bne loc_1E826B
     ldx #$80
 loc_1E827C:
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     bne loc_1E827C
     rts
-sub_1E8283:
+; jsr dispatch_jump_table / .addr table: jumps to entry A of the table that
+; follows the jsr (pulls the return address; the caller never returns there).
+dispatch_jump_table:
     asl a
     tay
     iny
@@ -419,7 +427,8 @@ sub_1E8283:
     lda (zp_08),y
     sta zp_0B
     jmp (zp_0A)
-sub_1E8298:
+; 16-bit add: zp word at X += A.
+add_to_zp_word:
     clc
     adc zp_00,x
     sta zp_00,x
@@ -558,13 +567,13 @@ loc_1E832E:
     bcs loc_1E837E
 loc_1E833B:
 ; (not executed in the CDL traces)
-    lda zp_6A,x
+    lda p1_lives,x
 ; (not executed in the CDL traces)
     and #$E0
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_6A,x
+    lda p1_lives,x
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -574,7 +583,7 @@ loc_1E833B:
 ; (not executed in the CDL traces)
     ora zp_00
 ; (not executed in the CDL traces)
-    sta zp_6A,x
+    sta p1_lives,x
 ; (not executed in the CDL traces)
     lda zp_70,x
 ; (not executed in the CDL traces)
@@ -618,7 +627,7 @@ loc_1E836A:
 ; (not executed in the CDL traces)
     lda #$92
 ; (not executed in the CDL traces)
-    jsr sub_1E919E
+    jsr play_sound
 ; (not executed in the CDL traces)
     lda zp_74,x
 ; (not executed in the CDL traces)
@@ -655,28 +664,28 @@ data_1E8394:
     .byte $83,$85,$87,$B8
 sub_1E8398:
     jsr sub_1E86A5
-    jsr sub_00A001
-    jmp sub_1E871C
+    jsr spawn_stage_objects
+    jmp pop_bank_pair
 sub_1E83A1:
     pha
     jsr sub_1E86A5
     pla
     jsr sub_00A386
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E83AC:
     pha
     jsr sub_1E86A5
     pla
     jsr sub_00A38C
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E83B7:
     jsr sub_1E86A5
-    jsr sub_00B793
-    jmp sub_1E871C
+    jsr update_aux_objects
+    jmp pop_bank_pair
 sub_1E83C0:
     jsr sub_1E86A5
     jsr sub_01C6FE
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E83C9:
     pha
     tya
@@ -686,13 +695,13 @@ sub_1E83C9:
     tay
     pla
     jsr sub_01C6E3
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E83D8:
     pha
     jsr sub_1E86A5
     pla
     jsr sub_01C6D0
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E83E3:
     pha
     tya
@@ -703,7 +712,7 @@ sub_1E83E3:
     pla
     jsr sub_01D357
     php
-    jsr sub_1E871C
+    jsr pop_bank_pair
     plp
     rts
 sub_1E83F5:
@@ -716,7 +725,7 @@ sub_1E83F5:
     pla
     jsr sub_01D478
     php
-    jsr sub_1E871C
+    jsr pop_bank_pair
     plp
     rts
 sub_1E8407:
@@ -739,7 +748,7 @@ sub_1E8407:
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
-    jsr sub_1E871C
+    jsr pop_bank_pair
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
@@ -747,41 +756,41 @@ sub_1E8407:
 sub_1E8419:
     jsr sub_1E86A5
     jsr sub_01D39E
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8422:
 ; (not executed in the CDL traces)
     jsr sub_1E86A5
 ; (not executed in the CDL traces)
     jsr sub_01D55E
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E842B:
     jsr sub_1E86A5
     jsr sub_01D5B3
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8434:
     jsr sub_1E86A5
     jsr sub_01D5EB
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E843D:
     jsr sub_1E86A5
     jsr sub_01D61C
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E8446:
     jsr sub_1E86A5
     jsr sub_01D625
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E844F:
 ; (not executed in the CDL traces)
     jsr sub_1E86A5
 ; (not executed in the CDL traces)
     jsr sub_01D651
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8458:
     jsr sub_1E86A5
     jsr sub_01D861
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8461:
 ; (not executed in the CDL traces)
     pha
@@ -792,30 +801,34 @@ sub_1E8461:
 ; (not executed in the CDL traces)
     jsr sub_01D86B
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E846C:
     jsr sub_1E86A9
-    jsr sub_1E9A00
-    jsr sub_1E9A1E
-    jmp sub_1E871C
+    jsr clear_enemy_position
+    jsr clear_enemy_velocity
+    jmp pop_bank_pair
 sub_1E8478:
     jsr sub_1E86A9
     jsr sub_03D00B
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E8481:
-    lda tbl_01DF7A,y
+    lda tbl_enemy_types_80,y
     sta zp_08
-    lda tbl_01DF7A+1,y
+    lda tbl_enemy_types_80+1,y
     sta zp_09
     jsr sub_1E86A9
     jsr sub_1E8494
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8494:
-    lda ram_0531,x
+    lda enemy_state,x
     asl a
     tay
     jmp loc_1E84CE
-sub_1E849C:
+; A = enemy_type,x: jump to the handler for enemy_state,x in the type's table
+; (tbl_enemy_types, tbl_enemy_types_50, ptrs_enemy_types_70 or
+; tbl_enemy_types_80, by type range), banks 2/3 mapped; state 0 of types >= 5
+; is start_enemy_entrance.
+dispatch_enemy:
     asl a
     tay
     bcs loc_1E8481
@@ -827,16 +840,16 @@ sub_1E849C:
 loc_1E84A9:
     cmp #$A0
     bcs loc_1E84E7
-    lda tbl_01DEBE,y
+    lda tbl_enemy_types,y
     sta zp_08
-    lda tbl_01DEBE+1,y
+    lda tbl_enemy_types+1,y
     sta zp_09
-    lda ram_0531,x
+    lda enemy_state,x
     cpy #$09
     bcc loc_1E84CC
     cmp #$00
     bne loc_1E84C5
-    jmp sub_01DB99
+    jmp start_enemy_entrance
 loc_1E84C5:
     asl a
     tay
@@ -853,7 +866,7 @@ loc_1E84CE:
     pla
     tay
     jsr sub_1E84DB
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E84DB:
     lda (zp_08),y
     sta zp_0A
@@ -871,19 +884,19 @@ loc_1E84E7:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda tbl_01DF4C,y
+    lda tbl_enemy_types_50,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    lda tbl_01DF4C+1,y
+    lda tbl_enemy_types_50+1,y
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    lda ram_0531,x
+    lda enemy_state,x
 ; (not executed in the CDL traces)
     bne loc_1E84FE
 ; (not executed in the CDL traces)
-    jmp sub_01DB99
+    jmp start_enemy_entrance
 loc_1E84FE:
 ; (not executed in the CDL traces)
     asl a
@@ -898,19 +911,19 @@ loc_1E84FE:
 sub_1E8505:
     jsr sub_1E86A9
     jsr sub_03D43E
-    jmp sub_1E871C
+    jmp pop_bank_pair
     .byte $20,$A9,$86,$20,$75,$D4,$4C,$1C,$87
 sub_1E8517:
     jsr sub_1E86AD
     jsr sub_04A001
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8520:
 ; (not executed in the CDL traces)
     jsr sub_1E86AD
 ; (not executed in the CDL traces)
     jsr sub_04ADDD
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8529:
 ; (not executed in the CDL traces)
     jsr sub_1E86AD
@@ -919,7 +932,7 @@ sub_1E8529:
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
-    jsr sub_1E871C
+    jsr pop_bank_pair
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
@@ -927,16 +940,16 @@ sub_1E8529:
 sub_1E8535:
     jsr sub_1E86B1
     jsr sub_07CA7F
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E853E:
     jsr sub_1E86B1
     jsr sub_07CBFD
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8547:
     jsr sub_1E86B1
-    jsr sub_07CC55
+    jsr update_players
     jsr sub_07C12F
-    jmp sub_1E871C
+    jmp pop_bank_pair
     .byte $20,$B1,$86,$20,$6C,$B8,$4C,$1C,$87
 sub_1E855C:
 ; (not executed in the CDL traces)
@@ -948,46 +961,46 @@ sub_1E855C:
 ; (not executed in the CDL traces)
     jsr sub_07C498
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8567:
     jsr sub_1E86B1
     jsr sub_07C4F6
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8570:
 ; (not executed in the CDL traces)
     jsr sub_1E86B5
 ; (not executed in the CDL traces)
     jsr sub_08AD68
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8579:
 ; (not executed in the CDL traces)
     jsr sub_1E86B5
 ; (not executed in the CDL traces)
     jsr sub_08B20F
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8582:
     pha
     jsr sub_1E86B9
     pla
     jsr sub_0AA001
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E858D:
     jsr sub_1E86B9
     jsr sub_0BCEE1
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8596:
     pha
     lda #$2C
-    jsr sub_1E873A
+    jsr push_bank_a000
     pla
     jsr sub_0CA135
-    jmp loc_1E8751
+    jmp pop_bank_a000
 sub_1E85A3:
     jsr sub_1E86BD
     jsr sub_0CA769
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E85AC:
 ; (not executed in the CDL traces)
     tya
@@ -996,29 +1009,29 @@ loc_1E85AC:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_01DF5C,y
+    lda ptrs_enemy_types_70,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    lda data_01DF5C+1,y
+    lda ptrs_enemy_types_70+1,y
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    lda ram_0531,x
+    lda enemy_state,x
 ; (not executed in the CDL traces)
     bne loc_1E85C2
 ; (not executed in the CDL traces)
-    jmp sub_01DB99
+    jmp start_enemy_entrance
 loc_1E85C2:
 ; (not executed in the CDL traces)
     jsr sub_1E86BD
 ; (not executed in the CDL traces)
     jsr sub_1E85CB
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E85CB:
 ; (not executed in the CDL traces)
-    lda ram_0531,x
+    lda enemy_state,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1032,239 +1045,245 @@ sub_1E85CB:
 sub_1E85D5:
     jsr sub_1E86BD
     jsr sub_0DC925
-    jmp sub_1E871C
+    jmp pop_bank_pair
 loc_1E85DE:
     jsr sub_1E86C1
     jsr sub_0EA007
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E85E7:
     jsr sub_1E86C1
     jsr sub_0EA30E
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E85F0:
     jsr sub_1E86C1
     jsr sub_0EA3C3
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E85F9:
     jsr sub_1E86C1
     jsr sub_0EA3D1
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8602:
     jsr sub_1E86C1
     jsr sub_0EA321
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E860B:
     jsr sub_1E86C1
     jsr sub_0EA311
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8614:
     jsr sub_1E86C1
     jsr sub_0EA328
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E861D:
 ; (not executed in the CDL traces)
     jsr sub_1E86C1
 ; (not executed in the CDL traces)
     jsr sub_0EA31A
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8626:
     jsr sub_1E86C1
     jsr sub_0EA744
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E862F:
 ; (not executed in the CDL traces)
     jsr sub_1E86CD
 ; (not executed in the CDL traces)
     jsr sub_15DDAE
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8638:
     jsr sub_1E86D5
     jsr sub_1E89E7
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8641:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E87D9
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E864C:
 ; (not executed in the CDL traces)
     lda zp_59
 ; (not executed in the CDL traces)
-    jsr sub_1E86F9
+    jsr push_bank_pair
 ; (not executed in the CDL traces)
     jsr sub_1E878F
 ; (not executed in the CDL traces)
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8657:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E87BE
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E8662:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E894F
     php
-    jsr sub_1E871C
+    jsr pop_bank_pair
     plp
     rts
 sub_1E8670:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E8E9A
     php
-    jsr sub_1E871C
+    jsr pop_bank_pair
     plp
     rts
 sub_1E867E:
 ; (not executed in the CDL traces)
     lda zp_59
 ; (not executed in the CDL traces)
-    jsr sub_1E86F9
+    jsr push_bank_pair
 ; (not executed in the CDL traces)
     jsr sub_1E8ECB
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
-    jsr sub_1E871C
+    jsr pop_bank_pair
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
     rts
 sub_1E868C:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E8EC2
     php
-    jsr sub_1E871C
+    jsr pop_bank_pair
     plp
     rts
 sub_1E869A:
     lda zp_59
-    jsr sub_1E86F9
+    jsr push_bank_pair
     jsr sub_1E8BD9
-    jmp sub_1E871C
+    jmp pop_bank_pair
 sub_1E86A5:
     lda #$20
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86A9:
     lda #$22
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86AD:
     lda #$24
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86B1:
     lda #$26
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86B5:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86B9:
     lda #$2A
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86BD:
     lda #$2C
-    bne sub_1E86F9
+    bne push_bank_pair
 sub_1E86C1:
     lda #$2E
-    bne sub_1E86F9
+    bne push_bank_pair
     .byte $A9,$30,$D0,$30,$A9,$32,$D0,$2C
 sub_1E86CD:
 ; (not executed in the CDL traces)
     lda #$34
 ; (not executed in the CDL traces)
-    bne sub_1E86F9
+    bne push_bank_pair
     .byte $A9,$36,$D0,$24
 sub_1E86D5:
     lda #$38
-    bne sub_1E86F9
+    bne push_bank_pair
     .byte $A9,$3A,$D0,$1C,$A9,$3C,$D0,$18
 sub_1E86E1:
     lda #$26
-    bne sub_1E8705
+    bne map_bank_pair
 sub_1E86E5:
     lda #$28
-    bne sub_1E8705
+    bne map_bank_pair
 sub_1E86E9:
     lda #$2A
-    bne sub_1E8705
+    bne map_bank_pair
 sub_1E86ED:
     lda #$2C
-    bne sub_1E8705
+    bne map_bank_pair
 sub_1E86F1:
     lda #$32
-    bne sub_1E8705
+    bne map_bank_pair
 sub_1E86F5:
     lda #$34
-    bne sub_1E8705
-sub_1E86F9:
+    bne map_bank_pair
+; push the bank mapped at $A000 on bank_stack, then map_bank_pair.
+push_bank_pair:
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
-    ldy zp_F2
-    inc zp_F2
-    sta a:zp_F3,y
+    ldy bank_stack_depth
+    inc bank_stack_depth
+    sta a:bank_stack,y
     pla
-sub_1E8705:
+; map bank A at $A000 (R7) and A + 1 at $C000 (R6).
+map_bank_pair:
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     dey
     clc
     adc #$01
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
-sub_1E871C:
-    dec zp_F2
-    ldy zp_F2
-    lda a:zp_F3,y
+; pop bank_stack and map that bank at $A000 and the next at $C000.
+pop_bank_pair:
+    dec bank_stack_depth
+    ldy bank_stack_depth
+    lda a:bank_stack,y
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     dey
     clc
     adc #$01
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
-sub_1E873A:
+; push the bank mapped at $A000 on bank_stack, then map_bank_a000.
+push_bank_a000:
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
-    ldy zp_F2
-    inc zp_F2
-    sta a:zp_F3,y
+    ldy bank_stack_depth
+    inc bank_stack_depth
+    sta a:bank_stack,y
     pla
-sub_1E8746:
+; map bank A at $A000 (R7) only.
+map_bank_a000:
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
-loc_1E8751:
-    dec zp_F2
-    ldy zp_F2
-    lda a:zp_F3,y
+; pop bank_stack and map that bank at $A000 only.
+pop_bank_a000:
+    dec bank_stack_depth
+    ldy bank_stack_depth
+    lda a:bank_stack,y
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
 sub_1E8763:
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     ldy #$46
     lda #$2F
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
@@ -1653,29 +1672,29 @@ sub_1E894F:
     sta zp_16
 loc_1E8987:
     lda #$04
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda #$03
     sta zp_17
 loc_1E8991:
     lda (zp_06),y
-    sta ram_0300,x
+    sta ppu_queue,x
     iny
     inx
     dec zp_17
     bpl loc_1E8991
     lda #$03
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     dec zp_16
     bmi loc_1E89BB
-    lda ram_02F8,x
+    lda oam_buffer+248,x
     clc
     adc #$20
-    sta ram_0300,x
-    lda ram_02F9,x
+    sta ppu_queue,x
+    lda oam_buffer+249,x
     adc #$00
-    sta ram_0301,x
+    sta ppu_queue+1,x
     inx
     inx
     bne loc_1E8987
@@ -1685,26 +1704,26 @@ loc_1E89BB:
     lsr a
     and #$38
     ora zp_09
-    sta ram_0300,x
+    sta ppu_queue,x
     lda zp_05
     ora #$03
-    sta ram_0301,x
+    sta ppu_queue+1,x
     lda #$01
-    sta ram_0302,x
+    sta ppu_queue+2,x
     ldy zp_08
     lda (zp_8A),y
-    sta ram_0303,x
+    sta ppu_queue+3,x
     lda #$FF
-    sta ram_0304,x
+    sta ppu_queue+4,x
     txa
     clc
     adc #$05
-    sta zp_26
+    sta ppu_queue_end
 loc_1E89E4:
     ldx zp_15
     rts
 sub_1E89E7:
-    lda zp_58
+    lda area
     asl a
     tax
     lda data_1E8F99,x
@@ -1753,17 +1772,17 @@ sub_1E89E7:
     lda zp_7B
     and #$F8
     sta zp_7B
-    sta zp_FD
+    sta scroll_x
     lda zp_7D
     and #$F8
     sta zp_7D
-    sta zp_FC
+    sta scroll_y
     lda zp_7E
     and #$01
     asl a
     ora #$A8
-    sta zp_FF
-    lda zp_20
+    sta ppu_ctrl_copy
+    lda game_mode
     cmp #$01
     beq loc_1E8A75
     cmp #$07
@@ -1956,7 +1975,7 @@ loc_1E8B29:
     rts
 loc_1E8B3D:
     sty zp_7B
-    sty zp_FD
+    sty scroll_x
     sta zp_7C
     lda #$00
     sta zp_84
@@ -2058,12 +2077,12 @@ loc_1E8BA1:
 ; (not executed in the CDL traces)
     dec zp_7E
 loc_1E8BB4:
-    lda zp_FF
+    lda ppu_ctrl_copy
     eor #$02
-    sta zp_FF
+    sta ppu_ctrl_copy
 loc_1E8BBA:
     sty zp_7D
-    sty zp_FC
+    sty scroll_y
     lda #$00
     sta zp_85
     rts
@@ -2081,13 +2100,13 @@ loc_1E8BCA:
     cmp zp_8F
     bcs loc_1E8BC3
     sty zp_7D
-    sty zp_FC
+    sty scroll_y
     lda #$00
     sta zp_85
     rts
 sub_1E8BD9:
     lda zp_59
-    jsr sub_1E8705
+    jsr map_bank_pair
     jsr sub_1E8C5F
     jsr sub_1E8CAC
     jsr sub_1E8D11
@@ -2099,13 +2118,13 @@ loc_1E8BF1:
     jsr sub_1E8E59
 loc_1E8BF4:
     lda #$03
-    sta ram_0300,x
+    sta ppu_queue,x
     lda zp_04
-    sta ram_0301,x
+    sta ppu_queue+1,x
     lda zp_05
-    sta ram_0302,x
+    sta ppu_queue+2,x
     lda #$01
-    sta ram_0303,x
+    sta ppu_queue+3,x
     ldy zp_0F
     lda (zp_0A),y
     tay
@@ -2118,7 +2137,7 @@ loc_1E8BF4:
     lda (zp_8A),y
     and #$CC
     ora zp_1F
-    sta ram_0304,x
+    sta ppu_queue+4,x
     txa
     clc
     adc #$05
@@ -2162,9 +2181,9 @@ loc_1E8BF4:
     jmp loc_1E8BF1
 sub_1E8C56:
     lda #$FF
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
-    stx zp_26
+    stx ppu_queue_end
     rts
 sub_1E8C5F:
     lda zp_80
@@ -2181,7 +2200,7 @@ loc_1E8C73:
     jsr sub_1E8E17
 loc_1E8C76:
     lda (zp_06),y
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     dec zp_15
     beq loc_1E8CA8
@@ -2236,7 +2255,7 @@ loc_1E8CC2:
     jsr sub_1E8E17
 loc_1E8CC5:
     lda (zp_06),y
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     dec zp_15
     beq loc_1E8D0E
@@ -2300,13 +2319,13 @@ sub_1E8D18:
 loc_1E8D1B:
     jsr sub_1E8E90
     lda #$03
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda zp_04
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda zp_05
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     stx zp_1C
     inx
@@ -2321,7 +2340,7 @@ loc_1E8D3D:
     tay
     lda (zp_8A),y
 loc_1E8D44:
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     inc zp_1D
     dec zp_15
@@ -2353,7 +2372,7 @@ loc_1E8D44:
 ; (not executed in the CDL traces)
     lda zp_1D
 ; (not executed in the CDL traces)
-    sta ram_0300,x
+    sta ppu_queue,x
 ; (not executed in the CDL traces)
     ldx zp_1F
 ; (not executed in the CDL traces)
@@ -2362,7 +2381,7 @@ loc_1E8D72:
     jsr sub_1E8C56
     ldx zp_1C
     lda zp_1D
-    sta ram_0300,x
+    sta ppu_queue,x
     rts
 loc_1E8D7D:
     lda zp_10
@@ -2460,7 +2479,7 @@ sub_1E8DE1:
     and #$E0
     ora zp_16
     sta zp_04
-    ldx zp_26
+    ldx ppu_queue_end
     rts
 sub_1E8DFB:
     jsr sub_1E8DA9
@@ -2477,7 +2496,7 @@ sub_1E8DFB:
     sta zp_05
     lda #$08
     sta zp_15
-    ldx zp_26
+    ldx ppu_queue_end
     rts
 sub_1E8E17:
     ldy zp_0F
@@ -2517,13 +2536,13 @@ sub_1E8E3C:
 sub_1E8E46:
     lda #$01
 sub_1E8E48:
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda zp_04
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda zp_05
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     rts
 sub_1E8E59:
@@ -2580,7 +2599,7 @@ sub_1E8E9A:
     rts
 sub_1E8EA3:
     lda zp_59
-    jsr sub_1E8705
+    jsr map_bank_pair
     lda #$00
     sta zp_80
     sta zp_82
@@ -2764,7 +2783,7 @@ sub_1E907B:
     ldx #$07
 loc_1E9083:
     lda data_1E908D,y
-    sta zp_30,x
+    sta chr_bank_0000,x
     dey
     dex
     bpl loc_1E9083
@@ -2776,38 +2795,38 @@ sub_1E9095:
     asl a
     tay
     lda data_1E90D5,y
-    sta zp_34
+    sta chr_banks_1000
     lda data_1E90D5+1,y
-    sta zp_35
+    sta chr_banks_1000+1
     lda data_1E90D7,y
-    sta zp_36
+    sta chr_banks_1000+2
     lda data_1E90D7+1,y
-    sta zp_37
+    sta chr_banks_1000+3
     rts
 sub_1E90AC:
     asl a
     tay
-    lda zp_34
+    lda chr_banks_1000
     lda data_1E90D5,y
-    sta zp_34
+    sta chr_banks_1000
     lda data_1E90D5+1,y
-    sta zp_35
+    sta chr_banks_1000+1
     rts
 sub_1E90BB:
     asl a
     tay
     lda data_1E90D5,y
-    sta zp_36
+    sta chr_banks_1000+2
     lda data_1E90D5+1,y
-    sta zp_37
+    sta chr_banks_1000+3
     rts
 sub_1E90C8:
     asl a
     tay
     lda data_1E911B,y
-    sta zp_30
+    sta chr_bank_0000
     lda data_1E911B+1,y
-    sta zp_32
+    sta chr_bank_0800
     rts
 ; CDL: not read in the traces
 data_1E90D5:
@@ -2825,10 +2844,11 @@ data_1E911B:
     .byte $C0,$C2,$C4,$C6,$9C,$9E,$A2,$A6,$90,$92,$90,$96,$F4,$F2,$3C,$F2
     .byte $0E,$10,$D8,$DA,$DE,$E0,$E2,$E4,$E8,$EA,$00,$00,$DC,$E0,$FE,$FE
     .byte $D0,$D2,$D4,$D6,$FF,$F2,$FC,$EE,$18,$0A
-sub_1E9155:
+; call the sound driver (bank $1A mapped at $A000) once per frame.
+update_sound:
     ldx #$3A
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
     inc zp_2A
@@ -2836,33 +2856,37 @@ sub_1E9155:
     dec zp_2A
 loc_1E9168:
     rts
-sub_1E9169:
+; the same from nmi_lagged, unless a play_sound call was interrupted (zp_2A);
+; restores the banks at $A000/$C000.
+update_sound_lagged:
     lda zp_2A
     bne loc_1E9168
-    lda zp_E9
+    lda bank_select_copy
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
     ldx #$3A
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
     jsr sub_1AA1A1
     ldx zp_F0
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
     inx
     dey
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
     pla
-    sta zp_E9
+    sta bank_select_copy
     rts
-sub_1E919E:
+; start sound A (sound driver entry sub_1AA001, bank $1A at $A000); does
+; nothing while zp_27 is set.
+play_sound:
     pha
     lda zp_27
     bne loc_1E91CF
@@ -2873,13 +2897,13 @@ sub_1E919E:
     sta zp_F0
     lda #$3A
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     pla
     jsr sub_1AA001
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     lda zp_F0
     sta MMC3_BANK_DATA
@@ -2897,37 +2921,37 @@ sub_1E91D1:
     sta zp_F0
     lda #$3A
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     jsr sub_1AA15D
     lda zp_F0
     ldy #$47
-    sty zp_E9
+    sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     ldx zp_F1
     dec zp_2A
     rts
 sub_1E91FC:
-    jsr sub_1FF63C
+    jsr set_mirroring_vertical
     ldx #$00
 sub_1E9201:
     lda data_1E929E,x
     sta zp_08
     lda data_1E929E+1,x
     sta zp_09
-    jsr sub_1FF8D1
+    jsr disable_nmi_and_rendering
     lda #$05
-    sta zp_25
+    sta render_off_frames
     lda #$00
-    sta zp_FD
-    sta zp_FC
+    sta scroll_x
+    sta scroll_y
     txa
     lsr a
     tay
     lda data_1E92DA,y
-    jsr sub_1E86F9
+    jsr push_bank_pair
 loc_1E9221:
     lda PPUSTATUS
     ldy #$01
@@ -2938,7 +2962,7 @@ loc_1E9221:
     sta PPUADDR
     ldx #$08
     lda #$02
-    jsr sub_1E8298
+    jsr add_to_zp_word
 loc_1E9238:
     ldy #$00
     lda (zp_08),y
@@ -2965,7 +2989,7 @@ loc_1E925D:
     clc
     adc zp_0A
 loc_1E9262:
-    jsr sub_1E8298
+    jsr add_to_zp_word
     jmp loc_1E9238
 loc_1E9268:
     ldy #$01
@@ -2981,10 +3005,10 @@ loc_1E9276:
     bne loc_1E9262
 loc_1E927A:
     lda #$01
-    jsr sub_1E8298
+    jsr add_to_zp_word
     jmp loc_1E9221
 loc_1E9282:
-    jsr sub_1E871C
+    jsr pop_bank_pair
     jmp loc_1FF8A3
 loc_1E9288:
     lda (zp_08),y
@@ -3011,12 +3035,17 @@ data_1E92DA:
     .byte $38,$38,$38,$38,$38,$38,$38,$36,$36,$2E,$36,$2E,$36,$2E
 loc_1E92F8:
     lda #$2C
-    jsr sub_1E8746
+    jsr map_bank_a000
     jmp loc_0CAF4C
-sub_1E9300:
+; build oam_buffer from the object slots: slots 26-29, then slots 0-15 in
+; draw_order (sorted by obj_y): first those whose obj_x bit 6 matches the
+; frame's parity, then the others, so that the sprites dropped when there are
+; too many alternate; then the linked slots 16-25, odd or even ones first by
+; frame. The rest of oam_buffer gets Y = $F4 (hidden).
+draw_objects:
     lda zp_2B
     bne loc_1E92F8
-    jsr sub_1E9731
+    jsr sort_draw_order
     lda #$3F
     sta zp_0C
     lda #$00
@@ -3025,25 +3054,25 @@ sub_1E9300:
     sta zp_19
 loc_1E9313:
     ldy zp_19
-    lda ram_0438,y
+    lda obj_sprite+26,y
     beq loc_1E9344
-    lda ram_041A,y
+    lda obj_flags+26,y
     bmi loc_1E9344
     sta zp_1D
-    lda ram_04B0,y
+    lda obj_y+26,y
     sta zp_09
-    lda ram_04CE,y
+    lda obj_z+26,y
     sec
-    sbc ram_078D
+    sbc sprite_wave_y
     sta zp_1E
-    lda ram_0456,y
+    lda obj_attr+26,y
     sta zp_08
-    lda ram_0492,y
+    lda obj_x+26,y
     sta zp_0A
-    lda ram_0474,y
+    lda obj_sprite_set+26,y
     sta zp_1F
-    lda ram_0438,y
-    jsr sub_1E95B9
+    lda obj_sprite+26,y
+    jsr draw_metasprite
 loc_1E9344:
     dec zp_19
     bpl loc_1E9313
@@ -3051,7 +3080,7 @@ loc_1E9344:
     bne loc_1E934F
     jmp loc_1E9412
 loc_1E934F:
-    lda zp_23
+    lda frame_counter
     ror a
     ror a
     ror a
@@ -3060,8 +3089,8 @@ loc_1E934F:
     ldx #$00
     stx zp_0D
 loc_1E935C:
-    ldy zp_B0,x
-    lda ram_0478,y
+    ldy draw_order,x
+    lda obj_x,y
     cpy #$02
     bcc loc_1E937E
     cpy #$0A
@@ -3082,26 +3111,26 @@ loc_1E937E:
     cmp zp_1A
     bne loc_1E93B4
 loc_1E9386:
-    ror zp_B0,x
-    lda ram_0496,y
+    ror draw_order,x
+    lda obj_y,y
     sta zp_09
-    lda ram_04B4,y
+    lda obj_z,y
     sec
-    sbc ram_078D
+    sbc sprite_wave_y
     sta zp_1E
-    lda ram_043C,y
+    lda obj_attr,y
     sta zp_08
-    lda ram_0400,y
+    lda obj_flags,y
     sta zp_1D
-    lda ram_045A,y
+    lda obj_sprite_set,y
     sta zp_1F
-    lda ram_041E,y
+    lda obj_sprite,y
     dey
     bne loc_1E93B1
     jsr sub_1E94B2
     jmp loc_1E93B4
 loc_1E93B1:
-    jsr sub_1E95B9
+    jsr draw_metasprite
 loc_1E93B4:
     inc zp_0D
     ldx zp_0D
@@ -3110,9 +3139,9 @@ loc_1E93B4:
     ldx #$00
     stx zp_0D
 loc_1E93C0:
-    ldy zp_B0,x
+    ldy draw_order,x
     bmi loc_1E940A
-    lda ram_0478,y
+    lda obj_x,y
     cpy #$02
     bcc loc_1E93DC
     cpy #$0A
@@ -3126,94 +3155,96 @@ loc_1E93C0:
 loc_1E93DC:
     sta zp_0A
 loc_1E93DE:
-    lda ram_0496,y
+    lda obj_y,y
     sta zp_09
-    lda ram_04B4,y
+    lda obj_z,y
     sec
-    sbc ram_078D
+    sbc sprite_wave_y
     sta zp_1E
-    lda ram_043C,y
+    lda obj_attr,y
     sta zp_08
-    lda ram_0400,y
+    lda obj_flags,y
     sta zp_1D
-    lda ram_045A,y
+    lda obj_sprite_set,y
     sta zp_1F
-    lda ram_041E,y
+    lda obj_sprite,y
     dey
     bne loc_1E9407
     jsr sub_1E94B2
     jmp loc_1E940A
 loc_1E9407:
-    jsr sub_1E95B9
+    jsr draw_metasprite
 loc_1E940A:
     inc zp_0D
     ldx zp_0D
     cpx zp_18
     bcc loc_1E93C0
 loc_1E9412:
-    lda zp_23
+    lda frame_counter
     and #$01
     beq loc_1E9421
-    jsr sub_1E942A
-    jsr sub_1E9466
+    jsr draw_linked_slots_odd
+    jsr draw_linked_slots_even
     jmp loc_1E94A2
 loc_1E9421:
-    jsr sub_1E9466
-    jsr sub_1E942A
+    jsr draw_linked_slots_even
+    jsr draw_linked_slots_odd
     jmp loc_1E94A2
-sub_1E942A:
+; draw slots 25, 23 ... 17 (linked slots of 9, 7 ... 1).
+draw_linked_slots_odd:
     lda #$09
     sta zp_19
 loc_1E942E:
     ldy zp_19
-    lda ram_042E,y
+    lda obj_sprite+16,y
     beq loc_1E945F
-    lda ram_0410,y
+    lda obj_flags+16,y
     bmi loc_1E945F
     sta zp_1D
-    lda ram_04A6,y
+    lda obj_y+16,y
     sta zp_09
-    lda ram_04C4,y
+    lda obj_z+16,y
     sec
-    sbc ram_078D
+    sbc sprite_wave_y
     sta zp_1E
-    lda ram_044C,y
+    lda obj_attr+16,y
     sta zp_08
-    lda ram_0488,y
+    lda obj_x+16,y
     sta zp_0A
-    lda ram_046A,y
+    lda obj_sprite_set+16,y
     sta zp_1F
-    lda ram_042E,y
-    jsr sub_1E95B9
+    lda obj_sprite+16,y
+    jsr draw_metasprite
 loc_1E945F:
     dec zp_19
     dec zp_19
     bpl loc_1E942E
     rts
-sub_1E9466:
+; draw slots 24, 22 ... 16 (linked slots of 8, 6 ... 0).
+draw_linked_slots_even:
     lda #$08
     sta zp_19
 loc_1E946A:
     ldy zp_19
-    lda ram_042E,y
+    lda obj_sprite+16,y
     beq loc_1E949B
-    lda ram_0410,y
+    lda obj_flags+16,y
     bmi loc_1E949B
     sta zp_1D
-    lda ram_04A6,y
+    lda obj_y+16,y
     sta zp_09
-    lda ram_04C4,y
+    lda obj_z+16,y
     sec
-    sbc ram_078D
+    sbc sprite_wave_y
     sta zp_1E
-    lda ram_044C,y
+    lda obj_attr+16,y
     sta zp_08
-    lda ram_0488,y
+    lda obj_x+16,y
     sta zp_0A
-    lda ram_046A,y
+    lda obj_sprite_set+16,y
     sta zp_1F
-    lda ram_042E,y
-    jsr sub_1E95B9
+    lda obj_sprite+16,y
+    jsr draw_metasprite
 loc_1E949B:
     dec zp_19
     dec zp_19
@@ -3223,7 +3254,7 @@ loc_1E94A2:
     ldx zp_1B
     lda #$F4
 loc_1E94A6:
-    sta ram_0200,x
+    sta oam_buffer,x
     inx
     inx
     inx
@@ -3236,7 +3267,7 @@ sub_1E94B2:
     tax
     php
     lda #$30
-    jsr sub_1E8705
+    jsr map_bank_pair
     plp
     bcs loc_1E94CA
     lda data_10A64B,x
@@ -3267,12 +3298,12 @@ loc_1E94E7:
     adc zp_09
     cmp #$C0
     bcs loc_1E953C
-    sta ram_0200,x
+    sta oam_buffer,x
     iny
     lda zp_1D
     and #$40
     ora (zp_10),y
-    sta ram_0201,x
+    sta oam_buffer+1,x
     iny
     lda (zp_10),y
     lsr a
@@ -3282,7 +3313,7 @@ loc_1E94E7:
     ora #$01
 loc_1E9509:
     eor zp_08
-    sta ram_0202,x
+    sta oam_buffer+2,x
     iny
     bit zp_08
     lda (zp_10),y
@@ -3301,7 +3332,7 @@ loc_1E9523:
     adc zp_0A
     bcs loc_1E9532
 loc_1E9527:
-    sta ram_0203,x
+    sta oam_buffer+3,x
     inx
     inx
     inx
@@ -3356,7 +3387,7 @@ loc_1E9550:
 ; (not executed in the CDL traces)
     bcs loc_1E95B4
 ; (not executed in the CDL traces)
-    sta ram_0200,x
+    sta oam_buffer,x
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
@@ -3379,7 +3410,7 @@ loc_1E9569:
 ; (not executed in the CDL traces)
     ora (zp_10),y
 ; (not executed in the CDL traces)
-    sta ram_0201,x
+    sta oam_buffer+1,x
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -3398,7 +3429,7 @@ loc_1E957E:
 ; (not executed in the CDL traces)
     eor zp_08
 ; (not executed in the CDL traces)
-    sta ram_0202,x
+    sta oam_buffer+2,x
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -3431,7 +3462,7 @@ loc_1E9598:
     bcs loc_1E95A7
 loc_1E959C:
 ; (not executed in the CDL traces)
-    sta ram_0203,x
+    sta oam_buffer+3,x
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
@@ -3472,7 +3503,11 @@ loc_1E95B4:
     iny
 ; (not executed in the CDL traces)
     bne loc_1E95A7
-sub_1E95B9:
+; draw metasprite A for one slot (copied to zp_08-zp_1F by draw_objects):
+; obj_sprite_set picks the pointer tables (banks $10-$12), entries are a count
+; and 4 bytes per sprite (Y offset, tile, attributes, X offset), mirrored when
+; bit 6 of obj_attr is set.
+draw_metasprite:
     asl a
     php
     tax
@@ -3489,7 +3524,7 @@ loc_1E95CE:
     lda zp_5D
     bne loc_1E95F4
     lda #$30
-    jsr sub_1E8705
+    jsr map_bank_pair
 loc_1E95D7:
     plp
     bcs loc_1E95E7
@@ -3508,12 +3543,12 @@ loc_1E95F4:
 ; (not executed in the CDL traces)
     lda #$30
 ; (not executed in the CDL traces)
-    jsr sub_1E8746
+    jsr map_bank_a000
 ; (not executed in the CDL traces)
     bne loc_1E95D7
 loc_1E95FB:
     lda #$30
-    jsr sub_1E8705
+    jsr map_bank_pair
     plp
     bcs loc_1E9610
     lda data_10BFD0,x
@@ -3529,7 +3564,7 @@ loc_1E9610:
     jmp loc_1E96CD
 loc_1E961D:
     lda #$32
-    jsr sub_1E8705
+    jsr map_bank_pair
     plp
     bcs loc_1E9632
     lda data_1E9FFF,x
@@ -3545,7 +3580,7 @@ loc_1E9632:
     jmp loc_1E96CD
 loc_1E963F:
     lda #$32
-    jsr sub_1E8705
+    jsr map_bank_pair
     plp
     bcs loc_1E9654
     lda data_12A40F,x
@@ -3580,7 +3615,7 @@ loc_1E9670:
     adc zp_09
     cmp #$C0
     bcs loc_1E96C8
-    sta ram_0200,x
+    sta oam_buffer,x
     lda #$0F
     cmp zp_1E
     bcc loc_1E9689
@@ -3592,11 +3627,11 @@ loc_1E9689:
     lda zp_1D
     and #$40
     ora (zp_10),y
-    sta ram_0201,x
+    sta oam_buffer+1,x
     iny
     lda (zp_10),y
     eor zp_08
-    sta ram_0202,x
+    sta oam_buffer+2,x
     iny
     bit zp_08
     lda (zp_10),y
@@ -3613,7 +3648,7 @@ loc_1E96AF:
     adc zp_0A
     bcs loc_1E96BE
 loc_1E96B3:
-    sta ram_0203,x
+    sta oam_buffer+3,x
     inx
     inx
     inx
@@ -3655,16 +3690,16 @@ loc_1E96E0:
     adc zp_09
     cmp #$C0
     bcs loc_1E972C
-    sta ram_0200,x
+    sta oam_buffer,x
     iny
     lda zp_1D
     and #$40
     ora (zp_10),y
-    sta ram_0201,x
+    sta oam_buffer+1,x
     iny
     lda (zp_10),y
     eor zp_08
-    sta ram_0202,x
+    sta oam_buffer+2,x
     iny
     bit zp_08
     lda (zp_10),y
@@ -3681,7 +3716,7 @@ loc_1E9713:
     adc zp_0A
     bcs loc_1E9722
 loc_1E9717:
-    sta ram_0203,x
+    sta oam_buffer+3,x
     inx
     inx
     inx
@@ -3702,15 +3737,17 @@ loc_1E972C:
     iny
     iny
     bne loc_1E9722
-sub_1E9731:
+; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
+; (bubble sort); count in zp_18.
+sort_draw_order:
     ldy #$00
     ldx #$0F
 loc_1E9735:
-    lda ram_041E,x
+    lda obj_sprite,x
     beq loc_1E9742
-    lda ram_0400,x
+    lda obj_flags,x
     bmi loc_1E9742
-    stx zp_B0,y
+    stx draw_order,y
     iny
 loc_1E9742:
     dex
@@ -3726,14 +3763,14 @@ loc_1E9752:
     ldx zp_18
     dex
 loc_1E9755:
-    ldy zp_B0,x
-    lda ram_0496,y
+    ldy draw_order,x
+    lda obj_y,y
     ldy zp_AF,x
-    cmp ram_0496,y
+    cmp obj_y,y
     bcc loc_1E9769
-    ldy zp_B0,x
+    ldy draw_order,x
     lda zp_AF,x
-    sta zp_B0,x
+    sta draw_order,x
     sty zp_AF,x
 loc_1E9769:
     dex
@@ -3778,7 +3815,7 @@ sub_1E9796:
     sta zp_11
     ldx #$07
 loc_1E97AE:
-    lda ram_0529,x
+    lda enemy_type,x
     beq loc_1E97D9
     cmp #$C0
     bcs loc_1E97D9
@@ -3800,10 +3837,10 @@ loc_1E97D9:
     dex
     bpl loc_1E97AE
 sub_1E97DC:
-    lda zp_6A
-    and zp_6B
+    lda p1_lives
+    and p2_lives
     bmi loc_1E981E
-    lda zp_23
+    lda frame_counter
     and #$01
     tax
     lda data_1E98AC,x
@@ -3813,12 +3850,12 @@ sub_1E97DC:
     lda data_1E98A8,x
     tax
 loc_1E97F5:
-    lda ram_0529,x
+    lda enemy_type,x
     beq loc_1E9815
     lda ram_05C1,x
     and #$40
     bne loc_1E9822
-    lda ram_0529,x
+    lda enemy_type,x
     cmp #$C0
     bcc loc_1E980F
     lda #$43
@@ -3844,8 +3881,8 @@ loc_1E9822:
     beq loc_1E9815
     dec ram_0671,x
     bne loc_1E9815
-    lda zp_6A
-    ora zp_6B
+    lda p1_lives
+    ora p2_lives
     bmi loc_1E9815
     lda ram_05C1,x
     lsr a
@@ -3920,12 +3957,12 @@ sub_1E98AE:
     lda ram_05C1,x
     ora #$40
     sta ram_05C1,x
-    lda zp_43
-    inc zp_43
+    lda random_hi
+    inc random_hi
     and #$80
     beq sub_1E98F8
 sub_1E98BE:
-    lda zp_6B
+    lda p2_lives
     bmi loc_1E98FC
     lda ram_0773
     lsr a
@@ -3938,7 +3975,7 @@ sub_1E98BE:
     and #$0F
     cmp zp_10
     bcs loc_1E98DA
-    lda zp_6A
+    lda p1_lives
     bpl loc_1E9914
 loc_1E98DA:
     lda ram_05C1,x
@@ -3956,7 +3993,7 @@ loc_1E98EE:
     sta ram_0773
     rts
 sub_1E98F8:
-    lda zp_6A
+    lda p1_lives
     bmi sub_1E98BE
 loc_1E98FC:
     lda ram_0773
@@ -3970,7 +4007,7 @@ loc_1E98FC:
     and #$0F
     cmp zp_10
     bcs loc_1E9914
-    lda zp_6B
+    lda p2_lives
     bpl loc_1E98DA
 loc_1E9914:
     lda ram_05C1,x
@@ -3990,11 +4027,11 @@ sub_1E992C:
     lsr a
     and #$01
     tay
-    lda ram_0478,y
+    lda obj_x,y
     sec
-    sbc ram_047A,x
+    sbc obj_x+2,x
     lda #$00
-    sbc ram_0539,x
+    sbc enemy_x_hi,x
     bmi loc_1E994A
     jsr sub_1E9952
     bcc loc_1E996D
@@ -4032,9 +4069,9 @@ sub_1E996E:
     rts
 sub_1E998A:
     lda #$00
-    sta ram_0412,x
-    sta ram_0430,x
-    sta ram_044E,x
+    sta obj_flags+18,x
+    sta obj_sprite+18,x
+    sta obj_attr+18,x
     rts
 sub_1E9996:
     jsr sub_1E99BB
@@ -4045,29 +4082,29 @@ loc_1E999F:
     lda ram_05C1,x
     ora #$80
     sta ram_05C1,x
-    lda ram_0549,x
+    lda enemy_z_hi,x
     bpl loc_1E99B4
     lda #$00
-    sta ram_04B6,x
-    sta ram_0549,x
+    sta obj_z+2,x
+    sta enemy_z_hi,x
 loc_1E99B4:
     rts
 sub_1E99B5:
-    lda ram_04B6,x
-    sta ram_04C6,x
+    lda obj_z+2,x
+    sta obj_z+18,x
 sub_1E99BB:
-    lda ram_047A,x
-    sta ram_048A,x
-    lda ram_0412,x
+    lda obj_x+2,x
+    sta obj_x+18,x
+    lda obj_flags+18,x
     and #$3F
     sta zp_10
-    lda ram_0402,x
+    lda obj_flags+2,x
     and #$C0
     ora zp_10
-    sta ram_0412,x
+    sta obj_flags+18,x
     lda #$01
-    sta ram_046C,x
-    lda zp_36
+    sta obj_sprite_set+18,x
+    lda chr_banks_1000+2
     cmp #$47
     beq loc_1E99E1
     cmp #$48
@@ -4085,52 +4122,54 @@ loc_1E99E5:
 loc_1E99ED:
     lda zp_A3
     bpl loc_1E99FA
-    lda ram_04C6,x
+    lda obj_z+18,x
     bne loc_1E99FA
     lda #$5D
     bne loc_1E99FC
 loc_1E99FA:
     lda #$0A
 loc_1E99FC:
-    sta ram_0430,x
+    sta obj_sprite+18,x
     rts
-sub_1E9A00:
+; zero the enemy's X, Y and Z (with their high bytes and fractions).
+clear_enemy_position:
     lda #$00
-    sta ram_0551,x
-    sta ram_047A,x
-    sta ram_0539,x
-    sta ram_0559,x
-    sta ram_0498,x
-    sta ram_0541,x
-    sta ram_0561,x
-    sta ram_04B6,x
-    sta ram_0549,x
+    sta enemy_x_frac,x
+    sta obj_x+2,x
+    sta enemy_x_hi,x
+    sta enemy_y_frac,x
+    sta obj_y+2,x
+    sta enemy_y_hi,x
+    sta enemy_z_frac,x
+    sta obj_z+2,x
+    sta enemy_z_hi,x
     rts
-sub_1E9A1E:
+; zero the enemy's X, Y and Z velocities.
+clear_enemy_velocity:
     lda #$00
-    sta ram_0569,x
-    sta ram_0571,x
-    sta ram_0579,x
-    sta ram_0581,x
+    sta enemy_x_vel,x
+    sta enemy_x_vel_frac,x
+    sta enemy_y_vel,x
+    sta enemy_y_vel_frac,x
     lda #$00
-    sta ram_0589,x
-    sta ram_0591,x
+    sta enemy_z_vel,x
+    sta enemy_z_vel_frac,x
     rts
 sub_1E9A35:
     clc
     lda ram_05C9,x
     and #$40
     beq loc_1E9A64
-    lda ram_0412,x
+    lda obj_flags+18,x
     and #$10
     bne loc_1E9A47
     jsr sub_1E998A
 loc_1E9A47:
-    jsr sub_1E9A1E
-    lda ram_04C6,x
-    sta ram_04B6,x
+    jsr clear_enemy_velocity
+    lda obj_z+18,x
+    sta obj_z+2,x
     lda #$00
-    sta ram_0549,x
+    sta enemy_z_hi,x
     sta ram_05F1,x
     sta ram_05F9,x
     lda ram_05C1,x
@@ -4139,8 +4178,10 @@ loc_1E9A47:
     sec
 loc_1E9A64:
     rts
-sub_1E9A65:
-    lda ram_0529,x
+; set or clear bit 6 of obj_attr (mirror) so that the enemy faces its target
+; player (get_target_player), unless its state says otherwise.
+face_target_player:
+    lda enemy_type,x
     cmp #$02
     beq loc_1E9A75
     lda ram_05D1,x
@@ -4155,57 +4196,61 @@ loc_1E9A75:
     and #$01
     tay
 sub_1E9A7F:
-    lda ram_0539,x
+    lda enemy_x_hi,x
     beq loc_1E9A88
     bpl loc_1E9A99
 ; (not executed in the CDL traces)
     bmi loc_1E9A90
 loc_1E9A88:
-    lda ram_047A,x
-    cmp ram_0478,y
+    lda obj_x+2,x
+    cmp obj_x,y
     bcs loc_1E9A99
 loc_1E9A90:
-    lda ram_043E,x
+    lda obj_attr+2,x
     ora #$40
-    sta ram_043E,x
+    sta obj_attr+2,x
     rts
 loc_1E9A99:
-    lda ram_043E,x
+    lda obj_attr+2,x
     and #$BF
-    sta ram_043E,x
+    sta obj_attr+2,x
 loc_1E9AA1:
     rts
 sub_1E9AA2:
     lda ram_05C9,x
     and #$20
     rts
-sub_1E9AA8:
-    sta ram_0529,x
+; enemy_type,x = A, enemy_state,x = 0.
+set_enemy_type:
+    sta enemy_type,x
     lda #$00
-    sta ram_0531,x
+    sta enemy_state,x
     rts
 sub_1E9AB1:
     lda ram_0651,x
-    sta ram_0529,x
+    sta enemy_type,x
     lda ram_0659,x
-    sta ram_0531,x
+    sta enemy_state,x
     lda ram_0661,x
     ldy #$08
     jmp sub_1E83C9
-sub_1E9AC5:
+; Y = the enemy's target player (bit 2 of ram_05C1,x).
+get_target_player:
     lda ram_05C1,x
     lsr a
     lsr a
     and #$01
     tay
     rts
-sub_1E9ACE:
-    jsr sub_1E9AC5
-    lda ram_047A,x
+; A = |X distance| between the enemy and its target player (16 bits in
+; zp_10/zp_11).
+get_target_dx:
+    jsr get_target_player
+    lda obj_x+2,x
     sec
-    sbc ram_0478,y
+    sbc obj_x,y
     sta zp_10
-    lda ram_0539,x
+    lda enemy_x_hi,x
     sbc #$00
     sta zp_11
     bpl loc_1E9AF2
@@ -4222,13 +4267,15 @@ loc_1E9AF2:
     lda zp_10
     plp
     rts
-sub_1E9AF7:
-    jsr sub_1E9AC5
-    lda ram_0498,x
+; A = |Y distance| between the enemy and its target player (16 bits in
+; zp_10/zp_11).
+get_target_dy:
+    jsr get_target_player
+    lda obj_y+2,x
     sec
-    sbc ram_0496,y
+    sbc obj_y,y
     sta zp_10
-    lda ram_0541,x
+    lda enemy_y_hi,x
     sbc #$00
     sta zp_11
     bpl loc_1E9B1B
@@ -4278,20 +4325,20 @@ sub_1E9B52:
     sta ram_0631,x
     rts
 loc_1E9B5B:
-    lda ram_0402,x
+    lda obj_flags+2,x
     ora #$80
     bne loc_1E9B72
 loc_1E9B62:
-    lda ram_0402,x
+    lda obj_flags+2,x
     and #$7F
     sta zp_10
-    lda ram_0402,x
+    lda obj_flags+2,x
     asl a
     asl a
     and #$80
     ora zp_10
 loc_1E9B72:
-    sta ram_0402,x
+    sta obj_flags+2,x
     rts
 sub_1E9B76:
 ; (not executed in the CDL traces)
@@ -4329,12 +4376,12 @@ sub_1E9B9D:
     bne loc_1E9BBA
     ldy #$07
 loc_1E9BA4:
-    lda ram_0529,y
+    lda enemy_type,y
     beq loc_1E9BB6
-    cmp ram_0529,x
+    cmp enemy_type,x
     bne loc_1E9BB6
-    lda ram_0531,y
-    cmp ram_0531,x
+    lda enemy_state,y
+    cmp enemy_state,x
     bcc loc_1E9BBA
 loc_1E9BB6:
     dey
@@ -4345,7 +4392,7 @@ loc_1E9BBA:
 sub_1E9BBB:
     ldy #$07
 loc_1E9BBD:
-    cmp ram_0529,y
+    cmp enemy_type,y
     beq loc_1E9BC5
     dey
     bpl loc_1E9BBD
@@ -4364,15 +4411,15 @@ loc_1E9BD5:
     sta ram_05D1,x
     rts
 sub_1E9BD9:
-    lda ram_0412,x
+    lda obj_flags+18,x
     ora #$10
     bne loc_1E9BE5
 ; (not executed in the CDL traces)
-    lda ram_0412,x
+    lda obj_flags+18,x
 ; (not executed in the CDL traces)
     ora #$08
 loc_1E9BE5:
-    sta ram_0412,x
+    sta obj_flags+18,x
     rts
 sub_1E9BE9:
     lda #$00
@@ -4393,7 +4440,7 @@ sub_1E9BFB:
     rts
 sub_1E9C0A:
 ; (not executed in the CDL traces)
-    lda ram_0430,x
+    lda obj_sprite+18,x
 ; (not executed in the CDL traces)
     beq loc_1E9C13
 ; (not executed in the CDL traces)
@@ -4406,7 +4453,7 @@ loc_1E9C13:
 ; (not executed in the CDL traces)
     bpl loc_1E9C20
 ; (not executed in the CDL traces)
-    lda ram_04C6,x
+    lda obj_z+18,x
 ; (not executed in the CDL traces)
     bne loc_1E9C20
 ; (not executed in the CDL traces)
@@ -4418,7 +4465,7 @@ loc_1E9C20:
     lda #$0A
 loc_1E9C22:
 ; (not executed in the CDL traces)
-    sta ram_0430,x
+    sta obj_sprite+18,x
 ; (not executed in the CDL traces)
     rts
 sub_1E9C26:
@@ -4432,7 +4479,7 @@ sub_1E9C26:
     ldy #$05
 loc_1E9C2E:
 ; (not executed in the CDL traces)
-    lda ram_0691,y
+    lda aux_type,y
 ; (not executed in the CDL traces)
     beq loc_1E9C60
 ; (not executed in the CDL traces)
@@ -4444,7 +4491,7 @@ loc_1E9C2E:
 ; (not executed in the CDL traces)
     inc zp_11
 ; (not executed in the CDL traces)
-    lda ram_0446,y
+    lda obj_attr+10,y
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4452,25 +4499,25 @@ loc_1E9C2E:
 ; (not executed in the CDL traces)
     bmi loc_1E9C60
 ; (not executed in the CDL traces)
-    lda ram_047A,x
+    lda obj_x+2,x
 ; (not executed in the CDL traces)
-    sbc ram_0482,y
+    sbc obj_x+10,y
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
     bcs loc_1E9C60
 ; (not executed in the CDL traces)
-    lda ram_0539,x
+    lda enemy_x_hi,x
 ; (not executed in the CDL traces)
-    cmp ram_06B5,y
+    cmp aux_x_hi,y
 ; (not executed in the CDL traces)
     bne loc_1E9C60
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0691,y
+    sta aux_type,y
 ; (not executed in the CDL traces)
-    sta ram_0428,y
+    sta obj_sprite+10,y
 ; (not executed in the CDL traces)
     rts
 loc_1E9C60:
@@ -4491,7 +4538,7 @@ sub_1E9C67:
     ldy #$05
 loc_1E9C6B:
 ; (not executed in the CDL traces)
-    lda ram_0691,y
+    lda aux_type,y
 ; (not executed in the CDL traces)
     bne loc_1E9C80
 ; (not executed in the CDL traces)
@@ -4504,7 +4551,7 @@ loc_1E9C6B:
     ldy #$07
 loc_1E9C77:
 ; (not executed in the CDL traces)
-    cmp ram_0531,y
+    cmp enemy_state,y
 ; (not executed in the CDL traces)
     beq loc_1E9C7F
 ; (not executed in the CDL traces)
@@ -4554,7 +4601,7 @@ sub_1E9CA2:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    lda ram_043E,x
+    lda obj_attr+2,x
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4570,31 +4617,31 @@ sub_1E9CAB:
     beq loc_1E9CD1
     tay
     lda data_1E9CEF,y
-    sta ram_0571,x
+    sta enemy_x_vel_frac,x
     lda data_1E9CEF+1,y
-    sta ram_0569,x
+    sta enemy_x_vel,x
     bcc loc_1E9CD1
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sbc ram_0571,x
+    sbc enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
-    sta ram_0571,x
+    sta enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sbc ram_0569,x
+    sbc enemy_x_vel,x
 ; (not executed in the CDL traces)
-    sta ram_0569,x
+    sta enemy_x_vel,x
 loc_1E9CD1:
     lda zp_10
     asl a
     asl a
     tay
     lda data_1E9D17,y
-    sta ram_0591,x
+    sta enemy_z_vel_frac,x
     lda data_1E9D17+1,y
-    sta ram_0589,x
+    sta enemy_z_vel,x
     lda data_1E9D19,y
     sta ram_05F1,x
     lda data_1E9D19+1,y
@@ -4622,7 +4669,7 @@ sub_1E9D8F:
     lda #$00
     sta zp_08
     lda zp_1F
-    cmp ram_0541,x
+    cmp enemy_y_hi,x
     beq loc_1E9D9E
 ; (not executed in the CDL traces)
     bmi loc_1E9DAE
@@ -4631,7 +4678,7 @@ sub_1E9D8F:
 loc_1E9D9E:
     lda zp_19
     sec
-    sbc ram_0498,x
+    sbc obj_y+2,x
     bcs loc_1E9DC7
     eor #$FF
     adc #$01
@@ -4647,14 +4694,14 @@ loc_1E9DAE:
 ; (not executed in the CDL traces)
     adc #$01
 ; (not executed in the CDL traces)
-    adc ram_0498,x
+    adc obj_y+2,x
 ; (not executed in the CDL traces)
     inc zp_08
 ; (not executed in the CDL traces)
     jmp loc_1E9DC7
 loc_1E9DBD:
 ; (not executed in the CDL traces)
-    lda ram_0498,x
+    lda obj_y+2,x
 ; (not executed in the CDL traces)
     eor #$FF
 ; (not executed in the CDL traces)
@@ -4667,14 +4714,14 @@ loc_1E9DC7:
     and #$F0
     sta zp_0A
     lda zp_1D
-    cmp ram_0539,x
+    cmp enemy_x_hi,x
     beq loc_1E9DD6
     bmi loc_1E9DE8
     bpl loc_1E9DF9
 loc_1E9DD6:
     lda zp_18
     sec
-    sbc ram_047A,x
+    sbc obj_x+2,x
     bcs loc_1E9E03
     eor #$FF
     adc #$01
@@ -4686,12 +4733,12 @@ loc_1E9DE8:
     eor #$FF
     clc
     adc #$01
-    adc ram_047A,x
+    adc obj_x+2,x
     inc zp_08
     inc zp_08
     jmp loc_1E9E03
 loc_1E9DF9:
-    lda ram_047A,x
+    lda obj_x+2,x
     eor #$FF
     clc
     adc #$01

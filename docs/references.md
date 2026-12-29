@@ -57,10 +57,10 @@ in this game (book: Contributing, the evidence rule).
 | `sub_0CA135` | PREMADE_UPDATE_BUF_QUEUE | TMNT2.bank28.asm |
 | `sub_1E818A` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |
 | `sub_1E8EE8` | NE_TWO | TMNT2.bank22.asm |
-| `sub_1FF814` | NMI_HANDLER | TMNT2.bank31.asm |
-| `sub_1FF889` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
-| `sub_1FF8E8` | CTRL_READ_SAFE | TMNT2.bank31.asm |
-| `sub_1FF904` | CTRL_X_PROCESS | TMNT2.bank31.asm |
+| `nmi_handler` | NMI_HANDLER | TMNT2.bank31.asm |
+| `set_scroll` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
+| `read_joypads` | CTRL_READ_SAFE | TMNT2.bank31.asm |
+| `update_pad_buttons` | CTRL_X_PROCESS | TMNT2.bank31.asm |
 | `sub_1FFB5E` | SKIP_UNK | TMNT2.bank06.asm |
 
 ### TMNT: Tournament Fighters (ghostdogtm/tmnt_tf_disassembly)
@@ -86,7 +86,7 @@ in this game (book: Contributing, the evidence rule).
 | `sub_1AAE5B` | ReadJumpTarget | 00_sound_stream.asm |
 | `sub_1AAED4` | SndJumpTable | 00_sound_start.asm |
 | `sub_1E818A` | CountModeTimer | 0F_game_modes.asm |
-| `sub_1FF7A8` | Reset | 0F_core.asm |
-| `sub_1FF889` | SetScrollAndCtrl | 0F_core.asm |
-| `sub_1FF8E8` | ReadJoypads | 0F_core.asm |
-| `sub_1FF904` | UpdateJoypadState | 0F_core.asm |
+| `reset_handler` | Reset | 0F_core.asm |
+| `set_scroll` | SetScrollAndCtrl | 0F_core.asm |
+| `read_joypads` | ReadJoypads | 0F_core.asm |
+| `update_pad_buttons` | UpdateJoypadState | 0F_core.asm |

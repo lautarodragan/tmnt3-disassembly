@@ -63,7 +63,7 @@ decoded code stop changing (usually 3 passes).
 
 - **Inline tables** (Konami's `jsr` + `.addr` list): a call to an "engine"
   whose code starts `asl a` / `tay` / `iny` / `pla` / `sta` / `pla` / `sta`
-  (`sub_1E8283`) — or one listed in the hints' `jump_engines`, such as the
+  (`dispatch_jump_table`) — or one listed in the hints' `jump_engines`, such as the
   sound driver's `sub_1AAED4` — is followed by a table of code pointers, not
   by code.
 - **Indexed tables**: `lda tbl,y` / `sta p` / `lda tbl+1,y` / `sta p+1` /
@@ -104,7 +104,7 @@ Every byte not decoded as an instruction is `.byte` data. Labels:
 | `data_` | data an operand points to |
 | `dpcm_` | DMC samples |
 
-followed by the bank and the address in hex (`sub_1E8705` = bank `$1E`,
+followed by the bank and the address in hex (`map_bank_pair` = bank `$1E`,
 `$8705`). A reference into the middle of an instruction or right after
 another data label is written `label+n`. RAM operands are the placeholders
 of `src/ram.inc` (`zp_XX`, `ram_XXXX`); an absolute operand below `$100` is

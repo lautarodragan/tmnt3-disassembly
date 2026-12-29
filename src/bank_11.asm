@@ -16,7 +16,7 @@
     .byte $09,$CE,$12,$CE,$1B,$CE,$24,$CE,$2D,$CE,$32,$CE,$37,$CE,$40,$CE
     .byte $55,$CE,$6A,$CE,$A3,$CE,$E4,$CE,$21,$CF,$5E,$CF,$97,$CF,$D0,$CF
     .byte $11,$D0,$52,$D0,$83,$D0,$B4,$D0,$E1,$D0,$06,$D1,$27,$D1,$4C,$D1
-; CDL: read by sub_1E95B9
+; CDL: read by draw_metasprite
 data_11C0D0:
     .byte $75,$D1,$A2,$D1,$BB,$D1,$D4,$D1,$ED,$D1,$0E,$D2,$33,$D2,$50,$D2
     .byte $71,$D2,$8A,$D2,$AB,$D2,$CC,$D2,$ED,$D2,$0E,$D3,$17,$D3,$20,$D3

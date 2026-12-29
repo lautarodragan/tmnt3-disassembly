@@ -32,12 +32,12 @@ loc_0EA02F:
     sta ram_03A0
     lda loc_0EA286,x
     sta ram_03A1
-    lda zp_E0
+    lda irq_split_mode
     sta ram_03A3
     lda #$08
     sta ram_03A2
     lsr a
-    jsr sub_1FE9EA
+    jsr set_irq_split_mode
     lda ram_03D0
 loc_0EA049:
     and #$7F
@@ -57,7 +57,7 @@ loc_0EA04B:
     bpl loc_0EA075
     lda ram_03A3
     beq loc_0EA08A
-    jsr sub_1FE9EA
+    jsr set_irq_split_mode
 loc_0EA075:
     lda #$00
     sta ram_03D0
@@ -69,11 +69,11 @@ loc_0EA075:
 sub_0EA089:
     rts
 loc_0EA08A:
-    jsr sub_1FF546
+    jsr stop_irq_splits
     jmp loc_0EA075
 sub_0EA090:
-    jsr sub_1E8283
-; CDL: read by sub_1E8283
+    jsr dispatch_jump_table
+; CDL: read by dispatch_jump_table
 tbl_0EA093:
     .addr sub_0EA089
     .addr sub_0EA09F
@@ -508,7 +508,7 @@ loc_0EA286:
 data_0EA292:
     .byte $47,$A4
 loc_0EA294:
-    lda zp_E0
+    lda irq_split_mode
     cmp #$04
     bne loc_0EA2F6
     ldx #$07
@@ -586,42 +586,42 @@ sub_0EA328:
     ldy #$00
     sty zp_00
 loc_0EA32C:
-    ldx zp_26
+    ldx ppu_queue_end
     lda #$01
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda zp_00
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda #$3F
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     lda #$10
     sta zp_00
 loc_0EA344:
     lda ram_03E0,y
-    sta ram_0300,x
+    sta ppu_queue,x
     inx
     iny
     dec zp_00
     bne loc_0EA344
     lda #$FF
-    sta ram_0300,x
-    sta ram_0304,x
-    sta ram_0308,x
+    sta ppu_queue,x
+    sta ppu_queue+4,x
+    sta ppu_queue+8,x
     lda #$01
-    sta ram_0301,x
-    sta ram_0305,x
+    sta ppu_queue+1,x
+    sta ppu_queue+5,x
     lda #$00
-    sta ram_0302,x
-    sta ram_0306,x
-    sta ram_0307,x
+    sta ppu_queue+2,x
+    sta ppu_queue+6,x
+    sta ppu_queue+7,x
     lda #$3F
-    sta ram_0303,x
+    sta ppu_queue+3,x
     txa
     clc
     adc #$09
-    sta zp_26
+    sta ppu_queue_end
     rts
 sub_0EA37A:
     lda #$04
@@ -747,7 +747,7 @@ data_0EA445:
     .byte $16,$32,$27,$17,$27,$17,$0F,$38,$29,$00,$38,$29,$07,$20,$38,$00
     .byte $20,$34,$29,$20,$34,$07,$38,$26,$0F,$20,$29,$12,$38,$28,$18
 sub_0EA744:
-    lda zp_23
+    lda frame_counter
     and #$01
     sta zp_08
     tax
@@ -763,11 +763,11 @@ sub_0EA744:
     asl a
     asl a
     sta zp_0A
-    lda ram_0478,x
+    lda obj_x,x
     sta zp_11
-    lda ram_0496,x
+    lda obj_y,x
     sta zp_12
-    lda ram_04B4,x
+    lda obj_z,x
     clc
     adc ram_04F9,x
     sta zp_13
@@ -788,14 +788,14 @@ loc_0EA771:
     lsr a
     eor #$FF
     adc #$01
-    adc ram_0496,y
+    adc obj_y,y
     sta zp_16
     lda ram_04F7,y
     sta zp_17
 loc_0EA798:
     ldx #$07
 loc_0EA79A:
-    lda ram_0529,x
+    lda enemy_type,x
     beq loc_0EA7BE
     lda ram_0609,x
     bmi loc_0EA7BE
@@ -817,7 +817,7 @@ loc_0EA7BE:
     bpl loc_0EA79A
     ldx #$05
 loc_0EA7C3:
-    lda ram_0691,x
+    lda aux_type,x
     beq loc_0EA7E2
     lda ram_0721,x
     bmi loc_0EA7E2
@@ -848,19 +848,19 @@ sub_0EA7F3:
     tay
     lda zp_15
     sec
-    sbc ram_047A,x
+    sbc obj_x+2,x
     bpl loc_0EA802
     eor #$FF
     adc #$01
 loc_0EA802:
     cmp data_0EAB77,y
     bcs loc_0EA825
-    lda ram_0498,x
+    lda obj_y+2,x
     sec
     sbc zp_16
     cmp zp_0C
     bcs loc_0EA825
-    lda ram_04B6,x
+    lda obj_z+2,x
     adc ram_0611,x
     sec
     sbc zp_17
@@ -892,7 +892,7 @@ loc_0EA83F:
     bcs loc_0EA825
     lda ram_0641,x
     lsr a
-    adc ram_0498,x
+    adc obj_y+2,x
     sec
     sbc zp_12
     cmp ram_0641,x
@@ -929,25 +929,25 @@ loc_0EA871:
     lda data_0EAB77+1,y
     sta zp_03
     ldy zp_07
-    lda ram_047A,x
+    lda obj_x+2,x
     sec
-    sbc ram_047A,y
+    sbc obj_x+2,y
     bpl loc_0EA899
     eor #$FF
     adc #$01
 loc_0EA899:
     cmp zp_02
     bcs loc_0EA8C2
-    lda ram_0498,x
+    lda obj_y+2,x
     adc #$0D
     sec
-    sbc ram_0498,y
+    sbc obj_y+2,y
     cmp #$1B
     bcs loc_0EA8C2
-    lda ram_04B6,x
+    lda obj_z+2,x
     adc ram_0611,x
     sec
-    sbc ram_04B6,y
+    sbc obj_z+2,y
     sec
     sbc ram_0611,y
     bpl loc_0EA8BE
@@ -962,13 +962,13 @@ loc_0EA8C2:
     bpl loc_0EA871
     rts
 loc_0EA8C7:
-    lda ram_0539,x
-    ora ram_0539,y
+    lda enemy_x_hi,x
+    ora enemy_x_hi,y
     ora ram_0629,y
     bne loc_0EA8C2
-    lda ram_047A,x
+    lda obj_x+2,x
     sec
-    sbc ram_047A,y
+    sbc obj_x+2,y
     sta zp_0F
     ror a
     eor zp_0F
@@ -980,24 +980,24 @@ loc_0EA8C7:
     lda ram_05E1,y
     ora #$01
     sta ram_05E1,y
-    lda ram_0402,y
+    lda obj_flags+2,y
     and #$FE
     sta zp_04
-    lda ram_0402,x
+    lda obj_flags+2,x
     and #$01
     eor #$01
     ora zp_04
-    sta ram_0402,y
-    lda ram_0529,x
+    sta obj_flags+2,y
+    lda enemy_type,x
     cmp #$80
     beq loc_0EA911
     cmp #$DF
     beq loc_0EA911
     rts
 loc_0EA911:
-    lda ram_0402,y
+    lda obj_flags+2,y
     eor #$01
-    sta ram_0402,y
+    sta obj_flags+2,y
     lda ram_0619,y
     ora #$04
     sta ram_0619,y
@@ -1006,7 +1006,7 @@ sub_0EA922:
     lda zp_0A
     ora zp_00
     tay
-    lda ram_0482,x
+    lda obj_x+10,x
     sec
     sbc zp_11
     bpl loc_0EA933
@@ -1015,13 +1015,13 @@ sub_0EA922:
 loc_0EA933:
     cmp data_0EAD77,y
     bcs loc_0EA955
-    lda ram_04A0,x
+    lda obj_y+10,x
     adc #$08
     sec
     sbc zp_12
     cmp #$11
     bcs loc_0EA955
-    lda ram_04BE,x
+    lda obj_z+10,x
     sec
     sbc zp_13
     bpl loc_0EA950
@@ -1040,7 +1040,7 @@ sub_0EA95B:
     and #$7F
     ora zp_0B
     tay
-    lda ram_0482,x
+    lda obj_x+10,x
     sec
     sbc zp_15
     bpl loc_0EA96E
@@ -1049,12 +1049,12 @@ sub_0EA95B:
 loc_0EA96E:
     cmp data_0EAE77,y
     bcs loc_0EA9B5
-    lda ram_04A0,x
+    lda obj_y+10,x
     sec
     sbc zp_16
     cmp zp_0C
     bcs loc_0EA9B5
-    lda ram_04BE,x
+    lda obj_z+10,x
     sec
     sbc zp_17
     bpl loc_0EA989
@@ -1068,41 +1068,41 @@ loc_0EA989:
 ; (not executed in the CDL traces)
     rts
 loc_0EA98F:
-    lda ram_06B5,x
+    lda aux_x_hi,x
     bne loc_0EA9B5
     ldy zp_09
-    lda ram_0482,x
+    lda obj_x+10,x
     sec
-    sbc ram_0478,y
+    sbc obj_x,y
     sta zp_0F
     ror a
     eor zp_0F
     bpl loc_0EA9B5
-    lsr ram_040A,x
-    lda ram_0482,x
-    cmp ram_0478,y
-    rol ram_040A,x
+    lsr obj_flags+10,x
+    lda obj_x+10,x
+    cmp obj_x,y
+    rol obj_flags+10,x
     lda #$80
     sta ram_0727,x
 loc_0EA9B5:
     rts
 loc_0EA9B6:
-    lda ram_06B5,x
+    lda aux_x_hi,x
     bne loc_0EA9B5
     lda ram_0709,x
     sta ram_04FD,y
     inc ram_0727,x
-    lda ram_0400,y
+    lda obj_flags,y
     lsr a
     sta zp_04
     lda zp_11
-    cmp ram_0482,x
+    cmp obj_x+10,x
     rol zp_04
     lda zp_04
-    sta ram_0400,y
+    sta obj_flags,y
     and #$01
     sta zp_04
-    ldy ram_0691,x
+    ldy aux_type,x
     lda data_0EB087,y
     ldy zp_08
     sta ram_04EF,y
@@ -1112,11 +1112,11 @@ loc_0EA9B6:
     pla
     rts
 loc_0EA9ED:
-    lda ram_0539,x
+    lda enemy_x_hi,x
     bne loc_0EA9B5
     lda ram_0639,x
     sec
-    sbc ram_0478,y
+    sbc obj_x,y
     sta zp_0F
     ror a
     eor zp_0F
@@ -1133,17 +1133,17 @@ loc_0EAA0D:
     and #$3F
     ora zp_10
     sta ram_05D9,x
-    lda ram_0529,x
+    lda enemy_type,x
     cmp #$FC
     bcs loc_0EAA65
-    lda ram_0400,y
+    lda obj_flags,y
     lsr a
     sta zp_04
     lda zp_11
-    cmp ram_047A,x
+    cmp obj_x+2,x
     rol zp_04
     lda zp_04
-    sta ram_0400,y
+    sta obj_flags,y
     and #$01
     sta zp_04
     lda zp_3D
@@ -1152,7 +1152,7 @@ loc_0EAA0D:
     lda ram_05D9,x
     and #$20
     bne loc_0EAA58
-    ldy ram_0529,x
+    ldy enemy_type,x
     lda data_0EAF87,y
 loc_0EAA48:
     bcc loc_0EAA4B
@@ -1180,36 +1180,36 @@ loc_0EAA5D:
     sta ram_0619,x
 loc_0EAA65:
     lda #$8F
-    jmp sub_1E919E
+    jmp play_sound
 loc_0EAA6A:
     lda ram_0629,x
-    ora ram_0539,x
+    ora enemy_x_hi,x
     bne loc_0EAA57
-    lda ram_047A,x
+    lda obj_x+2,x
     sec
-    sbc ram_0478,y
+    sbc obj_x,y
     sta zp_0F
     ror a
     eor zp_0F
     bpl loc_0EAA57
-    lda ram_0529,x
+    lda enemy_type,x
     cmp #$FC
     bcs loc_0EAA5D
-    lsr ram_0402,x
-    lda ram_047A,x
-    cmp ram_0478,y
-    rol ram_0402,x
-    lda ram_0402,x
+    lsr obj_flags+2,x
+    lda obj_x+2,x
+    cmp obj_x,y
+    rol obj_flags+2,x
+    lda obj_flags+2,x
     and #$01
     sta zp_04
-    lda ram_0496,y
-    sta ram_04B2,y
+    lda obj_y,y
+    sta obj_y+28,y
     lda ram_04F7,y
-    adc ram_04B6,x
+    adc obj_z+2,x
     clc
     adc ram_0611,x
     lsr a
-    sta ram_04D0,y
+    sta obj_z+28,y
     sty zp_06
     lsr zp_06
     ror zp_06
@@ -1235,22 +1235,22 @@ loc_0EAAD0:
     lda ram_05E1,x
     and #$FE
     sta ram_05E1,x
-    lda ram_047A,x
+    lda obj_x+2,x
 loc_0EAAE0:
     ldy zp_04
     clc
     adc data_0EAB00,y
     ldy zp_09
-    sta ram_0494,y
+    sta obj_x+28,y
     lda #$4E
-    sta ram_043A,y
+    sta obj_sprite+28,y
     lda #$06
     sta ram_0757,y
     tya
     beq loc_0EAAFA
     lda #$40
 loc_0EAAFA:
-    sta ram_041C,y
+    sta obj_flags+28,y
     pla
     pla
     rts
@@ -1287,19 +1287,19 @@ loc_0EAB2D:
 loc_0EAB2E:
     ldx zp_08
     ldy zp_09
-    lsr ram_0400,x
+    lsr obj_flags,x
     lda zp_11
-    cmp ram_0478,y
-    rol ram_0400,x
-    lda ram_0400,x
+    cmp obj_x,y
+    rol obj_flags,x
+    lda obj_flags,x
     and #$01
     sta zp_04
     lda zp_12
-    sta ram_04B2,y
+    sta obj_y+28,y
     lda zp_17
     adc zp_13
     lsr a
-    sta ram_04D0,y
+    sta obj_z+28,y
     lda #$00
     sta ram_050B,y
     lda ram_04EB,y
