@@ -142,7 +142,7 @@ sub_03C0DB:
     bcc loc_03C0A2
     jmp loc_02BBC7
 sub_03C0F5:
-    jsr sub_02BBCF
+    jsr drop_in_29_end
     lda enemy_type,x
     cmp #$39
     beq loc_03C0A2
@@ -1659,7 +1659,7 @@ loc_03C7F4:
     jsr far_free_enemy_slot
 loc_03C7FC:
     rts
-; type $20 (the black ball, areas 3-4, emulator census), state 1: palette $E3, CHR $31, a delay by variant; state 2
+; type $20 (the black ball; census: plays 4 and 5), state 1: palette $E3, CHR $31, a delay by variant; state 2
 black_ball_start:
     inc enemy_state,x
     lda #$E3

@@ -216,42 +216,42 @@ tbl_enemy_27_states:
     .addr emerger_27_join
 ; CDL: not read in the traces
 tbl_enemy_28_states:
-    .addr sub_02BA83
-    .addr sub_02BAD0
-    .addr sub_02BAFD
-    .addr sub_02B5A9
+    .addr leap_out_28_start
+    .addr leap_out_28_wait
+    .addr leap_out_28_leap
+    .addr wait_then_resume
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_2F_states:
-    .addr sub_02BB19
-    .addr sub_02BB24
+    .addr emerger_2F_start
+    .addr emerger_2F_wait
     .addr emerger_27_wait
     .addr emerger_27_join
 ; CDL: not read in the traces
 tbl_enemy_29_states:
-    .addr sub_02BB43
-    .addr sub_02BB9E
-    .addr sub_02BBCF
+    .addr drop_in_29_start
+    .addr drop_in_29_fall
+    .addr drop_in_29_end
 ; CDL: not read in the traces
 tbl_enemy_2A_states:
-    .addr sub_02BBE3
-    .addr sub_02BC02
-    .addr sub_02BC19
+    .addr leap_in_2A_start
+    .addr leap_in_2A_land
+    .addr leap_in_2A_end
 ; CDL: not read in the traces
 tbl_enemy_2B_states:
-    .addr sub_02A79A
-    .addr sub_02A7BE
+    .addr walk_in_2B_start
+    .addr walk_in_2B_walk
 ; CDL: not read in the traces
 tbl_enemy_2C_states:
-    .addr sub_02BC29
-    .addr sub_02BC58
+    .addr leap_attack_2C_start
+    .addr leap_attack_2C_leap
 ; CDL: not read in the traces
 tbl_enemy_2D_states:
-    .addr sub_02BC7B
-    .addr sub_02BC9D
+    .addr slide_in_2D_start
+    .addr slide_in_2D_slide
 ; CDL: not read in the traces
 tbl_enemy_2E_states:
-    .addr sub_02BCB9
-    .addr sub_02BCBF
+    .addr brawler_2E_start
+    .addr brawler_2E_appear
 ; CDL: not read in the traces
 tbl_enemy_30_states:
     .addr sub_02BCCB
@@ -268,7 +268,7 @@ tbl_enemy_32_33_states:
     .addr sub_02BE06
     .addr sub_02BE1E
     .addr sub_02BECD
-    .addr sub_02BB9E
+    .addr drop_in_29_fall
     .addr sub_02BEF3
 ; CDL: not read in the traces
 tbl_enemy_34_states:
@@ -311,7 +311,7 @@ tbl_enemy_3B_states:
 tbl_enemy_3C_states:
     .addr sub_03C15A
     .addr sub_03C181
-    .addr sub_02BC02
+    .addr leap_in_2A_land
     .addr sub_03C1A5
 ; CDL: not read in the traces
 tbl_enemy_3D_states:
@@ -450,17 +450,17 @@ tbl_enemy_89_states:
 tbl_enemy_8A_states:
     .addr sub_02B543
     .addr land_from_leap
-    .addr sub_02B5A9
+    .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8B_states:
     .addr sub_02B4DE
     .addr land_from_leap
-    .addr sub_02B5A9
+    .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8C_states:
     .addr sub_02B47C
     .addr land_from_leap
-    .addr sub_02B5A9
+    .addr wait_then_resume
 ; CDL: not read in the traces
 tbl_enemy_8D_states:
     .addr sub_03CD29
@@ -1265,7 +1265,8 @@ sub_02A78F:
     beq loc_02A7D5
 ; (not executed in the CDL traces)
     jmp loc_02A5C7
-sub_02A79A:
+; type $2B, state 1: walks in to the right (X velocity 1) for $20 frames, resume entry 1
+walk_in_2B_start:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1295,7 +1296,8 @@ sub_02A7AE:
     jsr brawler_start_1A
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_02A7BE:
+; state 2: after enemy_timer, resume_enemy
+walk_in_2B_walk:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2412,7 +2414,7 @@ loc_02AE44:
     lda #$02
 ; (not executed in the CDL traces)
     jmp sub_1E9B90
-; type $0B (area 4 / 7, emulator census), state 1: palette $B6, CHR $32, resume entry 7, animation $13; state 2
+; type $0B (census: plays 5 and 8), state 1: palette $B6, CHR $32, resume entry 7, animation $13; state 2
 launcher_0B_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2650,7 +2652,7 @@ loc_02AF49:
     lda #$02
 ; (not executed in the CDL traces)
     jmp sub_1E9B90
-; type $0D (area 4, emulator census), state 1: the open manhole drawn (map
+; type $0D (census: play 5), state 1: the open manhole drawn (map
 ; block $8A, or $41 with bit 0 of enemy_flags), palette 6, CHR $33, contact
 ; hit kind 6, animation $17; leaps out at the target (sound $14) leaving a
 ; hole (stage object $C7); state 2
@@ -3854,7 +3856,8 @@ data_02B59D:
 ; CDL: not read in the traces
 data_02B5A1:
     .byte $80,$00,$00,$01,$20,$01,$40,$01
-sub_02B5A9:
+; waits while an enemy of its kind with a lower state is out (sub_1E9B9D $FF), then resume_enemy
+wait_then_resume:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -4081,7 +4084,7 @@ sub_02B6B3:
     jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
-; type $16 (area 6, emulator census), state 1: palette 6, CHR $39
+; type $16 (census: play 7), state 1: palette 6, CHR $39
 soldier_16_start:
 ; (not executed in the CDL traces)
     lda #$06
@@ -4621,7 +4624,7 @@ brawler_21_land:
     jsr resume_enemy
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
-; type $22 (area 5, emulator census): brawler_start_05 with palette $E6, resume entry $1C
+; type $22 (census: play 6): brawler_start_05 with palette $E6, resume entry $1C
 jumper_22_start:
     jsr brawler_start_05
     lda #$E6
@@ -4750,7 +4753,12 @@ emerger_27_join:
     sta enemy_flags_3,x
     jsr unlock_enemy_facing
     jmp resume_enemy
-sub_02BA83:
+; types $27-$2F are entrances: each brings an enemy in a certain way, then
+; hands it to the resume tables (set_enemy_resume) as an ordinary enemy.
+; Type $28 (census: play 8; the type_28_spawner $DC makes it), state 1: the
+; resume entry and palette by variant, hidden (obj_flags $A0), moving left,
+; $50 frames, its shadow shown; state 2
+leap_out_28_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4809,7 +4817,8 @@ data_02BAC8:
 ; CDL: not read in the traces
 data_02BACC:
     .byte $06,$E1,$0B,$0C
-sub_02BAD0:
+; state 2: after enemy_timer it leaps out (set_enemy_leap_facing $25 / $2A, sound $14), visible; state 3
+leap_out_28_wait:
 ; (not executed in the CDL traces)
     jsr sub_1E9C0A
 ; (not executed in the CDL traces)
@@ -4844,7 +4853,8 @@ sub_02BAD0:
     lda #$14
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_02BAFD:
+; state 3: unhittable, attack box 9 (hit kind 6) until it lands; animation 4; state 4
+leap_out_28_leap:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4867,12 +4877,14 @@ sub_02BAFD:
     ldy #$00
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-sub_02BB19:
+; type $2F: behind the background, then emerger_27_start
+emerger_2F_start:
     lda obj_attr+2,x
     ora #$20
     sta obj_attr+2,x
     jmp emerger_27_start
-sub_02BB24:
+; state 2: until bit 0 of enemy_flags (set by its spawner): in front, a delay by slot; state 3 (emerger_27_wait)
+emerger_2F_wait:
     lda enemy_flags,x
     lsr a
     bcc loc_02BB42
@@ -4890,7 +4902,8 @@ sub_02BB24:
     inc enemy_state,x
 loc_02BB42:
     rts
-sub_02BB43:
+; type $29, state 1: CHR $3B, animation $2E, behind the background, falling (Y velocity 1) from above; resume entry and palette by variant; state 2
+drop_in_29_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4961,7 +4974,8 @@ data_02BB96:
 ; CDL: not read in the traces
 data_02BB9A:
     .byte $06,$E1,$0B,$12
-sub_02BB9E:
+; state 2: in front again once below Y $74; until it lands; state 3
+drop_in_29_fall:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -5003,7 +5017,8 @@ loc_02BBC7:
     inc enemy_state,x
     lda #$2F
     jmp far_set_enemy_anim
-sub_02BBCF:
+; state 3: wait_then_resume
+drop_in_29_end:
     lda #$FF
     jsr sub_1E9B9D
     bne loc_02BBB2
@@ -5012,7 +5027,8 @@ sub_02BBCF:
     ror enemy_flags_4,x
     jsr end_enemy_attack
     jmp resume_enemy
-sub_02BBE3:
+; type $2A, state 1: CHR $3B, animation $2E, a leap in ($2D, shadow kept), resume entry 6; state 2
+leap_in_2A_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -5037,7 +5053,8 @@ sub_02BBE3:
     lda #$06
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_02BC02:
+; state 2: when it lands, sound $0C, animation $2F, $20 frames; state 3
+leap_in_2A_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -5056,7 +5073,7 @@ sub_02BC02:
     lda #$2F
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02BC19:
+leap_in_2A_end:
 ; (not executed in the CDL traces)
     ldy #$29
 loc_02BC1B:
@@ -5070,7 +5087,8 @@ loc_02BC1B:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02BC29:
+; type $2C, state 1: animation 9, a leap at the target ($26 / $2E) from $10 higher, contact hit kind 6, resume entry 1; state 2
+leap_attack_2C_start:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -5109,7 +5127,8 @@ sub_02BC29:
     lda #$01
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_02BC58:
+; state 2: unhittable, attack box 0, until it lands; resume_enemy
+leap_attack_2C_leap:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -5140,7 +5159,8 @@ sub_02BC58:
 loc_02BC7A:
 ; (not executed in the CDL traces)
     rts
-sub_02BC7B:
+; type $2D, state 1: soldier_16_start, then a slide in (sound $0E), $20 frames unhittable; state 2
+slide_in_2D_start:
 ; (not executed in the CDL traces)
     jsr soldier_16_start
 ; (not executed in the CDL traces)
@@ -5167,7 +5187,8 @@ sub_02BC7B:
     lda #$0E
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_02BC9D:
+; state 2: sliding, unhittable for enemy_var_3 frames
+slide_in_2D_slide:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -5191,12 +5212,13 @@ sub_02BC9D:
 loc_02BCB6:
 ; (not executed in the CDL traces)
     jmp soldier_16_slide
-sub_02BCB9:
+; type $2E: brawler_start_1A, hidden
+brawler_2E_start:
 ; (not executed in the CDL traces)
     jsr brawler_start_1A
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_02BCBF:
+brawler_2E_appear:
 ; (not executed in the CDL traces)
     lda #$29
 loc_02BCC1:
@@ -5275,7 +5297,7 @@ data_02BD4E:
     .byte $39,$29,$29,$29,$42,$44,$44,$45,$43,$46,$32,$3A,$3A,$3D,$37,$3F
 sub_02BD5E:
 ; (not executed in the CDL traces)
-    jsr sub_02BB24
+    jsr emerger_2F_wait
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -5636,7 +5658,7 @@ sub_02BECD:
     jmp enemy_leave_ground_keep_shadow_z
 sub_02BEF3:
 ; (not executed in the CDL traces)
-    jsr sub_02BBCF
+    jsr drop_in_29_end
 ; (not executed in the CDL traces)
     lda enemy_type,x
 ; (not executed in the CDL traces)
