@@ -2313,6 +2313,7 @@ oam_metasprite_1D:
 oam_metasprite_1E:
     .byte $03,$DE,$E5,$02,$F0
 ; (the collision pointer of area 16 lands here, in the middle of other data)
+; LAYOUT: inside oam_metasprite_1E (draw_metasprite_oam reads on into it)
 map_tile_collision_area16:
     .byte $EE,$E5,$02,$F2,$FE,$E5,$02,$F4
 oam_metasprite_1F:

@@ -3750,4 +3750,4 @@ data_1FFFF4:
     .assert * = $FFFA, error, "the CPU vectors must end bank 31"
     .addr nmi_handler
     .addr reset_handler
-    .addr $00E3    ; IRQ: JMP in RAM, written by the game
+    .addr irq_trampoline    ; IRQ: a JMP in RAM, written by install_irq_handler

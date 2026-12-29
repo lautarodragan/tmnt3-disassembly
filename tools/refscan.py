@@ -19,13 +19,19 @@ Findings, each (kind, path, line, text):
                   sta P+1 ... then (P),y or jmp (P); or pushed for an rts)
                   that holds bytes written as numbers
 
-  CHECK kinds (reported with --list; a line marked "[num]" is a checked number):
+  CHECK kinds (reported with --list; checked lines are marked "[num]",
+  code left as bytes "[unreached]", blocks read on into "LAYOUT:"):
     imm-pair      two immediates loaded within a few instructions (into a
                   register pair before a jsr, or stored near each other)
                   that make the address of a label: possibly a pointer
-    past-label    an operand label+N that reaches past the next label (the
-                  block after it is read through the one before: a LAYOUT:
-                  comment belongs on it, see tools/shift.py --labels)
+    word-run      a data label whose first words, written as numbers, point
+                  just after it (a list of pointers into itself)
+    code-bytes    a $20/$4C and the address of a reachable code label inside
+                  .byte rows: code the generator left as data?
+    read-past     (from the CDL readers, cdl/tmnt3.cdl) an instruction reads
+                  two blocks: the later one needs a LAYOUT: comment
+    rebase        an instruction names one label and only ever reads the
+                  block after it (its operand should name that block)
 """
 import os
 import re
