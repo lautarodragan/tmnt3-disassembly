@@ -128,6 +128,32 @@ More rules:
   after their meaning in one routine.
 - **English**, everywhere: names, comments, commit messages.
 
+## Far-call veneers: `tools/veneers.py`
+
+The fixed banks hold many three-line routines that map a bank pair, call
+one routine there and map the previous pair back (book: The cartridge). Such
+a veneer is named `far_` + its target. `tools/veneers.py` lists the veneers
+that still have a placeholder name and whose target is named, as a rename
+map:
+
+```sh
+python3 tools/veneers.py > m.txt && python3 tools/rename.py --map m.txt
+python3 tools/veneers.py --all      # every veneer and its target
+```
+
+## Labels in data: `tools/label_data.py`
+
+Data is still mostly rows of `.byte`. `tools/label_data.py` (it builds a
+debug version of the ROM to know the address of every line) splits a row to
+put a label on a byte, and turns pointer bytes into `.addr` lines:
+
+```sh
+python3 tools/label_data.py label 16 0xA001 map_screens_area3 "comment"
+python3 tools/label_data.py words 1E 8F99 17 --per-line 1      # targets must have labels
+python3 tools/label_data.py words 18 0xA001 48 --base map_screens_area0 --per-line 12
+python3 tools/label_data.py --map edits.txt                    # a batch
+```
+
 ## Checking a change
 
 ```sh

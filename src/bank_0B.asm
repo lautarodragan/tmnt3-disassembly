@@ -2780,7 +2780,7 @@ loc_0BCF5B:
     rts
 loc_0BCF5C:
 ; (not executed in the CDL traces)
-    jsr sub_1E8422
+    jsr far_award_enemy_points
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 loc_0BCF62:
@@ -2908,7 +2908,7 @@ sub_0BCFDA:
 ; (not executed in the CDL traces)
     sta area
 ; (not executed in the CDL traces)
-    jsr sub_1E8570
+    jsr far_setup_area
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -3094,7 +3094,7 @@ loc_0BD0D8:
 ; (not executed in the CDL traces)
     jsr set_irq_split_mode
 ; (not executed in the CDL traces)
-    jsr sub_1E8638
+    jsr far_load_area_map
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)

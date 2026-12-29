@@ -3332,7 +3332,7 @@ sub_02B306:
     dex
     dex
     lda #$14
-    jsr sub_1E83AC
+    jsr far_init_enemy_type
     lda #<data_1FE0E0
     sta zp_10
     lda #>data_1FE0E0

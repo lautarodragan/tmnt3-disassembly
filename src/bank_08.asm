@@ -635,7 +635,7 @@ area_cutscene_0E:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda obj_flags,x
 ; (not executed in the CDL traces)
@@ -648,7 +648,7 @@ loc_08A72A:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda obj_flags,x
 ; (not executed in the CDL traces)
@@ -1166,7 +1166,7 @@ sub_08A987:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_08A99F:
 ; (not executed in the CDL traces)
     rts
@@ -1186,7 +1186,7 @@ sub_08A9A4:
 ; (not executed in the CDL traces)
     jsr sub_08A9D6
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08A9B0:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1199,7 +1199,7 @@ loc_08A9B0:
 ; (not executed in the CDL traces)
     jsr sub_08A9D6
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08A9BD:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1216,13 +1216,13 @@ loc_08A9BD:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_08A9D5:
 ; (not executed in the CDL traces)
     rts
@@ -1297,7 +1297,7 @@ loc_08AA0E:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
@@ -1330,11 +1330,11 @@ sub_08AA3B:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -1369,7 +1369,7 @@ sub_08AA6B:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 sub_08AA78:
 ; (not executed in the CDL traces)
     inc play_state
@@ -1399,9 +1399,9 @@ sub_08AA92:
     stx ram_0394
     stx ram_0395
     stx ram_0396
-    jsr sub_1E8567
+    jsr far_animate_player
     inx
-    jsr sub_1E8567
+    jsr far_animate_player
     lda #$7F
     jsr play_sound
     lda #$40
@@ -1994,9 +1994,9 @@ sub_08AF5F:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08AF7B:
 ; (not executed in the CDL traces)
     lda game_type
@@ -2013,9 +2013,9 @@ loc_08AF7B:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jmp sub_1E8567
+    jmp far_animate_player
 loc_08AF90:
 ; (not executed in the CDL traces)
     rts
@@ -2060,9 +2060,9 @@ sub_08AFB8:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08AFCD:
 ; (not executed in the CDL traces)
     lda player_state+1
@@ -2075,9 +2075,9 @@ loc_08AFCD:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08AFDE:
 ; (not executed in the CDL traces)
     ldy game_type
@@ -2376,11 +2376,11 @@ loc_08B0F8:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jmp sub_1E8567
+    jmp far_animate_player
 sub_08B111:
 ; (not executed in the CDL traces)
     lda player_state
@@ -2976,13 +2976,13 @@ sub_08B575:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_08B594:
 ; (not executed in the CDL traces)
     lda p1_lives,x
@@ -3062,7 +3062,7 @@ loc_08B5D6:
     beq loc_08B5EA
 loc_08B5E7:
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_08B5EA:
 ; (not executed in the CDL traces)
     dex
@@ -4489,7 +4489,7 @@ sub_08BC4B:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 ; CDL: not read in the traces
 data_08BC6C:
     .byte $60,$80
@@ -4510,7 +4510,7 @@ sub_08BC70:
 ; (not executed in the CDL traces)
     inc obj_x
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda obj_x
 ; (not executed in the CDL traces)
@@ -4535,7 +4535,7 @@ loc_08BC8F:
 ; (not executed in the CDL traces)
     inc obj_x+1
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda obj_x+1
 ; (not executed in the CDL traces)
@@ -4619,7 +4619,7 @@ loc_08BCF2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda player_attack_x
 ; (not executed in the CDL traces)
@@ -4651,7 +4651,7 @@ loc_08BD16:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda ram_04F6
 ; (not executed in the CDL traces)
@@ -4746,7 +4746,7 @@ sub_08BD6A:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_08BD83:
 ; (not executed in the CDL traces)
     rts
@@ -4844,17 +4844,17 @@ loc_08BDAB:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jmp sub_1E8567
+    jmp far_animate_player
 loc_08BDFA:
 ; (not executed in the CDL traces)
     rts
@@ -4869,7 +4869,7 @@ sub_08BDFD:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_08BE07:
 ; (not executed in the CDL traces)
     lda player_z_vel_frac,x
@@ -4924,7 +4924,7 @@ loc_08BE45:
     dec obj_y,x
 loc_08BE48:
 ; (not executed in the CDL traces)
-    jmp sub_1E8567
+    jmp far_animate_player
 sub_08BE4B:
 ; (not executed in the CDL traces)
     dec ram_06A3

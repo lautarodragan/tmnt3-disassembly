@@ -328,7 +328,7 @@ sub_09C16E:
 ; (not executed in the CDL traces)
     jsr sub_09C193
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C17A:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -341,7 +341,7 @@ loc_09C17A:
 ; (not executed in the CDL traces)
     jsr sub_09C193
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C187:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -595,7 +595,7 @@ loc_09C28D:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C298:
 ; (not executed in the CDL traces)
     dey
@@ -649,7 +649,7 @@ loc_09C2B5:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C2CF:
 ; (not executed in the CDL traces)
     rts
@@ -1042,7 +1042,7 @@ sub_09C46F:
     dec player_x_vel,x
 loc_09C488:
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C48B:
 ; (not executed in the CDL traces)
     rts
@@ -1085,13 +1085,13 @@ sub_09C498:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C4BE:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
@@ -1160,7 +1160,7 @@ sub_09C500:
 ; (not executed in the CDL traces)
     jsr sub_09C520
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C50C:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1173,7 +1173,7 @@ loc_09C50C:
 ; (not executed in the CDL traces)
     jsr sub_09C520
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C519:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1490,7 +1490,7 @@ loc_09C655:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_09C665:
 ; (not executed in the CDL traces)
     lda player_z_vel,x
@@ -1601,7 +1601,7 @@ loc_09C6BA:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
     .byte $60
 loc_09C6DA:
 ; (not executed in the CDL traces)
@@ -1924,7 +1924,7 @@ sub_09C831:
 ; (not executed in the CDL traces)
     jsr sub_09C85D
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C83D:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1937,7 +1937,7 @@ loc_09C83D:
 ; (not executed in the CDL traces)
     jsr sub_09C85D
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C84A:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1999,7 +1999,7 @@ loc_09C882:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C887:
 ; (not executed in the CDL traces)
     lda obj_x,x
@@ -2016,7 +2016,7 @@ loc_09C887:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C899:
 ; (not executed in the CDL traces)
     tay
@@ -2066,7 +2066,7 @@ loc_09C8C3:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C8D0:
 ; (not executed in the CDL traces)
     rts
@@ -2107,7 +2107,7 @@ loc_09C8D7:
 ; (not executed in the CDL traces)
     lda #$9C
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09C8FC:
 ; (not executed in the CDL traces)
     jmp loc_09CB96
@@ -2234,7 +2234,7 @@ sub_09C97D:
 ; (not executed in the CDL traces)
     jsr sub_09C9A9
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C989:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -2247,7 +2247,7 @@ loc_09C989:
 ; (not executed in the CDL traces)
     jsr sub_09C9A9
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09C996:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -2381,7 +2381,7 @@ loc_09CA07:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CA24:
 ; (not executed in the CDL traces)
     rts
@@ -2432,7 +2432,7 @@ loc_09CA34:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -2450,7 +2450,7 @@ loc_09CA68:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CA71:
 ; (not executed in the CDL traces)
     dey
@@ -2465,7 +2465,7 @@ loc_09CA71:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_09CA81:
 ; (not executed in the CDL traces)
     rts
@@ -2576,7 +2576,7 @@ sub_09CAED:
 ; (not executed in the CDL traces)
     jsr sub_09CB1C
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CAF9:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -2589,7 +2589,7 @@ loc_09CAF9:
 ; (not executed in the CDL traces)
     jsr sub_09CB1C
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CB06:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -2646,7 +2646,7 @@ loc_09CB3B:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CB43:
 ; (not executed in the CDL traces)
     tay
@@ -2710,7 +2710,7 @@ loc_09CB58:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_09CB8D:
 ; (not executed in the CDL traces)
     lda #$10
@@ -2729,7 +2729,7 @@ loc_09CB96:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CB9F:
 ; (not executed in the CDL traces)
     dey
@@ -2744,7 +2744,7 @@ loc_09CB9F:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
@@ -3006,13 +3006,13 @@ loc_09CCAB:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 sub_09CCCA:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3023,7 +3023,7 @@ sub_09CCCA:
 ; (not executed in the CDL traces)
     jsr sub_09CCF6
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CCD6:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3036,7 +3036,7 @@ loc_09CCD6:
 ; (not executed in the CDL traces)
     jsr sub_09CCF6
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CCE3:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3131,7 +3131,7 @@ loc_09CD22:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CD48:
 ; (not executed in the CDL traces)
     rts
@@ -3143,7 +3143,7 @@ loc_09CD49:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09CD53:
 ; (not executed in the CDL traces)
     jsr sub_08B4E9
@@ -3250,7 +3250,7 @@ sub_09CDBB:
 ; (not executed in the CDL traces)
     jsr sub_09CDE0
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CDC7:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3263,7 +3263,7 @@ loc_09CDC7:
 ; (not executed in the CDL traces)
     jsr sub_09CDE0
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CDD4:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3541,7 +3541,7 @@ sub_09CEF3:
 ; (not executed in the CDL traces)
     jsr sub_09CF24
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CEFF:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3554,7 +3554,7 @@ loc_09CEFF:
 ; (not executed in the CDL traces)
     jsr sub_09CF24
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09CF0C:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -4878,7 +4878,7 @@ sub_09D617:
 ; (not executed in the CDL traces)
     jsr sub_09D643
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D623:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -4891,7 +4891,7 @@ loc_09D623:
 ; (not executed in the CDL traces)
     jsr sub_09D643
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D630:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -5004,7 +5004,7 @@ loc_09D694:
 ; (not executed in the CDL traces)
     lda #$98
 ; (not executed in the CDL traces)
-    jmp sub_1E855C
+    jmp far_set_player_anim
 loc_09D6AF:
 ; (not executed in the CDL traces)
     lda player_z_vel_frac,x
@@ -5125,7 +5125,7 @@ sub_09D734:
 ; (not executed in the CDL traces)
     jsr sub_09D773
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D740:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -5138,7 +5138,7 @@ loc_09D740:
 ; (not executed in the CDL traces)
     jsr sub_09D773
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D74D:
 ; (not executed in the CDL traces)
     jsr update_hud_location
@@ -5307,7 +5307,7 @@ loc_09D7F1:
 ; (not executed in the CDL traces)
     jsr sub_09D818
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D7FE:
 ; (not executed in the CDL traces)
     lda ram_07B6
@@ -5320,7 +5320,7 @@ loc_09D7FE:
 ; (not executed in the CDL traces)
     jsr sub_09D818
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09D80C:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -5391,7 +5391,7 @@ sub_09D818:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 loc_09D85B:
 ; (not executed in the CDL traces)
     lda player_z_vel,x
@@ -5452,7 +5452,7 @@ loc_09D88F:
 ; (not executed in the CDL traces)
     lda #$84
 ; (not executed in the CDL traces)
-    jsr sub_1E855C
+    jsr far_set_player_anim
 ; (not executed in the CDL traces)
     jsr sub_08B4C2
 ; (not executed in the CDL traces)
@@ -5657,11 +5657,11 @@ sub_09D97D:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jmp sub_1E8567
+    jmp far_animate_player
 loc_09D986:
 ; (not executed in the CDL traces)
     lda #$00
@@ -5952,13 +5952,13 @@ sub_09DB01:
 ; (not executed in the CDL traces)
     inc obj_x,x
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
     inc obj_x,x
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     dec ram_06A3
 ; (not executed in the CDL traces)
@@ -6444,7 +6444,7 @@ sub_09DD4B:
 ; (not executed in the CDL traces)
     jsr sub_09DD6A
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
@@ -6454,7 +6454,7 @@ sub_09DD4B:
 ; (not executed in the CDL traces)
     jsr sub_09DD6A
 ; (not executed in the CDL traces)
-    jsr sub_1E8567
+    jsr far_animate_player
 loc_09DD5E:
 ; (not executed in the CDL traces)
     lda zp_42

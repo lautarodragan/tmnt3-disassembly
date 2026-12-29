@@ -1141,7 +1141,7 @@ loc_01D36D:
     rts
 loc_01D381:
     lda zp_12
-    jsr sub_1E83A1
+    jsr far_spawn_enemy
     lda #$00
     sta ram_05D9,x
     lda zp_12

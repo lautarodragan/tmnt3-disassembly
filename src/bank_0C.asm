@@ -2259,7 +2259,7 @@ sub_0CB409:
     sta area
     sta ram_0380
     sta zp_2B
-    jsr sub_1E8638
+    jsr far_load_area_map
     lda #$04
     sta scroll_mode
     lda #$0C

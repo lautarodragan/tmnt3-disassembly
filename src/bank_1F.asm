@@ -2903,7 +2903,7 @@ sub_1FFA4B:
     jsr setup_area
     jsr sub_1E8535
     jsr sub_1E853E
-    jmp sub_1E8638
+    jmp far_load_area_map
 sub_1FFA5A:
     jsr map_bank_pair_08
     jmp loc_08AE52
@@ -3565,11 +3565,11 @@ loc_1FFE7B:
     lda camera_y+1
     sta stage_pos_y+1
 loc_1FFE8F:
-    jsr sub_1E8398
+    jsr far_spawn_stage_objects
     lda #$20
     jsr map_bank_pair
     jsr update_enemies
-    jmp loc_1E83B7
+    jmp far_update_aux_objects
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF

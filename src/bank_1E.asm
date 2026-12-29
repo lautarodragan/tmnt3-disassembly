@@ -690,23 +690,27 @@ data_1E8390:
 ; CDL: not read in the traces
 data_1E8394:
     .byte $83,$85,$87,$B8
-sub_1E8398:
+; spawn_stage_objects with banks $00/$01 mapped
+far_spawn_stage_objects:
     jsr push_bank_pair_00
     jsr spawn_stage_objects
     jmp pop_bank_pair
-sub_1E83A1:
+; spawn_enemy with banks $00/$01 mapped
+far_spawn_enemy:
     pha
     jsr push_bank_pair_00
     pla
     jsr spawn_enemy
     jmp pop_bank_pair
-sub_1E83AC:
+; init_enemy_type with banks $00/$01 mapped
+far_init_enemy_type:
     pha
     jsr push_bank_pair_00
     pla
     jsr init_enemy_type
     jmp pop_bank_pair
-loc_1E83B7:
+; update_aux_objects with banks $00/$01 mapped
+far_update_aux_objects:
     jsr push_bank_pair_00
     jsr update_aux_objects
     jmp pop_bank_pair
@@ -785,7 +789,8 @@ sub_1E8419:
     jsr push_bank_pair_00
     jsr sub_01D39E
     jmp pop_bank_pair
-sub_1E8422:
+; award_enemy_points with banks $00/$01 mapped
+far_award_enemy_points:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_00
 ; (not executed in the CDL traces)
@@ -982,7 +987,8 @@ far_update_players:
     jsr sub_07C12F
     jmp pop_bank_pair
     .byte $20,$B1,$86,$20,$6C,$B8,$4C,$1C,$87
-sub_1E855C:
+; set_player_anim with banks $06/$07 mapped
+far_set_player_anim:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -993,11 +999,13 @@ sub_1E855C:
     jsr set_player_anim
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8567:
+; animate_player with banks $06/$07 mapped
+far_animate_player:
     jsr push_bank_pair_06
     jsr animate_player
     jmp pop_bank_pair
-sub_1E8570:
+; setup_area with banks $08/$09 mapped
+far_setup_area:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_08
 ; (not executed in the CDL traces)
@@ -1124,7 +1132,8 @@ sub_1E862F:
     jsr sub_15DDAE
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8638:
+; load_area_map with banks $18/$19 mapped
+far_load_area_map:
     jsr push_bank_pair_18
     jsr load_area_map
     jmp pop_bank_pair
