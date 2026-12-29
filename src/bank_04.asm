@@ -11,12 +11,12 @@ update_boss:
     beq loc_04A018
     dec boss_intro_timer
     ldy boss_number
-    cmp loc_04A09D+2,y
+    cmp boss_intro_sound_times-1,y
     beq loc_04A012
 loc_04A011:
     rts
 loc_04A012:
-    lda data_04A0AB,y
+    lda boss_intro_sounds,y
     jmp play_sound
 loc_04A018:
     lda enemy_timer,x
@@ -26,7 +26,7 @@ loc_04A018:
 loc_04A022:
     lda enemy_type,x
     beq loc_04A011
-    jsr sub_04A0B8
+    jsr dispatch_boss
     lda frame_counter
     and #$3F
     cmp #$3F
@@ -117,16 +117,21 @@ loc_04A08E:
     sta ram_0774,y
 loc_04A09D:
     jmp loc_04A0ED
+; per boss (boss_number 1-12, read as boss_intro_sound_times-1,y): the value of
+; boss_intro_timer at which update_boss plays the boss's sound (boss 12's is
+; the first byte of boss_intro_sounds)
+boss_intro_sound_times:
     .byte $3B,$59,$00,$59,$00,$97,$5F,$8F,$01,$59,$59
 ; CDL: read by update_boss
-data_04A0AB:
+; the sound update_boss plays during the intro, by boss_number (entry 0 unused)
+boss_intro_sounds:
     .byte $00,$BC,$BC,$9A,$BC,$99,$BC,$5A,$BC,$A2,$BC,$BC,$A4
-sub_04A0B8:
+dispatch_boss:
     asl a
     tay
-    lda loc_04A0D2+1,y
+    lda ptrs_boss_states-2,y
     sta zp_08
-    lda loc_04A0D2+2,y
+    lda ptrs_boss_states-1,y
     sta zp_09
     lda enemy_state,x
     asl a
@@ -138,8 +143,21 @@ sub_04A0B8:
     sta zp_0B
 loc_04A0D2:
     jmp (zp_0A)
-    .byte $CA,$A6,$A9,$A9,$44,$AE,$DF,$B1,$05,$D3,$82,$D6,$1B,$DB,$B5,$B8
-    .byte $4C,$BC,$95,$B3,$67,$C7,$BA,$C1
+; the handler table of each boss, by boss_number 1-12 (dispatch_boss: read as
+; ptrs_boss_states-2,y with Y = 2 x boss_number); enemy_state indexes the table
+ptrs_boss_states:
+    .addr tbl_boss_01_states
+    .addr tbl_boss_02_states
+    .addr tbl_boss_03_states
+    .addr tbl_boss_04_states
+    .addr tbl_boss_05_states
+    .addr tbl_boss_06_states
+    .addr tbl_boss_07_states
+    .addr tbl_boss_08_states
+    .addr tbl_boss_09_states
+    .addr tbl_boss_10_states
+    .addr tbl_boss_11_states
+    .addr tbl_boss_12_states
 loc_04A0ED:
     lda ram_05C9,x
     and #$1C
@@ -1027,7 +1045,7 @@ loc_04A6C9:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-tbl_04A6CA:
+tbl_boss_01_states:
     .byte $1F,$A7,$2A,$A7,$6A,$A7,$80,$A7,$9E,$A7,$58,$A8,$72,$A8,$C9,$A8
     .byte $F6,$A8,$09,$A9,$52,$A9,$E4,$A6,$06,$A7
 sub_04A6E4:
@@ -1649,7 +1667,7 @@ loc_04A9A7:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-tbl_04A9A9:
+tbl_boss_02_states:
     .addr sub_04A9C5
     .addr sub_04AA06
     .addr sub_04AA53
@@ -2690,7 +2708,7 @@ loc_04AE28:
 data_04AE34:
     .byte $F6,$F6,$F6,$F6,$F6,$F6,$F6,$F6,$77,$64,$64,$64,$64,$64,$64,$63
 ; CDL: not read in the traces
-tbl_04AE44:
+tbl_boss_03_states:
     .addr sub_04AE64
     .addr sub_04AE9B
     .addr sub_04AEF7
@@ -3486,7 +3504,7 @@ loc_04B1DE:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-tbl_04B1DF:
+tbl_boss_04_states:
     .addr sub_04B1EF
     .addr sub_04B21D
     .addr sub_04B234
@@ -3865,7 +3883,7 @@ loc_04B386:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
-tbl_04B395:
+tbl_boss_10_states:
     .addr sub_04B3C7
     .addr sub_04B40D
     .addr sub_04B41A
@@ -5015,7 +5033,7 @@ loc_04B8AA:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
-tbl_04B8B5:
+tbl_boss_08_states:
     .addr sub_04B8DD
     .addr sub_04B8FC
     .addr sub_04B91C
@@ -5768,7 +5786,7 @@ loc_04BC40:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
-tbl_04BC4C:
+tbl_boss_09_states:
     .addr sub_04BCC3
     .addr sub_04BCFB
     .addr sub_04BD6C

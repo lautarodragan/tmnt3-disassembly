@@ -245,7 +245,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
-| `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (data_04A0AB) |
+| `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
 | `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |
 | `sound_ptr_hi` | `$07C6` | Tournament Fighters: sndPtrHi |
 | `sound_loop_lo` | `$07CC` | loop starts, two levels of 6. Tournament Fighters: sndLoopLo (by the matched code: save_loop_start) |

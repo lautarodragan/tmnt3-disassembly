@@ -388,7 +388,7 @@ loc_05C1AF:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
-tbl_05C1BA:
+tbl_boss_12_states:
     .addr sub_05C1EC
     .addr sub_05C210
     .addr sub_05C22D
@@ -1626,7 +1626,7 @@ loc_05C75F:
 data_05C761:
     .byte $57,$6E,$6E,$2C,$72,$73
 ; CDL: not read in the traces
-tbl_05C767:
+tbl_boss_11_states:
     .addr sub_05C7BB
     .addr sub_05C8C2
     .addr sub_05C91A
@@ -4016,7 +4016,7 @@ sub_05D2FC:
 ; (not executed in the CDL traces)
     jmp sub_1E9B52
 ; CDL: not read in the traces
-tbl_05D305:
+tbl_boss_05_states:
     .addr sub_05D32B
     .addr sub_05D361
     .addr sub_05D380
@@ -4792,7 +4792,7 @@ loc_05D67E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-tbl_05D682:
+tbl_boss_06_states:
     .addr sub_05D6AA
     .addr sub_05D720
     .addr sub_05D7CD
@@ -5811,8 +5811,8 @@ loc_05DB14:
     ldy #$7B
 ; (not executed in the CDL traces)
     jmp loc_05DFD9
-; CDL: read by sub_04A0B8
-tbl_05DB1B:
+; CDL: read by dispatch_boss
+tbl_boss_07_states:
     .addr sub_05DB43
     .addr sub_05DBA8
     .addr sub_05DBD9

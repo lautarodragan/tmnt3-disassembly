@@ -31,6 +31,34 @@ Bosses are different: the boss is enemy slot 7, its `enemy_type` is the
 and plays the boss's sound. Their health comes from per-boss tables that
 depend on the number of players and `zp_60`.
 
+## Bosses
+
+`dispatch_boss` runs the boss's handler: `ptrs_boss_states` holds one table
+per `boss_number` (`tbl_boss_01_states` … `tbl_boss_12_states`, in banks 4
+and 5), indexed by `enemy_state`. During the intro, `boss_intro_timer`
+counts down and the boss's sound (`boss_intro_sounds`) plays when it reaches
+the boss's value in `boss_intro_sound_times`.
+
+Seen in the emulator by starting the area (as the plays do), then setting
+`spawn_index` to the boss's entry and `camera_x` / `stage_pos_x` to its
+position (the background is the area's start, not the boss's place; names
+of the characters are left for later, only what they look like):
+
+| boss | area | handlers | what it looks like | screen |
+|---|---|---|---|---|
+| 1 | 0 | `tbl_boss_01_states` | grey winged creature that swoops over the beach | ![1](img/bosses/boss01.png) |
+| 2 | 2 | `tbl_boss_02_states` | pink rhinoceros mutant on the battleship | ![2](img/bosses/boss02.png) |
+| 3 | 3 | `tbl_boss_03_states` | arrives in a monster truck; a cyan turtle-like mutant with a spiked shell that rolls | ![3](img/bosses/boss03.png) |
+| 4 | 3 | `tbl_boss_04_states` | not seen (stays in state 1, off screen, with this method) | |
+| 5 | 5 | `tbl_boss_05_states` | green crocodile mutant riding a mine cart | ![5](img/bosses/boss05.png) |
+| 6 | 6, 12 | `tbl_boss_06_states` | white figure with a large white round shield | ![6](img/bosses/boss06.png) |
+| 7 | 7 | `tbl_boss_07_states` | purple lizard-headed mutant | ![7](img/bosses/boss07.png) |
+| 8 | 8 | `tbl_boss_08_states` | brown hairy beast and a blue whirlwind | ![8](img/bosses/boss08.png) |
+| 9 | 9 | `tbl_boss_09_states` | fighter in red in front of a doorway with a golden statue | ![9](img/bosses/boss09.png) |
+| 10 | 11 | `tbl_boss_10_states` | large green mutant | ![10](img/bosses/boss10.png) |
+| 11 | 13 | `tbl_boss_11_states` | red-and-white armoured fighter among white soldiers | ![11](img/bosses/boss11.png) |
+| 12 | 14 | `tbl_boss_12_states` | in front of a large blue machine (the last area) | ![12](img/bosses/boss12.png) |
+
 ## Fields
 
 Named so far (the rest are `ram_` placeholders in `$0529-$0690`, eight
