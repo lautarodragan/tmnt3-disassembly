@@ -4474,7 +4474,7 @@ surf_soldier_attack:
     bmi loc_02B8B0
     lda obj_attr+2,x
     eor #$40
-@store_obj_attr:
+@set_facing:
     sta obj_attr+2,x
     lda #$01
     jsr set_enemy_attack_box

@@ -463,10 +463,10 @@ boss_next_x:
     adc obj_x+2,x
     sta ram_0777
     pla
-    bpl @load_zp_10
+    bpl @add_high
     lda #$FF
     sta zp_10
-@load_zp_10:
+@add_high:
     lda zp_10
     adc enemy_x_hi,x
     sta ram_0778
@@ -516,10 +516,10 @@ loc_04A2DD:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    bcs @store_enemy_y_vel
+    bcs @set_y_direction
 ; (not executed in the CDL traces)
     lda #$FF
-@store_enemy_y_vel:
+@set_y_direction:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -547,10 +547,10 @@ boss_next_y:
     adc obj_y+2,x
     sta ram_077A
     pla
-    bpl @load_zp_10
+    bpl @add_high
     lda #$FF
     sta zp_10
-@load_zp_10:
+@add_high:
     lda zp_10
     adc enemy_y_hi,x
     sta ram_077B
@@ -947,13 +947,13 @@ face_boss_velocity:
 ; (not executed in the CDL traces)
     and #$BF
 ; (not executed in the CDL traces)
-    jmp @store_obj_attr
+    jmp @set_facing
 @load_obj_attr:
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
     ora #$40
-@store_obj_attr:
+@set_facing:
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -5715,10 +5715,10 @@ rahzer_shoot:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    bcc @store_enemy_y_vel
+    bcc @set_y_direction
 ; (not executed in the CDL traces)
     lda #$FE
-@store_enemy_y_vel:
+@set_y_direction:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -5829,10 +5829,10 @@ rahzer_fan:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    bcc @store_enemy_y_vel
+    bcc @set_y_direction
 ; (not executed in the CDL traces)
     lda #$FE
-@store_enemy_y_vel:
+@set_y_direction:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)

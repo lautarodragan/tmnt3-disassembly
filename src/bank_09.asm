@@ -382,7 +382,7 @@ sub_09C193:
 ; (not executed in the CDL traces)
     ldy #$80
 ; (not executed in the CDL traces)
-    bne @store_obj_attr
+    bne @set_facing
 @check_obj_attr:
 ; (not executed in the CDL traces)
     lda obj_attr,x
@@ -390,7 +390,7 @@ sub_09C193:
     and #$BF
 ; (not executed in the CDL traces)
     ldy #$01
-@store_obj_attr:
+@set_facing:
 ; (not executed in the CDL traces)
     sta obj_attr,x
 loc_09C1BB:

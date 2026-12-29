@@ -1804,11 +1804,11 @@ krang_draw_blocks:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
-    bne @store_enemy_timer
+    bne @set_wait
 @set_enemy_timer:
 ; (not executed in the CDL traces)
     lda #$04
-@store_enemy_timer:
+@set_wait:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4741,10 +4741,10 @@ loc_05D57C:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    bcs @store_enemy_x_vel
+    bcs @set_x_direction
 ; (not executed in the CDL traces)
     lda #$FD
-@store_enemy_x_vel:
+@set_x_direction:
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -5396,10 +5396,10 @@ loc_05D883:
 ; (not executed in the CDL traces)
     ldy obj_z+18,x
 ; (not executed in the CDL traces)
-    bne @store_enemy_y_vel
+    bne @set_y_direction
 ; (not executed in the CDL traces)
     lda #$FF
-@store_enemy_y_vel:
+@set_y_direction:
 ; (not executed in the CDL traces)
     sta enemy_y_vel,x
 ; (not executed in the CDL traces)
@@ -5542,10 +5542,10 @@ loc_05D919:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    bcc @store_enemy_x_vel
+    bcc @set_x_direction
 ; (not executed in the CDL traces)
     lda #$FD
-@store_enemy_x_vel:
+@set_x_direction:
 ; (not executed in the CDL traces)
     sta enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -6250,9 +6250,9 @@ loc_05DCD1:
     asl a
     asl a
     lda #$02
-    bcc @store_enemy_x_vel
+    bcc @set_x_direction
     lda #$FE
-@store_enemy_x_vel:
+@set_x_direction:
     sta enemy_x_vel,x
     jmp lock_enemy_facing
 @set_enemy_state_5:
