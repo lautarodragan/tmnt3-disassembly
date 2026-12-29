@@ -321,12 +321,12 @@ check_tamper_prg:
     sty tamper_prg
     rts
 ; the targets the two jsr instructions at start_from_title and loc_1E810F
-; must have ($86ED, $B35D) for check_tamper_prg
+; must have for check_tamper_prg
 tamper_expected_target_1:
-    .byte $ED,$86
+    .addr map_bank_pair_0C
 ; CDL: read by queue_ppu_byte
 tamper_expected_target_2:
-    .byte $5D,$B3
+    .addr check_tamper_vram
 ; pause_step 0: a debug menu left in the game, switched off in this ROM: it does
 ; nothing when data_1FFFF4 (the text "911008", probably a date) starts with
 ; "9". Emulator, with that byte changed in a copy of the ROM: Up and Down

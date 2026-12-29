@@ -281,7 +281,7 @@ tbl_enemy_34_states:
 tbl_enemy_35_states:
     .addr charger_35_start
     .addr charger_35_wait
-    .addr $BFFB
+    .addr charger_35_state_2
     .addr charger_35_charge
 ; CDL: not read in the traces
 tbl_enemy_36_states:
@@ -5911,4 +5911,10 @@ charger_35_wait:
 loc_02BFFA:
 ; (not executed in the CDL traces)
     rts
-    .byte $BD,$B1,$05,$F0,$11
+; state 2 of enemy $35 (tbl_enemy_35_states; not executed in the CDL traces):
+; every 8 frames spawns an enemy $36 (far_spawn_enemy_from_enemy); when
+; enemy_timer runs out, state 3: speed class 4, CHR $38, animation $28, X
+; velocity -4 or 4 toward the side it is on. Runs on into bank 3.
+charger_35_state_2:
+    lda enemy_timer,x
+    .byte $F0, <(charger_35_timer_done - * - 1) ; beq charger_35_timer_done (into bank 3)

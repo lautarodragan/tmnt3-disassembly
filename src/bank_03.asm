@@ -3,10 +3,32 @@
 
 .segment "BANK_03"
 
-    .byte $29,$07,$D0,$F6,$A0,$00,$84,$17,$84,$10,$84,$11,$A9,$36,$4C,$E3
-    .byte $83,$FE,$31,$05,$20,$1E,$9A,$A9,$04,$20,$FB,$9B,$A0,$38,$20,$45
-    .byte $DA,$A9,$28,$20,$D8,$83,$A9,$FC,$BC,$7A,$04,$30,$02,$A9,$04,$9D
-    .byte $69,$05,$4C,$BA,$DE
+; (charger_35_state_2, from the end of bank 2; not executed in the CDL traces)
+    and #$07
+    .byte $D0, <(loc_02BFFA - * - 1) ; bne loc_02BFFA (into bank 2: rts)
+    ldy #$00
+    sty zp_17
+    sty zp_10
+    sty zp_11
+    lda #$36
+    jmp far_spawn_enemy_from_enemy
+; enemy_timer out: state 3 (charger_35_charge)
+charger_35_timer_done:
+    inc enemy_state,x
+    jsr clear_enemy_velocity
+    lda #$04
+    jsr set_enemy_speed_class
+    ldy #$38
+    jsr set_enemy_chr
+    lda #$28
+    jsr far_set_enemy_anim
+    lda #$FC
+    ldy obj_x+2,x
+    bmi @set_x_vel
+    lda #$04
+@set_x_vel:
+    sta enemy_x_vel,x
+    jmp loc_03DEBA
 ; state 4: sound $1E every 4 frames, no body box, contact hit kind 6, attack box $1A; removed off screen
 charger_35_charge:
 ; (not executed in the CDL traces)

@@ -5099,19 +5099,44 @@ data_1E9E10:
 ; points awarded per killing attack (award_enemy_points); 12 pointers, the
 ; second 6 when difficulty is non-zero
 ptrs_enemy_points:
-    .byte $28,$9F,$34,$9F,$40,$9F,$4C,$9F,$58,$9F,$64,$9F,$70,$9F,$7C,$9F
-    .byte $88,$9F,$94,$9F,$A0,$9F,$AC,$9F,$00,$06,$00,$08,$00,$04,$00,$06
-    .byte $00,$16,$00,$01,$00,$03,$00,$04,$00,$30,$00,$03,$00,$08,$00,$01
-    .byte $00,$04,$00,$06,$00,$02,$00,$08,$00,$14,$00,$01,$00,$02,$00,$02
-    .byte $00,$02,$00,$02,$00,$02,$00,$01,$00,$04,$00,$08,$00,$10,$00,$06
-    .byte $00,$16,$00,$01,$00,$08,$00,$08,$00
-; CDL: not read in the traces
-data_1E9F69:
-    .byte $06,$00,$08,$00,$16,$00,$01,$00,$03,$00,$04,$00,$02,$00,$03,$00
-    .byte $08,$00,$01,$00,$01,$00,$02,$00,$15,$00,$01,$00,$04,$00,$01,$00
-    .byte $02,$00,$03,$00,$01,$00,$04,$00,$07,$00,$01,$00,$01,$00,$01,$00
-    .byte $01,$00,$01,$00,$01,$00,$01,$00,$02,$00,$04,$00,$05,$00,$03,$00
-    .byte $08,$00,$01,$00,$04,$00,$04,$00,$03,$00,$04,$00,$08,$00,$01,$FF
+    .addr enemy_points_attack_0
+    .addr enemy_points_attack_1
+    .addr enemy_points_attack_2
+    .addr enemy_points_attack_3
+    .addr enemy_points_attack_4
+    .addr enemy_points_attack_5
+    .addr enemy_points_hard_attack_0
+    .addr enemy_points_hard_attack_1
+    .addr enemy_points_hard_attack_2
+    .addr enemy_points_hard_attack_3
+    .addr enemy_points_hard_attack_4
+    .addr enemy_points_hard_attack_5
+; points by enemy type range (data_01D5AD): 6 two-byte amounts per list (add_score)
+enemy_points_attack_0:
+    .byte $00,$06,$00,$08,$00,$04,$00,$06,$00,$16,$00,$01
+enemy_points_attack_1:
+    .byte $00,$03,$00,$04,$00,$30,$00,$03,$00,$08,$00,$01
+enemy_points_attack_2:
+    .byte $00,$04,$00,$06,$00,$02,$00,$08,$00,$14,$00,$01
+enemy_points_attack_3:
+    .byte $00,$02,$00,$02,$00,$02,$00,$02,$00,$02,$00,$01
+enemy_points_attack_4:
+    .byte $00,$04,$00,$08,$00,$10,$00,$06,$00,$16,$00,$01
+enemy_points_attack_5:
+    .byte $00,$08,$00,$08,$00,$06,$00,$08,$00,$16,$00,$01
+enemy_points_hard_attack_0:
+    .byte $00,$03,$00,$04,$00,$02,$00,$03,$00,$08,$00,$01
+enemy_points_hard_attack_1:
+    .byte $00,$01,$00,$02,$00,$15,$00,$01,$00,$04,$00,$01
+enemy_points_hard_attack_2:
+    .byte $00,$02,$00,$03,$00,$01,$00,$04,$00,$07,$00,$01
+enemy_points_hard_attack_3:
+    .byte $00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01
+enemy_points_hard_attack_4:
+    .byte $00,$02,$00,$04,$00,$05,$00,$03,$00,$08,$00,$01
+enemy_points_hard_attack_5:
+    .byte $00,$04,$00,$04,$00,$03,$00,$04,$00,$08,$00,$01
+    .byte $FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
