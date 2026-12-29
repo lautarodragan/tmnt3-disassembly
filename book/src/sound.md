@@ -62,13 +62,87 @@ more ids, banks). The RAM names come from pairing the operands of the
 matched routines instruction by instruction (`sound_base_len` …
 `sound_return_hi`, `sound_env_*`, `sound_vib_*`, `sound_echo_*`); the
 layout in RAM is not the same as Tournament Fighters', so only what the
-matched code uses is named. Left: `transpose_down` (TempSubMasked),
-`cmd_set_transpose` (CmdEStep8), `square1_busy` (Sq1Busy, 0.80) match too but
-their reference names say little; the routines below 0.8 (`update_channel`, the
-channel update, 0.54 with UpdateChannel: the drivers differ most there)
-need reading.
+matched code uses is named. The rest of the driver (`update_channel`,
+the stream parsers, the commands, the register writers; 0.54 with
+Tournament Fighters' UpdateChannel, where the two differ most) was named by
+reading it; its comments say what each part does.
 
-Stream commands are dispatched by `tbl_sound_commands` from `$E0` (`$E2`
-`cmd_set_duty`, `$E4` `cmd_set_env`, `$E7` `cmd_set_vibrato`): the
-numbering is not Tournament Fighters' (SC_DUTY is `$E9` there), so its
-stream format applies by meaning, not by byte.
+## Sound data
+
+All of it is labelled: `ptrs_sounds` / `ptrs_sounds_80` point to one
+header per effect (`sfx_01` … `sfx_94`, bank 26), `ptr_songs` to the song
+headers (`song_headers` for `$95`, then `song_96` … `song_B2`), and every
+stream they point to has a label named after the sound and its channel:
+`sfx_31_noise`, `song_A4_tri` (channels `sq1`, `sq2`, `tri`, `drums`,
+`sfxsq` = the effect channel on square 1, `noise`). Effects are in bank 27
+(`$1B`); songs in the banks of the table above. Envelopes: `ptrs_envelopes`.
+
+### Headers
+
+An effect header is one 3-byte entry per stream: a byte whose high nibble
+is the number of entries that follow and whose bits 0-2 are the channel
+(0-5), then the stream's address. A song header is four addresses (square
+1, square 2, triangle, drums), always on the music channels 0-3.
+
+### Music streams
+
+A stream is a list of commands; a note waits its length, everything else
+runs at once (`read_stream`). By byte:
+
+| byte | meaning |
+|---|---|
+| `$00`-`$CF` | note: high nibble the pitch (`$1` C … `$C` B, `$0` a rest), low nibble the length × base length (0 = 16). Drums: the high nibble picks a sound from `drum_sounds` (noise effects `$01`-`$03`, `$0B`, the DPCM samples) |
+| `$D0`-`$DE` | attenuation (subtracted from the volume, `sound_attenuation`); triangle: the last note again an octave up, the low nibble its length |
+| `$DF` | switch to the effect format below (not on drums) |
+| `$E0` len vol env rel | base length; squares: duty << 4 \| volume, envelope id (bit 7: linear decay: frames per step in bits 4-6, steps in the low nibble), release; triangle: `$E0` len rel; drums: `$E0` len |
+| `$E1` n | base length |
+| `$E2` n | duty: 0 clears `sound_duty_flags`; n with a low nibble: `sound_duty_flags` = n; else `sound_duty` = n (`cmd_set_duty`) |
+| `$E3` n | squares: lowest volume (high nibble) and volume (low); triangle: release |
+| `$E4` n | envelope id |
+| `$E5` n | release: cut the note after n/16 of its length; triangle n ≥ `$10`: linear counter n − `$10` |
+| `$E6` n | fade-in at each note: starting volume (high nibble), frames per step (low) |
+| `$E7` 0 / `$E7` a b | vibrato off / on: pitch envelope a − `$50`, b: delay (high nibble, × base length) and depth (low) |
+| `$E8` n | transpose by n notes (bit 7: down) |
+| `$E9` n | detune: subtracted from the period (bit 7: added) |
+| `$EA` n | echo (`sound_echo_flags` = n \| `$90`; 0 off) |
+| `$EB` / `$EC` step b len | pitch slide over each note: step per move, b = frames per move (high nibble) and mode (low), len; step 0 = off |
+| `$ED`-`$EF` n | tempo divider: the music skips every n-th frame |
+| `$F0`-`$FA` | octave |
+| `$FB` / `$FC` | loop start (two levels) |
+| `$FD` addr | call (one level; `$FF` returns) |
+| `$FE` n | back to the loop start until it ran n times |
+| `$FE $FF` addr | go to addr (how songs loop) |
+| `$FF` | return from a call, else the channel stops (`tbl_channel_end`) |
+
+The numbering differs from Tournament Fighters' (its lengths are `$D0`-`$DD`
+and its commands start at `$E6`), but most commands have a counterpart there.
+
+### Effect streams
+
+Effects (and a music stream after `$DF`) use a format that gives the period
+of each note directly (`read_sfx_stream_at_y`):
+
+| byte | meaning |
+|---|---|
+| `$01`-`$0F` | base length, then the channel's setup: squares a volume/duty byte and a sweep byte, triangle the linear counter, noise nothing |
+| `$00` | a rest of one base length |
+| `$E8`-`$EF` | commands (`tbl_sfx_commands`; not on noise): `$E8` n base length, `$E9` n duty, `$EA` n sweep, `$EB` n detune, `$EC` hold the period and move it by the detune (the notes then have no period byte), `$ED` n attenuation, `$EE`/`$EF` back to the music format |
+| `$FB`-`$FF` | as in music |
+| other | a note of one base length: squares and triangle volume << 4 \| period high, then the period's low byte; noise volume << 4 \| noise period (a `$10` before it: the next byte is the note; `$20` toggles the noise mode) |
+
+### Checked
+
+`tools/sound_check.py` walks every stream from its label with these rules
+(following calls, gotos and loops): it reaches 31 179 bytes in banks 15
+and 26-29. Every byte the driver read from those banks in the
+emulator traces (18 478, from `cdl/tmnt3.cdl`) is a command or an argument
+of that walk, and no two streams disagree about a byte except twice, on
+purpose: the triangle of song `$A0` and the drums of song `$A8` are the
+single `$FF` that ends the previous channel's `$FE $FF` goto (an empty
+channel for free). What no stream reaches: the free space at the end of
+each bank (32 to 81 bytes) and 12 bytes in bank 27 at `$CBDC`, a complete
+square-channel effect stream that no header points to (an unused effect;
+see [Curiosities](curiosities.md)).
+
+Not checked by ear: what the echo and the slide sound like; the DPCM samples
+and drums are named by id.

@@ -439,8 +439,10 @@ sfx_93_noise:
     .byte $01,$F1,$F5,$F9,$00,$01,$E4,$E2,$D5,$D3,$C5,$C3,$B5,$B3,$A5
     .byte $A3,$95,$93,$85,$83,$75,$73,$55,$53,$35,$33,$25,$23,$15,$13,$FF
 sfx_90_sfxsq:
-    .byte $05,$B0,$A9,$90,$6B,$EC,$71,$71,$51,$31,$11,$FF,$05,$B0,$A9,$60
-    .byte $D6,$EC,$41,$41,$31,$21,$11,$FF
+    .byte $05,$B0,$A9,$90,$6B,$EC,$71,$71,$51,$31,$11,$FF
+; a complete effect stream for the square channel that no effect header points to (tools/sound_check.py)
+sfx_unreferenced:
+    .byte $05,$B0,$A9,$60,$D6,$EC,$41,$41,$31,$21,$11,$FF
 sfx_30_sfxsq:
     .byte $01,$F0,$81,$F3,$00,$00,$F3,$00
     .byte $07,$70,$83,$91,$25,$0C,$70,$83,$B0,$9C,$EC,$31,$11,$FF

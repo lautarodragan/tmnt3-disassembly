@@ -4,7 +4,7 @@
 .segment "BANK_1F"
 
 ; CDL: DMC sample data
-dpcm_1FE000:
+dpcm_sample_b3:
     .byte $38,$F9,$0E,$82,$E1,$6C,$63,$94,$1D,$3F,$1F,$CF,$CB,$ED,$C9,$0C
     .byte $06,$98,$C0,$41,$F5,$D9,$49,$F7,$F0,$E1,$FB,$90,$98,$E4,$90,$08
     .byte $1F,$75,$3F,$B3,$5F,$DC,$79,$62,$30,$18,$90,$90,$DA,$EC,$B9,$F9
@@ -28,7 +28,7 @@ data_1FE0E0:
     .byte $C3,$32,$C7,$2C,$AE,$36,$BB,$56,$AB,$6B,$96,$95,$29,$4B,$CA,$18
     .byte $95,$A5,$52,$AA,$AA,$CC,$B8,$AB,$CD,$E5,$59,$4D,$AB,$9A,$AA,$54
 ; CDL: DMC sample data
-dpcm_1FE140:
+dpcm_sample_b7:
     .byte $9C,$73,$61,$00,$0E,$C6,$EB,$FF,$FF,$57,$12,$E1,$93,$00,$00,$00
     .byte $BB,$7B,$E3,$C5,$FF,$FF,$7F,$01,$80,$61,$00,$00,$E4,$FF,$FF,$79
     .byte $FE,$FF,$0F,$82,$00,$00,$00,$00,$98,$F3,$FF,$FF,$FF,$3F,$4F,$62
@@ -54,13 +54,13 @@ dpcm_1FE140:
     .byte $34,$96,$59,$CE,$D8,$6A,$A6,$D3,$AA,$4C,$63,$99,$A9,$54,$55,$71
     .byte $3C,$D5,$98,$33,$AE,$E5,$B4,$34,$AB,$92,$C9,$98,$96,$69,$AA,$E6
 ; CDL: DMC sample data
-dpcm_1FE2C0:
+dpcm_sample_b9:
     .byte $59,$00,$03,$E0,$C3,$FF,$FF,$FF,$FF,$9F,$40,$00,$00,$00,$40,$4A
     .byte $55,$D5,$DA,$EE,$EE,$FB,$BD,$B5,$AA,$AA,$D5,$4A,$29,$49,$22,$91
     .byte $00,$00,$04,$20,$92,$52,$A5,$AA,$6A,$B5,$B5,$00,$00,$00,$00,$00
     .byte $00,$00,$04,$20,$92,$52,$A5,$AA,$6A,$B5,$B5,$00,$00,$00,$00,$00
 ; CDL: DMC sample data
-dpcm_1FE300:
+dpcm_sample_ba:
     .byte $AA,$A6,$AA,$6A,$A9,$AA,$AA,$AA,$2A,$2B,$D3,$AA,$AA,$AC,$2A,$AB
     .byte $AA,$AA,$6A,$55,$B2,$95,$D2,$6A,$95,$B4,$AA,$AA,$52,$9B,$E8,$89
     .byte $9B,$DC,$A4,$25,$AB,$AA,$AA,$95,$AA,$AA,$A4,$55,$CA,$D5,$D6,$96

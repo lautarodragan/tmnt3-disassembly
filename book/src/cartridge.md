@@ -110,20 +110,24 @@ the register it selected.
 
 ## DMC samples
 
-The sound driver plays eight DMC samples (`play_sample`) from the table
-after `dmc_samples`: rate, initial level, address byte (`$C000 + 64 × n`) and
-length byte (`16 × n + 1` bytes). The samples are in the fixed bank 31,
-64-byte aligned as the hardware requires:
+The sound driver plays nine DMC sample ids, `$B3`-`$BB` (`play_sample`), from
+the table `dmc_samples`: rate, initial level, address byte (`$C000 + 64 × n`)
+and length byte (`16 × n + 1` bytes). They use five samples, 64-byte aligned
+as the hardware requires; four are in the fixed bank 31, the long one in
+bank 15 (`$0F`), which the title screen maps at `$C000`
+(`map_bank_a000_and_0f`) just before it plays `$BB` when Start is pressed:
 
-| label | address | length |
-|---|---|---|
-| `dpcm_1FE000` | `$E000` | 321 bytes |
-| `dpcm_1FE140` | `$E140` | 385 bytes |
-| `dpcm_1FE2C0` | `$E2C0` | 65 bytes |
-| `dpcm_1FE300` | `$E300` | 1025 bytes |
+| label | ids | address | length |
+|---|---|---|---|
+| `dpcm_sample_b3` | `$B3`-`$B6` (four rates) | `$E000` | 321 bytes |
+| `dpcm_sample_b7` | `$B7`, `$B8` (two rates) | `$E140` | 385 bytes |
+| `dpcm_sample_b9` | `$B9` | `$E2C0` | 65 bytes |
+| `dpcm_sample_ba` | `$BA` | `$E300` | 1025 bytes |
+| `dpcm_sample_bb` | `$BB` | `$C000` of bank 15 | 4033 bytes |
 
-The table refers to them as `<((dpcm_1FE000 - $C000) >> 6)`, so it follows
-the samples if they move (they must stay 64-byte aligned).
+The music's drums play `$B3`-`$BA` (`drum_sounds`). The table refers to the
+samples as `<((dpcm_sample_b3 - $C000) >> 6)`, so it follows them if they
+move (they must stay 64-byte aligned).
 
 ## CHR
 
