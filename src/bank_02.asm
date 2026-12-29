@@ -254,45 +254,45 @@ tbl_enemy_2E_states:
     .addr brawler_2E_appear
 ; CDL: not read in the traces
 tbl_enemy_30_states:
-    .addr sub_02BCCB
-    .addr sub_02BD5E
-    .addr sub_02BD96
+    .addr emerger_30_start
+    .addr emerger_30_wait
+    .addr emerger_30_join
 ; CDL: not read in the traces
 tbl_enemy_31_states:
-    .addr sub_02BDB0
-    .addr sub_02BDCC
-    .addr sub_02BDEA
-    .addr sub_02BD96
+    .addr doorway_31_start
+    .addr doorway_31_wait
+    .addr doorway_31_step_out
+    .addr emerger_30_join
 ; CDL: not read in the traces
 tbl_enemy_32_33_states:
-    .addr sub_02BE06
-    .addr sub_02BE1E
-    .addr sub_02BECD
+    .addr popper_32_start
+    .addr popper_32_open
+    .addr popper_32_leap
     .addr drop_in_29_fall
-    .addr sub_02BEF3
+    .addr popper_32_end
 ; CDL: not read in the traces
 tbl_enemy_34_states:
-    .addr sub_02BF07
-    .addr sub_02BF1E
-    .addr sub_02BF65
-    .addr sub_02BF82
-    .addr sub_02BFA8
+    .addr train_rider_start
+    .addr train_rider_ride
+    .addr train_rider_walk
+    .addr train_rider_wait_doors
+    .addr train_rider_get_off
 ; CDL: not read in the traces
 tbl_enemy_35_states:
-    .addr sub_02BFBE
-    .addr sub_02BFE5
+    .addr charger_35_start
+    .addr charger_35_wait
     .addr $BFFB
-    .addr sub_03C035
+    .addr charger_35_charge
 ; CDL: not read in the traces
 tbl_enemy_36_states:
-    .addr sub_03C057
+    .addr idle_36_start
 ; CDL: not read in the traces
 tbl_enemy_37_states:
     .addr leap_down_start
     .addr leap_down
 ; CDL: not read in the traces
 tbl_enemy_38_states:
-    .addr sub_02B210
+    .addr spear_soldier_38_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_39_states:
     .addr sub_03C0A3
@@ -335,7 +335,7 @@ tbl_enemy_40_states:
 ; CDL: not read in the traces
 tbl_enemy_41_states:
     .addr sub_03C209
-    .addr sub_02BD96
+    .addr emerger_30_join
 ; CDL: not read in the traces
 tbl_enemy_42_43_states:
     .addr sub_03C8AD
@@ -3185,9 +3185,10 @@ sub_02B1DC:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02B210:
+; type $38 (a rider of the hover board $7C, after leap_down): spear_soldier_init, then resume_enemy
+spear_soldier_38_start:
 ; (not executed in the CDL traces)
-    jsr sub_02B21E
+    jsr spear_soldier_init
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; type $10 (the pink-and-white Foot soldier with a long spear), state 1: CHR $2C
@@ -3198,7 +3199,7 @@ spear_soldier_start:
     ldy #$2C
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
-sub_02B21E:
+spear_soldier_init:
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
@@ -5230,7 +5231,8 @@ loc_02BCC1:
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02BCCB:
+; type $30 (made by the swinger $E0): emerger_27_start, hidden; palette, resume entry and CHR by enemy_var_3 (variant and enemy_flags_3; data_02BD28 / _38 / _48)
+emerger_30_start:
     jsr emerger_27_start
     lda #$80
     sta obj_flags+2,x
@@ -5283,10 +5285,10 @@ loc_02BD1E:
     jsr set_enemy_chr
     lda #$5E
     jmp far_set_enemy_anim
-; CDL: read by sub_02BCCB
+; CDL: read by emerger_30_start
 data_02BD28:
     .byte $06,$0B,$0C,$10,$06,$0F,$06,$E6,$06,$06,$1C,$1C,$1C,$1C,$1D,$1D
-; CDL: read by sub_02BCCB
+; CDL: read by emerger_30_start
 data_02BD38:
     .byte $06,$03,$04,$0B,$1B,$0A,$10,$1C,$1B,$06,$12,$14,$15,$16,$13,$17
 ; CDL: read by sub_03C0FF
@@ -5295,7 +5297,8 @@ data_02BD48:
 ; CDL: not read in the traces
 data_02BD4E:
     .byte $39,$29,$29,$29,$42,$44,$44,$45,$43,$46,$32,$3A,$3A,$3D,$37,$3F
-sub_02BD5E:
+; state 2: emerger_2F_wait, its CHR set when it comes out
+emerger_30_wait:
 ; (not executed in the CDL traces)
     jsr emerger_2F_wait
 ; (not executed in the CDL traces)
@@ -5345,7 +5348,8 @@ loc_02BD91:
     lda #$20
 ; (not executed in the CDL traces)
     jmp loc_02BA60
-sub_02BD96:
+; state 3 (also of types $31, $41): after enemy_timer, bits 0-1 of enemy_flags_3 set, resume_enemy
+emerger_30_join:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5367,7 +5371,8 @@ sub_02BD96:
 loc_02BDAF:
 ; (not executed in the CDL traces)
     rts
-sub_02BDB0:
+; type $31 (made by the doorway objects $E1, $EB, $EE; census: plays 6 and 9): behind the background (facing by bit 1 of enemy_flags_3)
+doorway_31_start:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -5390,10 +5395,11 @@ loc_02BDC1:
 ; (not executed in the CDL traces)
     sta enemy_flags_3,x
 ; (not executed in the CDL traces)
-    jmp sub_02BCCB
-sub_02BDCC:
+    jmp emerger_30_start
+; state 2: emerger_30_wait, then a delay by slot
+doorway_31_wait:
 ; (not executed in the CDL traces)
-    jsr sub_02BD5E
+    jsr emerger_30_wait
 ; (not executed in the CDL traces)
     lda enemy_state,x
 ; (not executed in the CDL traces)
@@ -5420,7 +5426,8 @@ loc_02BDDA:
 ; CDL: not read in the traces
 data_02BDE6:
     .byte $40,$30,$20,$01
-sub_02BDEA:
+; state 3: after enemy_timer steps out (Y velocity 2) for a time by slot; state 4 (emerger_30_join)
+doorway_31_step_out:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5447,7 +5454,8 @@ loc_02BE01:
 ; CDL: not read in the traces
 data_02BE02:
     .byte $10,$20,$30,$40
-sub_02BE06:
+; types $32 / $33, state 1: hidden, enemy_var_3 = variant, emerger_30_start, $40 frames, sound $4D; state 2
+popper_32_start:
 ; (not executed in the CDL traces)
     lda #$A0
 ; (not executed in the CDL traces)
@@ -5457,7 +5465,7 @@ sub_02BE06:
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
-    jsr sub_02BCCB
+    jsr emerger_30_start
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -5466,7 +5474,8 @@ sub_02BE06:
     lda #$4D
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_02BE1E:
+; state 2: flickering until enemy_timer; then tiles of an opening queued into the nametable; $20 frames; state 3
+popper_32_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5625,7 +5634,8 @@ loc_02BEB4:
 data_02BEB5:
     .byte $FF,$77,$36,$1D,$1D,$1D,$1D,$1D,$FF,$76,$35,$1D,$1D,$1D,$1D,$1D
     .byte $FF,$75,$34,$1D,$1D,$1D,$1D,$1D
-sub_02BECD:
+; state 3: after enemy_timer CHR $3B, animation $2E, a leap out ($31, Y velocity 2, shadow kept); state 4 (drop_in_29_fall)
+popper_32_leap:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5656,7 +5666,8 @@ sub_02BECD:
     sta obj_z+18,x
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
-sub_02BEF3:
+; state 5: drop_in_29_end; type $32 gets the CHR of its entry
+popper_32_end:
 ; (not executed in the CDL traces)
     jsr drop_in_29_end
 ; (not executed in the CDL traces)
@@ -5673,7 +5684,8 @@ sub_02BEF3:
     tay
 ; (not executed in the CDL traces)
     jmp set_enemy_chr
-sub_02BF07:
+; type $34 (a Foot soldier riding the subway train $E3; census: play 7), state 1: behind the background, animation $5E, facing locked; state 2
+train_rider_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -5692,7 +5704,8 @@ sub_02BF07:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_02BF1E:
+; state 2: kept at an offset of the train (object slot 9, data_02BF5F by variant); when the train has stopped (bit 0 of enemy_flags_3) walks toward its door (CHR $29, animation 4); state 3
+train_rider_ride:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
@@ -5757,7 +5770,8 @@ data_02BF5F:
 ; CDL: not read in the traces
 data_02BF62:
     .byte $FF,$00,$00
-sub_02BF65:
+; state 3: until it reaches its door (data_02BF7F); stops (CHR $3D, animation $5E); state 4
+train_rider_walk:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5781,7 +5795,8 @@ sub_02BF65:
 ; CDL: not read in the traces
 data_02BF7F:
     .byte $2E,$46,$D8
-sub_02BF82:
+; state 4: when the doors open (bit 1 of enemy_flags_3), steps out in front of the background (Y velocity 1) for $20 frames; state 5
+train_rider_wait_doors:
 ; (not executed in the CDL traces)
     lda enemy_flags_3,x
 ; (not executed in the CDL traces)
@@ -5814,7 +5829,8 @@ sub_02BF82:
     lda #$04
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02BFA8:
+; state 5: after enemy_timer, resume entry 6: an ordinary enemy
+train_rider_get_off:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5831,7 +5847,8 @@ sub_02BFA8:
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02BFBE:
+; type $35 (not seen in the plays), state 1: CHR $29, animation 4, a run toward its facing
+charger_35_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -5865,7 +5882,8 @@ loc_02BFD9:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_02BFE5:
+; state 2: after enemy_timer, Y velocity 3 for $18 frames; state 3
+charger_35_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)

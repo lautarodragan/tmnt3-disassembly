@@ -7,7 +7,8 @@
     .byte $83,$FE,$31,$05,$20,$1E,$9A,$A9,$04,$20,$FB,$9B,$A0,$38,$20,$45
     .byte $DA,$A9,$28,$20,$D8,$83,$A9,$FC,$BC,$7A,$04,$30,$02,$A9,$04,$9D
     .byte $69,$05,$4C,$BA,$DE
-sub_03C035:
+; state 4: sound $1E every 4 frames, no body box, contact hit kind 6, attack box $1A; removed off screen
+charger_35_charge:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -36,7 +37,8 @@ sub_03C035:
     .byte $F0, <(loc_02BFFA - * - 1) ; beq loc_02BFFA (into bank 2)
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
-sub_03C057:
+; type $36: animation 4, stopped, facing locked
+idle_36_start:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -107,7 +109,7 @@ leap_down:
 loc_03C0A2:
     rts
 sub_03C0A3:
-    jsr sub_02BCCB
+    jsr emerger_30_start
     lda #$FE
     sta enemy_y_vel,x
     lda #$00
@@ -153,7 +155,7 @@ sub_03C0FF:
     jmp set_enemy_chr
 sub_03C109:
 ; (not executed in the CDL traces)
-    jsr sub_02BCCB
+    jsr emerger_30_start
 ; (not executed in the CDL traces)
     lda #$2C
 ; (not executed in the CDL traces)
