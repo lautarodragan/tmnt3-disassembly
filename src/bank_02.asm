@@ -177,43 +177,43 @@ tbl_enemy_1B_1C_states:
     .addr sub_02A810
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_20_states:
-    .addr sub_03C7FD
-    .addr sub_03C81A
-    .addr sub_03C863
+    .addr black_ball_start
+    .addr black_ball_drop
+    .addr black_ball_bounce
 ; CDL: not read in the traces
 tbl_enemy_21_states:
-    .addr sub_02B928
-    .addr sub_02B938
+    .addr brawler_21_start
+    .addr brawler_21_main
     .addr brawler_leap
     .addr brawler_attack
-    .addr sub_02B982
-    .addr sub_02B98F
-    .addr sub_02B99B
+    .addr brawler_21_jump_start
+    .addr brawler_21_jump
+    .addr brawler_21_land
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_22_states:
-    .addr sub_02B9B1
-    .addr sub_02B9CC
+    .addr jumper_22_start
+    .addr jumper_22_main
     .addr brawler_leap
     .addr brawler_attack
-    .addr sub_02BA0B
-    .addr sub_02BA24
+    .addr jumper_22_jump
+    .addr jumper_22_fall
 ; CDL: not read in the traces
 tbl_enemy_23_states:
-    .addr sub_02AB6F
+    .addr star_thrower_23_start
 ; CDL: not read in the traces
 tbl_enemy_24_states:
-    .addr sub_02AC62
+    .addr boomerang_thrower_24_start
 ; CDL: not read in the traces
 tbl_enemy_25_states:
-    .addr sub_02AD31
+    .addr thrower_25_start
 ; CDL: not read in the traces
 tbl_enemy_26_states:
-    .addr sub_02B261
+    .addr double_thrower_26_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_27_states:
-    .addr sub_02BA39
-    .addr sub_02BA56
-    .addr sub_02BA69
+    .addr emerger_27_start
+    .addr emerger_27_wait
+    .addr emerger_27_join
 ; CDL: not read in the traces
 tbl_enemy_28_states:
     .addr sub_02BA83
@@ -224,8 +224,8 @@ tbl_enemy_28_states:
 tbl_enemy_2F_states:
     .addr sub_02BB19
     .addr sub_02BB24
-    .addr sub_02BA56
-    .addr sub_02BA69
+    .addr emerger_27_wait
+    .addr emerger_27_join
 ; CDL: not read in the traces
 tbl_enemy_29_states:
     .addr sub_02BB43
@@ -407,7 +407,7 @@ tbl_enemy_80_states:
 ; CDL: not read in the traces
 tbl_enemy_81_states:
     .addr sub_03C842
-    .addr sub_03C863
+    .addr black_ball_bounce
 ; CDL: not read in the traces
 tbl_enemy_82_states:
     .addr sub_03C98D
@@ -1876,16 +1876,17 @@ burrower_18_start:
     jsr far_set_enemy_anim_timed
     lda #$01
     jmp set_enemy_target_distance
-sub_02AB6F:
+; type $23: star_thrower_init (no palette), then resume_enemy
+star_thrower_23_start:
 ; (not executed in the CDL traces)
-    jsr sub_02AB7A
+    jsr star_thrower_init
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; enemy type 7 (the red Foot soldier, census: it makes aux type 2, the stars), state 1: sprite palette $E1, CHR $2F, walking animation; state 2
 star_thrower_start:
     lda #$E1
     jsr set_sprite_palette_3
-sub_02AB7A:
+star_thrower_init:
     inc enemy_state,x
     ldy #$2F
     jsr set_enemy_chr
@@ -2018,9 +2019,10 @@ star_thrower_holding:
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02AC62:
+; type $24: boomerang_thrower_init (no palette), then resume_enemy
+boomerang_thrower_24_start:
 ; (not executed in the CDL traces)
-    jsr sub_02AC6D
+    jsr boomerang_thrower_init
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; enemy type 8 (the olive Foot soldier; census: it makes aux type 3), state 1: palette $0B, CHR $2E; state 2
@@ -2029,7 +2031,7 @@ boomerang_thrower_start:
     lda #$0B
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
-sub_02AC6D:
+boomerang_thrower_init:
 ; (not executed in the CDL traces)
     ldy #$2E
 ; (not executed in the CDL traces)
@@ -2211,7 +2213,8 @@ boomerang_thrower_catch:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02AD31:
+; type $25: thrower_09_init, then resume_enemy
+thrower_25_start:
 ; (not executed in the CDL traces)
     jsr thrower_09_init
 ; (not executed in the CDL traces)
@@ -3255,9 +3258,10 @@ spear_soldier_attack:
     lda #$07
 ; (not executed in the CDL traces)
     jmp run_enemy_attack
-sub_02B261:
+; type $26: double_thrower_init, then resume_enemy
+double_thrower_26_start:
 ; (not executed in the CDL traces)
-    jsr sub_02B26F
+    jsr double_thrower_init
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; enemy types $11 and $12 (the cyan Foot soldier; census: aux types 6 and $22), state 1: palette $12, CHR $36; state 2
@@ -3268,7 +3272,7 @@ double_thrower_start:
     lda #$12
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
-sub_02B26F:
+double_thrower_init:
 ; (not executed in the CDL traces)
     ldy #$36
 ; (not executed in the CDL traces)
@@ -4501,7 +4505,8 @@ sub_02B917:
     jmp resume_enemy
 loc_02B927:
     rts
-sub_02B928:
+; type $21: brawler_start_19 with palette 6, resume entry $1B
+brawler_21_start:
 ; (not executed in the CDL traces)
     jsr brawler_start_19
 ; (not executed in the CDL traces)
@@ -4514,7 +4519,8 @@ sub_02B928:
     lda #$1B
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-sub_02B938:
+; state 2: the brawler's walk (sub_02A81C); now and then (sub_03DF9B, every 128 frames) a long jump with CHR $38 (state 5)
+brawler_21_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -4573,7 +4579,7 @@ sub_02B938:
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
-sub_02B982:
+brawler_21_jump_start:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -4584,7 +4590,8 @@ sub_02B982:
     lda #$28
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02B98F:
+; state 6: in the air until it lands; state 7
+brawler_21_jump:
 ; (not executed in the CDL traces)
     jsr sub_02B1DC
 ; (not executed in the CDL traces)
@@ -4596,7 +4603,8 @@ sub_02B98F:
 loc_02B99A:
 ; (not executed in the CDL traces)
     rts
-sub_02B99B:
+; state 7: unhittable until sub_03DF9B allows; CHR $29, resume_enemy
+brawler_21_land:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -4613,7 +4621,8 @@ sub_02B99B:
     jsr resume_enemy
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
-sub_02B9B1:
+; type $22 (area 5, emulator census): brawler_start_05 with palette $E6, resume entry $1C
+jumper_22_start:
     jsr brawler_start_05
     lda #$E6
     jsr set_sprite_palette_3
@@ -4624,7 +4633,8 @@ sub_02B9B1:
     sta enemy_flags_4,x
     lda #$1C
     jmp set_enemy_resume
-sub_02B9CC:
+; state 2: the brawler's walk; when on screen and enemy_timer2 runs out, stops for $30 frames (state 5)
+jumper_22_main:
     lda #$00
     sta enemy_body_box,x
     jsr sub_02A81C
@@ -4663,7 +4673,8 @@ sub_02B9CC:
     jmp far_set_enemy_anim
 loc_02BA0A:
     rts
-sub_02BA0B:
+; state 5: after enemy_timer jumps high (animation $5A, set_enemy_leap_facing $24); state 6
+jumper_22_jump:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4684,7 +4695,8 @@ sub_02BA0B:
     jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_02BA24:
+; state 6: attack box $0F on the way down, until it lands; resume_enemy
+jumper_22_fall:
 ; (not executed in the CDL traces)
     lda enemy_z_vel,x
 ; (not executed in the CDL traces)
@@ -4702,7 +4714,8 @@ sub_02BA24:
     jsr end_enemy_attack
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02BA39:
+; type $27 (made by the arch spawner $DB): brawler_start_05, hidden, 8 frames, resume entry 1; state 2
+emerger_27_start:
     jsr brawler_start_05
     dec enemy_state,x
     dec enemy_state,x
@@ -4714,7 +4727,7 @@ sub_02BA39:
     jsr lock_enemy_facing
     lda #$01
     jmp set_enemy_resume
-sub_02BA56:
+emerger_27_wait:
     lda enemy_timer,x
     bne loc_02BA68
     inc enemy_state,x
@@ -4725,7 +4738,8 @@ loc_02BA60:
     sta enemy_y_vel,x
 loc_02BA68:
     rts
-sub_02BA69:
+; state 3: after enemy_timer visible, bit 0 of enemy_flags_3, resume_enemy
+emerger_27_join:
     lda enemy_timer,x
     bne loc_02BA68
     asl enemy_flags_4,x
@@ -4857,7 +4871,7 @@ sub_02BB19:
     lda obj_attr+2,x
     ora #$20
     sta obj_attr+2,x
-    jmp sub_02BA39
+    jmp emerger_27_start
 sub_02BB24:
     lda enemy_flags,x
     lsr a
@@ -5195,7 +5209,7 @@ loc_02BCC1:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 sub_02BCCB:
-    jsr sub_02BA39
+    jsr emerger_27_start
     lda #$80
     sta obj_flags+2,x
     jsr get_enemy_variant

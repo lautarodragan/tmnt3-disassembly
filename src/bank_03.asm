@@ -1659,7 +1659,8 @@ loc_03C7F4:
     jsr far_free_enemy_slot
 loc_03C7FC:
     rts
-sub_03C7FD:
+; type $20 (the black ball, areas 3-4, emulator census), state 1: palette $E3, CHR $31, a delay by variant; state 2
+black_ball_start:
     inc enemy_state,x
     lda #$E3
     jsr set_sprite_palette_3
@@ -1669,10 +1670,11 @@ sub_03C7FD:
     lda data_03C816,y
     sta enemy_timer,x
     jmp sub_1E9BC7
-; CDL: read by sub_03C7FD
+; CDL: read by black_ball_start
 data_03C816:
     .byte $10,$40,$60,$80
-sub_03C81A:
+; state 2: after enemy_timer, appears at a random height above its place (facing set in area 4); state 3
+black_ball_drop:
     lda enemy_timer,x
     bne loc_03C7FC
     lda random_lo
@@ -1706,7 +1708,8 @@ sub_03C842:
     ldy #$10
     jsr set_enemy_leap_facing
     jmp enemy_leave_ground_keep_shadow_z
-sub_03C863:
+; state 3: unhittable, attack box $0A near the ground; bounces at each landing (sound $16, set_enemy_leap_facing $11 / $10)
+black_ball_bounce:
     inc enemy_invuln_timer,x
     jsr clear_enemy_attack_box
     lda obj_z+2,x
@@ -1750,7 +1753,7 @@ loc_03C88D:
     jmp far_free_enemy_slot
 sub_03C8AD:
 ; (not executed in the CDL traces)
-    jsr sub_03C7FD
+    jsr black_ball_start
 ; (not executed in the CDL traces)
     jsr sub_03C842
 ; (not executed in the CDL traces)
@@ -1844,7 +1847,7 @@ sub_03C914:
     jmp far_remove_enemy
 sub_03C91C:
 ; (not executed in the CDL traces)
-    jsr sub_03C7FD
+    jsr black_ball_start
 ; (not executed in the CDL traces)
     jsr sub_03C842
 ; (not executed in the CDL traces)
