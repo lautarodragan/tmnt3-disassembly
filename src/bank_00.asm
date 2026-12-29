@@ -2135,7 +2135,7 @@ sub_00B8B9:
     jsr set_aux_velocity_facing
     jmp set_aux_ground_from_owner
 sub_00B8DC:
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     bne loc_00B8E2
     rts
 loc_00B8E2:
@@ -2309,7 +2309,7 @@ sub_00B9CC:
     jsr set_aux_x_velocity
     lda #$11
     ldy #$F8
-    jmp sub_01C681
+    jmp place_aux_at_owner
 sub_00B9F1:
     ldy aux_owner,x
     lda enemy_type,y
@@ -2325,7 +2325,7 @@ loc_00B9FE:
     sta ram_0776
     lda loc_00BA1F+1,y
     ldy ram_0776
-    jsr sub_01C681
+    jsr place_aux_at_owner
     ldy aux_owner,x
     lda enemy_x_hi,y
     bne loc_00BA44
@@ -2351,7 +2351,7 @@ loc_00BA44:
 sub_00BA45:
     lda aux_hits,x
     bne loc_00BA4F
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     beq loc_00BA44
 loc_00BA4F:
     jmp sub_1E843D
@@ -2378,7 +2378,7 @@ loc_00BA74:
     .byte $FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83,$3B,$EF,$A3,$5B
     .byte $0F,$C6,$7B,$2F
 sub_00BA8D:
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     beq loc_00BAD7
     jmp sub_1E843D
 sub_00BA95:
@@ -2432,7 +2432,7 @@ loc_00BAC2:
     jmp clear_aux_velocity
 sub_00BACF:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BAD7
 ; (not executed in the CDL traces)
@@ -2472,7 +2472,7 @@ sub_00BAD8:
     jmp set_aux_x_velocity
 sub_00BAFD:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BB4B
 ; (not executed in the CDL traces)
@@ -2532,7 +2532,7 @@ loc_00BB39:
     jmp set_aux_anim_timed
 sub_00BB43:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BB4B
 ; (not executed in the CDL traces)
@@ -2618,7 +2618,7 @@ loc_00BBA2:
     rts
 sub_00BBA3:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BBA2
 loc_00BBA8:
@@ -2626,7 +2626,7 @@ loc_00BBA8:
     jmp sub_1E843D
 sub_00BBAB:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BBA2
 ; (not executed in the CDL traces)
@@ -2766,7 +2766,7 @@ loc_00BC4D:
     rts
 sub_00BC4E:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BC4D
 ; (not executed in the CDL traces)
@@ -2898,7 +2898,7 @@ sub_00BCCB:
     jmp set_aux_x_velocity
 sub_00BCE9:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
@@ -2924,7 +2924,7 @@ loc_00BCFE:
     jmp set_aux_anim
 sub_00BD04:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BD43
 ; (not executed in the CDL traces)
@@ -2980,7 +2980,7 @@ loc_00BD43:
     rts
 sub_00BD44:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BD43
 ; (not executed in the CDL traces)
@@ -3062,7 +3062,7 @@ sub_00BD9C:
     jmp set_aux_anim
 sub_00BDA4:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
@@ -3310,7 +3310,7 @@ sub_00BECF:
     jmp set_aux_x_velocity
 sub_00BEE6:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     bne loc_00BEF7
 ; (not executed in the CDL traces)
@@ -3343,7 +3343,7 @@ sub_00BF02:
 ; (not executed in the CDL traces)
     sta obj_x+10,x
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BEB3
 ; (not executed in the CDL traces)
@@ -3396,7 +3396,7 @@ sub_00BF42:
     lda #$22
     jmp set_aux_anim
 sub_00BF54:
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     beq loc_00BEF6
     jmp sub_1E843D
 sub_00BF5C:
@@ -3412,7 +3412,7 @@ sub_00BF5C:
     lda #$23
     jmp set_aux_anim
 sub_00BF78:
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     bne loc_00BF83
     lda aux_hits,x
     bne loc_00BF83
@@ -3474,7 +3474,7 @@ sub_00BFBC:
     jmp set_aux_anim
 sub_00BFC4:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BFBB
 ; (not executed in the CDL traces)
@@ -3494,7 +3494,7 @@ sub_00BFD4:
     bne loc_00BFCE
 sub_00BFD8:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_00BFBB
 ; (not executed in the CDL traces)

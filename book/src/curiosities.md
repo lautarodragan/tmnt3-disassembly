@@ -71,22 +71,22 @@ debug menu (next section).
 
 ## A debug menu in the pause screen
 
-`sub_0CA329` (pause step 0, `tbl_pause_steps`) contains a menu that a
+`debug_pause_menu` (pause step 0, `tbl_pause_steps`) contains a menu that a
 release ROM never shows: it runs only when the byte at `$FFF4` is not the
 character `9` and neither tamper flag is set. In a copy of the ROM with that
 byte changed (emulator; the copy is not part of the project), pausing a
 stage and pressing Up or Down shows a letter at the left of the HUD (`F`,
-`P`, `S`, blank; `ram_03CC`), and A picks it:
+`P`, `S`, blank; `debug_menu_choice`), and A picks it:
 
-- **F** (`sub_0CA3C1`, then pause step 4 `sub_0CA405`): a CHR viewer. The
+- **F** (`start_chr_viewer`, then pause step 4 `debug_chr_viewer`): a CHR viewer. The
   screen is replaced by a grid of all 256 tiles (`draw_vram_screen` 4 or 5);
   Up/Down step through the CHR ROM 4 KB at a time, B jumps between its two
   halves, A shows the other pattern table; unpausing restores the screen
-  (`loc_0CA4A7`).
-- **P** (`sub_0CA512`): a sprite viewer: Up/Down change player 1's
+  (`end_chr_viewer`).
+- **P** (`debug_sprite_viewer`): a sprite viewer: Up/Down change player 1's
   metasprite (`obj_sprite`; with A held, by 16) and print its number in the
   HUD; B resets it.
-- **S** (`sub_0CA58B`): a free camera: the pad scrolls the map in any
+- **S** (`debug_free_scroll`): a free camera: the pad scrolls the map in any
   direction (`scroll_dx`, `scroll_dy`; with B, `scroll_mode` 4), drawing it
   as it goes (`update_map_drawing`) and running the camera events.
 

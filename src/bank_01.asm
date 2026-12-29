@@ -60,7 +60,7 @@ loc_01C03E:
     rts
 sub_01C03F:
 ; (not executed in the CDL traces)
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
 ; (not executed in the CDL traces)
     beq loc_01C03E
 loc_01C044:
@@ -98,7 +98,7 @@ sub_01C068:
     lda #$2B
     jmp set_aux_anim
 sub_01C08F:
-    jsr sub_01C67B
+    jsr check_aux_anim_ended
     beq loc_01C03E
     jmp sub_1E843D
 ; aux object X starts animation A (aux_anim) from its first frame
@@ -759,11 +759,16 @@ hide_aux:
     ora #$80
     sta obj_flags+10,x
     rts
-sub_01C67B:
+; A = bit 5 of aux_move_flags (Z clear: aux_anim has ended and restarted)
+check_aux_anim_ended:
     lda aux_move_flags,x
     and #$20
     rts
-sub_01C681:
+; puts aux object X at its owner's position: Y + the offset in Y, X + the
+; offset in A toward the owner's facing. (With the owner facing right the
+; high byte comes from aux_x_hi,y, an aux field indexed by the enemy number,
+; not from enemy_x_hi: harmless while the owner is on screen)
+place_aux_at_owner:
     sta zp_10
     sty zp_11
     ldy aux_owner,x

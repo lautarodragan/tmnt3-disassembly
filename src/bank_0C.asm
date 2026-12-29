@@ -326,7 +326,13 @@ data_0CA325:
 ; CDL: read by queue_ppu_byte
 data_0CA327:
     .byte $5D,$B3
-sub_0CA329:
+; pause_step 0: a debug menu left in the game, switched off in this ROM: it does
+; nothing when data_1FFFF4 (the text "911008", probably a date) starts with
+; "9". Emulator, with that byte changed in a copy of the ROM: Up and Down
+; cycle debug_menu_choice through blank, F, P, S (a letter at the left of the
+; HUD); A runs pause_step 1 (F: start_chr_viewer), 2 (P: debug_sprite_viewer)
+; or 3 (S: debug_free_scroll)
+debug_pause_menu:
     lda data_1FFFF4
     cmp #$39
     beq loc_0CA3A0
@@ -353,7 +359,7 @@ sub_0CA329:
 ; (not executed in the CDL traces)
     beq loc_0CA350
 ; (not executed in the CDL traces)
-    lda ram_03CC
+    lda debug_menu_choice
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -364,7 +370,7 @@ sub_0CA329:
     bpl loc_0CA358
 loc_0CA350:
 ; (not executed in the CDL traces)
-    lda ram_03CC
+    lda debug_menu_choice
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -373,7 +379,7 @@ loc_0CA350:
     and #$03
 loc_0CA358:
 ; (not executed in the CDL traces)
-    sta ram_03CC
+    sta debug_menu_choice
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -383,11 +389,11 @@ loc_0CA358:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3A1,y
+    lda debug_letter_addresses,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_0CA3A1+1,y
+    lda debug_letter_addresses+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -395,9 +401,9 @@ loc_0CA358:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    ldy ram_03CC
+    ldy debug_menu_choice
 ; (not executed in the CDL traces)
-    lda data_0CA3A7,y
+    lda debug_menu_letters,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -430,7 +436,7 @@ loc_0CA386:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda ram_03CC
+    lda debug_menu_choice
 ; (not executed in the CDL traces)
     beq loc_0CA3A0
 ; (not executed in the CDL traces)
@@ -438,18 +444,22 @@ loc_0CA386:
 loc_0CA3A0:
     rts
 ; CDL: not read in the traces
-data_0CA3A1:
+debug_letter_addresses:
     .byte $21,$22,$A1,$28,$21,$2B
 ; CDL: not read in the traces
-data_0CA3A7:
+; tiles of the debug menu entries: blank, F, P, S
+debug_menu_letters:
     .byte $00,$95,$9F,$A2
 ; CDL: not read in the traces
-data_0CA3AB:
+debug_hex_addresses:
     .byte $61,$22,$E1,$28,$61,$2B
 ; CDL: not read in the traces
-data_0CA3B1:
+; tiles of the hex digits 0-F
+hex_digit_tiles:
     .byte $80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$90,$91,$92,$93,$94,$95
-sub_0CA3C1:
+; pause_step 1 (F): saves PPUCTRL, the scroll and the CHR banks (restored by
+; end_chr_viewer when the pause ends), then pause_step 4
+start_chr_viewer:
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
@@ -493,20 +503,24 @@ sub_0CA3C1:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_03CA
+    sta debug_chr_bank
 ; (not executed in the CDL traces)
     sta ram_03CB
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta ram_03CC
+    sta debug_menu_choice
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
     sta pause_step
 ; (not executed in the CDL traces)
     rts
-sub_0CA405:
+; pause_step 4: Up and Down step every CHR bank register by 4 KB
+; (debug_chr_bank, shown in hex on the HUD: queue_debug_hex), B flips bit 7, A
+; switches the screen to a layout of all tiles (draw_vram_screen 8 or $0A;
+; emulator: the background turned into tile sheets)
+debug_chr_viewer:
 ; (not executed in the CDL traces)
     ldy #$FC
 ; (not executed in the CDL traces)
@@ -531,9 +545,9 @@ loc_0CA413:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_03CA
+    adc debug_chr_bank
 ; (not executed in the CDL traces)
-    sta ram_03CA
+    sta debug_chr_bank
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
@@ -557,9 +571,9 @@ loc_0CA413:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_03CC
+    sta debug_menu_choice
 ; (not executed in the CDL traces)
-    jsr sub_0CA4D5
+    jsr queue_debug_hex
 loc_0CA433:
 ; (not executed in the CDL traces)
     lda ram_03C3
@@ -590,27 +604,27 @@ loc_0CA433:
     rts
 loc_0CA44C:
 ; (not executed in the CDL traces)
-    lda ram_03CA
+    lda debug_chr_bank
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
     beq loc_0CA45B
 ; (not executed in the CDL traces)
-    lda ram_03CA
+    lda debug_chr_bank
 ; (not executed in the CDL traces)
     and #$80
 ; (not executed in the CDL traces)
     jmp loc_0CA460
 loc_0CA45B:
 ; (not executed in the CDL traces)
-    lda ram_03CA
+    lda debug_chr_bank
 ; (not executed in the CDL traces)
     eor #$80
 loc_0CA460:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    sty ram_03CA
+    sty debug_chr_bank
 loc_0CA464:
 ; (not executed in the CDL traces)
     sty chr_bank_0000
@@ -631,7 +645,7 @@ loc_0CA464:
 ; (not executed in the CDL traces)
     sty chr_banks_1000+3
 ; (not executed in the CDL traces)
-    jmp sub_0CA4D5
+    jmp queue_debug_hex
 loc_0CA476:
 ; (not executed in the CDL traces)
     lda #$A8
@@ -664,7 +678,7 @@ loc_0CA48B:
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
-    lda ram_03CC
+    lda debug_menu_choice
 ; (not executed in the CDL traces)
     beq loc_0CA4A6
 ; (not executed in the CDL traces)
@@ -675,13 +689,14 @@ loc_0CA48B:
     ldy ram_03C6
 loc_0CA4A0:
 ; (not executed in the CDL traces)
-    sty ram_03CA
+    sty debug_chr_bank
 ; (not executed in the CDL traces)
     jmp loc_0CA464
 loc_0CA4A6:
 ; (not executed in the CDL traces)
     rts
-loc_0CA4A7:
+; restores what start_chr_viewer saved (check_pause, when the pause ends in step 4)
+end_chr_viewer:
 ; (not executed in the CDL traces)
     lda ram_03C0
 ; (not executed in the CDL traces)
@@ -720,22 +735,23 @@ loc_0CA4A7:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     rts
-sub_0CA4D5:
+; queues debug_chr_bank as two hex digits at debug_hex_addresses (by zp_94, the HUD position)
+queue_debug_hex:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
     lda zp_94
-sub_0CA4D9:
+queue_debug_hex_a:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3AB,y
+    lda debug_hex_addresses,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_0CA3AB+1,y
+    lda debug_hex_addresses+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -743,7 +759,7 @@ sub_0CA4D9:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda ram_03CA
+    lda debug_chr_bank
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -755,17 +771,17 @@ sub_0CA4D9:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3B1,y
+    lda hex_digit_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda ram_03CA
+    lda debug_chr_bank
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3B1,y
+    lda hex_digit_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
@@ -782,7 +798,10 @@ sub_0CA4D9:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     rts
-sub_0CA512:
+; pause_step 2 (P): Up and Down change player 1's obj_sprite (by $10 with A
+; held), the CHR bank from debug_sprite_chr_banks; B sets it to 0; the number
+; in hex on the HUD
+debug_sprite_viewer:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
@@ -845,7 +864,7 @@ loc_0CA545:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA6CE,y
+    lda debug_sprite_chr_banks,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000
 ; (not executed in the CDL traces)
@@ -861,11 +880,11 @@ loc_0CA545:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3AB,y
+    lda debug_hex_addresses,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_0CA3AB+1,y
+    lda debug_hex_addresses+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
@@ -881,7 +900,7 @@ loc_0CA545:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3B1,y
+    lda hex_digit_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -891,7 +910,7 @@ loc_0CA545:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0CA3B1,y
+    lda hex_digit_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
@@ -909,7 +928,10 @@ loc_0CA545:
 loc_0CA58A:
 ; (not executed in the CDL traces)
     rts
-sub_0CA58B:
+; pause_step 3 (S): the pad scrolls the stage (scroll_dx / scroll_dy from
+; data_0CA5CC, the map drawn as it goes); B holds scroll_mode 4 (every
+; direction). check_pause gives scroll_mode back when the pause ends
+debug_free_scroll:
 ; (not executed in the CDL traces)
     jsr reset_scroll_requests
 ; (not executed in the CDL traces)
@@ -1071,7 +1093,7 @@ title_code_3:                            ; A B Right Left Right Left Down Down U
     .byte $08,$01,$01,$04,$04,$04,$02,$02,$02,$02,$40,$80,$FF
     .byte $04,$04,$04,$40,$80,$04,$04,$04,$40,$80,$FF
 ; CDL: not read in the traces
-data_0CA6CE:
+debug_sprite_chr_banks:
     .byte $00,$04,$04,$04,$08,$0C,$08,$0C,$0C,$08,$10,$10,$10,$04,$04,$08
     .byte $08,$0C,$0C,$10,$10,$24,$24,$24,$24,$24,$25,$25,$25,$25,$25,$25
     .byte $25,$05,$05,$05,$05,$09,$09,$0D,$0D,$0D,$0D,$11,$11,$11,$11,$02

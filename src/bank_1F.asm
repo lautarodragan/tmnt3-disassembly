@@ -2885,11 +2885,11 @@ loc_1FF9F8:
 ; CDL: read by dispatch_jump_table
 ; routine of each pause_step while paused (update_game).
 tbl_pause_steps:
-    .addr sub_0CA329
-    .addr sub_0CA3C1
-    .addr sub_0CA512
-    .addr sub_0CA58B
-    .addr sub_0CA405
+    .addr debug_pause_menu
+    .addr start_chr_viewer
+    .addr debug_sprite_viewer
+    .addr debug_free_scroll
+    .addr debug_chr_viewer
 sub_1FFA0A:
     jsr sub_1E85F0
     ldx #$00
@@ -3517,7 +3517,7 @@ check_pause:
     beq loc_1FFE21
     lda #$00
     sta pause_step
-    sta ram_03CC
+    sta debug_menu_choice
     lda #$94
     jsr play_sound
     lda #$01
@@ -3546,7 +3546,7 @@ loc_1FFE3B:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0C
 ; (not executed in the CDL traces)
-    jmp loc_0CA4A7
+    jmp end_chr_viewer
 ; update stage_pos_x/stage_pos_y, then spawn_stage_objects, update_enemies
 ; (banks 0/1) and update_aux_objects.
 update_stage_objects:
@@ -3628,7 +3628,7 @@ data_1FFF01:
 ; CDL: read by 0C:A02B
 data_1FFFEF:
     .byte $00,$4D,$53,$54,$52
-; CDL: read by sub_0CA329
+; CDL: read by debug_pause_menu
 data_1FFFF4:
     .byte $39,$31,$31,$30,$30,$38
 ; CPU vectors

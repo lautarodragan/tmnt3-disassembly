@@ -187,6 +187,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue, which documents the entry types 1-5: strings until $FF across or down, counted strings, runs of one byte); a 0 type ends it |
 | `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
 | `bg_collision_code` | `$03C2` | collision code (0-9) at the last point get_bg_collision read |
+| `debug_chr_bank` | `$03CA` | the CHR bank number the debug CHR viewer shows (debug_chr_viewer) |
+| `debug_menu_choice` | `$03CC` | entry of the debug pause menu (debug_pause_menu): 0 none, 1 F, 2 P, 3 S; cleared by check_pause |
 | `obj_flags` | `$0400` | bit 7: not drawn (and left out of draw_order); bit 6: OR $40 into the tile numbers (draw_metasprite); bit 5: tested by update_enemy_common |
 | `obj_sprite` | `$041E` | metasprite number, 0: none. Bits 0-6 index the pointer table chosen by obj_sprite_set, bit 7 the second half (draw_metasprite) |
 | `obj_attr` | `$043C` | EORed into each sprite's OAM attributes; bit 6 also mirrors the metasprite horizontally (draw_metasprite). For enemies, set from which side the target player is (face_target_player) |

@@ -62,3 +62,20 @@ SOUND (a sound test). The choices are the bits of `game_options`; EASY sets
 `difficulty`, which halves the enemies' health.
 
 ![The OPTION menu](img/flow/option.png)
+
+## The debug pause menu
+
+The pause (`game_paused`, `check_pause`) runs `tbl_pause_steps` by
+`pause_step`. Step 0, `debug_pause_menu`, is a debug menu that this ROM
+switches off: it returns at once when `data_1FFFF4` (the text `911008`,
+probably a build date) starts with `9`. With that byte changed in a copy of
+the ROM, the pause shows a letter at the left of the HUD that Up and Down
+cycle (blank, F, P, S, `debug_menu_choice`); A starts the tool:
+
+| letter | step | tool |
+|---|---|---|
+| F | 1, then 4 | `start_chr_viewer`, `debug_chr_viewer`: Up/Down step the CHR banks, the bank number in hex on the HUD; A shows a screen of all tiles; the banks come back when the pause ends (`end_chr_viewer`) |
+| P | 2 | `debug_sprite_viewer`: Up/Down change player 1's metasprite (by `$10` with A held) |
+| S | 3 | `debug_free_scroll`: the pad scrolls the stage freely |
+
+![The debug menu's F](img/flow/debug_menu.png) ![The CHR viewer](img/flow/debug_chr.png)
