@@ -44,7 +44,7 @@ The byte at `$FFEF` is a **version switch**: `$00` in this ROM. With another
 value the licence screen is compressed screen `$36` instead of `6`
 (`run_licence_screen`), the title shows a second sprite (object slot 1, metasprite `$26`), the other
 three title codes of `ptrs_title_codes` work instead of the first (each
-code has a version byte, `data_0CA67E`), and a number of game routines take
+code has a version byte, `title_code_versions`), and a number of game routines take
 other branches. In a copy of the ROM with that byte set to 1 (emulator;
 the copy is not part of the project) the title says "© KONAMI 1991", a "2"
 is drawn over the "III" of the logo, and the menu is 1 TURTLE, 2 TURTLES,
@@ -108,7 +108,7 @@ halves the enemies' health), PLAYERS (3, 5 or 7 lives) and a SOUND test
 sequences follow it; the last two (Up Right Right Down Down Down Left Left
 Left Left B A, and Down Down Down B A Down Down Down B A) are not in the
 pointer table, so nothing reads them. Of the four listed, the three for the
-other version (`data_0CA67E` = 1) are the first code reversed or permuted
+other version (`title_code_versions` = 1) are the first code reversed or permuted
 (Down Down Up Up Right Left Right Left A B …) and set `option_menu` to 2, 3
 and 4.
 

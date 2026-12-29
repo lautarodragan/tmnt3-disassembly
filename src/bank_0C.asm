@@ -31,7 +31,7 @@ update_license_screen:
     ldx #$36
 @call_draw_vram_screen:
     jsr draw_vram_screen
-    jsr sub_0CA0FC
+    jsr next_submode_256
     jmp loc_1FF8A3
 loc_0CA03B:
     lda data_1FFFEF+1
@@ -135,7 +135,7 @@ loc_0CA0A4:
     sta zp_2B
     lda #$16
     jsr set_irq_split_mode
-sub_0CA0FC:
+next_submode_256:
     inc game_submode
     jmp set_mode_timer_256
 loc_0CA101:
@@ -305,26 +305,27 @@ check_tamper_prg:
     cmp #$20
     bne @store_tamper_prg
     lda start_from_title+1
-    cmp data_0CA325
+    cmp tamper_expected_target_1
     bne @store_tamper_prg
     lda start_from_title+2
-    cmp data_0CA325+1
+    cmp tamper_expected_target_1+1
     bne @store_tamper_prg
     lda loc_1E810F+1
-    cmp data_0CA327
+    cmp tamper_expected_target_2
     bne @store_tamper_prg
     lda loc_1E810F+2
-    cmp data_0CA327+1
+    cmp tamper_expected_target_2+1
     bne @store_tamper_prg
     dey
 @store_tamper_prg:
     sty tamper_prg
     rts
-; CDL: read by queue_ppu_byte
-data_0CA325:
+; the targets the two jsr instructions at start_from_title and loc_1E810F
+; must have ($86ED, $B35D) for check_tamper_prg
+tamper_expected_target_1:
     .byte $ED,$86
 ; CDL: read by queue_ppu_byte
-data_0CA327:
+tamper_expected_target_2:
     .byte $5D,$B3
 ; pause_step 0: a debug menu left in the game, switched off in this ROM: it does
 ; nothing when data_1FFFF4 (the text "911008", probably a date) starts with
@@ -1007,7 +1008,7 @@ debug_free_scroll_scroll_dx_table:
     .byte $67,$AC,$DA,$04,$B9,$8A,$A6,$C5,$F8,$D0,$0F,$C8,$8C,$DA,$04,$B9
     .byte $8A,$A6,$C9,$FF,$D0,$09,$A9,$01,$85,$2E,$A9,$00,$8D,$DA,$04,$60
 ; on the title (bank $0C): follows the four button codes of ptrs_title_codes;
-; a complete code whose data_0CA67E matches data_1FFFEF sets
+; a complete code whose title_code_versions matches data_1FFFEF sets
 ; option_code_entered and option_menu (check_title_codes_option_menu_table)
 check_title_codes:
     lda data_1FFFEF+1
@@ -1043,7 +1044,7 @@ loc_0CA63B:
 ; (not executed in the CDL traces)
     bne loc_0CA674
 ; (not executed in the CDL traces)
-    lda data_0CA67E,x
+    lda title_code_versions,x
 ; (not executed in the CDL traces)
     cmp data_1FFFEF
 ; (not executed in the CDL traces)
@@ -1069,12 +1070,12 @@ loc_0CA679:
 check_title_codes_option_menu_table:
     .byte $00,$02,$03,$04
 ; CDL: not read in the traces
-data_0CA67E:
+title_code_versions:
     .byte $00,$01,$01,$01
 ; CDL: read by check_title_codes
 ; the button sequences check_title_codes looks for (bits of p1_buttons_new: $80 A,
 ; $40 B, $08 Up, $04 Down, $02 Left, $01 Right; $FF ends). Only code 0 works in
-; this ROM (data_0CA67E: the others need data_1FFFEF = 1): Up Up Down Down Left
+; this ROM (title_code_versions: the others need data_1FFFEF = 1): Up Up Down Down Left
 ; Right Left Right A B on the title, then Start, opens the OPTION menu (emulator)
 ptrs_title_codes:
     .addr title_code_0
@@ -2114,7 +2115,7 @@ loc_0CAF4C:
     sty zp_09
     ldy obj_x,x
     sty zp_0A
-    jsr sub_0CAF81
+    jsr draw_metasprite_oam
 @next:
     inc zp_0D
     bne @loop
@@ -2129,7 +2130,7 @@ loc_0CAF4C:
     inx
     bne @loop2
     rts
-sub_0CAF81:
+draw_metasprite_oam:
     asl a
     tay
     lda loc_0CAFC8+1,y
@@ -2335,7 +2336,7 @@ loc_0CB408:
     rts
 title_intro_step_0:
     jsr stop_irq_splits
-    jsr sub_0CB823
+    jsr intro_blank_chr
     jsr stop_all_sounds
     ldx #$02
     jsr draw_vram_screen
@@ -2381,7 +2382,7 @@ title_intro_step_1:
     lda #$00
     sta sequence_index
     sta ram_0381
-    jsr sub_0CB80D
+    jsr intro_fade_in_8
     lda #$60
     sta ram_0383
     bne loc_0CB45D
@@ -2392,14 +2393,14 @@ title_intro_step_3:
     bmi loc_0CB4B2
     lda ram_0383
     cmp #$40
-    bne sub_0CB490
+    bne intro_jiggle_sprites
     lda #$A9
     jsr play_sound
-sub_0CB490:
+intro_jiggle_sprites:
     lda frame_counter
     and #$0F
     tay
-    ldx data_0CB4B5,y
+    ldx intro_jiggle_steps,y
     beq @return
     dex
     beq @inc_obj_x
@@ -2418,32 +2419,32 @@ sub_0CB490:
     rts
 loc_0CB4B2:
     jmp loc_0CB45D
-; CDL: read by sub_0CB490
-data_0CB4B5:
+; CDL: read by intro_jiggle_sprites
+intro_jiggle_steps:
     .byte $01,$00,$00,$00,$02,$00,$00,$00,$01,$00,$00,$00,$03,$00,$00,$00
 title_intro_step_4:
-    jsr sub_0CB4EE
-    jsr sub_0CB4EE
-    jsr sub_0CB4EE
+    jsr intro_scroll_down_fast
+    jsr intro_scroll_down_fast
+    jsr intro_scroll_down_fast
     lda scroll_dy
     cmp #$05
     bcs loc_0CB4E6
-    jsr sub_0CB490
+    jsr intro_jiggle_sprites
     lda scroll_dy
     asl a
     adc scroll_dy
     sta zp_01
     lda #$00
     sta zp_00
-    jmp sub_0CB84A
+    jmp intro_shift_sprites
 loc_0CB4E5:
     rts
 loc_0CB4E6:
     lda #$63
     sta ram_0382
     jmp loc_0CB45D
-sub_0CB4EE:
-    jsr sub_0CB836
+intro_scroll_down_fast:
+    jsr intro_stop_scroll
     lda sequence_index
     clc
     adc #$0C
@@ -2456,9 +2457,9 @@ sub_0CB4EE:
     jsr scroll_camera
     jmp far_update_map_drawing
 title_intro_step_5:
-    jsr sub_0CB53C
-    jsr sub_0CB53C
-    jsr sub_0CB53C
+    jsr intro_scroll_down
+    jsr intro_scroll_down
+    jsr intro_scroll_down
     dec ram_0382
     bmi loc_0CB539
     lda camera_y+1
@@ -2476,8 +2477,8 @@ title_intro_step_5:
     jmp far_load_bg_palettes
 loc_0CB539:
     jmp loc_0CB45D
-sub_0CB53C:
-    jsr sub_0CB836
+intro_scroll_down:
+    jsr intro_stop_scroll
     lda ram_0381
     sta scroll_dy
     jsr scroll_camera
@@ -2486,17 +2487,17 @@ sub_0CB53C:
 title_intro_palette_numbers_table:
     .byte $BB,$BC,$BD,$BE
 title_intro_step_6:
-    jsr sub_0CB561
-    jsr sub_0CB561
-    jsr sub_0CB561
+    jsr intro_scroll_up
+    jsr intro_scroll_up
+    jsr intro_scroll_up
     lda scroll_dy
     beq loc_0CB55C
     rts
 loc_0CB55C:
     lda #$08
     jmp loc_0CB458
-sub_0CB561:
-    jsr sub_0CB836
+intro_scroll_up:
+    jsr intro_stop_scroll
     lda sequence_index
     sec
     sbc #$10
@@ -2606,7 +2607,7 @@ title_intro_step_9:
     lda ram_0387
     sbc #$00
     sta ram_0387
-    jsr sub_0CB671
+    jsr intro_flash_bg
     dec ram_0384
     bne @return
     lda #$02
@@ -2619,7 +2620,7 @@ title_intro_step_9:
 @return:
     rts
 loc_0CB65C:
-    jsr sub_0CB871
+    jsr intro_hide_sprites
     lda #$05
     sta obj_sprite+4
     lda #$00
@@ -2627,12 +2628,12 @@ loc_0CB65C:
     lda #$7C
     sta sequence_index
     jmp loc_0CB45D
-sub_0CB671:
+intro_flash_bg:
     lda sequence_index
     lsr a
     and #$03
     tay
-    lda data_0CB695,y
+    lda intro_flash_colors,y
     ldx #$03
 @loop:
     sta palette_buffer,x
@@ -2646,21 +2647,21 @@ sub_0CB671:
 @next:
     lda #$0F
     bne @loop
-; CDL: read by sub_0CB671
-data_0CB695:
+; CDL: read by intro_flash_bg
+intro_flash_colors:
     .byte $10,$11,$16,$1A
 title_intro_step_10:
     dec sequence_index
     bmi @set_sequence_index
     dec obj_y+4
     dec obj_y+4
-    jmp sub_0CB671
+    jmp intro_flash_bg
 @set_sequence_index:
     lda #$00
     sta sequence_index
     sta ram_0384
     lda #$01
-    jsr sub_0CB81A
+    jsr intro_fade_out
     jmp loc_0CB45D
 title_intro_step_11:
     jsr draw_vram_screen_0
@@ -2677,7 +2678,7 @@ title_intro_step_11:
     sta ram_038B
     ldx #$07
     jsr far_set_palette_set
-    jsr sub_0CB871
+    jsr intro_hide_sprites
     ldx #$02
     jsr place_intro_sprites
     lda #$A8
@@ -2688,13 +2689,13 @@ title_intro_step_11:
     sta zp_00
     lda #$00
     sta zp_01
-    jsr sub_0CB84A
+    jsr intro_shift_sprites
     lda #$1F
     sta ram_0381
     lda #$00
     sta ram_0384
     lda #$02
-    jsr sub_0CB80F
+    jsr intro_fade_in
     jmp loc_0CB45D
 ; CDL: read by title_intro_step_11
 title_intro_scroll_x_table:
@@ -2705,13 +2706,13 @@ title_intro_step_12:
     sta zp_00
     lda #$00
     sta zp_01
-    jsr sub_0CB84A
+    jsr intro_shift_sprites
     dec ram_0381
     beq loc_0CB721
     rts
 loc_0CB721:
     lda #$02
-    jsr sub_0CB81A
+    jsr intro_fade_out
     jmp loc_0CB45D
 title_intro_step_13:
     jsr draw_vram_screen_0
@@ -2724,7 +2725,7 @@ title_intro_step_13:
     lda #$1F
     sta ram_038B
     jsr draw_intro_tiles
-    jsr sub_0CB871
+    jsr intro_hide_sprites
     ldy sequence_index
     cpy #$02
     bcs loc_0CB750
@@ -2749,7 +2750,7 @@ loc_0CB750:
     sta ram_0381
     inc game_submode
     lda #$01
-    jmp sub_0CB80F
+    jmp intro_fade_in
 ; CDL: read by title_intro_step_13
 title_intro_for_far_set_palette_set_table:
     .byte $08,$09,$0A,$0B
@@ -2791,7 +2792,7 @@ title_intro_step_14:
     sta zp_00
     lda ram_0383
     sta zp_01
-    jmp sub_0CB84A
+    jmp intro_shift_sprites
     .byte $60
 loc_0CB7CC:
     lda #$2A
@@ -2813,7 +2814,7 @@ title_intro_step_15:
     jmp draw_intro_tiles
 loc_0CB7F3:
     lda #$02
-    jsr sub_0CB81A
+    jsr intro_fade_out
     inc sequence_index
     lda sequence_index
     cmp #$04
@@ -2826,20 +2827,20 @@ loc_0CB807:
     jmp loc_0CB45D
 title_intro_step_16:
     jmp loc_0CB3E4
-sub_0CB80D:
+intro_fade_in_8:
     lda #$08
-sub_0CB80F:
+intro_fade_in:
     sta fade_delay
     lda #$02
     sta fade_mode
     rts
     .byte $A9,$08
-sub_0CB81A:
+intro_fade_out:
     sta fade_delay
     lda #$01
     sta fade_mode
     rts
-sub_0CB823:
+intro_blank_chr:
     lda #$FE
     sta chr_bank_0000
     sta zp_31
@@ -2850,7 +2851,7 @@ sub_0CB823:
     sta chr_banks_1000+2
     sta chr_banks_1000+3
     rts
-sub_0CB836:
+intro_stop_scroll:
     ldx #$FF
     stx zp_84
     stx zp_85
@@ -2862,7 +2863,7 @@ sub_0CB836:
     stx scroll_dx
     stx scroll_dy
     rts
-sub_0CB84A:
+intro_shift_sprites:
     ldx #$0F
 @loop:
     lda obj_x,x
@@ -2884,7 +2885,7 @@ sub_0CB84A:
     dex
     bpl @loop
     rts
-sub_0CB871:
+intro_hide_sprites:
     ldx #$0F
     lda #$00
 @loop:
