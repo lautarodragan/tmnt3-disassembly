@@ -88,9 +88,9 @@ surfing stage.
 the emulator), the shared ones are below `$20`. Seen for Leonardo: `$20`
 attack, `$22` jump kick, `$23` special, `$24` the throw (Down and B: an enemy it defeats is lifted over the head and thrown, and flies into the others; emulator), `$25` standing, `$26` walking, `$27` crouching
 before a jump; `$04` in the air. `set_player_anim` takes a number below
-`$80` (a shared animation, `data_07C5D5`) or `$80 + n` (the turtle's own,
-`data_07C5F3`), and resets `player_anim_timer` and `player_anim_frame`.
-`animate_player` steps the animation through `data_07C617`: each frame
+`$80` (a shared animation, `shared_anim_ids`) or `$80 + n` (the turtle's own,
+`turtle_anim_ids`), and resets `player_anim_timer` and `player_anim_frame`.
+`animate_player` steps the animation through `ptrs_player_anims`: each frame
 sets `obj_sprite`, its duration and, for attacks, the attack box
 (`player_attack_box`, `player_attack_dx`, `player_attack_dz`); a `$FF` frame
 ends it (bit 7 of `player_anim`), `$FE` loops. `player_attack` is the

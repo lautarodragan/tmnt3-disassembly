@@ -1054,14 +1054,14 @@ update_player_joining:
 @return:
 ; (not executed in the CDL traces)
     rts
-; A < $80: animation data_07C5D5[A]; A >= $80: the turtle's own,
-; data_07C5F3[p1_turtle,x + A - $80]; resets player_anim_timer and
+; A < $80: animation shared_anim_ids[A]; A >= $80: the turtle's own,
+; turtle_anim_ids[p1_turtle,x + A - $80]; resets player_anim_timer and
 ; player_anim_frame when it changes
 set_player_anim:
     cmp #$80
     bcs @turtle_anim
     tay
-    lda data_07C5D5,y
+    lda shared_anim_ids,y
     jmp @check_same
 @turtle_anim:
     and #$7F
@@ -1070,7 +1070,7 @@ set_player_anim:
     clc
     adc zp_08
     tay
-    lda data_07C5F3,y
+    lda turtle_anim_ids,y
 @check_same:
     cmp player_anim,x
     beq @return
@@ -1114,7 +1114,7 @@ loc_07C4ED:
 ; (not executed in the CDL traces)
     jmp loc_07C512
 ; steps player_anim: obj_sprite and the attack box (player_attack_box,
-; player_attack_dx/dz) from data_07C617; a $FF frame ends it (bit 7 of
+; player_attack_dx/dz) from ptrs_player_anims; a $FF frame ends it (bit 7 of
 ; player_anim), $FE loops
 animate_player:
     lda player_anim_timer,x
@@ -1128,9 +1128,9 @@ animate_player:
     bmi @return
     asl a
     tay
-    lda data_07C617,y
+    lda ptrs_player_anims,y
     sta zp_08
-    lda data_07C617+1,y
+    lda ptrs_player_anims+1,y
     sta zp_09
 loc_07C512:
     lda player_anim,x
@@ -1252,83 +1252,205 @@ loc_07C512:
 ; (not executed in the CDL traces)
     bne @check_state
 ; CDL: read by set_player_anim
-data_07C5D5:
+; set_player_anim with A below $80: the player_anim of each shared animation
+shared_anim_ids:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
     .byte $10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D
 ; CDL: read by set_player_anim
-data_07C5F3:
+; set_player_anim with $80 + n: the player_anim, by p1_turtle + n (n a multiple of 4)
+turtle_anim_ids:
     .byte $25,$35,$45,$55,$26,$36,$46,$56,$20,$30,$40,$50,$21,$31,$41,$51
     .byte $24,$34,$44,$54,$23,$33,$43,$53,$27,$37,$47,$57,$22,$32,$42,$52
     .byte $28,$38,$48,$58
 ; CDL: read by animate_player
-data_07C617:
-    .byte $D7,$C6,$DB,$C6,$DF,$C6,$E3,$C6,$EA,$C6,$FC,$C6,$03,$C7,$11,$C7
-    .byte $30,$C7,$4F,$C7,$5C,$C7,$70,$C7,$7B,$C7,$86,$C7,$69,$C7,$8D,$C7
-    .byte $91,$C7,$9B,$C7,$A2,$C7,$A9,$C7,$B0,$C7,$B4,$C7,$D9,$C7,$F3,$C7
-    .byte $00,$C8,$07,$C8,$0E,$C8,$12,$C8,$16,$C8,$07,$C7,$D7,$C6,$D7,$C6
-    .byte $50,$C8,$61,$C8,$F7,$C6,$61,$C8,$96,$C8,$1E,$C8,$43,$C8,$1A,$C8
-    .byte $A7,$C8,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6
-    .byte $EF,$C8,$FC,$C8,$F7,$C6,$FC,$C8,$1D,$C9,$AB,$C8,$E2,$C8,$1A,$C8
-    .byte $2E,$C9,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6
-    .byte $76,$C9,$87,$C9,$F7,$C6,$87,$C9,$9C,$C9,$32,$C9,$69,$C9,$1A,$C8
-    .byte $AD,$C9,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6
-    .byte $FB,$C9,$0C,$CA,$F7,$C6,$0C,$CA,$31,$CA,$B1,$C9,$EE,$C9,$1A,$C8
-    .byte $42,$CA,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6,$D7,$C6
-    .byte $00,$FF,$FF,$FF,$40,$00,$08,$FF,$43,$00,$0A,$FE,$41,$00,$06,$42
-    .byte $00,$06,$FE,$48,$01,$06,$49,$01,$06,$4A,$01,$06,$4B,$01,$06,$FE
-    .byte $4C,$02,$10,$27,$FE,$7B,$18,$07,$7C,$18,$07,$FE,$4D,$01,$07,$FE
-    .byte $53,$00,$05,$72,$14,$58,$53,$00,$05,$FF,$6B,$16,$06,$6C,$16,$06
+; per player_anim (0-$5F: the shared ones, then 16 per turtle from $20): its
+; list of frames (animate_player)
+ptrs_player_anims:
+    .addr player_anim_00, player_anim_01, player_anim_02, player_anim_03
+    .addr player_anim_04, player_anim_05, player_anim_06, player_anim_07
+    .addr player_anim_08, player_anim_09, player_anim_0A, player_anim_0B
+    .addr player_anim_0C, player_anim_0D, player_anim_0E, player_anim_0F
+    .addr player_anim_10, player_anim_11, player_anim_12, player_anim_13
+    .addr player_anim_14, player_anim_15, player_anim_16, player_anim_17
+    .addr player_anim_18, player_anim_19, player_anim_1A, player_anim_1B
+    .addr player_anim_1C, player_anim_1D, player_anim_00, player_anim_00
+    .addr player_anim_20, player_anim_21, player_anim_22, player_anim_21
+    .addr player_anim_24, player_anim_25, player_anim_26, player_anim_27
+    .addr player_anim_28, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_00, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_30, player_anim_31, player_anim_22, player_anim_31
+    .addr player_anim_34, player_anim_35, player_anim_36, player_anim_27
+    .addr player_anim_38, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_00, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_40, player_anim_41, player_anim_22, player_anim_41
+    .addr player_anim_44, player_anim_45, player_anim_46, player_anim_27
+    .addr player_anim_48, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_00, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_50, player_anim_51, player_anim_22, player_anim_51
+    .addr player_anim_54, player_anim_55, player_anim_56, player_anim_27
+    .addr player_anim_58, player_anim_00, player_anim_00, player_anim_00
+    .addr player_anim_00, player_anim_00, player_anim_00, player_anim_00
+player_anim_00:
+    .byte $00,$FF,$FF,$FF
+player_anim_01:
+    .byte $40,$00,$08,$FF
+player_anim_02:
+    .byte $43,$00,$0A,$FE
+player_anim_03:
+    .byte $41,$00,$06,$42
+    .byte $00,$06,$FE
+player_anim_04:
+    .byte $48,$01,$06,$49,$01,$06,$4A,$01,$06,$4B,$01,$06,$FE
+player_anim_22:
+    .byte $4C,$02,$10,$27,$FE
+player_anim_05:
+    .byte $7B,$18,$07,$7C,$18,$07,$FE
+player_anim_06:
+    .byte $4D,$01,$07,$FE
+player_anim_1D:
+    .byte $53,$00,$05,$72,$14,$58,$53,$00,$05,$FF
+player_anim_07:
+    .byte $6B,$16,$06,$6C,$16,$06
     .byte $6D,$16,$06,$6E,$16,$09,$71,$16,$02,$6F,$16,$02,$00,$16,$08,$9C
-    .byte $23,$28,$00,$16,$08,$70,$16,$07,$FF,$6B,$16,$06,$6C,$16,$06,$6D
+    .byte $23,$28,$00,$16,$08,$70,$16,$07,$FF
+player_anim_08:
+    .byte $6B,$16,$06,$6C,$16,$06,$6D
     .byte $16,$06,$6E,$16,$09,$71,$16,$02,$6F,$16,$02,$00,$16,$08,$9D,$23
-    .byte $18,$00,$16,$08,$70,$16,$07,$FF,$73,$27,$07,$74,$27,$02,$75,$27
-    .byte $03,$74,$27,$02,$FE,$73,$27,$04,$74,$27,$01,$75,$27,$02,$74,$27
-    .byte $01,$FE,$8C,$1A,$04,$40,$00,$04,$FE,$78,$18,$10,$79,$18,$05,$7A
-    .byte $18,$05,$FD,$01,$7F,$12,$08,$80,$01,$06,$81,$01,$06,$FD,$01,$76
-    .byte $15,$0A,$77,$15,$0A,$FE,$8D,$19,$20,$FE,$8E,$19,$03,$8F,$19,$06
-    .byte $8E,$19,$03,$FF,$8E,$19,$03,$9B,$19,$06,$FF,$90,$1A,$0A,$91,$1A
-    .byte $0A,$FE,$92,$1B,$0A,$93,$1B,$0A,$FE,$53,$00,$20,$FE,$83,$17,$06
+    .byte $18,$00,$16,$08,$70,$16,$07,$FF
+player_anim_09:
+    .byte $73,$27,$07,$74,$27,$02,$75,$27
+    .byte $03,$74,$27,$02,$FE
+player_anim_0A:
+    .byte $73,$27,$04,$74,$27,$01,$75,$27,$02,$74,$27
+    .byte $01,$FE
+player_anim_0E:
+    .byte $8C,$1A,$04,$40,$00,$04,$FE
+player_anim_0B:
+    .byte $78,$18,$10,$79,$18,$05,$7A
+    .byte $18,$05,$FD,$01
+player_anim_0C:
+    .byte $7F,$12,$08,$80,$01,$06,$81,$01,$06,$FD,$01
+player_anim_0D:
+    .byte $76
+    .byte $15,$0A,$77,$15,$0A,$FE
+player_anim_0F:
+    .byte $8D,$19,$20,$FE
+player_anim_10:
+    .byte $8E,$19,$03,$8F,$19,$06
+    .byte $8E,$19,$03,$FF
+player_anim_11:
+    .byte $8E,$19,$03,$9B,$19,$06,$FF
+player_anim_12:
+    .byte $90,$1A,$0A,$91,$1A
+    .byte $0A,$FE
+player_anim_13:
+    .byte $92,$1B,$0A,$93,$1B,$0A,$FE
+player_anim_14:
+    .byte $53,$00,$20,$FE
+player_anim_15:
+    .byte $83,$17,$06
     .byte $84,$17,$06,$85,$17,$06,$86,$17,$05,$87,$17,$04,$88,$17,$03,$89
     .byte $17,$06,$8A,$17,$0C,$8B,$17,$06,$8A,$17,$0C,$8B,$17,$06,$8A,$17
-    .byte $20,$FF,$83,$17,$06,$84,$17,$06,$85,$17,$06,$86,$17,$05,$87,$17
-    .byte $04,$88,$17,$03,$83,$17,$01,$FF,$44,$FF,$FF,$FE,$96,$1B,$10,$97
-    .byte $1B,$10,$98,$1B,$10,$97,$1B,$10,$FE,$99,$1C,$10,$9A,$1C,$10,$FE
-    .byte $94,$14,$10,$95,$14,$10,$FE,$40,$00,$20,$FE,$82,$1A,$20,$FE,$53
-    .byte $00,$10,$FF,$45,$0E,$03,$FE,$03,$04,$60,$0D,$04,$10,$0E,$04,$08
+    .byte $20,$FF
+player_anim_16:
+    .byte $83,$17,$06,$84,$17,$06,$85,$17,$06,$86,$17,$05,$87,$17
+    .byte $04,$88,$17,$03,$83,$17,$01,$FF,$44,$FF,$FF,$FE
+player_anim_17:
+    .byte $96,$1B,$10,$97
+    .byte $1B,$10,$98,$1B,$10,$97,$1B,$10,$FE
+player_anim_18:
+    .byte $99,$1C,$10,$9A,$1C,$10,$FE
+player_anim_19:
+    .byte $94,$14,$10,$95,$14,$10,$FE
+player_anim_1A:
+    .byte $40,$00,$20,$FE
+player_anim_1B:
+    .byte $82,$1A,$20,$FE
+player_anim_1C:
+    .byte $53
+    .byte $00,$10,$FF
+player_anim_27:
+    .byte $45,$0E,$03,$FE
+player_anim_25:
+    .byte $03,$04,$60,$0D,$04,$10,$0E,$04,$08
     .byte $0D,$04,$10,$0E,$04,$08,$0D,$04,$10,$03,$04,$10,$16,$24,$0C,$03
-    .byte $04,$0C,$16,$24,$0C,$03,$04,$0C,$16,$24,$0C,$FE,$02,$04,$07,$01
-    .byte $04,$07,$02,$04,$07,$03,$04,$07,$FE,$22,$06,$05,$FE,$23,$05,$03
-    .byte $03,$24,$05,$04,$03,$25,$05,$03,$FE,$FF,$55,$12,$03,$FE,$56,$07
+    .byte $04,$0C,$16,$24,$0C,$03,$04,$0C,$16,$24,$0C,$FE
+player_anim_26:
+    .byte $02,$04,$07,$01
+    .byte $04,$07,$02,$04,$07,$03,$04,$07,$FE
+player_anim_20:
+    .byte $22,$06,$05,$FE,$23,$05,$03
+    .byte $03,$24,$05,$04,$03,$25,$05,$03,$FE,$FF
+player_anim_21:
+    .byte $55,$12,$03,$FE,$56,$07
     .byte $03,$09,$57,$07,$03,$09,$58,$12,$03,$09,$59,$07,$03,$09,$5A,$07
     .byte $03,$09,$55,$12,$03,$09,$56,$07,$03,$09,$57,$07,$03,$09,$58,$12
-    .byte $03,$09,$59,$07,$03,$09,$5A,$07,$02,$09,$55,$12,$01,$FE,$FF,$34
+    .byte $03,$09,$59,$07,$03,$09,$5A,$07,$02,$09,$55,$12,$01,$FE,$FF
+player_anim_24:
+    .byte $34
     .byte $02,$01,$FE,$34,$02,$08,$2A,$35,$03,$06,$FE,$36,$03,$06,$FE,$FF
-    .byte $4F,$12,$08,$FE,$06,$08,$60,$0F,$08,$10,$10,$08,$08,$0F,$08,$10
+player_anim_28:
+    .byte $4F,$12,$08,$FE
+player_anim_35:
+    .byte $06,$08,$60,$0F,$08,$10,$10,$08,$08,$0F,$08,$10
     .byte $10,$08,$08,$0F,$08,$10,$17,$24,$04,$18,$24,$04,$19,$24,$04,$1A
     .byte $24,$04,$17,$24,$04,$18,$24,$04,$19,$24,$04,$1A,$24,$04,$17,$24
-    .byte $04,$18,$24,$04,$19,$24,$04,$1A,$24,$04,$FE,$05,$0C,$07,$04,$08
-    .byte $07,$05,$0C,$07,$06,$08,$07,$FE,$06,$08,$01,$FE,$26,$09,$05,$0C
-    .byte $27,$09,$07,$FE,$FF,$5B,$0E,$06,$FE,$5C,$0B,$02,$12,$5D,$0B,$02
+    .byte $04,$18,$24,$04,$19,$24,$04,$1A,$24,$04,$FE
+player_anim_36:
+    .byte $05,$0C,$07,$04,$08
+    .byte $07,$05,$0C,$07,$06,$08,$07,$FE
+player_anim_30:
+    .byte $06,$08,$01,$FE,$26,$09,$05,$0C
+    .byte $27,$09,$07,$FE,$FF
+player_anim_31:
+    .byte $5B,$0E,$06,$FE,$5C,$0B,$02,$12,$5D,$0B,$02
     .byte $12,$5E,$0B,$02,$12,$5F,$0B,$02,$12,$5C,$0B,$02,$12,$5D,$0B,$02
-    .byte $12,$5F,$0B,$01,$FE,$FF,$37,$02,$01,$FE,$37,$02,$08,$2D,$38,$03
-    .byte $06,$FE,$39,$03,$06,$FE,$FF,$50,$12,$08,$FE,$09,$08,$60,$11,$08
+    .byte $12,$5F,$0B,$01,$FE,$FF
+player_anim_34:
+    .byte $37,$02,$01,$FE,$37,$02,$08,$2D,$38,$03
+    .byte $06,$FE,$39,$03,$06,$FE,$FF
+player_anim_38:
+    .byte $50,$12,$08,$FE
+player_anim_45:
+    .byte $09,$08,$60,$11,$08
     .byte $10,$12,$08,$08,$11,$08,$10,$12,$08,$08,$11,$08,$10,$1B,$25,$04
     .byte $1C,$25,$04,$1D,$25,$04,$1E,$25,$04,$1B,$25,$04,$1C,$25,$04,$1D
     .byte $25,$04,$1E,$25,$04,$1B,$25,$04,$1C,$25,$04,$1D,$25,$04,$1E,$25
-    .byte $04,$FE,$08,$0C,$07,$07,$0C,$07,$08,$0C,$07,$09,$08,$07,$FE,$28
+    .byte $04,$FE
+player_anim_46:
+    .byte $08,$0C,$07,$07,$0C,$07,$08,$0C,$07,$09,$08,$07,$FE
+player_anim_40:
+    .byte $28
     .byte $09,$06,$FE,$29,$0D,$03,$15,$2A,$0D,$04,$15,$2B,$0D,$04,$FE,$FF
+player_anim_41:
     .byte $60,$0F,$10,$1B,$61,$0F,$04,$1B,$62,$0F,$10,$1B,$63,$0F,$07,$1B
-    .byte $63,$0F,$01,$FE,$FF,$3A,$02,$01,$FE,$3A,$02,$08,$30,$3B,$03,$06
-    .byte $FE,$3C,$03,$06,$FE,$FF,$51,$12,$08,$FE,$0C,$10,$60,$13,$10,$10
+    .byte $63,$0F,$01,$FE,$FF
+player_anim_44:
+    .byte $3A,$02,$01,$FE,$3A,$02,$08,$30,$3B,$03,$06
+    .byte $FE,$3C,$03,$06,$FE,$FF
+player_anim_48:
+    .byte $51,$12,$08,$FE
+player_anim_55:
+    .byte $0C,$10,$60,$13,$10,$10
     .byte $14,$10,$08,$13,$10,$10,$14,$10,$08,$13,$10,$10,$1F,$25,$10,$20
     .byte $25,$04,$21,$25,$06,$20,$25,$04,$1F,$25,$10,$20,$25,$06,$21,$25
     .byte $06,$20,$25,$06,$1F,$25,$10,$20,$25,$06,$21,$25,$06,$20,$25,$06
-    .byte $1F,$25,$10,$0C,$10,$40,$FE,$0B,$10,$07,$0A,$10,$07,$0B,$10,$07
-    .byte $0C,$10,$07,$FE,$2C,$11,$05,$FE,$2D,$11,$03,$1E,$2E,$06,$04,$1E
-    .byte $2F,$06,$04,$FE,$FF,$67,$0A,$02,$FE,$68,$0A,$02,$36,$69,$0A,$02
+    .byte $1F,$25,$10,$0C,$10,$40,$FE
+player_anim_56:
+    .byte $0B,$10,$07,$0A,$10,$07,$0B,$10,$07
+    .byte $0C,$10,$07,$FE
+player_anim_50:
+    .byte $2C,$11,$05,$FE,$2D,$11,$03,$1E,$2E,$06,$04,$1E
+    .byte $2F,$06,$04,$FE,$FF
+player_anim_51:
+    .byte $67,$0A,$02,$FE,$68,$0A,$02,$36,$69,$0A,$02
     .byte $36,$6A,$0A,$02,$36,$67,$0A,$02,$36,$68,$0A,$02,$36,$64,$13,$04
-    .byte $36,$65,$13,$02,$24,$66,$0B,$08,$24,$FF,$3D,$02,$01,$FE,$3D,$02
-    .byte $08,$33,$3E,$03,$06,$FE,$3F,$03,$06,$FE,$FF,$52,$12,$08,$FE
+    .byte $36,$65,$13,$02,$24,$66,$0B,$08,$24,$FF
+player_anim_54:
+    .byte $3D,$02,$01,$FE,$3D,$02
+    .byte $08,$33,$3E,$03,$06,$FE,$3F,$03,$06,$FE,$FF
+player_anim_58:
+    .byte $52,$12,$08,$FE
 ; CDL: not read in the traces
 data_07CA46:
     .byte $20,$16
