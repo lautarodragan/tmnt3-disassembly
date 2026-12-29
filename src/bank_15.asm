@@ -2486,7 +2486,7 @@ loc_15DCE8:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_A7
+    sta auto_mode
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)

@@ -427,7 +427,7 @@ update_player_select_turtle:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda zp_A7
+    lda auto_mode
 ; (not executed in the CDL traces)
     bne @check_confirm
 ; (not executed in the CDL traces)
@@ -617,7 +617,7 @@ respawn_player:
 ; (not executed in the CDL traces)
     sta ram_07B1
 ; (not executed in the CDL traces)
-    lda zp_A7
+    lda auto_mode
 ; (not executed in the CDL traces)
     beq @player_hud
 ; (not executed in the CDL traces)
@@ -1568,7 +1568,7 @@ loc_07CB3F:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    ldy zp_A7
+    ldy auto_mode
 ; (not executed in the CDL traces)
     bne @set_timer
 ; (not executed in the CDL traces)

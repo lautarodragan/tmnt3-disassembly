@@ -186,3 +186,12 @@ reach) is meant to open the scroll lock, bit 7 of `scroll_mode`, like the
 other objects that do (`hole_trap`, the end of a wave). It reads and writes
 `scroll_mode,x`, though, and X holds the object's enemy slot (0-7): it
 clears bit 7 of one of the bytes after `scroll_mode` instead (`scroll_dx`, `scroll_dy` …), except in slot 0.
+
+## AUTO MODE
+
+At the turtle select, pressing Down four times (eight more with two
+players: the count starts at 9) shows "AUTO MODE" (`select_check_auto_mode`,
+text `$14`, sound `$3C`) and sets `auto_mode`. With it, each lost life comes
+back as a turtle picked at random (`pick_random_turtle`) instead of asking,
+and the waits before coming back are shorter. Read from the code; not tried
+in the emulator yet.

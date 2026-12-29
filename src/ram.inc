@@ -95,7 +95,7 @@ zp_65        = $65
 zp_66        = $66
 zp_67        = $67
 p1_turtle = $68   ; turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim)
-p2_turtle = $69   ; turtle of player 2, $FF (negative) without one (sub_06A40F)
+p2_turtle = $69   ; turtle of player 2, $FF (negative) without one (select_place_cursors)
 p1_lives = $6A   ; player 1's lives (the R= counter, 3 at start; $9F for the absent player)
 p2_lives = $6B   ; player 2's lives
 p1_score = $006C   ; player 1's score in BCD, high byte first, in hundreds: $00 $40 is 4000 on the HUD (emulator); add_score adds to it
@@ -140,7 +140,7 @@ zp_A2        = $A2
 zp_A3        = $A3
 zp_A4        = $A4
 boss_attack_damage = $A5   ; damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of enemy_flags_3 (a boss); set with the attack by set_boss_attack (Y)
-zp_A7        = $A7
+auto_mode    = $A7   ; AUTO MODE, entered by pressing Down at the turtle select (select_check_auto_mode): each lost life brings a random turtle (pick_random_turtle), and the respawn waits are shorter
 zp_A8        = $A8
 zp_A9        = $A9
 zp_AA        = $AA

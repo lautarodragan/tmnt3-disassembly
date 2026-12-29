@@ -77,7 +77,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
-| `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (sub_06A40F) |
+| `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (select_place_cursors) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
 | `p2_lives` | `$6B` | player 2's lives |
 | `p1_score` | `$006C` | player 1's score in BCD, high byte first, in hundreds: $00 $40 is 4000 on the HUD (emulator); add_score adds to it |
@@ -101,6 +101,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
 | `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of enemy_flags_3 (a boss); set with the attack by set_boss_attack (Y) |
+| `auto_mode` | `$A7` | AUTO MODE, entered by pressing Down at the turtle select (select_check_auto_mode): each lost life brings a random turtle (pick_random_turtle), and the respawn waits are shorter |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
 | `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |

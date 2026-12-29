@@ -35,7 +35,7 @@ turtle_select_step_0:
     jmp turtle_select_step_6
 @init:
     lda #$00
-    sta zp_A7
+    sta auto_mode
     lda #$04
     ldy game_type
     beq @set_count
@@ -67,17 +67,17 @@ turtle_select_step_1:
     sta player_z_vel
     ldy #$07
 @loop:
-    lda data_06A0E2,y
+    lda select_palettes,y
     sta palette_numbers,y
     dey
     bpl @loop
     ldy #$03
 @loop2:
-    lda data_06A0D6,y
+    lda select_sprites,y
     sta obj_sprite+2,y
-    lda data_06A0DA,y
+    lda select_sprites_x,y
     sta obj_x+2,y
-    lda data_06A0DE,y
+    lda select_sprites_y,y
     sta obj_y+2,y
     lda #$80
     sta obj_flags+2,y
@@ -91,18 +91,18 @@ turtle_select_step_1:
     ldx #$00
     txa
     ldy p1_turtle
-    jsr sub_06A2F9
+    jsr select_draw_frame
     ldx #$00
     ldy p1_turtle
-    jsr sub_06A2B8
+    jsr select_show_turtle
     ldx #$01
     txa
     ldy p2_turtle
     bmi @hide_cursors
-    jsr sub_06A2F9
+    jsr select_draw_frame
     ldx #$01
     ldy p2_turtle
-    jsr sub_06A2B8
+    jsr select_show_turtle
 @hide_cursors:
     lda #$00
     sta obj_sprite+6
@@ -113,22 +113,22 @@ turtle_select_step_1:
     sta chr_banks_1000
     inc play_substate
     jsr far_load_sprite_palettes
-    jmp sub_06A3AB
+    jmp select_set_bg_palettes
 ; CDL: read by turtle_select_step_1
-data_06A0D6:
+select_sprites:
     .byte $7D,$7E,$7F,$80
 ; CDL: read by turtle_select_step_1
-data_06A0DA:
+select_sprites_x:
     .byte $08,$53,$99,$D0
 ; CDL: read by turtle_select_step_1
-data_06A0DE:
+select_sprites_y:
     .byte $8F,$7F,$8F,$67
 ; CDL: read by turtle_select_step_1
-data_06A0E2:
+select_palettes:
     .byte $3B,$3E,$39,$3A,$3F,$20,$39,$3A
 turtle_select_step_2:
-    jsr sub_06A293
-    jsr sub_06A40F
+    jsr select_check_auto_mode
+    jsr select_place_cursors
     dec player_z_vel
     lda player_z_vel
     bne @blink
@@ -171,7 +171,7 @@ turtle_select_step_2:
     lda players_busy
     lsr a
     bcc @palettes
-    jsr sub_06A1A8
+    jsr select_change_turtle
     lda player_anim_frame
     and #$D0
     php
@@ -191,7 +191,7 @@ turtle_select_step_2:
     lsr a
     lsr a
     bcc @palettes
-    jsr sub_06A1A8
+    jsr select_change_turtle
     lda ram_04E8
     and #$D0
     php
@@ -221,7 +221,8 @@ turtle_select_step_2:
     jmp play_sound
 @return:
     rts
-sub_06A1A8:
+; Left / Right (bits in player_anim_frame, the buttons gathered): the next or previous turtle the partner has not taken; the frames redrawn, sound $3B
+select_change_turtle:
     lda player_anim_frame,x
     and #$23
     beq loc_06A223
@@ -254,19 +255,19 @@ sub_06A1A8:
     sta p1_turtle,x
     lda #$08
     ldy player_z_vel_frac+1,x
-    jsr sub_06A2F9
+    jsr select_draw_frame
     ldy player_z_vel_frac+1,x
-    jsr sub_06A2E8
+    jsr select_hide_turtle
     lda #$00
     cpx #$00
     beq @show_turtle
     lda #$01
 @show_turtle:
     ldy p1_turtle,x
-    jsr sub_06A2F9
+    jsr select_draw_frame
     ldy p1_turtle,x
-    jsr sub_06A2B8
-    jsr sub_06A3AB
+    jsr select_show_turtle
+    jsr select_set_bg_palettes
     lda #$3B
     jmp play_sound
 turtle_select_step_3:
@@ -276,7 +277,7 @@ turtle_select_step_4:
     lda p1_buttons_new
     ora p2_buttons_new
     bmi @one_frame
-    jsr sub_06A40F
+    jsr select_place_cursors
     dec player_z_vel_frac
     bne loc_06A224
     lda #$08
@@ -303,7 +304,7 @@ loc_06A224:
     lda player_z_vel+1
     beq loc_06A241
 loc_06A23E:
-    jmp sub_06A3AB
+    jmp select_set_bg_palettes
 loc_06A241:
     jmp loc_06A3E4
 turtle_select_step_5:
@@ -351,8 +352,11 @@ turtle_select_step_6:
 @set_play_state:
     sty play_state
     rts
-sub_06A293:
-    lda zp_A7
+; pressing Down at the turtle select counts scene_vars down (from 4 with one
+; player, 9 with two); at the end AUTO MODE: auto_mode = 1, the text
+; "AUTO MODE" (draw_text $14), sound $3C
+select_check_auto_mode:
+    lda auto_mode
     bne @return
     lda p1_buttons_new
     ldy game_type
@@ -365,7 +369,7 @@ sub_06A293:
     lda scene_vars
     bpl @return
 ; (not executed in the CDL traces)
-    inc zp_A7
+    inc auto_mode
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
@@ -376,7 +380,8 @@ sub_06A293:
     jmp play_sound
 @return:
     rts
-sub_06A2B8:
+; turtle Y of player X shown (object slot 2 + Y), the player's sprite palette from select_turtle_palettes
+select_show_turtle:
     lda #$00
     sta obj_flags+2,y
     lda #$01
@@ -391,38 +396,40 @@ sub_06A2B8:
 @set_attr:
     sta obj_attr+2,y
     ldy p1_turtle,x
-    lda data_06A2F3,x
+    lda select_player_palette_slot,x
     tax
     pha
-    lda data_06A2F5,y
+    lda select_turtle_palettes,y
     sta palette_numbers+4,x
     lda #$01
     sta ram_04E6
     pla
     tax
     rts
-sub_06A2E8:
+; turtle Y's object hidden
+select_hide_turtle:
     lda #$FF
     sta obj_flags+2,y
     lda #$00
     sta enemy_type,y
     rts
-; CDL: read by sub_06A2B8
-data_06A2F3:
+; CDL: read by select_show_turtle
+select_player_palette_slot:
     .byte $02,$03
-; CDL: read by sub_06A2B8
-data_06A2F5:
+; CDL: read by select_show_turtle
+select_turtle_palettes:
     .byte $B6,$B7,$B8,$B9
-sub_06A2F9:
+; the attribute bytes of turtle Y's frame (select_frame_attr_addresses / select_frame_attrs): A = the player (0 / 1) or 8 (no frame)
+select_draw_frame:
     stx zp_07
     pha
     tya
     asl a
     sta zp_02
     tay
-    lda data_06A35B,y
+    lda select_frame_attr_addresses,y
     sta zp_00
-    lda data_06A35B+1,y
+    lda select_frame_attr_addresses+1,y
     sta zp_01
     pla
     cmp #$08
@@ -450,11 +457,11 @@ sub_06A2F9:
     lda #$02
     sta ppu_queue,x
     inx
-    lda data_06A363,y
+    lda select_frame_attrs,y
     sta ppu_queue,x
     iny
     inx
-    lda data_06A363,y
+    lda select_frame_attrs,y
     sta ppu_queue,x
     inx
     lda #$FF
@@ -470,27 +477,28 @@ sub_06A2F9:
     stx ppu_queue_end
     ldx zp_07
     rts
-; CDL: read by sub_06A2F9
-data_06A35B:
+; CDL: read by select_draw_frame
+select_frame_attr_addresses:
     .byte $D0,$23,$D2,$23,$D4,$23,$D6,$23
-; CDL: read by sub_06A2F9
-data_06A363:
+; CDL: read by select_draw_frame
+select_frame_attrs:
     .byte $AA,$AA,$0A,$8A,$00,$88,$A2,$A8,$FF,$FF,$0F,$CF,$00,$CC,$F3,$FC
     .byte $AA,$AA,$2A,$8A,$A2,$20,$A2,$A8,$FF,$FF,$3F,$CF,$F3,$30,$F3,$FC
     .byte $AA,$AA,$2A,$8A,$22,$00,$A2,$A8,$FF,$FF,$3F,$CF,$33,$00,$F3,$FC
     .byte $8A,$AA,$28,$2A,$2A,$80,$A2,$88,$CF,$FF,$3C,$3F,$3F,$C0,$F3,$CC
     .byte $55,$55,$55,$55,$55,$55,$55,$55
-sub_06A3AB:
+; the background palettes: the colour of each player's turtle (select_turtle_bg_colors)
+select_set_bg_palettes:
     txa
     pha
     lda #$3B
     sta palette_numbers
     ldy p1_turtle
-    lda data_06A40A,y
+    lda select_turtle_bg_colors,y
     sta palette_numbers+2
     ldy p2_turtle
     bmi @load
-    lda data_06A40A,y
+    lda select_turtle_bg_colors,y
     sta palette_numbers+3
 @load:
     jsr far_load_bg_palettes
@@ -535,18 +543,19 @@ loc_06A3E4:
     pla
     tax
     rts
-; CDL: read by sub_06A3AB
-data_06A40A:
+; CDL: read by select_set_bg_palettes
+select_turtle_bg_colors:
     .byte $39,$3A,$3B,$3C,$3E
-sub_06A40F:
+; the cursor of each player (P1 / P2 sprites) over its turtle
+select_place_cursors:
     ldx #$00
     ldy p1_turtle
-    jsr sub_06A41B
+    jsr select_place_cursor
     inx
     ldy p2_turtle
     bmi loc_06A43B
-sub_06A41B:
-    lda data_06A43E,y
+select_place_cursor:
+    lda select_cursor_x,y
     sta obj_x+6,x
     lda #$46
     sta obj_y+6,x
@@ -556,15 +565,15 @@ sub_06A41B:
     sta obj_sprite_set+6,x
     lda #$00
     sta obj_attr+6,x
-    lda data_06A43C,x
+    lda select_cursor_sprites,x
     sta obj_sprite+6,x
 loc_06A43B:
     rts
-; CDL: read by sub_06A41B
-data_06A43C:
+; CDL: read by select_place_cursor
+select_cursor_sprites:
     .byte $7B,$7C
-; CDL: read by sub_06A41B
-data_06A43E:
+; CDL: read by select_place_cursor
+select_cursor_x:
     .byte $14,$54,$94,$D4
 ; player_hp - player_damage (below 0: bits 6-7 of the player's lives set);
 ; then no attack box, cannot be hit (bit 7 of player_body_box), damage cleared
@@ -3696,7 +3705,7 @@ loc_06B463:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    ldy zp_A7
+    ldy auto_mode
 ; (not executed in the CDL traces)
     bne @set_timer
 ; (not executed in the CDL traces)
