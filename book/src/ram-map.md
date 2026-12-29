@@ -60,6 +60,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `chr_banks_1000_lag` | `$0038` | the R2-R5 values the last full NMI wrote; a lagged NMI writes these (set_chr_banks_lag) |
 | `friendly_fire` | `$3C` | 1 in 2 TURTLES A, 0 otherwise (set from title_cursor, loc_1E8126; emulator): check_object_hits lets a player's attack hit the other player |
 | `tamper_vram` | `$3D` | 1 when the text checked by check_tamper_vram is not in the nametable ($226A) or CHR ($0B70) as expected: doubles the damage to the players and halves the players' (hit_player_by_enemy, hit_enemy_by_player) |
+| `high_score` | `$3E` | the high score (2 BCD bytes with high_score_lo), kept through the session (cleared at the licence screen; update_high_score) |
+| `high_score_lo` | `$3F` | its second byte |
 | `play_state` | `$40` | step within game_mode 6, dispatched by tbl_play_states (update_game): 1-13 story and stage setup, $0E playing (update_stage) |
 | `play_substate` | `$41` | step within play_state: the play-state routines dispatch on it (update_intro_story, update_turtle_select ...); cleared when play_state advances |
 | `players_busy` | `$42` | scratch of the cutscenes: the players a scene step is still moving (bit 7 player 1, bit 0 player 2, from scene_players; each bit cleared as that player arrives); in the turtle select (bank 6) bits 0 / 1 the players still choosing |
@@ -339,6 +341,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of enemy_flags_3, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from update_enemies_sprite_wave_y_table by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
+| `continues_left` | `$07B0` | continues left (3 at start, or the OPTION menu's CONTINUE setting; draw_continues_left) |
 | `scene_players` | `$07B6` | the players in a cutscene: bit 7 player 1, bit 0 player 2 (the scenes of banks 8 / 9) |
 | `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |
 | `sound_ptr_hi` | `$07C6` | Tournament Fighters: sndPtrHi |

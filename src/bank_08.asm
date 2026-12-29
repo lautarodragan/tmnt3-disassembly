@@ -1679,7 +1679,7 @@ init_play:
     sta zp_70
     sta zp_71
     lda #$03
-    sta ram_07B0
+    sta continues_left
     lda #$00
     sta play_substate
     sta ram_07B2

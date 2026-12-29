@@ -295,7 +295,7 @@ scene_title_step_0:
     jsr stop_irq_splits
     jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
-    jsr sub_15D5E4
+    jsr hide_all_sprites_2
     lda #$1A
     jsr set_chr_0000
     lda #$22
@@ -328,16 +328,16 @@ scene_title_step_1:
     lda #$08
     sta fade_delay
     inc play_substate
-    jmp sub_15D5B4
+    jmp clear_enemy_slots_2
 scene_title_step_2:
     lda p1_buttons_new
     ora p2_buttons_new
     and #$F0
     bne loc_15CF5E
     jsr type_scene_card
-    jmp sub_15D0D2
+    jmp animate_card_sparks
 scene_title_step_3:
-    jsr sub_15D0D2
+    jsr animate_card_sparks
     dec scene_vars+$20
     bne loc_15CF6C
 loc_15CF5E:
@@ -350,8 +350,8 @@ loc_15CF5E:
 loc_15CF6C:
     rts
 scene_title_step_4:
-    jsr sub_15D5E4
-    jsr sub_15D5B4
+    jsr hide_all_sprites_2
+    jsr clear_enemy_slots_2
     lda ppu_ctrl_copy
     ora #$20
     sta ppu_ctrl_copy
@@ -552,17 +552,18 @@ loc_15D08F:
     lda #$04
     sta enemy_anim_timer,y
     rts
-sub_15D0D2:
+animate_card_sparks:
     ldx #$07
 @loop:
     lda enemy_type,x
     beq @next
-    jsr sub_15D0E0
+    jsr step_card_spark
 @next:
     dex
     bpl @loop
     rts
-sub_15D0E0:
+; an object of the scene card: its palette steps every 4 frames; after the third, removed
+step_card_spark:
     dec enemy_anim_timer,x
     bne @return
     lda #$04
@@ -750,7 +751,7 @@ other_scene_card_0D:
 other_scene_card_0E:
     .byte $FC,$20,$A2,$A3,$90,$96,$94,$00,$88,$AE
     .byte $83,$FF
-sub_15D5B4:
+clear_enemy_slots_2:
     ldy #$08
     lda #$00
 @loop:
@@ -775,7 +776,7 @@ sub_15D5B4:
     dey
     bne @loop3
     rts
-sub_15D5E4:
+hide_all_sprites_2:
     ldy #$1D
 @loop:
     lda #$00
@@ -1040,7 +1041,7 @@ scene_clear_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_15D711
+    jsr clear_place_turtle
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -1048,13 +1049,14 @@ scene_clear_step_2:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jsr sub_15D711
+    jsr clear_place_turtle
 @next_substate:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_15D711:
+; the SCENE CLEAR screen: player X's turtle sprite (metasprite $A3 + turtle) placed off the right edge at Y $70, its target X in ram_050D / ram_050F
+clear_place_turtle:
 ; (not executed in the CDL traces)
     lda data_15D743,x
 ; (not executed in the CDL traces)
@@ -1105,7 +1107,7 @@ scene_clear_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_15D755
+    jsr clear_move_turtle
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
@@ -1113,11 +1115,11 @@ scene_clear_step_3:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jmp sub_15D755
+    jmp clear_move_turtle
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15D755:
+clear_move_turtle:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
@@ -1176,11 +1178,11 @@ scene_clear_step_4:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_15D7AA
+    jsr clear_draw_turtle_name
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_15D7F8
+    jsr get_score_digits
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -1188,11 +1190,11 @@ scene_clear_step_4:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_15D7AA
+    jsr clear_draw_turtle_name
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_15D7F8
+    jsr get_score_digits
 @set_scene_vars:
 ; (not executed in the CDL traces)
     lda #$20
@@ -1202,7 +1204,8 @@ scene_clear_step_4:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_15D7AA:
+; the turtle's name (clear_turtle_names: 4 letters by turtle) under it
+clear_draw_turtle_name:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -1210,7 +1213,7 @@ sub_15D7AA:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda data_15D7E6,y
+    lda clear_name_vram_x,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
@@ -1226,11 +1229,11 @@ sub_15D7AA:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_15D7E8,y
+    lda clear_turtle_names,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda data_15D7E8+1,y
+    lda clear_turtle_names+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
@@ -1256,15 +1259,16 @@ sub_15D7AA:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15D7E6:
+clear_name_vram_x:
     .byte $66,$72
 ; CDL: not read in the traces
-data_15D7E8:
+clear_turtle_names:
     .byte $9B,$94
 ; CDL: not read in the traces
 data_15D7EA:
     .byte $9E,$00,$A1,$90,$9F,$97,$9C,$98,$9A,$94,$93,$9E,$9D,$00
-sub_15D7F8:
+; player Y's score as four digits in zp_00-zp_03, a fifth in zp_04 (random 0-7 at substate 6 while area_time runs)
+get_score_digits:
 ; (not executed in the CDL traces)
     lda a:p1_score,y
 ; (not executed in the CDL traces)
@@ -1336,7 +1340,8 @@ loc_15D832:
     lsr a
 ; (not executed in the CDL traces)
     tay
-sub_15D835:
+; the digits of zp_00-zp_04 (and a 0) at clear_score_vram_x, leading zeros blank
+clear_draw_score:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -1344,7 +1349,7 @@ sub_15D835:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda data_15D88D,y
+    lda clear_score_vram_x,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
@@ -1420,7 +1425,7 @@ sub_15D835:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15D88D:
+clear_score_vram_x:
     .byte $A7,$B3
 scene_clear_step_5:
 ; (not executed in the CDL traces)
@@ -1554,9 +1559,9 @@ scene_clear_step_6:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_15D997
+    jsr get_score_digits_2
 ; (not executed in the CDL traces)
-    jsr sub_15D835
+    jsr clear_draw_score
 loc_15D918:
 ; (not executed in the CDL traces)
     lda scene_players
@@ -1579,11 +1584,11 @@ loc_15D918:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_15D997
+    jsr get_score_digits_2
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_15D835
+    jsr clear_draw_score
 @set_area_time:
 ; (not executed in the CDL traces)
     lda #$00
@@ -1650,7 +1655,7 @@ loc_15D971:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jmp sub_15D7F8
+    jmp get_score_digits
 loc_15D97B:
 ; (not executed in the CDL traces)
     ldx #$00
@@ -1659,7 +1664,7 @@ loc_15D97B:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jmp sub_15D7F8
+    jmp get_score_digits
 loc_15D985:
 ; (not executed in the CDL traces)
     lda #$10
@@ -1678,7 +1683,8 @@ loc_15D985:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15D997:
+; player Y's score as digits; the fourth comes from p1_score+1 for either player (not ,y: a slip?)
+get_score_digits_2:
 ; (not executed in the CDL traces)
     lda a:p1_score,y
 ; (not executed in the CDL traces)
@@ -1932,7 +1938,7 @@ scene_clear_step_7:
     rts
 scene_clear_step_8:
 ; (not executed in the CDL traces)
-    jsr sub_15DAA2
+    jsr hide_all_sprites_3
 ; (not executed in the CDL traces)
     lda ram_07B4
 ; (not executed in the CDL traces)
@@ -1965,7 +1971,7 @@ scene_clear_step_8:
 loc_15DAA1:
 ; (not executed in the CDL traces)
     rts
-sub_15DAA2:
+hide_all_sprites_3:
 ; (not executed in the CDL traces)
     ldy #$1D
 @loop:
@@ -2055,11 +2061,11 @@ game_over_step_0:
 ; (not executed in the CDL traces)
     sty palette_numbers+2
 ; (not executed in the CDL traces)
-    jsr sub_15DDB4
+    jsr update_high_score
 ; (not executed in the CDL traces)
-    jsr sub_15DDF4
+    jsr draw_high_score
 ; (not executed in the CDL traces)
-    jsr sub_15DE81
+    jsr draw_player_scores
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2077,7 +2083,7 @@ game_over_step_0:
 ; (not executed in the CDL traces)
     sta zp_71
 ; (not executed in the CDL traces)
-    jsr sub_15DAA2
+    jsr hide_all_sprites_3
 ; (not executed in the CDL traces)
     ldx #$00
 @loop:
@@ -2130,7 +2136,7 @@ game_over_step_0:
 ; (not executed in the CDL traces)
     sta scene_vars+$0E
 ; (not executed in the CDL traces)
-    ldy ram_07B0
+    ldy continues_left
 ; (not executed in the CDL traces)
     bne @store_scene_vars
 ; (not executed in the CDL traces)
@@ -2201,7 +2207,7 @@ game_over_step_2:
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)
-    jsr sub_15DF0C
+    jsr erase_line_step
 ; (not executed in the CDL traces)
     lda scene_vars+$0E
 ; (not executed in the CDL traces)
@@ -2295,9 +2301,9 @@ loc_15DBE6:
     rts
 loc_15DC11:
 ; (not executed in the CDL traces)
-    ldy ram_07B0
+    ldy continues_left
 ; (not executed in the CDL traces)
-    lda data_15DE77,y
+    lda digit_tiles,y
 ; (not executed in the CDL traces)
     jmp loc_15DBE6
 loc_15DC1A:
@@ -2325,7 +2331,7 @@ loc_15DC1A:
     jmp loc_15DBD7
 loc_15DC35:
 ; (not executed in the CDL traces)
-    lda ram_07B0
+    lda continues_left
 ; (not executed in the CDL traces)
     beq @set_pause_step
 ; (not executed in the CDL traces)
@@ -2499,9 +2505,9 @@ loc_15DCE8:
     bne loc_15DD47
 loc_15DCFC:
 ; (not executed in the CDL traces)
-    dec ram_07B0
+    dec continues_left
 ; (not executed in the CDL traces)
-    jsr sub_15DE51
+    jsr draw_continues_left
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2645,14 +2651,16 @@ game_over_step_9:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DDAE:
+; the cheat bits of game_options (0-3) and auto_mode cleared
+reset_game_options:
 ; (not executed in the CDL traces)
     lda game_options
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
     sta game_options
-sub_15DDB4:
+; the higher of the two scores becomes high_score if it beats it
+update_high_score:
 ; (not executed in the CDL traces)
     lda p1_score
 ; (not executed in the CDL traces)
@@ -2698,31 +2706,32 @@ sub_15DDB4:
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
-    cmp zp_3E
+    cmp high_score
 ; (not executed in the CDL traces)
     beq loc_15DDEB
 ; (not executed in the CDL traces)
     bcc loc_15DDF3
 ; (not executed in the CDL traces)
-    sta zp_3E
+    sta high_score
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
-    sta zp_3F
+    sta high_score_lo
 ; (not executed in the CDL traces)
     rts
 loc_15DDEB:
 ; (not executed in the CDL traces)
     lda zp_01
-    cmp zp_3F
+    cmp high_score_lo
 ; (not executed in the CDL traces)
     bcc loc_15DDF3
 ; (not executed in the CDL traces)
-    sta zp_3F
+    sta high_score_lo
 loc_15DDF3:
 ; (not executed in the CDL traces)
     rts
-sub_15DDF4:
+; high_score's digits at $2152, leading zeros blank
+draw_high_score:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -2738,7 +2747,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
-    lda zp_3E
+    lda high_score
 ; (not executed in the CDL traces)
     jsr get_high_nibble
 ; (not executed in the CDL traces)
@@ -2746,7 +2755,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
-    lda zp_3E
+    lda high_score
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -2754,7 +2763,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     sta ppu_queue+4,x
 ; (not executed in the CDL traces)
-    lda zp_3F
+    lda high_score_lo
 ; (not executed in the CDL traces)
     jsr get_high_nibble
 ; (not executed in the CDL traces)
@@ -2762,7 +2771,7 @@ sub_15DDF4:
 ; (not executed in the CDL traces)
     sta ppu_queue+5,x
 ; (not executed in the CDL traces)
-    lda zp_3F
+    lda high_score_lo
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -2809,7 +2818,8 @@ sub_15DDF4:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_15DE51:
+; the continues_left digit at $21D2
+draw_continues_left:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -2825,9 +2835,9 @@ sub_15DE51:
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
-    ldy ram_07B0
+    ldy continues_left
 ; (not executed in the CDL traces)
-    lda data_15DE77,y
+    lda digit_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -2845,9 +2855,9 @@ sub_15DE51:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15DE77:
+digit_tiles:
     .byte $8D,$81,$82,$83,$84,$85,$86,$87,$88,$89
-sub_15DE81:
+draw_player_scores:
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
@@ -2855,11 +2865,12 @@ sub_15DE81:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jsr sub_15DE8C
+    jsr draw_player_score
 loc_15DE8A:
 ; (not executed in the CDL traces)
     ldy #$00
-sub_15DE8C:
+; "1P" / "2P" (player_score_labels), "-", and player Y's score at player_score_vram
+draw_player_score:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -2867,15 +2878,15 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     sta ppu_queue,x
 ; (not executed in the CDL traces)
-    lda data_15DF08,y
+    lda player_score_vram,y
 ; (not executed in the CDL traces)
     sta ppu_queue+1,x
 ; (not executed in the CDL traces)
-    lda data_15DF08+1,y
+    lda player_score_vram+1,y
 ; (not executed in the CDL traces)
     sta ppu_queue+2,x
 ; (not executed in the CDL traces)
-    lda data_15DF04,y
+    lda player_score_labels,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -2963,12 +2974,13 @@ sub_15DE8C:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15DF04:
+player_score_labels:
     .byte $81,$9F,$82,$9F
 ; CDL: not read in the traces
-data_15DF08:
+player_score_vram:
     .byte $C9,$21,$09,$22
-sub_15DF0C:
+; three blank tiles at $21C9 + scene_vars+$0E, the next column next time
+erase_line_step:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)

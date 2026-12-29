@@ -2011,7 +2011,7 @@ loc_13DCAE:
 ; (not executed in the CDL traces)
     lda data_13DCD9,y
 ; (not executed in the CDL traces)
-    sta ram_07B0
+    sta continues_left
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)

@@ -1162,7 +1162,7 @@ sub_1E862F:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_14
 ; (not executed in the CDL traces)
-    jsr sub_15DDAE
+    jsr reset_game_options
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 ; load_area_map with banks $18/$19 mapped

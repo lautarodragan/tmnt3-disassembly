@@ -14,8 +14,8 @@ update_license_screen:
     jsr stop_all_sounds
     jsr clear_game_ram
     lda #$00
-    sta zp_3E
-    sta zp_3F
+    sta high_score
+    sta high_score_lo
     sta game_options
     sta ram_07BB
     jsr far_clear_palettes
