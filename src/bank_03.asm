@@ -152,7 +152,7 @@ high_jumper_39_end:
     lda enemy_type,x
     cmp #$39
     beq loc_03C0A2
-sub_03C0FF:
+set_emerger_chr:
     ldy enemy_var_3,x
     lda emerger_variant_chr,y
     tay
@@ -198,12 +198,12 @@ leaper_3A_land:
 ; (not executed in the CDL traces)
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
-    jsr sub_03C0FF
+    jsr set_emerger_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
-; type $3B (census: play 6): a leap with an attack (sub_02B8F3); palette, resume entry and CHR by variant
+; type $3B (census: play 6): a leap with an attack (leap_attack_3B_init); palette, resume entry and CHR by variant
 leap_attack_3B_start:
-    jsr sub_02B8F3
+    jsr leap_attack_3B_init
     jsr get_enemy_variant
     lda emerger_variant_palettes,y
     jsr set_sprite_palette_3
@@ -341,7 +341,7 @@ leaper_3F_land:
 ; type $3D: soldier_16's init, then sub_1E9BC7
 soldier_3D_start:
 ; (not executed in the CDL traces)
-    jsr sub_02B6CF
+    jsr soldier_16_init
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 soldier_3D_appear:
@@ -352,7 +352,7 @@ soldier_3D_appear:
 ; type $3E: soldier_0E's init, then sub_1E9BC7
 soldier_3E_start:
 ; (not executed in the CDL traces)
-    jsr sub_02B046
+    jsr soldier_0E_init
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 soldier_3E_appear:
@@ -362,7 +362,7 @@ soldier_3E_appear:
     jmp loc_02BCC1
 enemy_46_state_1:
 ; (not executed in the CDL traces)
-    jsr sub_02AC72
+    jsr star_thrower_46_init
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 enemy_46_state_2:
@@ -806,7 +806,7 @@ enemy_52_main:
     cmp #$0C
 ; (not executed in the CDL traces)
     bcs loc_03C406
-sub_03C3F7:
+enemy_56_attack_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -902,7 +902,7 @@ enemy_52_attack_end:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_03CB87
+    jsr run_wide_attack_box_1
 ; (not executed in the CDL traces)
     bcc loc_03C428
 ; (not executed in the CDL traces)
@@ -930,7 +930,7 @@ enemy_56_main:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_03C3F7
+    jsr enemy_56_attack_start
 ; (not executed in the CDL traces)
     lda loc_03C489,x
 ; (not executed in the CDL traces)
@@ -1107,7 +1107,7 @@ enemy_53_attack_end:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_03CB87
+    jsr run_wide_attack_box_1
 ; (not executed in the CDL traces)
     bcc loc_03C548
 ; (not executed in the CDL traces)
@@ -2337,7 +2337,7 @@ run_enemy_attack:
     beq loc_03CB57
     jsr end_enemy_attack
     jmp resume_enemy
-sub_03CB87:
+run_wide_attack_box_1:
 ; (not executed in the CDL traces)
     sta ram_0776
 ; (not executed in the CDL traces)
@@ -2812,7 +2812,7 @@ enemy_8F_state_1:
     lda #$00
 ; (not executed in the CDL traces)
     sta obj_sprite+18,x
-sub_03CDA1:
+enemy_90_91_init:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2834,7 +2834,7 @@ enemy_8F_state_2:
     jmp far_remove_enemy
 enemy_90_state_1:
 ; (not executed in the CDL traces)
-    jsr sub_03CDA1
+    jsr enemy_90_91_init
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -3042,7 +3042,7 @@ loc_03CE8C:
     jmp loc_03D615
 enemy_91_state_1:
 ; (not executed in the CDL traces)
-    jsr sub_03CDA1
+    jsr enemy_90_91_init
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -5015,11 +5015,7 @@ set_enemy_resume_enemy_resume_state_table:
     .byte $3D,$54,$02,$3F,$55,$02,$3A,$56,$02,$04,$17,$02,$04,$1F,$02,$04
     .byte $21,$02,$04,$22,$02,$04,$23,$01,$04,$24,$01,$04,$25,$01,$04,$26
     .byte $01,$04,$32,$02
-sub_03DDEC:
-; (not executed in the CDL traces)
-    jsr ram_0138
-; (not executed in the CDL traces)
-    adc (play_state),y
+    .byte $20,$38,$01,$71,$40
     .byte $02,$3B,$57,$03
 ; attack box entry A of set_enemy_attack_box_enemy_attack_box_table: the box, X offset (mirrored by the facing), Z offset; none off screen
 set_enemy_attack_box:

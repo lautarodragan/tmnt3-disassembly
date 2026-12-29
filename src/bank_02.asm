@@ -1289,7 +1289,7 @@ walk_in_2B_start:
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
     lda #$20
-sub_02A7AE:
+leap_attack_2C_init:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1606,14 +1606,14 @@ brawler_leap_params_4:
 brawler_attack:
     lda #$01
     jmp run_enemy_attack
-; holding the player (enemy_var_3) until sub_02A9DE lets go: then resume entry 1
+; holding the player (enemy_var_3) until brawler_check_held lets go: then resume entry 1
 brawler_holding:
-    jsr sub_02A9DE
+    jsr brawler_check_held
     bcc loc_02AA07
     lda #$01
     jsr set_enemy_resume
     jmp resume_enemy
-sub_02A9DE:
+brawler_check_held:
     ldy enemy_var_3,x
     lda enemy_hit,x
     and #$7F
@@ -2019,7 +2019,7 @@ loc_02AC54:
 ; state 6: holding the player, as brawler_holding
 star_thrower_holding:
 ; (not executed in the CDL traces)
-    jsr sub_02A9DE
+    jsr brawler_check_held
 ; (not executed in the CDL traces)
     bcc loc_02AC54
 ; (not executed in the CDL traces)
@@ -2045,7 +2045,7 @@ boomerang_thrower_init:
     ldy #$2E
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
-sub_02AC72:
+star_thrower_46_init:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2796,7 +2796,7 @@ soldier_0E_start:
     ldy #$2A
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
-sub_02B046:
+soldier_0E_init:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2966,7 +2966,7 @@ enemy_0E_state_5:
     jmp resume_enemy
 enemy_0E_state_6:
 ; (not executed in the CDL traces)
-    jsr sub_02A9DE
+    jsr brawler_check_held
 ; (not executed in the CDL traces)
     bcc loc_02B0CB
 ; (not executed in the CDL traces)
@@ -3117,7 +3117,7 @@ enemy_0F_state_5:
     jmp far_set_enemy_anim
 enemy_0F_state_6:
 ; (not executed in the CDL traces)
-    jsr sub_02B1DC
+    jsr turn_at_screen_edge
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -3144,7 +3144,7 @@ enemy_0F_state_7:
     jsr resume_enemy
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
-sub_02B1DC:
+turn_at_screen_edge:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -3899,7 +3899,7 @@ enemy_88_state_2:
     bne loc_02B5B6
 ; (not executed in the CDL traces)
     ldy #$3B
-sub_02B5CE:
+leap_in_with_chr:
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
 ; (not executed in the CDL traces)
@@ -4102,7 +4102,7 @@ soldier_16_start:
     ldy #$39
 ; (not executed in the CDL traces)
     jsr set_enemy_chr
-sub_02B6CF:
+soldier_16_init:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4203,7 +4203,7 @@ soldier_16_main:
     jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
-sub_02B745:
+slide_in_leap:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -4232,7 +4232,7 @@ soldier_16_land:
 @next_state:
 ; (not executed in the CDL traces)
     inc enemy_state,x
-sub_02B762:
+slide_in_timer:
 ; (not executed in the CDL traces)
     lda #$40
 ; (not executed in the CDL traces)
@@ -4441,7 +4441,7 @@ loc_02B86E:
     jsr sub_1E9789
     lda #$05
     jsr set_enemy_hit_kind
-sub_02B88D:
+surf_soldier_set_speed:
     lda #$03
     jsr set_enemy_x_vel_by_difficulty
     lda enemy_x_vel,x
@@ -4482,7 +4482,7 @@ surf_soldier_attack:
     sta obj_attr+2,x
     lda #$01
     jsr set_enemy_attack_box
-    jsr sub_02B88D
+    jsr surf_soldier_set_speed
     dec enemy_var_1,x
     bpl loc_02B8A9
     lda #$00
@@ -4492,7 +4492,7 @@ surf_soldier_attack:
 enemy_87_state_1:
     lda #$0F
     jsr set_enemy_resume
-sub_02B8F3:
+leap_attack_3B_init:
     inc enemy_state,x
     lda #$0B
     jsr far_set_enemy_anim
@@ -4605,7 +4605,7 @@ brawler_21_jump_start:
 ; state 6: in the air until it lands; state 7
 brawler_21_jump:
 ; (not executed in the CDL traces)
-    jsr sub_02B1DC
+    jsr turn_at_screen_edge
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -5101,7 +5101,7 @@ leap_attack_2C_start:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_02A7AE
+    jsr leap_attack_2C_init
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
@@ -5189,9 +5189,9 @@ slide_in_2D_start:
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
-    jsr sub_02B745
+    jsr slide_in_leap
 ; (not executed in the CDL traces)
-    jsr sub_02B762
+    jsr slide_in_timer
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -5299,7 +5299,7 @@ emerger_variant_palettes:
 ; CDL: read by emerger_30_start
 emerger_variant_resumes:
     .byte $06,$03,$04,$0B,$1B,$0A,$10,$1C,$1B,$06,$12,$14,$15,$16,$13,$17
-; CDL: read by sub_03C0FF
+; CDL: read by set_emerger_chr
 emerger_variant_chr:
     .byte $29,$2E,$30,$2B,$29,$2A
 ; CDL: not read in the traces
