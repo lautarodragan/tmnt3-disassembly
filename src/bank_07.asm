@@ -149,20 +149,20 @@ loc_07C0B2:
 loc_07C0CE:
     lda player_action,x
     and #$02
-    bne @to_06bb84
+    bne @to_store_x
     lda player_action,x
     and #$40
-    bne @to_06bb84
+    bne @to_store_x
     lda scroll_mode
     and #$80
     ora player_state,x
     ora zp_A2
-    beq @to_06bb99
-@to_06bb84:
-    jmp loc_06BB84
-@to_06bb99:
+    beq @to_scroll_x
+@to_store_x:
+    jmp store_player_step_x
+@to_scroll_x:
 ; (not executed in the CDL traces)
-    jmp loc_06BB99
+    jmp scroll_with_player_x
 ; CDL: read by update_player_control
 data_07C0ED:
     .byte $00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

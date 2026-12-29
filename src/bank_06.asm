@@ -964,13 +964,13 @@ loc_06A639:
     lda obj_x,x
     cmp #$18
     bcc loc_06A687
-    bcs loc_06A6B4
+    bcs player_knock_back
 @face_left:
     ora #$40
     sta obj_attr,x
     lda obj_x,x
     cmp #$E4
-    bcc loc_06A6B4
+    bcc player_knock_back
 loc_06A687:
     lda #$5F
     jsr play_sound
@@ -991,7 +991,8 @@ loc_06A687:
     sta player_substate,x
     lda #$14
     jmp set_player_anim
-loc_06A6B4:
+; hit kind 6: substate 3, the shadow flags, pushed back away from its facing (X velocity +-5)
+player_knock_back:
     lda #$06
     sta player_hit_kind,x
     lda #$03
@@ -1241,7 +1242,7 @@ sub_06A839:
 sub_06A84A:
     lda obj_z+SLOT_SHADOWS,x
     cmp obj_z,x
-    bcc loc_06A87A
+    bcc apply_player_gravity
     sta obj_z,x
     lda #$00
     sta player_z_frac,x
@@ -1260,7 +1261,8 @@ sub_06A84A:
     jmp loc_06A487
 @end_hurt:
     jmp sub_06A728
-loc_06A87A:
+; player_z_vel -= player_gravity (16 bits)
+apply_player_gravity:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -1766,7 +1768,7 @@ sub_06AAD4:
 ; (not executed in the CDL traces)
     rts
 @to_push_back:
-    jmp loc_06A6B4
+    jmp player_knock_back
 sub_06AB38:
     jsr apply_player_damage
     lda #$01
@@ -2673,7 +2675,7 @@ sub_06AF75:
     jmp set_player_anim
 @to_fall:
 ; (not executed in the CDL traces)
-    jmp loc_06A87A
+    jmp apply_player_gravity
 sub_06AFB0:
     lda area
     cmp #$02
@@ -2766,7 +2768,7 @@ sub_06B02E:
 ; (not executed in the CDL traces)
     bcs @dying
 ; (not executed in the CDL traces)
-    jmp loc_06A87A
+    jmp apply_player_gravity
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
@@ -4539,7 +4541,7 @@ sub_06B920:
     sta player_z_vel,x
     sta player_z_vel_frac,x
 @to_vertical:
-    jmp loc_06BA2D
+    jmp move_player_y_scrolled
 sub_06B982:
     lda player_z_vel_frac,x
     ora player_z_vel,x
@@ -4624,13 +4626,14 @@ loc_06B9EE:
     lda #$00
     sta player_x_vel_frac,x
     sta player_x_vel,x
-    jmp loc_06BA2D
+    jmp move_player_y_scrolled
 @keep_x:
 ; (not executed in the CDL traces)
     tya
 @set_x:
     sta zp_1D
-loc_06BA2D:
+; Y + Y velocity, stopped at the floor line zp_AE, with the vertical scroll modes
+move_player_y_scrolled:
     lda scroll_mode
     and #$7F
     cmp #$01
@@ -4741,7 +4744,7 @@ loc_06BA2D:
     lda obj_z,x
     cmp #$A0
     bcc @move_x
-    jmp loc_06BB84
+    jmp store_player_step_x
 @move_x:
     lda player_x_frac,x
     clc
@@ -4847,12 +4850,13 @@ loc_06BB63:
     and #$80
     ora player_state,x
     ora zp_A2
-    beq loc_06BB99
+    beq scroll_with_player_x
 @clear_flag:
     lda player_action,x
     and #$BF
     sta player_action,x
-loc_06BB84:
+; the X computed in zp_1C / zp_1D becomes the player's (player_x_frac, obj_x)
+store_player_step_x:
     lda zp_1C
     sta player_x_frac,x
     lda zp_1D
@@ -4863,28 +4867,29 @@ loc_06BB8E:
     lda zp_1F
     sta obj_y,x
     rts
-loc_06BB99:
+; the player moving right pushes the camera (by scroll_mode: 1 diagonal, 2+ other modes) unless the partner holds it back
+scroll_with_player_x:
     lda scroll_mode
     and #$7F
     cmp #$01
-    beq @to_bc33
+    beq @to_diagonal
     bcc @check_push
 ; (not executed in the CDL traces)
     jmp loc_06BD06
-@to_bc33:
+@to_diagonal:
 ; (not executed in the CDL traces)
-    jmp loc_06BC33
+    jmp scroll_with_player_diagonal
 @check_push:
     lda player_x_vel,x
-    bmi loc_06BB84
+    bmi store_player_step_x
     lda obj_x,x
     cmp zp_AC
-    bcc loc_06BB84
+    bcc store_player_step_x
     txa
     eor #$01
     tay
     lda ram_07BE,y
-    bne loc_06BB84
+    bne store_player_step_x
     lda a:p1_lives,y
     bpl @partner_x
     cmp #$C0
@@ -4894,7 +4899,7 @@ loc_06BB99:
 @partner_x:
     lda obj_x,y
     cmp #$18
-    bcc loc_06BB84
+    bcc store_player_step_x
 @check_input:
     lda player_input,x
     lsr a
@@ -4930,7 +4935,7 @@ loc_06BBDB:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    jmp loc_06BB84
+    jmp store_player_step_x
 @partner:
     txa
     eor #$01
@@ -4952,8 +4957,9 @@ loc_06BBDB:
 loc_06BC2C:
     lda scroll_dx
     beq loc_06BBDB
-    jmp loc_06BB84
-loc_06BC33:
+    jmp store_player_step_x
+; scroll_mode 1 (right and down together): the camera follows a player moving right / down past Y $B0
+scroll_with_player_diagonal:
 ; (not executed in the CDL traces)
     lda player_x_vel,x
 ; (not executed in the CDL traces)
@@ -4962,7 +4968,7 @@ loc_06BC33:
     bpl @check_y
 @no_scroll:
 ; (not executed in the CDL traces)
-    jmp loc_06BB84
+    jmp store_player_step_x
 @check_y:
 ; (not executed in the CDL traces)
     lda obj_y,x
@@ -5178,7 +5184,7 @@ loc_06BD06:
     bmi @check_y_2
 @no_scroll_2:
 ; (not executed in the CDL traces)
-    jmp loc_06BB84
+    jmp store_player_step_x
 @check_y_2:
 ; (not executed in the CDL traces)
     lda obj_y,x
