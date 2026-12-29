@@ -3734,7 +3734,7 @@ loc_05D19E:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    stx ram_076F
+    stx wave_enemy_count
 ; (not executed in the CDL traces)
     stx ram_0773
 ; (not executed in the CDL traces)
@@ -5288,7 +5288,7 @@ loc_05D8DF:
 ; (not executed in the CDL traces)
     sta ram_0381
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)

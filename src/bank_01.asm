@@ -1463,7 +1463,7 @@ sub_01D5EB:
     lda ram_05E1,x
     and #$40
     bne loc_01D5F5
-    dec ram_076F
+    dec wave_enemy_count
 loc_01D5F5:
     lda #$00
     sta ram_0689,x
@@ -1486,7 +1486,7 @@ sub_01D61C:
     rts
 sub_01D625:
     jsr award_enemy_points
-    lda ram_076D
+    lda spawn_group_count
     bne loc_01D63A
     jsr sub_01D5B3
     ldy #$00
@@ -1906,7 +1906,7 @@ update_enemies:
     sbc sprite_wave_y
     sta sprite_wave_y
 loc_01D960:
-    lda ram_0765
+    lda spawn_wave_active
     bne loc_01D988
     ldx #$07
 loc_01D967:
@@ -1921,7 +1921,7 @@ loc_01D967:
 loc_01D97A:
     dex
     bpl loc_01D967
-    lda ram_0765
+    lda spawn_wave_active
     bne loc_01D988
     lda zp_78
     and #$7F
@@ -1962,7 +1962,7 @@ loc_01D9C1:
     lda ram_05D9,x
     and #$20
     beq loc_01D9DA
-    jsr sub_1E8517
+    jsr far_update_boss
     jsr sub_01DE03
     jsr sub_01DCD1
     jmp loc_01DA82
@@ -2073,7 +2073,7 @@ loc_01DAA0:
     lda #$80
     sta enemy_attack_box,x
 loc_01DABA:
-    lda ram_0788
+    lda boss_number
     bne loc_01DADF
     lda enemy_type,x
     beq loc_01DADF
@@ -2201,10 +2201,11 @@ loc_01DB8A:
     jsr sub_1E858D
     jmp loc_01DA4E
 ; enemy state 0: place the enemy where it enters (from the spawn position at
-; ram_0767-ram_0769 or a screen edge, chosen by ram_076E & 7) and go to state
+; spawn_pos-spawn_pos+2 or a screen edge, chosen by spawn_group_entrance & 7)
+; and go to state
 ; 1.
 start_enemy_entrance:
-    lda ram_076E
+    lda spawn_group_entrance
     and #$07
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
@@ -2222,11 +2223,11 @@ sub_01DBB1:
     sta enemy_x_hi,x
     sta enemy_y_hi,x
 loc_01DBB9:
-    lda ram_0767
+    lda spawn_pos
     sta obj_x+2,x
-    lda ram_0768
+    lda spawn_pos+1
     sta obj_y+2,x
-    lda ram_0769
+    lda spawn_pos+2
     sta obj_z+2,x
     sta obj_z+18,x
     inc enemy_state,x
@@ -2312,10 +2313,10 @@ loc_01DC3F:
     clc
     adc data_01DC6E,x
     sta ram_0776
-    lda ram_0767
+    lda spawn_pos
     cmp ram_0776
     bcs loc_01DC59
-    lda ram_0768
+    lda spawn_pos+1
     cmp ram_0776
     bcc loc_01DC59
     lda ram_0776
@@ -2323,7 +2324,7 @@ loc_01DC59:
     sta obj_y+2,x
     lda #$00
     sta enemy_y_hi,x
-    lda ram_0769
+    lda spawn_pos+2
     sta obj_z+2,x
     sta obj_z+18,x
     inc enemy_state,x
@@ -2345,7 +2346,7 @@ sub_01DC76:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc ram_0769
+    adc spawn_pos+2
 ; (not executed in the CDL traces)
     sta obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2374,13 +2375,13 @@ loc_01DC99:
 ; (not executed in the CDL traces)
     sta ram_0776
 ; (not executed in the CDL traces)
-    lda ram_0767
+    lda spawn_pos
 ; (not executed in the CDL traces)
     cmp ram_0776
 ; (not executed in the CDL traces)
     bcs loc_01DCB8
 ; (not executed in the CDL traces)
-    lda ram_0768
+    lda spawn_pos+1
 ; (not executed in the CDL traces)
     cmp ram_0776
 ; (not executed in the CDL traces)
@@ -2396,7 +2397,7 @@ loc_01DCBB:
 ; (not executed in the CDL traces)
     sta enemy_x_hi,x
 ; (not executed in the CDL traces)
-    lda ram_0769
+    lda spawn_pos+2
 ; (not executed in the CDL traces)
     sta obj_z+2,x
 ; (not executed in the CDL traces)
@@ -2596,7 +2597,7 @@ sub_01DE03:
     bcs loc_01DE48
     lda ram_0789
     bne loc_01DE44
-    ldy ram_0788
+    ldy boss_number
     lda loc_01DE6B,y
     sta ram_0776
     tay

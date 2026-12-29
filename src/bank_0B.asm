@@ -2757,12 +2757,12 @@ loc_0BCF22:
     bmi sub_0BCF29
     bpl loc_0BCF5B
 sub_0BCF29:
-    lda ram_076F
+    lda wave_enemy_count
     beq loc_0BCF38
     lda ram_05E1,x
     and #$40
     bne loc_0BCF38
-    dec ram_076F
+    dec wave_enemy_count
 loc_0BCF38:
     lda #$00
     sta ram_0689,x

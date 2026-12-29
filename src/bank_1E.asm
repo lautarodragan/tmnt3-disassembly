@@ -922,9 +922,10 @@ sub_1E8505:
     jsr sub_03D43E
     jmp pop_bank_pair
     .byte $20,$A9,$86,$20,$75,$D4,$4C,$1C,$87
-sub_1E8517:
+; update_boss with banks 4/5 mapped
+far_update_boss:
     jsr push_bank_pair_04
-    jsr sub_04A001
+    jsr update_boss
     jmp pop_bank_pair
 sub_1E8520:
 ; (not executed in the CDL traces)

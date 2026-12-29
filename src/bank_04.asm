@@ -4,11 +4,13 @@
 .segment "BANK_04"
 
     .byte $24
-sub_04A001:
-    lda ram_07A9
+; an enemy with bit 5 of ram_05D9 (update_enemies, far_update_boss): the boss
+; of boss_number
+update_boss:
+    lda boss_intro_timer
     beq loc_04A018
-    dec ram_07A9
-    ldy ram_0788
+    dec boss_intro_timer
+    ldy boss_number
     cmp loc_04A09D+2,y
     beq loc_04A012
 loc_04A011:
@@ -116,7 +118,7 @@ loc_04A08E:
 loc_04A09D:
     jmp loc_04A0ED
     .byte $3B,$59,$00,$59,$00,$97,$5F,$8F,$01,$59,$59
-; CDL: read by sub_04A001
+; CDL: read by update_boss
 data_04A0AB:
     .byte $00,$BC,$BC,$9A,$BC,$99,$BC,$5A,$BC,$A2,$BC,$BC,$A4
 sub_04A0B8:
@@ -799,7 +801,7 @@ sub_04A5BF:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_076F
+    sta wave_enemy_count
 ; (not executed in the CDL traces)
     sta obj_sprite+2,x
 ; (not executed in the CDL traces)
@@ -813,9 +815,9 @@ sub_04A5BF:
 ; (not executed in the CDL traces)
     sta enemy_state,x
 ; (not executed in the CDL traces)
-    sta ram_0765
+    sta spawn_wave_active
 ; (not executed in the CDL traces)
-    sta ram_0788
+    sta boss_number
 ; (not executed in the CDL traces)
     sta ram_0773
 ; (not executed in the CDL traces)
@@ -826,7 +828,7 @@ sub_04A5BF:
     jmp sub_1E998A
 sub_04A5E8:
 ; (not executed in the CDL traces)
-    lda ram_0788
+    lda boss_number
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -852,7 +854,7 @@ sub_04A5E8:
 ; (not executed in the CDL traces)
     stx ram_0760
 ; (not executed in the CDL traces)
-    lda ram_0788
+    lda boss_number
 ; (not executed in the CDL traces)
     cmp #$0C
 ; (not executed in the CDL traces)
@@ -1499,7 +1501,7 @@ loc_04A900:
     jmp sub_1E9AB1
 sub_04A909:
 ; (not executed in the CDL traces)
-    lda ram_0788
+    lda boss_number
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)

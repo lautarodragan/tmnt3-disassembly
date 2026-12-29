@@ -178,6 +178,18 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `hit_spark_timer` | `$0757` | frames left of the hit spark of player x (slot 28 + x, metasprite $4E): set to 6 by hit_enemy_by_player, counted down by update_hit_sparks |
 | `stage_pos_x` | `$0761` | how far the stage has scrolled horizontally (16 bits), compared with the spawn list by spawn_stage_objects; copied from zp_7B/zp_7C, or +1 per frame in area 1 (the surfing stage scrolls by itself) |
 | `stage_pos_y` | `$0763` | the same vertically (16 bits; area $0A scrolls it by itself); copied from zp_7D/zp_7E |
+| `spawn_wave_active` | `$0765` | 1 from a spawn-list entry with bit 5 (a wave or a boss) until the wave's $FF (update_spawn_wave); while set, update_enemies keeps bit 7 of zp_78 |
 | `spawn_index` | `$0766` | index of the next entry of the area's spawn list (spawn_stage_objects): grows as the stage advances |
+| `spawn_pos` | `$0767` | X, Y, Z where the group's enemies appear (update_spawn_wave), read by start_enemy_entrance |
+| `spawn_wave_index` | `$076A` | offset of the next group in the wave (update_spawn_wave) |
+| `spawn_group_type` | `$076B` | enemy_type of the current group |
+| `spawn_group_count` | `$076D` | enemies of the current group left to spawn (bits 0-2 of the group's second byte) |
+| `spawn_group_entrance` | `$076E` | entrance of the group's enemies (bits 3-7 of its second byte), read by start_enemy_entrance |
+| `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (sub_01D5EB) or comes from a single spawn-list entry |
+| `spawn_wave` | `$0770` | wave number of the running wave (index into ptrs_spawn_waves, ptrs_spawn_waves_80 for $80 and up), from the spawn-list entry |
+| `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to ram_05D9, bit 2 to bit 3 of ram_05E1, bit 3: no entry delay (ram_0689) |
+| `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
+| `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
+| `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (data_04A0AB) |
 <!-- ram-map:end -->

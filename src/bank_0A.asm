@@ -692,7 +692,7 @@ loc_0AA4A0:
     rts
 sub_0AA4A1:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -791,7 +791,7 @@ sub_0AA501:
 ; (not executed in the CDL traces)
     bne loc_0AA525
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)
@@ -852,7 +852,7 @@ sub_0AA540:
 ; (not executed in the CDL traces)
     bne loc_0AA53F
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -948,7 +948,7 @@ loc_0AA5A7:
     rts
 sub_0AA5A8:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
@@ -1144,7 +1144,7 @@ loc_0AA68D:
     rts
 sub_0AA68E:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -1169,9 +1169,9 @@ sub_0AA6A9:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_076F
+    sta wave_enemy_count
 ; (not executed in the CDL traces)
-    sta ram_0765
+    sta spawn_wave_active
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
@@ -2133,7 +2133,7 @@ loc_0AAAAF:
     rts
 sub_0AAAB0:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
@@ -2543,7 +2543,7 @@ sub_0AACB9:
 ; (not executed in the CDL traces)
     adc #$01
 ; (not executed in the CDL traces)
-    cmp ram_076F
+    cmp wave_enemy_count
 ; (not executed in the CDL traces)
     bcc loc_0AACF5
 ; (not executed in the CDL traces)
@@ -2616,7 +2616,7 @@ sub_0AAD03:
     rts
 sub_0AAD15:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     bne loc_0AAD27
 ; (not executed in the CDL traces)
@@ -3148,7 +3148,7 @@ tbl_0AB28A:
     .addr sub_0AB28C
 sub_0AB28C:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -3537,7 +3537,7 @@ sub_0AB44F:
 ; (not executed in the CDL traces)
     inc enemy_timer,x
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -5029,7 +5029,7 @@ loc_0ABCF0:
     jmp sub_0ABEE6
 sub_0ABCF6:
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     bne loc_0ABCEF
 ; (not executed in the CDL traces)
@@ -5049,7 +5049,7 @@ sub_0ABD0C:
 ; (not executed in the CDL traces)
     jsr sub_0ABBFB
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     bne loc_0ABCD5
 ; (not executed in the CDL traces)
@@ -5097,7 +5097,7 @@ sub_0ABD48:
 ; (not executed in the CDL traces)
     jsr sub_0ABBFB
 ; (not executed in the CDL traces)
-    lda ram_076F
+    lda wave_enemy_count
 ; (not executed in the CDL traces)
     bne loc_0ABCD5
 ; (not executed in the CDL traces)

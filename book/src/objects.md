@@ -88,7 +88,7 @@ banks `$02`/`$03` mapped. The type range picks the outer table:
 
 | `enemy_type` | outer table | state 0 |
 |---|---|---|
-| `$01-$4F` | `tbl_enemy_types` | for types ≥ 5, `start_enemy_entrance` (entry point chosen by `ram_076E`); state *n* is entry *n* − 1 |
+| `$01-$4F` | `tbl_enemy_types` | for types ≥ 5, `start_enemy_entrance` (entry point chosen by `spawn_group_entrance`); state *n* is entry *n* − 1 |
 | `$50-$6F` | `tbl_enemy_types_50` | `start_enemy_entrance` |
 | `$70-$7F` | `ptrs_enemy_types_70` (handlers in banks `$2C`/`$2D`) | `start_enemy_entrance` |
 | `$80-$FF` | `tbl_enemy_types_80` | entry 0 |
@@ -113,7 +113,7 @@ set). While the position is reached, the entry is applied and
 `spawn_index` grows; it never goes back, which makes it a good measure of
 how far a stage has advanced (the scripted plays use it). An enemy starts
 in state 0, where `start_enemy_entrance` places it (at the position the
-spawner left in `ram_0767`-`ram_0769`, or at a screen edge).
+spawner left in `spawn_pos`-`spawn_pos+2`, or at a screen edge).
 
 ## Drawing
 
