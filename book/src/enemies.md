@@ -129,9 +129,11 @@ bytes each):
 | `enemy_body_box`, `enemy_body_z` | the body for `check_object_hits` |
 | `enemy_attack_box`, `enemy_attack_x`, `enemy_attack_depth`, `enemy_attack_z` | its attack |
 | `enemy_hit_kind` | the `player_hit_kind` its attack causes |
+| `enemy_target` | its place around the target player: side (bits 0-1), target player (bit 2, `get_target_player`), distance class (bits 3-5); `approach_target_player` heads there, `target_counts` / `player_side_counts` count the enemies per player and side |
+| `enemy_anim`, `enemy_anim_frame`, `enemy_anim_timer` | animation (`set_enemy_anim`, `step_enemy_anim`) |
+| `enemy_resume_type`, `enemy_resume_state`, `enemy_resume_anim` | what it goes back to after a hurt reaction (`sub_1E9AB1`); the killing attack is kept in `enemy_resume_state` for `award_enemy_points` |
 
-Partly understood, kept as placeholders: `enemy_target` (bit 2 the target
-player, `get_target_player`; bit 7 tested by the hurt handlers),
+Partly understood, kept as placeholders:
 `ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a
 hit; bit 3 holding a player, whose index is in `ram_0601`; bits 2-4 stop
 the facing), `ram_05D9` (bits 0-1 from the spawn entry; bit 5 a boss;
