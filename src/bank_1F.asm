@@ -159,6 +159,47 @@ dpcm_sample_ba = $E300
 ; IRQ vector, VIEWTAIL's (snes/boot.asm)
 data_1FFFEF:
     .byte $00,$4D,$53,$54,$52
+
+; irq_scroll_bands' bands (stage 2's water) in one IRQ: each band's writes
+; (rt_band) tagged with its NES line, the IRQs between them left out: the
+; runtime moves the IRQ's line on to the next band's. (X is
+; the interrupted code's: the runtime's IRQ entry keeps it.) Entered by JSR in place of the handler's
+; lda scroll_band_lines,y with Y = irq_count (1-13); ends the handler. The
+; runtime's entry points are called directly: the handler runs with the
+; SNES IRQ held off already.
+scroll_bands_batch:
+    pla                         ; (the handler ends here)
+    pla
+@band:
+    inc irq_count
+    ldx ram_03AC,y
+    lda scroll_band_lines,y
+    pha
+    lda ram_039E,y
+    cpy #$0D
+    ply                         ; the latch
+    php
+    jsl rt_band                 ; PPUCTRL X, PPUSTATUS, PPUSCROLL A twice, latch Y,
+    bcs @past                   ; then to the next band's line (C: past the picture)
+    plp
+    bcs @last
+    ldy irq_count
+    bra @band
+@past:
+    plp
+    bcc @out
+@last:
+    lda #$00
+    sta irq_count
+    lda #$06
+    sta irq_handler_chain
+    ldy #$02
+    jsr install_irq_handler
+@out:
+    pla
+    tay
+    pla
+    rti
 .endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
@@ -577,7 +618,11 @@ irq_scroll_bands:
     mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     beq @first_split
+.ifdef SNES
+    jsr scroll_bands_batch      ; (the SNES build: all the bands left, then the end)
+.else
     lda scroll_band_lines,y
+.endif
     mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     cpy #$0D
