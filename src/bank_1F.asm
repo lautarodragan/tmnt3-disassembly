@@ -502,7 +502,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     jsr install_irq_handler
 ; (not executed in the CDL traces)
-    lda zp_45
+    lda game_paused
 ; (not executed in the CDL traces)
     bne loc_1FEA8D
 ; (not executed in the CDL traces)
@@ -571,7 +571,7 @@ loc_1FEB22:
     sty MMC3_MIRRORING
     lda data_1FF77E
     sta MMC3_IRQ_LATCH
-    lda zp_45
+    lda game_paused
     bne loc_1FEB4E
     dec ram_03BA
     bmi loc_1FEB6C
@@ -710,7 +710,7 @@ loc_1FEC42:
     inc ram_0397
     bne loc_1FEC7F
 loc_1FEC51:
-    lda zp_45
+    lda game_paused
     bne loc_1FEC7F
     lda ram_0395
     sec
@@ -905,7 +905,7 @@ loc_1FEDA8:
     lda ram_0399,x
     sta PPUSCROLL
     sta PPUSCROLL
-    lda zp_45
+    lda game_paused
     bne loc_1FEDCC
     lda ram_0396,x
     clc
@@ -926,7 +926,7 @@ loc_1FEDD5:
     inc ram_0393
     bne loc_1FEE0C
 loc_1FEDDF:
-    lda zp_45
+    lda game_paused
     bne loc_1FEE0C
     lda ram_0391
     sec
@@ -1334,7 +1334,7 @@ loc_1FEFBF:
 ; (not executed in the CDL traces)
     jsr install_irq_handler
 ; (not executed in the CDL traces)
-    lda zp_45
+    lda game_paused
 ; (not executed in the CDL traces)
     beq loc_1FF00A
 ; (not executed in the CDL traces)
@@ -1669,7 +1669,7 @@ loc_1FF1D8:
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_LATCH
 ; (not executed in the CDL traces)
-    lda zp_45
+    lda game_paused
 ; (not executed in the CDL traces)
     bne loc_1FF1E4
 ; (not executed in the CDL traces)
@@ -2103,7 +2103,7 @@ sub_1FF41B:
     sta MMC3_IRQ_LATCH
     ldy #$02
     jsr install_irq_handler
-    lda zp_45
+    lda game_paused
     bne loc_1FF446
     lda ram_0391
     inc ram_0391
@@ -2783,14 +2783,14 @@ sub_1FF9B0:
     beq update_game
     jmp loc_1FFAE4
 ; game_mode 6: the routine of play_state (tbl_play_states); update_stage while
-; playing ($0E), or the pause menu's routine (zp_48) while paused (zp_45,
-; toggled by Start in sub_1FFDF9).
+; playing ($0E), or the pause menu's routine (pause_step) while paused (game_paused,
+; toggled by Start in check_pause).
 update_game:
     lda play_state
     cmp #$0E
     bne loc_1FF9CD
-    jsr sub_1FFDF9
-    lda zp_45
+    jsr check_pause
+    lda game_paused
     bne loc_1FF9F8
     jmp update_stage
 loc_1FF9CD:
@@ -2820,10 +2820,11 @@ tbl_play_states:
     .addr sub_1FFA1E
 loc_1FF9F8:
     jsr sub_1E86ED
-    lda zp_48
+    lda pause_step
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_1FFA00:
+; routine of each pause_step while paused (update_game).
+tbl_pause_steps:
     .addr sub_0CA329
     .addr sub_0CA3C1
     .addr sub_0CA512
@@ -3314,8 +3315,10 @@ loc_1FFDF2:
     lda #$00
     sta obj_sprite+28,x
     beq loc_1FFDEE
-sub_1FFDF9:
-    lda zp_27
+; in a stage (play_state $0E, no demo): Start toggles game_paused (pause
+; sound $94 when it starts).
+check_pause:
+    lda demo_active
     ora zp_46
     ora render_off_frames
     bne loc_1FFE21
@@ -3323,25 +3326,25 @@ sub_1FFDF9:
     cmp #$0E
     bne loc_1FFE21
     lda p1_buttons_new
-    ldy zp_45
+    ldy game_paused
     bne loc_1FFE22
     and #$10
     beq loc_1FFE21
     lda #$00
-    sta zp_48
+    sta pause_step
     sta ram_03CC
     lda #$94
     jsr play_sound
     lda #$01
-    sta zp_45
+    sta game_paused
 loc_1FFE21:
     rts
 loc_1FFE22:
     and #$10
     beq loc_1FFE21
     lda #$00
-    sta zp_45
-    lda zp_48
+    sta game_paused
+    lda pause_step
     cmp #$03
     beq loc_1FFE35
     cmp #$04

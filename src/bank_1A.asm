@@ -229,7 +229,7 @@ sub_1AA191:
     sta ram_0139
     rts
 sub_1AA1A1:
-    lda zp_45
+    lda game_paused
     cmp ram_014F
     beq loc_1AA1B5
     sta ram_014F
@@ -305,7 +305,7 @@ loc_1AA221:
 loc_1AA237:
     rts
 sub_1AA238:
-    lda zp_45
+    lda game_paused
     beq loc_1AA243
     lda ram_010C,x
     cmp #$94
@@ -2098,7 +2098,7 @@ sub_1AAE38:
     sta SQ1_VOL
     lda #$7F
     sta SQ1_SWEEP
-    lda zp_45
+    lda game_paused
     bne sub_1AAE5A
     lda ram_010C
     beq sub_1AAE5A

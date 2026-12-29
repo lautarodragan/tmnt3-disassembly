@@ -3771,7 +3771,7 @@ sub_0BD7F6:
 ; (not executed in the CDL traces)
     bne loc_0BD80E
 ; (not executed in the CDL traces)
-    inc zp_48
+    inc pause_step
 ; (not executed in the CDL traces)
     rts
 loc_0BD80E:
@@ -3782,7 +3782,7 @@ loc_0BD80E:
 ; (not executed in the CDL traces)
     sta $0802,y
 ; (not executed in the CDL traces)
-    lda zp_48
+    lda pause_step
 ; (not executed in the CDL traces)
     sta $0801,y
 ; (not executed in the CDL traces)
@@ -3794,11 +3794,11 @@ loc_0BD80E:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     rts
 loc_0BD824:
-    lda zp_2C
+    lda demo_number
     asl a
     tax
     lda data_0BD876,x
@@ -3807,7 +3807,7 @@ loc_0BD824:
     sta zp_01
     ldy zp_49
     beq loc_0BD83A
-    lda zp_48
+    lda pause_step
     bne loc_0BD85A
 loc_0BD83A:
     lda (zp_00),y
@@ -3822,13 +3822,13 @@ loc_0BD83A:
     lda (zp_00),y
     cmp #$FF
     beq loc_0BD873
-    sta zp_48
+    sta pause_step
     iny
     sty zp_49
     lda #$00
     beq loc_0BD86A
 loc_0BD85A:
-    dec zp_48
+    dec pause_step
     dey
     dey
     lda (zp_00),y

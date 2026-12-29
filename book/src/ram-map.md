@@ -42,8 +42,10 @@ enemy's X, since enemy *i* is slot *i* + 2 (`SLOT_ENEMIES`).
 | `nmi_busy` | `$24` | set while the NMI's frame work runs; an NMI that finds it set takes the lag path (nmi_handler) |
 | `render_off_frames` | `$25` | while > 1, the NMI writes PPUMASK with background and sprites off and counts it down; set to 3 by sub_1FF8CC |
 | `ppu_queue_end` | `$26` | offset of the end of ppu_queue; the NMI writes the 0 terminator there, flush_ppu_queue clears it |
+| `demo_active` | `$27` | 1 during the attract demo (setup_demo), 0 in a game (start_new_game): play_sound and check_pause do nothing while it is set |
 | `game_type` | `$28` | title choice copied from title_cursor (sub_1E8241): 0 1 TURTLE, 1 2 TURTLES A, 2 2 TURTLES B; non-zero: update_players runs player 2 too |
 | `title_cursor` | `$29` | title menu cursor 0-2; Select advances it (sub_1E8056) |
+| `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and zp_68 (data_1E8252) in setup_demo |
 | `chr_bank_0000` | `$30` | MMC3 R0 (2 KB CHR at $0000), written by the NMI (set_chr_banks) |
 | `chr_bank_0800` | `$32` | MMC3 R1 (2 KB CHR at $0800), written by the NMI (set_chr_banks) |
 | `chr_banks_1000` | `$0034` | MMC3 R2-R5 (1 KB CHR at $1000/$1400/$1800/$1C00), written by the NMI (set_chr_banks), which also copies them to chr_banks_1000_lag |
@@ -51,6 +53,8 @@ enemy's X, since enemy *i* is slot *i* + 2 (`SLOT_ENEMIES`).
 | `play_state` | `$40` | step within game_mode 6, dispatched by tbl_play_states (update_game): 1-13 story and stage setup, $0E playing (update_stage) |
 | `random_hi` | `$43` | random number, high byte: a 16-bit shift register stirred by the idle loop of reset_handler (ror random_hi / ror random_lo); also bumped with inc by some routines |
 | `random_lo` | `$44` | random number, low byte (see random_hi) |
+| `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
+| `pause_step` | `$48` | routine of tbl_pause_steps run while paused (update_game); 0 when the pause starts |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
 | `p2_lives` | `$6B` | player 2's lives |

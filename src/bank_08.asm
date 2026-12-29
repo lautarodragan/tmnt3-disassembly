@@ -656,7 +656,7 @@ loc_08A738:
     rts
 sub_08A739:
 ; (not executed in the CDL traces)
-    lda zp_27
+    lda demo_active
 ; (not executed in the CDL traces)
     bne loc_08A74E
 ; (not executed in the CDL traces)
@@ -1605,7 +1605,7 @@ loc_08AC20:
     lda #$80
     sta zp_5E
     inc play_state
-    lda zp_27
+    lda demo_active
     bne loc_08AC61
     lda zp_2F
     cmp #$03
@@ -1633,14 +1633,14 @@ loc_08AC62:
 ; (not executed in the CDL traces)
     rts
 loc_08AC67:
-    ldy zp_27
+    ldy demo_active
     bne loc_08AC71
     lda zp_2D
     and #$0F
     sta area
 loc_08AC71:
     ldy #$00
-    lda zp_27
+    lda demo_active
     bne loc_08AC7C
     lda zp_2D
     bpl loc_08AC7C
@@ -2350,7 +2350,7 @@ loc_08B0F8:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     inc zp_41
 ; (not executed in the CDL traces)
@@ -2477,7 +2477,7 @@ data_08B18C:
     .byte $AB,$AC
 sub_08B18E:
 ; (not executed in the CDL traces)
-    dec zp_48
+    dec pause_step
 ; (not executed in the CDL traces)
     bpl loc_08B1F1
 ; (not executed in the CDL traces)

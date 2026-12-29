@@ -17,7 +17,7 @@ tbl_06A006:
     .addr sub_06A244
     .addr sub_06A256
 sub_06A014:
-    lda zp_27
+    lda demo_active
     bne loc_06A029
     lda zp_2F
     cmp #$03

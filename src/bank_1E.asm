@@ -21,8 +21,8 @@ tbl_game_modes:
     .addr sub_1E8026
     .addr sub_1E802C
     .addr sub_1E8032
-    .addr sub_1E8130
-    .addr sub_1E8161
+    .addr update_demo_mode
+    .addr start_new_game
     .addr sub_1E816E
     .addr update_game
     .addr sub_1E8178
@@ -210,10 +210,12 @@ loc_1E8129:
 loc_1E812F:
 ; (not executed in the CDL traces)
     rts
-sub_1E8130:
+; game_mode 3, the attract demo: setup_demo, then the game (sub_1FF9B0)
+; until it ends or Start/Select is pressed.
+update_demo_mode:
     ldx game_submode
     bne loc_1E813C
-    jsr sub_1E821A
+    jsr setup_demo
     inc game_submode
     jmp sub_1E819B
 loc_1E813C:
@@ -237,10 +239,12 @@ loc_1E8159:
     lda #$02
 ; (not executed in the CDL traces)
     jmp sub_1E8185
-sub_1E8161:
+; game_mode 4: clear_game_ram, demo_active = 0, area 0 and game_type from
+; title_cursor (sub_1E8241).
+start_new_game:
     jsr clear_game_ram
     lda #$00
-    sta zp_27
+    sta demo_active
     jsr sub_1E8241
     jmp loc_1E817E
 sub_1E816E:
@@ -349,15 +353,17 @@ loc_1E81FA:
     iny
     iny
     bne loc_1E81F6
-sub_1E821A:
+; attract demo: the next demo's area and zp_68 (from demo_number, which
+; cycles through 8), 1 player, demo_active = 1.
+setup_demo:
     jsr clear_game_ram
-    ldx zp_2C
+    ldx demo_number
     lda data_1E824A,x
     sta area
     lda data_1E8252,x
     sta zp_68
     ldy #$01
-    sty zp_27
+    sty demo_active
     dey
     sty title_cursor
     sty game_type
@@ -370,7 +376,7 @@ sub_1E821A:
 ; (not executed in the CDL traces)
     ldx #$00
 loc_1E823E:
-    stx zp_2C
+    stx demo_number
     rts
 sub_1E8241:
     lda #$00
@@ -378,10 +384,10 @@ sub_1E8241:
     lda title_cursor
     sta game_type
     rts
-; CDL: read by sub_1E821A
+; CDL: read by setup_demo
 data_1E824A:
     .byte $00,$01,$03,$04,$06,$08,$0A,$0C
-; CDL: read by sub_1E821A
+; CDL: read by setup_demo
 data_1E8252:
     .byte $00,$01,$02,$03,$00,$01,$02,$03
 ; zero $40-$CF, $0380-$03FF and $0400-$07FF (all object slots).
@@ -2885,10 +2891,10 @@ update_sound_lagged:
     sta bank_select_copy
     rts
 ; start sound A (sound driver entry sub_1AA001, bank $1A at $A000); does
-; nothing while zp_27 is set.
+; nothing while demo_active is set.
 play_sound:
     pha
-    lda zp_27
+    lda demo_active
     bne loc_1E91CF
     lda #$01
     sta zp_2A

@@ -282,7 +282,7 @@ tbl_15CEC6:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 sub_15CEE2:
     lda ram_07B2
-    ora zp_27
+    ora demo_active
     beq loc_15CEEC
     jmp loc_15CF5E
 loc_15CEEC:
@@ -2027,7 +2027,7 @@ loc_15DB68:
 ; (not executed in the CDL traces)
     lda #$E6
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -2222,7 +2222,7 @@ loc_15DC42:
 ; (not executed in the CDL traces)
     lda #$30
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
@@ -2251,7 +2251,7 @@ sub_15DC74:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    lda zp_48
+    lda pause_step
 ; (not executed in the CDL traces)
     beq loc_15DC82
 ; (not executed in the CDL traces)
@@ -2261,7 +2261,7 @@ sub_15DC74:
 ; (not executed in the CDL traces)
     bcc loc_15DC82
 ; (not executed in the CDL traces)
-    dec zp_48
+    dec pause_step
 loc_15DC82:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
@@ -2372,7 +2372,7 @@ loc_15DCE8:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -2406,7 +2406,7 @@ loc_15DD19:
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     inc zp_41
 ; (not executed in the CDL traces)
@@ -2421,9 +2421,9 @@ sub_15DD26:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    dec zp_48
+    dec pause_step
 ; (not executed in the CDL traces)
-    lda zp_48
+    lda pause_step
 ; (not executed in the CDL traces)
     bne loc_15DD51
 ; (not executed in the CDL traces)
@@ -2487,9 +2487,9 @@ sub_15DD84:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    dec zp_48
+    dec pause_step
 ; (not executed in the CDL traces)
-    lda zp_48
+    lda pause_step
 ; (not executed in the CDL traces)
     bne loc_15DD9B
 ; (not executed in the CDL traces)
@@ -2517,9 +2517,9 @@ sub_15DD9C:
 ; (not executed in the CDL traces)
     bcc loc_15DDAD
 ; (not executed in the CDL traces)
-    dec zp_48
+    dec pause_step
 ; (not executed in the CDL traces)
-    lda zp_48
+    lda pause_step
 ; (not executed in the CDL traces)
     bne loc_15DDAD
 ; (not executed in the CDL traces)

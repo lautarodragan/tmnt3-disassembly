@@ -641,7 +641,7 @@ sub_13D8FE:
     sta aux_z_hi+3
     sta zp_41
     inc play_state
-    lda zp_27
+    lda demo_active
     bne loc_13D918
     lda area
     sta aux_z_hi+4
@@ -687,7 +687,7 @@ sub_13D92F:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
-    lda zp_27
+    lda demo_active
 ; (not executed in the CDL traces)
     bne loc_13D94D
 ; (not executed in the CDL traces)

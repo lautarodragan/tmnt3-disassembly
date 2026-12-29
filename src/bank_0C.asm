@@ -66,7 +66,7 @@ loc_0CA06E:
     jsr clear_game_ram
 loc_0CA074:
     lda #$00
-    sta zp_27
+    sta demo_active
     sta ram_0380
     jsr stop_irq_splits
     jsr sub_1E91FC
@@ -375,7 +375,7 @@ loc_0CA386:
 ; (not executed in the CDL traces)
     beq loc_0CA3A0
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 loc_0CA3A0:
     rts
 ; CDL: not read in the traces
@@ -444,7 +444,7 @@ sub_0CA3C1:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_48
+    sta pause_step
 ; (not executed in the CDL traces)
     rts
 sub_0CA405:
@@ -2248,7 +2248,7 @@ sub_0CB409:
     lda #$0C
     jsr set_irq_split_mode
     lda #$00
-    sta zp_27
+    sta demo_active
 loc_0CB458:
     ldy #$00
     jsr sub_1E819F
