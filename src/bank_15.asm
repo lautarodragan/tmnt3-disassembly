@@ -2651,7 +2651,7 @@ game_over_step_9:
 @return:
 ; (not executed in the CDL traces)
     rts
-; the cheat bits of game_options (0-3) and auto_mode cleared
+; bits 0-3 of game_options cleared, then on into update_high_score
 reset_game_options:
 ; (not executed in the CDL traces)
     lda game_options
