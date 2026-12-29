@@ -3846,7 +3846,7 @@ loc_03D46A:
     ora zp_11
     sta ram_05C9,x
     rts
-; enemy_z_vel -= ram_05F1/ram_05F9 (gravity), obj_z / enemy_z_hi += enemy_z_vel
+; enemy_z_vel -= enemy_var_1/enemy_var_2 (gravity), obj_z / enemy_z_hi += enemy_z_vel
 apply_enemy_z_velocity:
     lda #$00
     sta zp_10
