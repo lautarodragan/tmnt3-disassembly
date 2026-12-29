@@ -51,12 +51,12 @@ tbl_enemy_06_states:
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_07_states:
-    .addr sub_02AB75
-    .addr sub_02AB93
-    .addr sub_02AC0E
-    .addr sub_02AC29
+    .addr star_thrower_start
+    .addr star_thrower_main
+    .addr star_thrower_align
+    .addr star_thrower_throw
     .addr brawler_attack
-    .addr sub_02AC55
+    .addr star_thrower_holding
 ; CDL: not read in the traces
 tbl_enemy_08_states:
     .addr sub_02AC68
@@ -1874,7 +1874,8 @@ sub_02AB6F:
     jsr sub_02AB7A
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02AB75:
+; enemy type 7 (the red Foot soldier, census: it makes aux type 2, the stars), state 1: sprite palette $E1, CHR $2F, walking animation; state 2
+star_thrower_start:
     lda #$E1
     jsr set_sprite_palette_3
 sub_02AB7A:
@@ -1888,7 +1889,10 @@ sub_02AB7A:
     lda #$04
     ldy #$08
     jmp far_set_enemy_anim_timed
-sub_02AB93:
+; state 2: walks to its place by the target (class 3); by chance it moves up or
+; down to the player's line (state 3); close in front it attacks (state 5,
+; brawler_attack); it can grab like a brawler (brawler_grab, state 6)
+star_thrower_main:
     lda #$00
     sta enemy_body_box,x
     lda #$03
@@ -1958,7 +1962,8 @@ loc_02AC08:
     jmp loc_02A8DC
 loc_02AC0D:
     rts
-sub_02AC0E:
+; state 3: moves vertically (Y velocity +-2) until on the player's line or enemy_timer runs out; then the throw (animation $0C), enemy_var_3 = 3 stars, state 4
+star_thrower_align:
     lda enemy_timer,x
     beq @next_state
     jsr get_target_dy
@@ -1971,7 +1976,8 @@ sub_02AC0E:
     lda #$0C
     ldy #$10
     jmp sub_03CB58
-sub_02AC29:
+; state 4: a star (aux type 2) at animation frame 3 of each loop, enemy_var_3 of them; then resume_enemy
+star_thrower_throw:
     lda enemy_var_3,x
     beq @call_check_enemy_anim_ended
     lda #$03
@@ -1993,7 +1999,8 @@ sub_02AC29:
     jmp resume_enemy
 loc_02AC54:
     rts
-sub_02AC55:
+; state 6: holding the player, as brawler_holding
+star_thrower_holding:
 ; (not executed in the CDL traces)
     jsr sub_02A9DE
 ; (not executed in the CDL traces)
