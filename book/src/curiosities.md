@@ -94,6 +94,12 @@ stage and pressing Up or Down shows a letter at the left of the HUD (`F`,
 
 ## Title codes
 
+In this ROM the first code, **Up Up Down Down Left Right Left Right A B** on
+the title screen, then Start, makes the game show the OPTION menu after the
+turtle select: SCENE (the starting area), DIFFICULTY (NORMAL or EASY: EASY
+halves the enemies' health), PLAYERS (3, 5 or 7 lives) and a SOUND test
+([Game flow](game-flow.md#the-option-menu)).
+
 `ptrs_title_codes` holds four codes (`title_code_0` …) but six button
 sequences follow it; the last two (Up Right Right Down Down Down Left Left
 Left Left B A, and Down Down Down B A Down Down Down B A) are not in the
@@ -119,6 +125,14 @@ A and B together is the turtle's special attack (`player_state_special`,
 per turtle (`player_attack_damage`): Leonardo 8, Raphael 7, Michelangelo
 11, Donatello 9, against 3 for an ordinary attack. Michelangelo's special is
 the strongest and Raphael's the weakest, for the same cost.
+
+## A slip in place_aux_at_owner
+
+`place_aux_at_owner` puts an aux object next to the enemy that made it. When
+the owner faces right it takes the high byte of the X position from
+`aux_x_hi,y`, with Y the *enemy's* index, instead of `enemy_x_hi,y`: it reads
+an aux slot's field with an enemy number. While the owner is on screen both
+are usually 0, so nothing shows.
 
 ## Unused code and data
 
