@@ -1,5 +1,6 @@
 {
   "_comment": "Knowledge for tools/disasm.py that is not derived automatically. Addresses are BB:AAAA (bank in hex, CPU address in the bank's home window).",
+  "strict_pairs": true,
   "pairs": {
     "0": 1,
     "1": 0,

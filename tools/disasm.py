@@ -215,16 +215,20 @@ class Disassembler:
 
     def fix_own_window(self, bank, st):
         h = self.home[bank]
+        # strict_pairs: the banks of a pair are only ever mapped together, so
+        # code in one of them always sees the other (a stale state from the
+        # caller would send its far calls into the wrong bank)
+        strict = self.hints.get('strict_pairs', False)
         if h == 0xA000:
             if st.r7 != bank:
                 st.r7 = bank
-            if st.r6 is None and bank in self.pairs:
+            if bank in self.pairs and (st.r6 is None or (strict and st.r6 != self.pairs[bank])):
                 st.r6 = self.pairs[bank]
                 st.ok = False
         elif h == 0xC000:
             if st.r6 != bank:
                 st.r6 = bank
-            if st.r7 is None and bank in self.pairs:
+            if bank in self.pairs and (st.r7 is None or (strict and st.r7 != self.pairs[bank])):
                 st.r7 = self.pairs[bank]
                 st.ok = False
 
