@@ -86,14 +86,14 @@ are named after what they do. Read so far:
 | `gunner_*` | `$13`, `$14` | a pair: the soldier with a gun (`$13`) fires a beam (aux type 8) while its partner (`$14`, put four slots below) stays |
 | `gold_soldier_*` | `$40` | the gold soldier: fires shots (aux type `$21`), jumps back from a jump kick, dashes |
 | `surfer_*` | `$70` | the Foot soldier on a surfboard: jumps in at the right edge near the player's row, rides left with the water (`set_x_vel_by_row`: faster lower on screen); its contact is hit kind `$0A` (`hit_kind_shocked`) |
-| `water_creature_*` | `$71` | the white creature in the sewer water (area 7): hidden, leaps out, hops toward the player; one that lands on a player being hit holds on (hit kind 2, `hit_kind_swarmed`) until it is shaken off |
+| `water_creature_*` | `$71` | the white creature in the sewer water (area 6): hidden, leaps out, hops toward the player; one that lands on a player being hit holds on (hit kind 2, `hit_kind_swarmed`) until it is shaken off |
 | `pod_*` | `$72` | the green pod (area 8): bounces in, lies (a hit only knocks it away), splits in two, opens, walks and shoots (aux `$0B`) |
 | `type_73_*` | `$73` | bounces in (hit kind `$0F`), lies until hit, shakes and lets out six type `$71` creatures |
 | `hopper_*` | `$74` | hops about, wrapping round the screen's edges; when a player on its row presses A or B, its next hop is a dodge, and it shoots (aux `$0F`) |
-| `flyer_*` | `$75` | the white flying creature (area 7): hovers along a path, swoops at the player in front of it |
+| `flyer_*` | `$75` | the white flying creature (area 6): hovers along a path, swoops at the player in front of it |
 | `steering_flyer_*` | `$76` | flies in one of 16 directions, turning a step at a time toward the player (`get_direction_to_player`), and shoots (aux `$10`) |
 | `rolling_ball_*` | `$77` | bounces in, then rolls across the screen; its contact flattens (hit kind `$0F`) |
-| `cart_*` | `$79` | the cart of area 6: rolls across the screen, knocking down (hit kind 6) |
+| `cart_*` | `$79` | the cart of area 5: rolls across the screen, knocking down (hit kind 6) |
 | `hover_*` | `$7A`, `$7C` | rise to a height and bob; `$7C` (a Foot soldier on a flying board, area 8) dashes at the player's row, `$7A` drops on a player below it (hit kind `$0F`); both leave after three attacks, spawning type `$37` |
 | `falling_object_*` | `$7B` | appears in the air, falls on the player (hit kind 7, `hit_kind_pinned`), shakes and blinks out |
 | `big_surfer_*` | `$7D` | the large enemy of the surfing stage: hovers, dives with an attack box spraying aux `$20`, rises; defeated, explodes in sparks |

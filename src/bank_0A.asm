@@ -81,7 +81,7 @@ tbl_stage_object_types:
     .addr tbl_enemy_F1_states
     .addr tbl_enemy_F2_states
     .addr tbl_enemy_F3_states
-    .addr set_stage_object_attack_box     ; type $F4: points at code, not a table (no such object is placed)
+    .addr set_stage_object_attack_box     ; type $F4: points at code, not at a state table (not a usable type)
     .addr tbl_enemy_F5_states
     .addr tbl_enemy_F6_states
     .addr tbl_enemy_F7_states

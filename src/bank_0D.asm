@@ -452,7 +452,7 @@ tbl_enemy_71_states:
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-; type $71 (a white creature in the sewer water, area 7), state 0: contact hit
+; type $71 (a white creature in the sewer water, area 6, emulator), state 0: contact hit
 ; kind 2 (hit_kind_swarmed), hidden (bit 7 of enemy_flags_4), animation $41,
 ; $30 frames; state 1. With bit 0 of enemy_flags: water_creature_start_hop
 water_creature_start:
@@ -794,7 +794,7 @@ tbl_enemy_72_states:
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-; type $72 (a green pod, area 8), state 0: animation $48, no body box;
+; type $72 (a green pod, area 8, emulator), state 0: animation $48, no body box;
 ; bounces in (two bounces in enemy_var_3); state 1. With bit 0 of enemy_flags
 ; (spawned by another pod): animation $49, jumping out, state 4
 pod_start:
@@ -1611,7 +1611,7 @@ tbl_enemy_75_states:
     .addr type_70_vanish
     .addr flyer_defeated
     .addr type_70_defeated
-; type $75 (a white flying creature, area 7), state 0: animation $50, in the air (shadow kept), body box 1; state 1
+; type $75 (a white flying creature, area 6, emulator), state 0: animation $50, in the air (shadow kept), body box 1; state 1
 flyer_start:
     lda #$50
     jsr far_set_enemy_anim
@@ -2554,7 +2554,7 @@ data_0DD605:
 tbl_enemy_79_states:
     .addr cart_start
     .addr cart_roll
-; type $79 (a cart, area 6), state 0: X velocity 3, body box 3, sprite set 3, contact hit kind 6 (knocked down); state 1
+; type $79 (a cart, area 5, emulator), state 0: X velocity 3, body box 3, sprite set 3, contact hit kind 6 (knocked down); state 1
 cart_start:
     lda #$03
     sta enemy_x_vel,x
@@ -3014,7 +3014,7 @@ tbl_enemy_7C_states:
     .addr hover_soldier_defeated
     .addr type_70_hurt_fall
     .addr type_70_defeated
-; type $7C (a Foot soldier on a flying board, area 8), state 0: target distance 4, hover_start with animation $6B, height $14
+; type $7C (a Foot soldier on a flying board, area 8, emulator), state 0: target distance 4, hover_start with animation $6B, height $14
 hover_soldier_start:
     lda #$04
     jsr set_enemy_target_distance
