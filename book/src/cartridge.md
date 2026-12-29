@@ -90,8 +90,8 @@ the register it selected.
 
 ## DMC samples
 
-The sound driver plays eight DMC samples (`sub_1AA97C`) from the table
-after `data_1AB517`: rate, initial level, address byte (`$C000 + 64 × n`) and
+The sound driver plays eight DMC samples (`play_sample`) from the table
+after `dmc_samples`: rate, initial level, address byte (`$C000 + 64 × n`) and
 length byte (`16 × n + 1` bytes). The samples are in the fixed bank 31,
 64-byte aligned as the hardware requires:
 

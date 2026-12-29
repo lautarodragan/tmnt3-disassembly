@@ -4086,7 +4086,7 @@ sub_05D361:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0110
+    sta sound_channel_id+4
 ; (not executed in the CDL traces)
     sta obj_flags+2,x
 ; (not executed in the CDL traces)

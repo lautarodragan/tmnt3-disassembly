@@ -70,8 +70,8 @@ ca65 symbols are case-sensitive; use these forms consistently.
 | constant, slot number, structure size | `UPPER_CASE` | `OBJ_SLOTS`, `SLOT_ENEMIES` |
 | hardware register | as in `src/nes.inc` | `PPUCTRL`, `MMC3_BANK_SELECT` |
 
-(`is_object_on_screen` and `dmc_samples` are illustrations, not names in
-the source yet; the others are real.)
+(`is_object_on_screen` is an illustration, not a name in the source yet;
+the others are real.)
 
 More rules:
 

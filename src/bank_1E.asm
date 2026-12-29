@@ -2897,7 +2897,7 @@ update_sound:
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
     inc zp_2A
-    jsr sub_1AA1A1
+    jsr sound_frame
     dec zp_2A
 loc_1E9168:
     rts
@@ -2915,7 +2915,7 @@ update_sound_lagged:
     sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
-    jsr sub_1AA1A1
+    jsr sound_frame
     ldx zp_F0
     ldy #$47
     sty bank_select_copy
@@ -2929,7 +2929,7 @@ update_sound_lagged:
     pla
     sta bank_select_copy
     rts
-; start sound A (sound driver entry sub_1AA001, bank $1A at $A000); does
+; start sound A (sound driver entry sound_start, bank $1A at $A000); does
 ; nothing while demo_active is set.
 play_sound:
     pha
@@ -2946,7 +2946,7 @@ play_sound:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     pla
-    jsr sub_1AA001
+    jsr sound_start
     ldy #$47
     sty bank_select_copy
     sty MMC3_BANK_SELECT
@@ -2969,7 +2969,7 @@ sub_1E91D1:
     sty bank_select_copy
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
-    jsr sub_1AA15D
+    jsr sound_stop_all
     lda zp_F0
     ldy #$47
     sty bank_select_copy

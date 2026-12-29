@@ -4,82 +4,86 @@
 .segment "BANK_1A"
 
     .byte $3A
-sub_1AA001:
-    stx zp_D4
-    sty zp_D5
-    sta ram_0120
+; starts sound A (from play_sound): $01-$94 an effect (ptrs_sounds,
+; ptrs_sounds_80 from $80), $95-$B2 a song (songs; loc_1AA0F4), $B3-$BB a DPCM
+; sample (play_sample), $BC and up fades the music out (fade_out_music).
+; Tournament Fighters: SoundStart
+sound_start:
+    stx sound_save_x
+    sty sound_save_y
+    sta sound_new_id
     cmp #$B3
     bcc loc_1AA01C
     cmp #$BC
     bcs loc_1AA016
-    jsr sub_1AA97C
+    jsr play_sample
     jmp loc_1AA0EF
 loc_1AA016:
-    jsr sub_1AA152
+    jsr fade_out_music
     jmp loc_1AA0EF
 loc_1AA01C:
     ldy #$00
-    lda ram_0120
+    lda sound_new_id
     cmp #$95
     bcc loc_1AA028
     jmp loc_1AA0F4
 loc_1AA028:
-    lda ram_0120
+    lda sound_new_id
     asl a
     bcc loc_1AA03C
     tax
-    lda data_1AB0B0,x
-    sta zp_D6
-    lda data_1AB0B0+1,x
-    sta zp_D7
+    lda ptrs_sounds_80,x
+    sta sound_header_ptr
+    lda ptrs_sounds_80+1,x
+    sta sound_header_ptr+1
     jmp loc_1AA047
 loc_1AA03C:
     tax
-    lda data_1AAFB0,x
-    sta zp_D6
-    lda data_1AAFB0+1,x
-    sta zp_D7
+    lda ptrs_sounds,x
+    sta sound_header_ptr
+    lda ptrs_sounds+1,x
+    sta sound_header_ptr+1
 loc_1AA047:
-    lda (zp_D6),y
+    lda (sound_header_ptr),y
     lsr a
     lsr a
     lsr a
     lsr a
     sta ram_011A
 loc_1AA050:
-    lda (zp_D6),y
+    lda (sound_header_ptr),y
     and #$07
     tax
-    lda ram_0120
+    lda sound_new_id
     cmp #$04
     bcs loc_1AA063
-    lda ram_0111
+    lda sound_channel_id+5
     cmp #$04
     bcc loc_1AA070
 loc_1AA063:
-    lda ram_0120
-    cmp ram_010C,x
+    lda sound_new_id
+    cmp sound_channel_id,x
     bcs loc_1AA070
     iny
     iny
     jmp loc_1AA0DB
 loc_1AA070:
     lda #$1B
-    sta ram_0112,x
+    sta sound_channel_bank,x
 loc_1AA075:
     iny
 loc_1AA076:
-    lda (zp_D6),y
-    sta ram_07C0,x
+    lda (sound_header_ptr),y
+    sta sound_ptr_lo,x
     iny
-    lda (zp_D6),y
-    sta ram_07C6,x
+    lda (sound_header_ptr),y
+    sta sound_ptr_hi,x
     lda #$01
-    sta ram_0106,x
+    sta sound_timer,x
     cpx #$04
     bcs loc_1AA093
     lda #$00
-    sta ram_0132,x
+    sta sound_vib_flags,x
     cpx #$03
     beq loc_1AA0C9
 loc_1AA093:
@@ -103,12 +107,12 @@ loc_1AA0B3:
     cpx #$02
     beq loc_1AA0C9
     sta ram_0194,x
-    sta ram_0196,x
-    sta ram_019C,x
+    sta sound_duty_flags,x
+    sta sound_echo_flags,x
     sta ram_019A,x
 loc_1AA0C9:
-    lda ram_0120
-    sta ram_010C,x
+    lda sound_new_id
+    sta sound_channel_id,x
     cmp #$95
     bcc loc_1AA0D7
     lda #$00
@@ -116,11 +120,11 @@ loc_1AA0C9:
 loc_1AA0D7:
     lda #$01
 loc_1AA0D9:
-    sta zp_DA,x
+    sta sound_channel_flags,x
 loc_1AA0DB:
     dec ram_011A
     bmi loc_1AA0EF
-    lda ram_0120
+    lda sound_new_id
     cmp #$95
     bcs loc_1AA0EB
     iny
@@ -129,31 +133,31 @@ loc_1AA0EB:
     inx
     jmp loc_1AA075
 loc_1AA0EF:
-    ldx zp_D4
-    ldy zp_D5
+    ldx sound_save_x
+    ldy sound_save_y
     rts
 loc_1AA0F4:
-    lda data_1AA150
-    sta zp_D6
-    lda data_1AA150+1
-    sta zp_D7
+    lda ptr_songs
+    sta sound_header_ptr
+    lda ptr_songs+1
+    sta sound_header_ptr+1
     ldx #$08
-    lda ram_0120
+    lda sound_new_id
     sec
     sbc #$95
     tay
 loc_1AA107:
     tya
     clc
-    adc zp_D6
-    sta zp_D6
+    adc sound_header_ptr
+    sta sound_header_ptr
     bcc loc_1AA111
-    inc zp_D7
+    inc sound_header_ptr+1
 loc_1AA111:
     dex
     bne loc_1AA107
-    jsr sub_1AA182
-    lda ram_0120
+    jsr init_sweep_and_fade
+    lda sound_new_id
     cmp #$9B
     bcs loc_1AA122
     lda #$1C
@@ -177,27 +181,31 @@ loc_1AA13A:
 ; (not executed in the CDL traces)
     lda #$1A
 loc_1AA13C:
-    sta ram_0112
-    sta ram_0113
-    sta ram_0114
-    sta ram_0115
+    sta sound_channel_bank
+    sta sound_channel_bank+1
+    sta sound_channel_bank+2
+    sta sound_channel_bank+3
     lda #$03
     sta ram_011A
     jmp loc_1AA076
-; CDL: read by sub_1AA001
-data_1AA150:
+; CDL: read by sound_start
+; address of the song headers (8 bytes per song, from id $95; sound_start)
+ptr_songs:
     .byte $DA,$B0
-sub_1AA152:
+; fade_out_steps = 7, fade_out_speed = $18 (sound ids $BC and up)
+fade_out_music:
     lda #$07
-    sta ram_0130
+    sta fade_out_steps
     lda #$18
-    sta ram_013A
+    sta fade_out_speed
     rts
-sub_1AA15D:
+; clears every channel's sound_channel_id, then silences the APU (loc_1AA16B).
+; Tournament Fighters: SoundStopAll / SoundStopAllRegs
+sound_stop_all:
     ldx #$00
     txa
 loc_1AA160:
-    sta ram_010C,x
+    sta sound_channel_id,x
     inx
     cpx #$06
     bne loc_1AA160
@@ -212,9 +220,10 @@ loc_1AA16B:
     sta SQ1_SWEEP
     sta SQ2_SWEEP
     rts
-sub_1AA182:
+; Tournament Fighters: InitSweepAndFade (same code)
+init_sweep_and_fade:
     ldy #$7F
-    lda ram_0110
+    lda sound_channel_id+4
     bne loc_1AA18C
     sty SQ1_SWEEP
 loc_1AA18C:
@@ -222,53 +231,56 @@ loc_1AA18C:
     txa
     tay
 sub_1AA191:
-    sta ram_0155
-    sta ram_0161
-    sta ram_012B
-    sta ram_0130
-    sta ram_0139
+    sta music_skip_period
+    sta music_skip_now
+    sta fade_out_timer
+    sta fade_out_steps
+    sta fade_out_volume
     rts
-sub_1AA1A1:
+; once per NMI (update_sound): pause, fade-out, tempo divider, then each of the
+; 6 channels with sound_channel_bank mapped at $C000. Tournament Fighters:
+; SoundFrame (matched, 0.82 of the instructions)
+sound_frame:
     lda game_paused
-    cmp ram_014F
+    cmp sound_paused_last
     beq loc_1AA1B5
-    sta ram_014F
+    sta sound_paused_last
     cmp #$00
     beq loc_1AA1B2
     jmp loc_1AA16B
 loc_1AA1B2:
     jsr sub_1AAE83
 loc_1AA1B5:
-    lda ram_0130
+    lda fade_out_steps
     beq loc_1AA1BD
-    jsr sub_1AA20B
+    jsr update_fade_out
 loc_1AA1BD:
-    lda ram_0155
+    lda music_skip_period
     beq loc_1AA1DB
-    inc ram_015B
-    lda ram_0155
-    cmp ram_015B
+    inc music_skip_count
+    lda music_skip_period
+    cmp music_skip_count
     bne loc_1AA1D6
     lda #$00
-    sta ram_015B
+    sta music_skip_count
     lda #$01
     bne loc_1AA1D8
 loc_1AA1D6:
     lda #$00
 loc_1AA1D8:
-    sta ram_0161
+    sta music_skip_now
 loc_1AA1DB:
     ldx #$00
     txa
 loc_1AA1DE:
-    stx ram_011B
-    sta ram_0121
-    lda ram_010C,x
+    stx sound_channel
+    sta sound_reg_offset
+    lda sound_channel_id,x
     beq loc_1AA1F9
     lda #$46
     sta bank_select_copy
     sta MMC3_BANK_SELECT
-    lda ram_0112,x
+    lda sound_channel_bank,x
     sta MMC3_BANK_DATA
     jsr sub_1AA238
 loc_1AA1F9:
@@ -277,58 +289,62 @@ loc_1AA1F9:
     bne loc_1AA1FF
     rts
 loc_1AA1FF:
-    lda data_1AA205,x
+    lda sound_channel_regs,x
     jmp loc_1AA1DE
-; CDL: read by sub_1AA1A1
-data_1AA205:
+; CDL: read by sound_frame
+; APU register offset of each channel ($00 SQ1, $04 SQ2, $08 TRI, $0C NOISE;
+; SQ1 and NOISE again for the two effect channels). Tournament Fighters:
+; ChannelRegs
+sound_channel_regs:
     .byte $00,$04,$08,$0C,$00,$0C
-sub_1AA20B:
+; Tournament Fighters: UpdateFadeOut (same code)
+update_fade_out:
     cmp #$01
     bne loc_1AA212
-    jmp sub_1AA15D
+    jmp sound_stop_all
 loc_1AA212:
     cmp #$02
     bne loc_1AA221
     jsr sub_1AAE2D
     lda #$00
-    sta ram_010E
-    sta ram_010F
+    sta sound_channel_id+2
+    sta sound_channel_id+3
 loc_1AA221:
-    inc ram_012B
-    lda ram_013A
-    cmp ram_012B
+    inc fade_out_timer
+    lda fade_out_speed
+    cmp fade_out_timer
     bne loc_1AA237
     lda #$00
-    sta ram_012B
-    inc ram_0139
-    dec ram_0130
+    sta fade_out_timer
+    inc fade_out_volume
+    dec fade_out_steps
 loc_1AA237:
     rts
 sub_1AA238:
     lda game_paused
     beq loc_1AA243
-    lda ram_010C,x
+    lda sound_channel_id,x
     cmp #$94
     bne loc_1AA283
 loc_1AA243:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     lsr a
     bcs loc_1AA24D
-    lda ram_0161
+    lda music_skip_now
     bne loc_1AA283
 loc_1AA24D:
-    dec ram_0106,x
+    dec sound_timer,x
     bne loc_1AA259
     jsr sub_1AAE68
     jmp loc_1AA5B1
     .byte $60
 loc_1AA259:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     lsr a
     bcs loc_1AA283
     cpx #$03
     beq loc_1AA283
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$02
     bne loc_1AA283
     cpx #$02
@@ -336,7 +352,7 @@ loc_1AA259:
     lda ram_018C,x
     cmp #$10
     bcs loc_1AA294
-    lda ram_0106,x
+    lda sound_timer,x
     cmp ram_018F,x
     bne loc_1AA294
     lda #$00
@@ -346,28 +362,28 @@ loc_1AA283:
     rts
 loc_1AA284:
     jsr sub_1AA4D0
-    lda ram_019C,x
+    lda sound_echo_flags,x
     bpl loc_1AA294
     lda ram_018F,x
-    cmp ram_0106,x
+    cmp sound_timer,x
     bcs loc_1AA304
 loc_1AA294:
-    lda ram_0132,x
+    lda sound_vib_flags,x
     bpl loc_1AA2B2
-    dec ram_0150,x
+    dec sound_vib_delay,x
     bne loc_1AA2B2
-    jsr sub_1AA44D
-    lda ram_0150,x
+    jsr vibrato_next
+    lda sound_vib_delay,x
     cmp #$FF
     beq loc_1AA2B2
-    lda ram_0132,x
+    lda sound_vib_flags,x
     ora #$40
-    sta ram_0132,x
+    sta sound_vib_flags,x
     bne loc_1AA2BA
 loc_1AA2B2:
-    lda ram_0132,x
+    lda sound_vib_flags,x
     and #$BF
-    sta ram_0132,x
+    sta sound_vib_flags,x
 loc_1AA2BA:
     lda ram_0177,x
     bpl loc_1AA2F4
@@ -384,7 +400,7 @@ loc_1AA2D6:
     jsr sub_1AA526
     jmp loc_1AA2FB
 loc_1AA2DC:
-    lda ram_0106,x
+    lda sound_timer,x
     cmp ram_0186,x
     beq loc_1AA2E6
     bcs loc_1AA2F4
@@ -395,7 +411,7 @@ loc_1AA2E6:
     sta ram_0180,x
     jmp loc_1AA2D6
 loc_1AA2F4:
-    lda ram_0132,x
+    lda sound_vib_flags,x
     and #$40
     beq loc_1AA304
 loc_1AA2FB:
@@ -405,7 +421,7 @@ loc_1AA2FB:
 loc_1AA304:
     cpx #$02
     bcs loc_1AA360
-    lda ram_0106,x
+    lda sound_timer,x
     cmp ram_018F,x
     bne loc_1AA313
     jmp loc_1AA361
@@ -413,205 +429,208 @@ loc_1AA313:
     bcs loc_1AA318
     jmp loc_1AA37D
 loc_1AA318:
-    lda ram_0189,x
+    lda sound_env_id,x
     bmi loc_1AA332
-    dec ram_014D,x
+    dec sound_env_timer,x
     bne loc_1AA360
-    jsr sub_1AA3DD
-    lda ram_014D,x
+    jsr envelope_next
+    lda sound_env_timer,x
     cmp #$FF
     beq loc_1AA360
     jsr sub_1AA56D
     jmp sub_1AAC86
 loc_1AA332:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     bpl loc_1AA339
     jmp loc_1AA3B4
 loc_1AA339:
-    lda ram_0118,x
+    lda sound_volume,x
     beq loc_1AA360
-    dec ram_014D,x
+    dec sound_env_timer,x
     bpl loc_1AA360
-    lda ram_0189,x
+    lda sound_env_id,x
     and #$70
     lsr a
     lsr a
     lsr a
     lsr a
-    sta ram_014D,x
+    sta sound_env_timer,x
     lda ram_0192,x
     beq loc_1AA360
-    dec ram_0118,x
+    dec sound_volume,x
     dec ram_0192,x
     jsr sub_1AA56D
     jmp sub_1AAC86
 loc_1AA360:
     rts
 loc_1AA361:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     bpl loc_1AA369
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta zp_DA,x
+    sta sound_channel_flags,x
 loc_1AA369:
-    lda ram_0118,x
+    lda sound_volume,x
     beq loc_1AA360
-    lda ram_0196,x
+    lda sound_duty_flags,x
     and #$0C
     beq loc_1AA38E
     lsr a
     lsr a
-    sta ram_0118,x
+    sta sound_volume,x
     jmp loc_1AA39B
 loc_1AA37D:
-    lda ram_0118,x
+    lda sound_volume,x
     beq loc_1AA360
-    lda ram_0196,x
+    lda sound_duty_flags,x
     and #$0C
     bne loc_1AA360
-    dec ram_014D,x
+    dec sound_env_timer,x
     bne loc_1AA360
 loc_1AA38E:
-    dec ram_0118,x
+    dec sound_volume,x
     lda ram_018C,x
     lsr a
     lsr a
     lsr a
     lsr a
-    sta ram_014D,x
+    sta sound_env_timer,x
 loc_1AA39B:
     jsr sub_1AA56D
-    lda ram_0196,x
+    lda sound_duty_flags,x
     and #$02
     bne loc_1AA3AA
-    lda zp_D2
+    lda sound_temp
     jmp sub_1AAC86
 loc_1AA3AA:
-    lda ram_0196,x
+    lda sound_duty_flags,x
     and #$F0
-    ora zp_D2
+    ora sound_temp
     jmp sub_1AAC89
 loc_1AA3B4:
-    dec ram_014D,x
+    dec sound_env_timer,x
     bne loc_1AA360
     lda ram_0194,x
     and #$0F
-    sta ram_014D,x
-    inc ram_0118,x
+    sta sound_env_timer,x
+    inc sound_volume,x
     lda ram_0198,x
-    cmp ram_0118,x
+    cmp sound_volume,x
     beq loc_1AA3D2
 loc_1AA3CC:
     jsr sub_1AA56D
     jmp sub_1AAC86
 loc_1AA3D2:
     jsr sub_1AA700
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$7F
-    sta zp_DA,x
+    sta sound_channel_flags,x
     bpl loc_1AA3CC
-sub_1AA3DD:
+; Tournament Fighters: EnvelopeNext (same code)
+envelope_next:
     tya
     pha
-    lda ram_0189,x
+    lda sound_env_id,x
     tay
     lda data_1AB4BB,y
-    sta zp_D2
+    sta sound_temp
     lda data_1AB4BB+1,y
-    sta zp_D3
+    sta sound_temp+1
 loc_1AA3ED:
-    lda ram_0153,x
+    lda sound_env_pos,x
     tay
-    lda (zp_D2),y
+    lda (sound_temp),y
     cmp #$FB
     bcc loc_1AA3FE
-    jsr sub_1AA412
+    jsr envelope_control
     bcc loc_1AA40F
 ; (not executed in the CDL traces)
     bcs loc_1AA3ED
 loc_1AA3FE:
-    inc ram_0153,x
+    inc sound_env_pos,x
     pha
     lsr a
     lsr a
     lsr a
     lsr a
-    sta ram_014D,x
+    sta sound_env_timer,x
     pla
     and #$0F
-    sta ram_0118,x
+    sta sound_volume,x
 loc_1AA40F:
     pla
     tay
     rts
-sub_1AA412:
+; Tournament Fighters: EnvelopeControl (same code)
+envelope_control:
     cmp #$FE
     beq loc_1AA42F
     bcc loc_1AA41F
     lda #$FF
-    sta ram_014D,x
+    sta sound_env_timer,x
     clc
     rts
 loc_1AA41F:
-    inc ram_0153,x
-    lda ram_0153,x
-    sta ram_0159,x
+    inc sound_env_pos,x
+    lda sound_env_pos,x
+    sta sound_env_loop,x
     lda #$00
-    sta ram_015F,x
+    sta sound_env_repeat,x
     sec
     rts
 loc_1AA42F:
-    inc ram_015F,x
-    inc ram_0153,x
-    lda ram_0153,x
+    inc sound_env_repeat,x
+    inc sound_env_pos,x
+    lda sound_env_pos,x
     tay
-    lda (zp_D2),y
-    cmp ram_015F,x
+    lda (sound_temp),y
+    cmp sound_env_repeat,x
     bne loc_1AA445
 ; (not executed in the CDL traces)
-    inc ram_0153,x
+    inc sound_env_pos,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
     rts
 loc_1AA445:
-    lda ram_0159,x
-    sta ram_0153,x
+    lda sound_env_loop,x
+    sta sound_env_pos,x
     sec
     rts
-sub_1AA44D:
+; Tournament Fighters: VibratoNext (0.92 of the instructions)
+vibrato_next:
     tya
     pha
-    lda ram_0165,x
+    lda sound_vib_id,x
     tay
     lda data_1AB4C1,y
-    sta zp_D2
+    sta sound_temp
     lda data_1AB4C1+1,y
-    sta zp_D3
+    sta sound_temp+1
 loc_1AA45D:
-    lda ram_0156,x
+    lda sound_vib_index,x
     tay
-    lda (zp_D2),y
+    lda (sound_temp),y
     cmp #$FB
     bcc loc_1AA474
     inx
     inx
     inx
-    jsr sub_1AA412
-    ldx ram_011B
+    jsr envelope_control
+    ldx sound_channel
     bcc loc_1AA4A9
     bcs loc_1AA45D
 loc_1AA474:
-    inc ram_0156,x
-    lda ram_0150,x
+    inc sound_vib_index,x
+    lda sound_vib_delay,x
     bne loc_1AA485
-    lda (zp_D2),y
+    lda (sound_temp),y
     lsr a
     lsr a
     lsr a
     lsr a
-    sta ram_0150,x
+    sta sound_vib_delay,x
 loc_1AA485:
     .byte $BD ; lda (overlapping code)
     .byte $68
@@ -619,20 +638,20 @@ loc_1AA487:
     .byte $01 ; ora (overlapping code)
     and #$0F
     beq loc_1AA4A9
-    lda (zp_D2),y
+    lda (sound_temp),y
     and #$0F
-    sta zp_D4
+    sta sound_save_x
     beq loc_1AA4B3
     cmp #$08
     bcs loc_1AA4AC
-    jsr sub_1AA4BA
+    jsr vibrato_scale_depth
     lda #$00
     sec
-    sbc ram_016B,x
-    sta ram_016B,x
+    sbc sound_vib_offset_lo,x
+    sta sound_vib_offset_lo,x
     lda #$FF
 loc_1AA4A6:
-    sta ram_0171,x
+    sta sound_vib_offset_hi,x
 loc_1AA4A9:
     pla
     tay
@@ -640,28 +659,29 @@ loc_1AA4A9:
 loc_1AA4AC:
     lda #$10
     sec
-    sbc zp_D4
-    sta zp_D4
+    sbc sound_save_x
+    sta sound_save_x
 loc_1AA4B3:
-    jsr sub_1AA4BA
+    jsr vibrato_scale_depth
     lda #$00
     beq loc_1AA4A6
-sub_1AA4BA:
-    lda ram_0168,x
+; Tournament Fighters: VibratoScaleDepth (0.91)
+vibrato_scale_depth:
+    lda sound_vib_depth,x
     and #$0F
     beq loc_1AA4CC
-    sta zp_D2
+    sta sound_temp
     lda #$00
 loc_1AA4C5:
     clc
-    adc zp_D4
-    dec zp_D2
+    adc sound_save_x
+    dec sound_temp
     bne loc_1AA4C5
 loc_1AA4CC:
-    sta ram_016B,x
+    sta sound_vib_offset_lo,x
     rts
 sub_1AA4D0:
-    lda ram_019C,x
+    lda sound_echo_flags,x
     bpl loc_1AA4E7
     lda ram_018F,x
     .byte $DD ; cmp (overlapping code)
@@ -679,37 +699,38 @@ loc_1AA4E7:
 loc_1AA4E8:
     jsr sub_1AA4F1
 loc_1AA4EB:
-    jsr sub_1AA501
+    jsr echo_period_load
     jmp sub_1AACBB
 sub_1AA4F1:
-    lda ram_0106,x
+    lda sound_timer,x
 loc_1AA4F4:
     sec
-    sbc ram_0100,x
+    sbc sound_base_len,x
     bcc loc_1AA4E7
     bne loc_1AA4F4
-    jsr sub_1AA8C1
+    jsr echo_store
     sec
     rts
-sub_1AA501:
+; Tournament Fighters: EchoPeriodLoad (0.90)
+echo_period_load:
     tya
     pha
-    lda ram_019C,x
+    lda sound_echo_flags,x
     and #$0F
-    sta zp_D4
-    lda ram_013E,x
+    sta sound_save_x
+    lda sound_echo_index,x
     sec
-    sbc zp_D4
+    sbc sound_save_x
     and #$03
     cpx #$01
     bne loc_1AA518
     ora #$04
 loc_1AA518:
     tay
-    lda ram_019E,y
-    sta zp_D8
-    lda ram_01A6,y
-    sta zp_D9
+    lda sound_echo_lo,y
+    sta sound_period
+    lda sound_echo_hi,y
+    sta sound_period+1
     pla
     tay
     rts
@@ -760,57 +781,57 @@ loc_1AA561:
 loc_1AA56A:
     jmp loc_1AA551
 sub_1AA56D:
-    lda ram_0118,x
+    lda sound_volume,x
     sec
     sbc ram_0137,x
-    sta zp_D2
+    sta sound_temp
     bne loc_1AA57F
     lda ram_0137,x
     bne loc_1AA586
     beq loc_1AA58F
 loc_1AA57F:
     bcs loc_1AA588
-    lda ram_0118,x
+    lda sound_volume,x
     beq loc_1AA588
 loc_1AA586:
     lda #$01
 loc_1AA588:
-    sta zp_D2
-    lda zp_DA,x
+    sta sound_temp
+    lda sound_channel_flags,x
     lsr a
     bcs loc_1AA5AE
 loc_1AA58F:
-    lda zp_D2
+    lda sound_temp
     cmp ram_019A,x
     bcs loc_1AA59B
     lda ram_019A,x
-    sta zp_D2
+    sta sound_temp
 loc_1AA59B:
-    lda zp_D2
+    lda sound_temp
     sec
-    sbc ram_0139
+    sbc fade_out_volume
     beq loc_1AA5A5
     bcs loc_1AA5AC
 loc_1AA5A5:
-    lda ram_0118,x
+    lda sound_volume,x
     beq loc_1AA5AC
     lda #$01
 loc_1AA5AC:
-    sta zp_D2
+    sta sound_temp
 loc_1AA5AE:
-    lda zp_D2
+    lda sound_temp
     rts
 loc_1AA5B1:
     ldy #$00
 loc_1AA5B3:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     lsr a
     bcc loc_1AA5BC
     jmp loc_1AAB14
 loc_1AA5BB:
     iny
 loc_1AA5BC:
-    lda (zp_D0),y
+    lda (sound_stream),y
     cmp #$FB
     bcc loc_1AA5C5
     jmp loc_1AAD41
@@ -837,9 +858,9 @@ loc_1AA5DC:
 loc_1AA5EC:
     cpx #$03
     beq loc_1AA60B
-    lda zp_DA,x
+    lda sound_channel_flags,x
     ora #$01
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AAB13
 loc_1AA5F9:
     jsr sub_1AA674
@@ -860,17 +881,17 @@ loc_1AA612:
     jmp loc_1AA949
 loc_1AA61C:
     jsr sub_1AA733
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$02
     beq loc_1AA626
     rts
 loc_1AA626:
-    lda ram_0132,x
+    lda sound_vib_flags,x
     bpl loc_1AA636
-    jsr sub_1AA7E6
-    lda ram_0150,x
+    jsr start_vibrato
+    lda sound_vib_delay,x
     bne loc_1AA636
-    jsr sub_1AA44D
+    jsr vibrato_next
 loc_1AA636:
     lda ram_0177,x
     bpl loc_1AA63E
@@ -881,77 +902,78 @@ loc_1AA63E:
     jsr sub_1AA935
     jmp loc_1AA66B
 loc_1AA648:
-    lda ram_019C,x
+    lda sound_echo_flags,x
     bpl loc_1AA650
-    jsr sub_1AA8C1
+    jsr echo_store
 loc_1AA650:
     jsr sub_1AA56D
-    lda ram_0196,x
+    lda sound_duty_flags,x
     lsr a
     bcc loc_1AA666
-    lda ram_0196,x
+    lda sound_duty_flags,x
     and #$F0
-    ora zp_D2
+    ora sound_temp
     jsr sub_1AAC89
     jmp loc_1AA66B
 loc_1AA666:
-    lda zp_D2
+    lda sound_temp
     jsr sub_1AAC86
 loc_1AA66B:
     jsr sub_1AA7B5
     jsr sub_1AACBB
     jmp loc_1AAE73
 sub_1AA674:
-    lda (zp_D0),y
+    lda (sound_stream),y
     and #$0F
-    sta zp_D2
+    sta sound_temp
     bne loc_1AA680
     lda #$10
-    sta zp_D2
+    sta sound_temp
 loc_1AA680:
     lda #$00
 loc_1AA682:
     clc
-    adc ram_0100,x
-    dec zp_D2
+    adc sound_base_len,x
+    dec sound_temp
     bne loc_1AA682
-    sta ram_0106,x
+    sta sound_timer,x
     cpx #$03
     bcs loc_1AA69E
     lda ram_018C,x
     and #$0F
     beq loc_1AA69B
-    jsr sub_1AA6A1
+    jsr scale_by_timer
 loc_1AA69B:
     sta ram_018F,x
 loc_1AA69E:
-    lda (zp_D0),y
+    lda (sound_stream),y
     rts
-sub_1AA6A1:
-    sta zp_D2
+; Tournament Fighters: ScaleByTimer (0.95)
+scale_by_timer:
+    sta sound_temp
     lda #$00
-    sta zp_D4
+    sta sound_save_x
 loc_1AA6A7:
     clc
-    adc ram_0106,x
+    adc sound_timer,x
     bcc loc_1AA6AF
-    inc zp_D4
+    inc sound_save_x
 loc_1AA6AF:
-    dec zp_D2
+    dec sound_temp
     bne loc_1AA6A7
-    lsr zp_D4
+    lsr sound_save_x
     ror a
-    lsr zp_D4
+    lsr sound_save_x
     ror a
-    lsr zp_D4
+    lsr sound_save_x
     ror a
-    lsr zp_D4
+    lsr sound_save_x
     ror a
     rts
 sub_1AA6C0:
     lda ram_0198,x
-    sta ram_0118,x
-    lda ram_0189,x
+    sta sound_volume,x
+    lda sound_env_id,x
     bpl loc_1AA6F8
     lda ram_0194,x
     beq sub_1AA700
@@ -971,37 +993,37 @@ loc_1AA6E0:
     lsr a
     lsr a
     lsr a
-    sta ram_0118,x
+    sta sound_volume,x
     pla
     and #$0F
-    sta ram_014D,x
-    lda zp_DA,x
+    sta sound_env_timer,x
+    lda sound_channel_flags,x
     ora #$80
-    sta zp_DA,x
+    sta sound_channel_flags,x
     rts
 loc_1AA6F8:
     lda #$00
-    sta ram_0153,x
-    jmp sub_1AA3DD
+    sta sound_env_pos,x
+    jmp envelope_next
 sub_1AA700:
-    lda ram_0189,x
+    lda sound_env_id,x
     pha
     lsr a
     lsr a
     lsr a
     lsr a
-    sta ram_014D,x
+    sta sound_env_timer,x
     pla
     and #$0F
     sta ram_0192,x
-    lda ram_014D,x
+    lda sound_env_timer,x
     and #$07
-    sta ram_014D,x
+    sta sound_env_timer,x
     rts
 loc_1AA71A:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     ora #$02
-    sta zp_DA,x
+    sta sound_channel_flags,x
     lda #$00
     cpx #$02
     beq loc_1AA72D
@@ -1019,10 +1041,10 @@ sub_1AA733:
     beq loc_1AA71A
     sec
     sbc #$02
-    sta zp_D2
-    lda zp_DA,x
+    sta sound_temp
+    lda sound_channel_flags,x
     and #$FD
-    sta zp_DA,x
+    sta sound_channel_flags,x
     lda ram_0144,x
     bpl loc_1AA79E
     jsr sub_1AA7A9
@@ -1030,16 +1052,16 @@ loc_1AA74D:
     lda ram_0141,x
     beq loc_1AA75D
     tax
-    lda zp_D2
+    lda sound_temp
 loc_1AA755:
     clc
     adc #$18
-    sta zp_D2
+    sta sound_temp
     dex
     bne loc_1AA755
 loc_1AA75D:
-    lda zp_D2
-    ldx ram_011B
+    lda sound_temp
+    ldx sound_channel
     cpx #$02
     bne sub_1AA769
     sta ram_0126
@@ -1048,14 +1070,14 @@ sub_1AA769:
     bcs loc_1AA784
     tax
     lda data_1AAF0A,x
-    sta zp_D8
+    sta sound_period
     pha
     lda data_1AAF0A+1,x
-    sta zp_D9
-    ldx ram_011B
-    sta ram_014A,x
+    sta sound_period+1
+    ldx sound_channel
+    sta sound_note_period_hi,x
     pla
-    sta ram_0147,x
+    sta sound_note_period_lo,x
     rts
 loc_1AA784:
 ; (not executed in the CDL traces)
@@ -1067,43 +1089,43 @@ loc_1AA784:
 ; (not executed in the CDL traces)
     lda data_1AAEF2,x
 ; (not executed in the CDL traces)
-    sta zp_D8
+    sta sound_period
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
     lda data_1AAEF2+1,x
 ; (not executed in the CDL traces)
-    sta zp_D9
+    sta sound_period+1
 ; (not executed in the CDL traces)
-    ldx ram_011B
+    ldx sound_channel
 ; (not executed in the CDL traces)
-    sta ram_014A,x
+    sta sound_note_period_hi,x
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    sta ram_0147,x
+    sta sound_note_period_lo,x
 ; (not executed in the CDL traces)
     rts
 loc_1AA79E:
     lda ram_0144,x
     clc
-    adc zp_D2
-    sta zp_D2
+    adc sound_temp
+    sta sound_temp
     jmp loc_1AA74D
 sub_1AA7A9:
     and #$7F
-    sta zp_D3
-    lda zp_D2
+    sta sound_temp+1
+    lda sound_temp
     sec
-    sbc zp_D3
-    sta zp_D2
+    sbc sound_temp+1
+    sta sound_temp
     rts
 sub_1AA7B5:
-    lda ram_0147,x
-    sta zp_D8
-    lda ram_014A,x
-    sta zp_D9
-    lda ram_0132,x
+    lda sound_note_period_lo,x
+    sta sound_period
+    lda sound_note_period_hi,x
+    sta sound_period+1
+    lda sound_vib_flags,x
     bpl loc_1AA7C7
     jsr sub_1AA7D6
 loc_1AA7C7:
@@ -1113,43 +1135,44 @@ loc_1AA7C7:
     inx
     inx
     jsr sub_1AA7D6
-    ldx ram_011B
+    ldx sound_channel
 loc_1AA7D5:
     rts
 sub_1AA7D6:
-    lda zp_D8
+    lda sound_period
     clc
-    adc ram_016B,x
-    sta zp_D8
-    lda zp_D9
-    adc ram_0171,x
-    sta zp_D9
+    adc sound_vib_offset_lo,x
+    sta sound_period
+    lda sound_period+1
+    adc sound_vib_offset_hi,x
+    sta sound_period+1
     rts
-sub_1AA7E6:
-    lda ram_0168,x
+; Tournament Fighters: StartVibrato (0.88)
+start_vibrato:
+    lda sound_vib_depth,x
     lsr a
     lsr a
     lsr a
     lsr a
     beq loc_1AA805
-    sta zp_D2
-    dec zp_D2
+    sta sound_temp
+    dec sound_temp
     beq loc_1AA802
-    lda ram_0100,x
+    lda sound_base_len,x
 loc_1AA7F8:
     clc
-    adc ram_0100,x
-    dec zp_D2
+    adc sound_base_len,x
+    dec sound_temp
     bne loc_1AA7F8
     beq loc_1AA805
 loc_1AA802:
-    lda ram_0100,x
+    lda sound_base_len,x
 loc_1AA805:
-    sta ram_0150,x
+    sta sound_vib_delay,x
     lda #$00
-    sta ram_0156,x
-    sta ram_016B,x
-    sta ram_0171,x
+    sta sound_vib_index,x
+    sta sound_vib_offset_lo,x
+    sta sound_vib_offset_hi,x
     rts
 sub_1AA814:
     lda ram_017D,x
@@ -1159,7 +1182,7 @@ sub_1AA814:
     beq loc_1AA835
     lda ram_0183,x
     and #$0F
-    jsr sub_1AA6A1
+    jsr scale_by_timer
     sta ram_0186,x
     lda #$00
     sta ram_016E,x
@@ -1168,19 +1191,19 @@ sub_1AA814:
 loc_1AA835:
     lda ram_0183,x
     sta ram_0186,x
-    sta zp_D2
+    sta sound_temp
     lda ram_017A,x
-    sta zp_D3
+    sta sound_temp+1
     lda #$00
     sta ram_0174,x
 loc_1AA847:
     clc
-    adc zp_D3
+    adc sound_temp+1
     sta ram_016E,x
     bcc loc_1AA852
     inc ram_0174,x
 loc_1AA852:
-    dec zp_D2
+    dec sound_temp
     bne loc_1AA847
     lda ram_0177,x
     and #$F3
@@ -1209,7 +1232,7 @@ loc_1AA878:
 ; (not executed in the CDL traces)
     lda ram_0123,x
 ; (not executed in the CDL traces)
-    cmp ram_014A,x
+    cmp sound_note_period_hi,x
 ; (not executed in the CDL traces)
     beq loc_1AA896
 ; (not executed in the CDL traces)
@@ -1236,7 +1259,7 @@ loc_1AA896:
 ; (not executed in the CDL traces)
     lda ram_0128,x
 ; (not executed in the CDL traces)
-    cmp ram_0147,x
+    cmp sound_note_period_lo,x
 ; (not executed in the CDL traces)
     beq loc_1AA8A2
 ; (not executed in the CDL traces)
@@ -1274,44 +1297,45 @@ loc_1AA8B7:
     sta ram_0174,x
 loc_1AA8C0:
     rts
-sub_1AA8C1:
+; Tournament Fighters: EchoStore (0.84)
+echo_store:
     tya
     pha
-    lda ram_019C,x
+    lda sound_echo_flags,x
     and #$10
     beq loc_1AA8F1
     lda #$04
-    sta zp_D2
+    sta sound_temp
     ldy #$00
     cpx #$01
     bne loc_1AA8D6
     ldy #$04
 loc_1AA8D6:
-    lda ram_0147,x
-    sta ram_019E,y
-    lda ram_014A,x
-    sta ram_01A6,y
+    lda sound_note_period_lo,x
+    sta sound_echo_lo,y
+    lda sound_note_period_hi,x
+    sta sound_echo_hi,y
     iny
-    dec zp_D2
+    dec sound_temp
     bne loc_1AA8D6
-    lda ram_019C,x
+    lda sound_echo_flags,x
     and #$EF
-    sta ram_019C,x
+    sta sound_echo_flags,x
     bne loc_1AA90F
 loc_1AA8F1:
-    inc ram_013E,x
-    lda ram_013E,x
+    inc sound_echo_index,x
+    lda sound_echo_index,x
     and #$03
-    sta ram_013E,x
+    sta sound_echo_index,x
     cpx #$01
     bne loc_1AA902
     ora #$04
 loc_1AA902:
     tay
-    lda ram_0147,x
-    sta ram_019E,y
-    lda ram_014A,x
-    sta ram_01A6,y
+    lda sound_note_period_lo,x
+    sta sound_echo_lo,y
+    lda sound_note_period_hi,x
+    sta sound_echo_hi,y
 loc_1AA90F:
     pla
     tay
@@ -1320,22 +1344,22 @@ sub_1AA912:
     lda ram_012D,x
     beq loc_1AA934
     bmi sub_1AA926
-    lda zp_D8
+    lda sound_period
     sec
     sbc ram_012D,x
-    sta zp_D8
+    sta sound_period
     bcs loc_1AA934
-    dec zp_D9
+    dec sound_period+1
     rts
 sub_1AA926:
     lda ram_012D,x
     and #$7F
     clc
-    adc zp_D8
-    sta zp_D8
+    adc sound_period
+    sta sound_period
     bcc loc_1AA934
 ; (not executed in the CDL traces)
-    inc zp_D9
+    inc sound_period+1
 loc_1AA934:
     rts
 sub_1AA935:
@@ -1368,17 +1392,19 @@ loc_1AA952:
     lda data_1AA96F,x
     cmp #$B3
     bcs loc_1AA966
-    jsr sub_1AA001
-    ldx ram_011B
+    jsr sound_start
+    ldx sound_channel
     jmp loc_1AAE73
 loc_1AA966:
-    jsr sub_1AA97C
-    ldx ram_011B
+    jsr play_sample
+    ldx sound_channel
     jmp loc_1AAE73
 ; CDL: read by sub_1AA935
 data_1AA96F:
     .byte $01,$01,$02,$03,$B7,$BA,$B3,$B4,$B5,$B6,$B8,$B9,$0B
-sub_1AA97C:
+; sound ids $B3-$BB: DMC registers from dmc_samples (4 bytes each). Tournament
+; Fighters: PlaySample
+play_sample:
     sec
     sbc #$B3
     asl a
@@ -1386,13 +1412,13 @@ sub_1AA97C:
     tax
     lda #$0F
     sta SND_CHN
-    lda data_1AB517,x
+    lda dmc_samples,x
     sta DMC_FREQ
-    lda data_1AB517+1,x
+    lda dmc_samples+1,x
     sta DMC_RAW
-    lda data_1AB517+2,x
+    lda dmc_samples+2,x
     sta DMC_START
-    lda data_1AB517+3,x
+    lda dmc_samples+3,x
     sta DMC_LEN
     lda #$1F
     sta SND_CHN
@@ -1400,17 +1426,18 @@ sub_1AA97C:
 loc_1AA9A5:
     sec
     sbc #$E0
-    jsr sub_1AAED4
-; CDL: read by sub_1AAED4
-tbl_1AA9AB:
+    jsr sound_dispatch_jump_table
+; CDL: read by sound_dispatch_jump_table
+; stream commands $E0-$EE (loc_1AA9A5)
+tbl_sound_commands:
     .addr sub_1AA9CB
     .addr sub_1AAA03
-    .addr sub_1AAA0D
+    .addr cmd_set_duty
     .addr sub_1AAA2C
-    .addr sub_1AAA4A
+    .addr cmd_set_env
     .addr sub_1AAA5E
     .addr sub_1AAA67
-    .addr sub_1AAA76
+    .addr cmd_set_vibrato
     .addr sub_1AAA9A
     .addr sub_1AAAAB
     .addr sub_1AAAB5
@@ -1421,14 +1448,14 @@ tbl_1AA9AB:
     .addr sub_1AAB02
 sub_1AA9CB:
     iny
-    lda (zp_D0),y
-    sta ram_0100,x
+    lda (sound_stream),y
+    sta sound_base_len,x
     cpx #$02
     beq loc_1AA9FA
     cpx #$03
     beq loc_1AAA00
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     pha
     and #$0F
     sta ram_0198,x
@@ -1436,40 +1463,42 @@ sub_1AA9CB:
     and #$F0
     sta ram_011E,x
     iny
-    lda (zp_D0),y
-    sta ram_0189,x
+    lda (sound_stream),y
+    sta sound_env_id,x
     bmi loc_1AA9FA
     asl a
-    sta ram_0189,x
+    sta sound_env_id,x
     lda ram_0198,x
     sta ram_0137,x
 loc_1AA9FA:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_018C,x
 loc_1AAA00:
     jmp loc_1AA5BB
 sub_1AAA03:
     iny
-    lda (zp_D0),y
-    sta ram_0100,x
+    lda (sound_stream),y
+    sta sound_base_len,x
     iny
     jmp loc_1AA5B3
-sub_1AAA0D:
+; stream command $E2 (tbl_sound_commands). Tournament Fighters: CmdSetDuty
+; (same code)
+cmd_set_duty:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     beq loc_1AAA28
     and #$0F
     beq loc_1AAA1F
-    lda (zp_D0),y
+    lda (sound_stream),y
 loc_1AAA18:
-    sta ram_0196,x
+    sta sound_duty_flags,x
     jmp loc_1AA5BB
 sub_1AAA1E:
 ; (not executed in the CDL traces)
     iny
 loc_1AAA1F:
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_011E,x
     iny
     jmp loc_1AA5B3
@@ -1478,7 +1507,7 @@ loc_1AAA28:
     beq loc_1AAA18
 sub_1AAA2C:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     cpx #$02
     beq loc_1AAA44
     pha
@@ -1494,55 +1523,57 @@ sub_1AAA2C:
 loc_1AAA44:
     sta ram_018C,x
     jmp loc_1AA5BB
-sub_1AAA4A:
+; stream command $E4 (tbl_sound_commands). Tournament Fighters: CmdSetEnv (0.82)
+cmd_set_env:
     iny
-    lda (zp_D0),y
-    sta ram_0189,x
+    lda (sound_stream),y
+    sta sound_env_id,x
     bmi loc_1AAA56
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
-    sta ram_0189,x
+    sta sound_env_id,x
 loc_1AAA56:
     lda #$00
     sta ram_0194,x
     jmp loc_1AA5BB
 sub_1AAA5E:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_018C,x
     jmp loc_1AA5BB
 sub_1AAA67:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_0194,x
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$7F
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AA5BB
-sub_1AAA76:
+; stream command $E7. Tournament Fighters: CmdSetVibrato (0.88)
+cmd_set_vibrato:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     beq loc_1AAA93
     sec
     sbc #$50
     asl a
-    sta ram_0165,x
+    sta sound_vib_id,x
     iny
-    lda (zp_D0),y
-    sta ram_0168,x
-    lda ram_0132,x
+    lda (sound_stream),y
+    sta sound_vib_depth,x
+    lda sound_vib_flags,x
     ora #$80
 loc_1AAA8D:
-    sta ram_0132,x
+    sta sound_vib_flags,x
     jmp loc_1AA5BB
 loc_1AAA93:
-    lda ram_0132,x
+    lda sound_vib_flags,x
     and #$7F
     bpl loc_1AAA8D
 sub_1AAA9A:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     bmi loc_1AAAA6
     asl a
 loc_1AAAA0:
@@ -1554,29 +1585,29 @@ loc_1AAAA6:
     bne loc_1AAAA0
 sub_1AAAAB:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_012D,x
     iny
     jmp loc_1AA5B3
 sub_1AAAB5:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     beq loc_1AAABC
     ora #$90
 loc_1AAABC:
-    sta ram_019C,x
+    sta sound_echo_flags,x
     lda #$00
-    sta ram_013E,x
+    sta sound_echo_index,x
     jmp loc_1AA5BB
 sub_1AAAC7:
-    lda (zp_D0),y
-    sta zp_D2
+    lda (sound_stream),y
+    sta sound_temp
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     beq loc_1AAAF5
     sta ram_017A,x
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     pha
     lsr a
     lsr a
@@ -1587,9 +1618,9 @@ sub_1AAAC7:
     and #$0F
     sta ram_0177,x
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_0183,x
-    lda zp_D2
+    lda sound_temp
     cmp #$EB
     bne loc_1AAAFB
     lda ram_0177,x
@@ -1603,16 +1634,16 @@ loc_1AAAFB:
     bne loc_1AAAF5
 sub_1AAB02:
     iny
-    lda (zp_D0),y
-    sta ram_0155
+    lda (sound_stream),y
+    sta music_skip_period
     lda #$00
-    sta ram_015B
-    sta ram_0161
+    sta music_skip_count
+    sta music_skip_now
     jmp loc_1AA5BB
 loc_1AAB13:
     iny
 loc_1AAB14:
-    lda (zp_D0),y
+    lda (sound_stream),y
     cmp #$FB
     bcc loc_1AAB1D
     jmp loc_1AAD41
@@ -1627,31 +1658,31 @@ loc_1AAB1D:
 loc_1AAB2C:
     and #$F0
     bne loc_1AAB71
-    lda (zp_D0),y
+    lda (sound_stream),y
     and #$0F
     beq loc_1AAB71
-    sta ram_0100,x
+    sta sound_base_len,x
     iny
     cpx #$05
     beq loc_1AAB14
     cpx #$02
     beq loc_1AAB69
-    lda (zp_D0),y
+    lda (sound_stream),y
     sta ram_011E,x
 sub_1AAB47:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     cmp #$88
     beq loc_1AAB60
 loc_1AAB4E:
     sta ram_013C,x
-    lda zp_DA,x
+    lda sound_channel_flags,x
     ora #$20
-    sta zp_DA,x
+    sta sound_channel_flags,x
 loc_1AAB57:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$BF
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AAB13
 loc_1AAB60:
     lda #$7F
@@ -1660,13 +1691,13 @@ loc_1AAB60:
     bne loc_1AAB4E
 loc_1AAB69:
 ; (not executed in the CDL traces)
-    lda (zp_D0),y
+    lda (sound_stream),y
 ; (not executed in the CDL traces)
     sta ram_018C,x
 ; (not executed in the CDL traces)
     jmp loc_1AAB13
 loc_1AAB71:
-    lda (zp_D0),y
+    lda (sound_stream),y
     cpx #$05
     bne loc_1AAB83
     cmp #$10
@@ -1679,9 +1710,9 @@ loc_1AAB82:
 ; (not executed in the CDL traces)
     iny
 loc_1AAB83:
-    lda ram_0100,x
-    sta ram_0106,x
-    lda (zp_D0),y
+    lda sound_base_len,x
+    sta sound_timer,x
+    lda (sound_stream),y
     bne loc_1AAB90
     jmp loc_1AA71A
 loc_1AAB90:
@@ -1691,7 +1722,7 @@ loc_1AAB90:
     lsr a
     cpx #$02
     beq loc_1AAB9D
-    sta ram_0118,x
+    sta sound_volume,x
     bne loc_1AABA3
 loc_1AAB9D:
 ; (not executed in the CDL traces)
@@ -1699,13 +1730,13 @@ loc_1AAB9D:
 ; (not executed in the CDL traces)
     sta TRI_LINEAR
 loc_1AABA3:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$FD
-    sta zp_DA,x
+    sta sound_channel_flags,x
     cpx #$05
     bne loc_1AABB8
     lda #$30
-    ora ram_0118,x
+    ora sound_volume,x
     jsr sub_1AAC89
     jmp loc_1AABF1
 loc_1AABB8:
@@ -1723,31 +1754,31 @@ loc_1AABD2:
     jsr sub_1AA56D
     jsr sub_1AAC86
 loc_1AABD8:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$40
     beq loc_1AABF1
-    lda (zp_D0),y
+    lda (sound_stream),y
     and #$0F
     beq loc_1AAC0B
     lda ram_0128,x
-    sta zp_D8
+    sta sound_period
     lda ram_0123,x
-    sta zp_D9
+    sta sound_period+1
     jmp loc_1AAC08
 loc_1AABF1:
-    lda (zp_D0),y
+    lda (sound_stream),y
     and #$0F
     cpx #$05
     bne loc_1AAC01
-    sta zp_D8
+    sta sound_period
     lda #$00
-    sta zp_D9
+    sta sound_period+1
     beq loc_1AAC08
 loc_1AAC01:
-    sta zp_D9
+    sta sound_period+1
     iny
-    lda (zp_D0),y
-    sta zp_D8
+    lda (sound_stream),y
+    sta sound_period
 loc_1AAC08:
     jsr sub_1AACBB
 loc_1AAC0B:
@@ -1755,8 +1786,8 @@ loc_1AAC0B:
 loc_1AAC0E:
     sec
     sbc #$E8
-    jsr sub_1AAED4
-; CDL: read by sub_1AAED4
+    jsr sound_dispatch_jump_table
+; CDL: read by sound_dispatch_jump_table
 tbl_1AAC14:
     .addr sub_1AAA03
     .addr sub_1AAA1E
@@ -1767,57 +1798,57 @@ tbl_1AAC14:
     .addr sub_1AAC64
     .addr sub_1AAC64
 sub_1AAC24:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     ora #$40
-    sta zp_DA,x
+    sta sound_channel_flags,x
     lda ram_0128,x
-    sta zp_D8
+    sta sound_period
     lda ram_0123,x
-    sta zp_D9
+    sta sound_period+1
     lda ram_012D,x
     bmi loc_1AAC49
     jsr sub_1AA926
 loc_1AAC3C:
-    lda zp_D8
+    lda sound_period
     sta ram_0128,x
-    lda zp_D9
+    lda sound_period+1
     sta ram_0123,x
     jmp loc_1AAB13
 loc_1AAC49:
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta zp_D2
+    sta sound_temp
 ; (not executed in the CDL traces)
-    lda zp_D8
+    lda sound_period
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_D2
+    sbc sound_temp
 ; (not executed in the CDL traces)
-    sta zp_D8
+    sta sound_period
 ; (not executed in the CDL traces)
     bcs loc_1AAC3C
 ; (not executed in the CDL traces)
-    dec zp_D9
+    dec sound_period+1
 ; (not executed in the CDL traces)
     jmp loc_1AAC3C
 sub_1AAC5B:
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
-    lda (zp_D0),y
+    lda (sound_stream),y
 ; (not executed in the CDL traces)
     sta ram_0137,x
 ; (not executed in the CDL traces)
     jmp loc_1AAB13
 sub_1AAC64:
 ; (not executed in the CDL traces)
-    lda zp_DA,x
+    lda sound_channel_flags,x
 ; (not executed in the CDL traces)
     and #$FE
 ; (not executed in the CDL traces)
-    sta zp_DA,x
+    sta sound_channel_flags,x
 ; (not executed in the CDL traces)
     lda #$7F
 ; (not executed in the CDL traces)
@@ -1828,19 +1859,19 @@ sub_1AAC64:
     jmp loc_1AA5BB
 loc_1AAC75:
 ; (not executed in the CDL traces)
-    lda zp_DA,x
+    lda sound_channel_flags,x
 ; (not executed in the CDL traces)
     bmi loc_1AAC80
 ; (not executed in the CDL traces)
     ora #$80
 loc_1AAC7B:
 ; (not executed in the CDL traces)
-    sta zp_DA,x
+    sta sound_channel_flags,x
 ; (not executed in the CDL traces)
     jmp loc_1AAB13
 loc_1AAC80:
 ; (not executed in the CDL traces)
-    lda zp_DA,x
+    lda sound_channel_flags,x
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
@@ -1852,26 +1883,26 @@ sub_1AAC89:
     bcs loc_1AAC91
     sta SQ1_VOL,x
 loc_1AAC91:
-    ldx ram_011B
+    ldx sound_channel
     rts
 sub_1AAC95:
     jsr sub_1AAD2E
     bcs loc_1AAC91
     sta SQ1_SWEEP,x
-    ldx ram_011B
+    ldx sound_channel
     rts
 loc_1AACA1:
     jsr sub_1AAD2E
     bcs loc_1AAC91
     sta SQ1_LO,x
-    ldx ram_011B
+    ldx sound_channel
     rts
 sub_1AACAD:
     ora #$08
     jsr sub_1AAD2E
     bcs loc_1AAC91
     sta SQ1_HI,x
-    ldx ram_011B
+    ldx sound_channel
     rts
 sub_1AACBB:
     cpx #$05
@@ -1880,35 +1911,35 @@ sub_1AACBB:
     cpx #$02
     beq loc_1AACE9
 sub_1AACC6:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$40
     bne loc_1AACE9
-    lda zp_D9
+    lda sound_period+1
     cmp ram_0123,x
     bne loc_1AACF0
     cpx #$02
     beq loc_1AACFC
     lda ram_013C,x
     bmi loc_1AACE9
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$20
     bne loc_1AACE9
     lda ram_011E,x
     and #$10
     bne loc_1AACFC
 loc_1AACE9:
-    lda zp_D9
+    lda sound_period+1
     jsr sub_1AAD09
     bcs loc_1AACF3
 loc_1AACF0:
     sta ram_0123,x
 loc_1AACF3:
     jsr sub_1AACAD
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$DF
-    sta zp_DA,x
+    sta sound_channel_flags,x
 loc_1AACFC:
-    lda zp_D8
+    lda sound_period
     jsr sub_1AAD09
     bcs loc_1AAD06
     sta ram_0128,x
@@ -1916,7 +1947,7 @@ loc_1AAD06:
     jmp loc_1AACA1
 sub_1AAD09:
     pha
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$40
     beq loc_1AAD13
     sec
@@ -1927,12 +1958,12 @@ loc_1AAD14:
     pla
     rts
 loc_1AAD16:
-    lda zp_D9
+    lda sound_period+1
     ora #$08
     sta NOISE_HI
-    lda zp_D8
+    lda sound_period
     pha
-    lda zp_DA,x
+    lda sound_channel_flags,x
     bpl loc_1AAD29
 ; (not executed in the CDL traces)
     pla
@@ -1949,7 +1980,7 @@ sub_1AAD2E:
     pha
     cpx #$00
     bne loc_1AAD3B
-    lda ram_0110
+    lda sound_channel_id+4
     beq loc_1AAD3B
     sec
     bcs loc_1AAD3C
@@ -1957,123 +1988,126 @@ loc_1AAD3B:
     clc
 loc_1AAD3C:
     pla
-    ldx ram_0121
+    ldx sound_reg_offset
     rts
 loc_1AAD41:
     sec
     sbc #$FB
-    jsr sub_1AAED4
-; CDL: read by sub_1AAED4
+    jsr sound_dispatch_jump_table
+; CDL: read by sound_dispatch_jump_table
 tbl_1AAD47:
     .addr sub_1AAD51
     .addr sub_1AAD70
-    .addr sub_1AAD84
-    .addr sub_1AADA2
+    .addr cmd_call
+    .addr cmd_repeat
     .addr sub_1AADFA
 sub_1AAD51:
-    jsr sub_1AAD5D
-    lda zp_DA,x
+    jsr save_loop_start
+    lda sound_channel_flags,x
     ora #$04
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AA5B3
-sub_1AAD5D:
+; Tournament Fighters: SaveLoopStart (same code)
+save_loop_start:
     iny
     tya
     clc
-    adc zp_D0
-    sta ram_07CC,x
+    adc sound_stream
+    sta sound_loop_lo,x
     lda #$00
-    sta ram_07E4,x
-    adc zp_D1
-    sta ram_07D8,x
+    sta sound_loop_count,x
+    adc sound_stream+1
+    sta sound_loop_hi,x
     rts
 sub_1AAD70:
     txa
     clc
     adc #$06
     tax
-    jsr sub_1AAD5D
-    ldx ram_011B
-    lda zp_DA,x
+    jsr save_loop_start
+    ldx sound_channel
+    lda sound_channel_flags,x
     ora #$08
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AA5B3
-sub_1AAD84:
-    jsr sub_1AAE5B
+; Tournament Fighters: CmdCall (0.81)
+cmd_call:
+    jsr read_jump_target
     iny
     tya
     clc
-    adc zp_D0
-    sta ram_07F0,x
+    adc sound_stream
+    sta sound_return_lo,x
     lda #$00
-    adc zp_D1
-    sta ram_07F6,x
-    lda zp_DA,x
+    adc sound_stream+1
+    sta sound_return_hi,x
+    lda sound_channel_flags,x
     ora #$10
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jsr sub_1AAE68
     jmp loc_1AA5B1
-sub_1AADA2:
+; Tournament Fighters: CmdRepeat (0.86)
+cmd_repeat:
     iny
-    lda (zp_D0),y
+    lda (sound_stream),y
     cmp #$FF
     bne loc_1AADB2
-    jsr sub_1AAE5B
+    jsr read_jump_target
     jsr sub_1AAE68
     jmp loc_1AA5B1
 loc_1AADB2:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$04
     beq loc_1AADD9
-    inc ram_07E4,x
-    lda (zp_D0),y
-    cmp ram_07E4,x
+    inc sound_loop_count,x
+    lda (sound_stream),y
+    cmp sound_loop_count,x
     bne loc_1AADCC
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$FB
-    sta zp_DA,x
+    sta sound_channel_flags,x
     iny
     jmp loc_1AA5B3
 loc_1AADCC:
-    lda ram_07CC,x
-    sta zp_D0
-    lda ram_07D8,x
-    sta zp_D1
+    lda sound_loop_lo,x
+    sta sound_stream
+    lda sound_loop_hi,x
+    sta sound_stream+1
     jmp loc_1AA5B1
 loc_1AADD9:
-    inc ram_07EA,x
-    lda (zp_D0),y
-    cmp ram_07EA,x
+    inc sound_loop_count+6,x
+    lda (sound_stream),y
+    cmp sound_loop_count+6,x
     bne loc_1AADED
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$F7
-    sta zp_DA,x
+    sta sound_channel_flags,x
     iny
     jmp loc_1AA5B3
 loc_1AADED:
-    lda ram_07D2,x
-    sta zp_D0
-    lda ram_07DE,x
-    sta zp_D1
+    lda sound_loop_lo+6,x
+    sta sound_stream
+    lda sound_loop_hi+6,x
+    sta sound_stream+1
     jmp loc_1AA5B1
 sub_1AADFA:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$10
     beq loc_1AAE13
-    lda ram_07F0,x
-    sta zp_D0
-    lda ram_07F6,x
-    sta zp_D1
-    lda zp_DA,x
+    lda sound_return_lo,x
+    sta sound_stream
+    lda sound_return_hi,x
+    sta sound_stream+1
+    lda sound_channel_flags,x
     and #$EF
-    sta zp_DA,x
+    sta sound_channel_flags,x
     jmp loc_1AA5B1
 loc_1AAE13:
     lda #$00
-    sta ram_010C,x
+    sta sound_channel_id,x
     txa
-    jsr sub_1AAED4
-; CDL: read by sub_1AAED4
+    jsr sound_dispatch_jump_table
+; CDL: read by sound_dispatch_jump_table
 tbl_1AAE1C:
     .addr sub_1AAE28
     .addr sub_1AAE28
@@ -2091,64 +2125,65 @@ sub_1AAE2D:
     sta SND_CHN
     rts
 sub_1AAE38:
-    stx zp_D4
+    stx sound_save_x
     ldx #$00
-    stx ram_011B
+    stx sound_channel
     lda #$30
     sta SQ1_VOL
     lda #$7F
     sta SQ1_SWEEP
     lda game_paused
     bne sub_1AAE5A
-    lda ram_010C
+    lda sound_channel_id
     beq sub_1AAE5A
     jsr sub_1AAE9F
-    ldx zp_D4
-    sta ram_011B
+    ldx sound_save_x
+    sta sound_channel
 sub_1AAE5A:
     rts
-sub_1AAE5B:
+; Tournament Fighters: ReadJumpTarget (same code)
+read_jump_target:
     iny
-    lda (zp_D0),y
-    sta ram_07C0,x
+    lda (sound_stream),y
+    sta sound_ptr_lo,x
     iny
-    lda (zp_D0),y
-    sta ram_07C6,x
+    lda (sound_stream),y
+    sta sound_ptr_hi,x
     rts
 sub_1AAE68:
-    lda ram_07C0,x
-    sta zp_D0
-    lda ram_07C6,x
-    sta zp_D1
+    lda sound_ptr_lo,x
+    sta sound_stream
+    lda sound_ptr_hi,x
+    sta sound_stream+1
     rts
 loc_1AAE73:
     iny
     tya
     clc
-    adc zp_D0
-    sta ram_07C0,x
+    adc sound_stream
+    sta sound_ptr_lo,x
     lda #$00
-    adc zp_D1
-    sta ram_07C6,x
+    adc sound_stream+1
+    sta sound_ptr_hi,x
 loc_1AAE82:
     rts
 sub_1AAE83:
     ldx #$00
     txa
 loc_1AAE86:
-    stx ram_011B
-    sta ram_0121
-    lda ram_010C,x
+    stx sound_channel
+    sta sound_reg_offset
+    lda sound_channel_id,x
     beq loc_1AAE94
     jsr sub_1AAE9F
 loc_1AAE94:
     inx
     cpx #$03
     beq loc_1AAE82
-    lda data_1AA205,x
+    lda sound_channel_regs,x
     jmp loc_1AAE86
 sub_1AAE9F:
-    lda zp_DA,x
+    lda sound_channel_flags,x
     and #$02
     bne loc_1AAEBE
     cpx #$02
@@ -2173,25 +2208,27 @@ loc_1AAECC:
     lda #$90
     sta TRI_LINEAR
     jmp loc_1AAEB2
-sub_1AAED4:
-    stx zp_D4
-    sty zp_D5
+; the sound driver's inline jump table: jsr, then .addr entries, A = index.
+; Tournament Fighters: SndJumpTable (same code)
+sound_dispatch_jump_table:
+    stx sound_save_x
+    sty sound_save_y
     asl a
     tay
     iny
     pla
-    sta zp_D2
+    sta sound_temp
     pla
-    sta zp_D3
-    lda (zp_D2),y
+    sta sound_temp+1
+    lda (sound_temp),y
     tax
     iny
-    lda (zp_D2),y
-    sta zp_D3
-    stx zp_D2
-    ldx zp_D4
-    ldy zp_D5
-    jmp (zp_D2)
+    lda (sound_temp),y
+    sta sound_temp+1
+    stx sound_temp
+    ldx sound_save_x
+    ldy sound_save_y
+    jmp (sound_temp)
 ; CDL: not read in the traces
 data_1AAEF2:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04,$75,$04
@@ -2209,8 +2246,9 @@ data_1AAF0A:
     .byte $2A,$00,$28,$00,$25,$00,$23,$00,$21,$00,$1F,$00,$1D,$00,$1B,$00
     .byte $1A,$00,$19,$00,$17,$00,$16,$00,$15,$00,$14,$00,$13,$00,$12,$00
     .byte $11,$00,$10,$00,$0F,$00
-; CDL: read by sub_1AA001
-data_1AAFB0:
+; CDL: read by sound_start
+; stream header of each sound effect $00-$7F (sound_start)
+ptrs_sounds:
     .byte $0E,$00,$DC,$B1,$DF,$B1,$E2,$B1,$E5,$B1,$E8,$B1,$EB,$B1,$F1,$B1
     .byte $F7,$B1,$FD,$B1,$03,$B2,$06,$B2,$09,$B2,$0C,$B2,$0F,$B2,$12,$B2
     .byte $15,$B2,$18,$B2,$1E,$B2,$21,$B2,$24,$B2,$27,$B2,$2A,$B2,$30,$B2
@@ -2227,8 +2265,9 @@ data_1AAFB0:
     .byte $C8,$B3,$CE,$B3,$D4,$B3,$D7,$B3,$DA,$B3,$DD,$B3,$E0,$B3,$E6,$B3
     .byte $EC,$B3,$F2,$B3,$F8,$B3,$FE,$B3,$04,$B4,$0A,$B4,$10,$B4,$16,$B4
     .byte $1F,$B4,$22,$B4,$25,$B4,$28,$B4,$31,$B4,$3A,$B4,$40,$B4,$46,$B4
-; CDL: read by sub_1AA001
-data_1AB0B0:
+; CDL: read by sound_start
+; the same for $80-$94
+ptrs_sounds_80:
     .byte $4C,$B4,$52,$B4,$58,$B4,$5B,$B4,$61,$B4,$67,$B4,$6A,$B4,$6D,$B4
     .byte $70,$B4,$76,$B4,$7F,$B4,$88,$B4,$8E,$B4,$97,$B4,$9D,$B4,$A0,$B4
     .byte $A3,$B4,$A9,$B4,$AF,$B4,$B2,$B4,$B8,$B4,$E1,$C1,$01,$C0,$BF,$C3
@@ -2294,10 +2333,10 @@ data_1AB0B0:
     .byte $D3,$01,$D6,$D3,$05,$EA,$D3,$11,$29,$DA,$02,$44,$DA,$05,$C4,$D0
     .byte $04,$14,$CB,$04,$D0,$CB,$01,$DC,$CB,$14,$B5,$D5,$01,$C2,$D5,$04
     .byte $2E,$CB,$14,$88,$CB,$05,$B1,$CB,$04,$5E,$DA
-; CDL: read by sub_1AA3DD
+; CDL: read by envelope_next
 data_1AB4BB:
     .byte $D3,$B4,$D3,$B4,$D7,$B4
-; CDL: read by sub_1AA44D
+; CDL: read by vibrato_next
 data_1AB4C1:
     .byte $DB,$B4,$E5,$B4,$E9,$B4,$F0,$B4,$F5,$B4,$04,$B5,$09,$B5,$10,$B5
     .byte $12,$B5,$14,$15,$14,$FF,$16,$15,$14,$FF,$FB,$11,$12,$10,$1F,$1E
@@ -2305,8 +2344,10 @@ data_1AB4C1:
     .byte $11,$12,$13,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F
     .byte $10,$FE,$FF,$11,$22,$11,$10,$FF,$FB,$21,$20,$2F,$20,$FE,$FF,$16
     .byte $FF,$FB,$41,$4F,$FE,$FF
-; CDL: read by sub_1AA97C
-data_1AB517:
+; CDL: read by play_sample
+; DMC frequency, raw level, start and length per sample, sound ids $B3-$BB
+; (play_sample)
+dmc_samples:
 ; DMC samples: rate ($4010), level ($4011), address ($4012: (sample - $C000) /
 ; 64),
 ; length ($4013: (bytes - 1) / 16)

@@ -17,6 +17,7 @@
 - [Collisions and damage](collisions.md)
 - [Players](players.md)
 - [Enemies](enemies.md)
+- [Sound driver](sound.md)
 - [RAM map](ram-map.md)
 - [Performance](performance.md)
 - [SNES port (design)](snes-port.md)

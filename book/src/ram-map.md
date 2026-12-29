@@ -83,6 +83,13 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
+| `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
+| `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |
+| `sound_save_x` | `$D4` | sound_start and sound_dispatch_jump_table keep X here. Tournament Fighters: sndSaveX |
+| `sound_save_y` | `$D5` | sound_start keeps Y here. Tournament Fighters: sndSaveY |
+| `sound_header_ptr` | `$00D6` | header of the sound sound_start is starting. Tournament Fighters: sndHeaderPtr |
+| `sound_period` | `$00D8` | period being written. Tournament Fighters: sndPeriod |
+| `sound_channel_flags` | `$00DA` | per-channel flags. Tournament Fighters: sndChanFlags (by the matched code) |
 | `irq_split_mode` | `$E0` | screen split scheme chosen by set_irq_split_mode (index into data_1FEA09) |
 | `irq_split_on` | `$E1` | non-zero: the NMI arms the MMC3 IRQ for the split (start_irq_splits) |
 | `irq_first_line` | `$E2` | MMC3 IRQ latch for the first split (from data_1FEA09) |
@@ -101,6 +108,41 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `scroll_x` | `$FD` | PPUSCROLL X, written by set_scroll |
 | `ppu_mask_copy` | `$FE` | PPUMASK value, written by the NMI |
 | `ppu_ctrl_copy` | `$FF` | PPUCTRL value, written by set_scroll and the NMI |
+| `sound_base_len` | `$0100` | base length (frames per length unit) of each of the 6 channels. Tournament Fighters: sndBaseLen (by the matched code) |
+| `sound_timer` | `$0106` | frames left of each channel's note. Tournament Fighters: sndTimer |
+| `sound_channel_id` | `$010C` | sound id playing on each channel (0 idle; SQ1, SQ2, TRI, drums, effect square, effect noise): an effect takes a channel only if its id is not lower (sound_start). Tournament Fighters: sndChanId |
+| `sound_channel_bank` | `$0112` | bank of each channel's data, mapped at $C000 (R6) before the channel is updated (sound_frame): $1B for effects, $0F/$1A-$1D for songs by id range (sound_start); not in Tournament Fighters |
+| `sound_volume` | `$0118` | current volume (envelope step). Tournament Fighters: sndVolume (by the matched code) |
+| `sound_channel` | `$011B` | channel being updated (sound_frame). Tournament Fighters: sndChannel |
+| `sound_new_id` | `$0120` | id sound_start is starting. Tournament Fighters: sndNewId |
+| `sound_reg_offset` | `$0121` | APU register offset of the channel being updated (sound_channel_regs). Tournament Fighters: sndRegOffset |
+| `fade_out_timer` | `$012B` | frames since the last fade step (update_fade_out). Tournament Fighters: fadeOutTimer |
+| `fade_out_steps` | `$0130` | fade steps left (update_fade_out; 7 from fade_out_music). Tournament Fighters: fadeOutSteps |
+| `sound_vib_flags` | `$0132` | bit 7: vibrato on. Tournament Fighters: sndVibFlags (by the matched code) |
+| `fade_out_volume` | `$0139` | volume taken off the music channels, +1 per fade step. Tournament Fighters: fadeOutVolume |
+| `fade_out_speed` | `$013A` | frames per fade step. Tournament Fighters: fadeOutSpeed |
+| `sound_echo_index` | `$013E` | write index of the channel's echo ring. Tournament Fighters: sndEchoIdx (by the matched code) |
+| `sound_note_period_lo` | `$0147` | period of the current note, before vibrato and detune. Tournament Fighters: sndNotePeriodLo (by the matched code) |
+| `sound_note_period_hi` | `$014A` | Tournament Fighters: sndNotePeriodHi (by the matched code) |
+| `sound_env_timer` | `$014D` | frames left of the envelope step. Tournament Fighters: sndEnvTimer (by the matched code) |
+| `sound_paused_last` | `$014F` | game_paused as of the last frame (sound_frame). Tournament Fighters: sndPausedLast |
+| `sound_vib_delay` | `$0150` | frames until the next vibrato step. Tournament Fighters: sndVibDelay (by the matched code) |
+| `sound_env_pos` | `$0153` | position in the volume envelope. Tournament Fighters: sndEnvPos (by the matched code) |
+| `music_skip_period` | `$0155` | every n-th frame the music skips its update (tempo divider, sound_frame). Tournament Fighters: musicSkipPeriod |
+| `sound_vib_index` | `$0156` | index into the vibrato table. Tournament Fighters: sndVibIdx (by the matched code) |
+| `sound_env_loop` | `$0159` | envelope loop position. Tournament Fighters: sndEnvLoop (by the matched code) |
+| `music_skip_count` | `$015B` | counter for music_skip_period. Tournament Fighters: musicSkipCount |
+| `sound_env_repeat` | `$015F` | envelope repeat counter. Tournament Fighters: sndEnvRepeat (by the matched code) |
+| `music_skip_now` | `$0161` | 1 on a skipped frame. Tournament Fighters: musicSkipNow |
+| `sound_vib_id` | `$0165` | envelope id of the vibrato's pitch steps. Tournament Fighters: sndVibId (by the matched code) |
+| `sound_vib_depth` | `$0168` | vibrato depth and delay. Tournament Fighters: sndVibDepth (by the matched code) |
+| `sound_vib_offset_lo` | `$016B` | pitch offset of the vibrato. Tournament Fighters: sndVibOffsetLo (by the matched code) |
+| `sound_vib_offset_hi` | `$0171` | Tournament Fighters: sndVibOffsetHi (by the matched code) |
+| `sound_env_id` | `$0189` | envelope id. Tournament Fighters: sndEnvId (by the matched code) |
+| `sound_duty_flags` | `$0196` | Tournament Fighters: sndDutyFlags (by the matched code) |
+| `sound_echo_flags` | `$019C` | Tournament Fighters: sndEchoFlags (by the matched code) |
+| `sound_echo_lo` | `$019E` | recent note periods (8 bytes). Tournament Fighters: sndEchoLo (by the matched code) |
+| `sound_echo_hi` | `$01A6` | Tournament Fighters: sndEchoHi (by the matched code) |
 | `oam_buffer` | `$0200` |  |
 | `ppu_queue` | `$0300` | PPU update queue, emptied into VRAM by the NMI (flush_ppu_queue): entries of a type byte (1-3: data until $FF, a run of one byte, a count of bytes), the VRAM address and the data; a 0 type ends it |
 | `bg_tile` | `$03C1` | tile number at the last point get_bg_collision read |
@@ -192,4 +234,11 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (data_04A0AB) |
+| `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |
+| `sound_ptr_hi` | `$07C6` | Tournament Fighters: sndPtrHi |
+| `sound_loop_lo` | `$07CC` | loop starts, two levels of 6. Tournament Fighters: sndLoopLo (by the matched code: save_loop_start) |
+| `sound_loop_hi` | `$07D8` | Tournament Fighters: sndLoopHi |
+| `sound_loop_count` | `$07E4` | repeat counter per loop level. Tournament Fighters: sndLoopCount (cmd_repeat) |
+| `sound_return_lo` | `$07F0` | return address of a stream call. Tournament Fighters: sndReturnLo (cmd_call) |
+| `sound_return_hi` | `$07F6` | Tournament Fighters: sndReturnHi |
 <!-- ram-map:end -->

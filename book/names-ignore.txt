@@ -1,7 +1,6 @@
 # Names the book mentions on purpose although the source doesn't define them
 # (examples of the naming conventions), one per line.
 is_object_on_screen
-dmc_samples
 is_
 has_
 check_

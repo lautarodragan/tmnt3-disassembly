@@ -2006,13 +2006,13 @@ sub_08AFA0:
 ; (not executed in the CDL traces)
     jsr sub_1FFAF4
 ; (not executed in the CDL traces)
-    lda ram_0111
+    lda sound_channel_id+5
 ; (not executed in the CDL traces)
     cmp #$7C
 ; (not executed in the CDL traces)
     beq loc_08AFB7
 ; (not executed in the CDL traces)
-    lda ram_0110
+    lda sound_channel_id+4
 ; (not executed in the CDL traces)
     cmp #$92
 ; (not executed in the CDL traces)

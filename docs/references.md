@@ -7,7 +7,8 @@ read-only; no code was copied from them, only compared):
   — *TMNT II: The Arcade Game* (MMC3, 1990), commit `35b7a15`. No licence.
 - [ghostdogtm/tmnt_tf_disassembly](https://github.com/ghostdogtm/tmnt_tf_disassembly)
   — *TMNT: Tournament Fighters* (MMC3, 1993; ca65/ld65, byte-identical),
-  commit `104876d`. Custom licence.
+  commit `104876d`. MIT licence for its tools, labels and documentation (its
+  LICENSE file); the sound driver's names come from it (book: Sound driver).
 
 `tools/refmatch.py` compares routines by their code (the first instructions
 up to the first `rts`/`rti`/`jmp`, at most 8, as mnemonic + addressing mode
@@ -30,7 +31,7 @@ What it found (on the static disassembly of milestone 1):
 - **The sound driver (bank 26) is the one of Tournament Fighters**, a year
   later: its command handlers (`CmdSetDuty`, `CmdSetVibrato`, `CmdCall`,
   `SaveLoopStart`, `ReadJumpTarget`, `EnvelopeControl`, `AddDetune`), and
-  its inline jump-table engine `SndJumpTable` = `sub_1AAED4`, which the hints
+  its inline jump-table engine `SndJumpTable` = `sound_dispatch_jump_table`, which the hints
   list in `jump_engines`. Tournament Fighters' sound documentation should
   apply to bank 26 almost as is (milestone 2).
 - Also shared with Tournament Fighters: reset, the joypad routines, the PPU
@@ -75,16 +76,16 @@ in this game (book: Contributing, the evidence rule).
 | `loc_1FF914` | ClearJoyPressed | 0F_core.asm |
 | `sub_08AD68` | HighlightOptionRow | 0C_option.asm |
 | `sub_0CA135` | DrawText | 08_ppu_text.asm |
-| `sub_1AA412` | EnvelopeControl | 00_sound_frame.asm |
+| `envelope_control` | EnvelopeControl | 00_sound_frame.asm |
 | `sub_1AA7A9` | TempSubMasked | 00_sound_music.asm |
 | `sub_1AA912` | AddDetune | 00_sound_music.asm |
-| `sub_1AAA0D` | CmdSetDuty | 00_sound_music.asm |
-| `sub_1AAA76` | CmdSetVibrato | 00_sound_music.asm |
+| `cmd_set_duty` | CmdSetDuty | 00_sound_music.asm |
+| `cmd_set_vibrato` | CmdSetVibrato | 00_sound_music.asm |
 | `sub_1AAB02` | CmdEStep9 | 00_sound_music.asm |
-| `sub_1AAD5D` | SaveLoopStart | 00_sound_stream.asm |
-| `sub_1AAD84` | CmdCall | 00_sound_stream.asm |
-| `sub_1AAE5B` | ReadJumpTarget | 00_sound_stream.asm |
-| `sub_1AAED4` | SndJumpTable | 00_sound_start.asm |
+| `save_loop_start` | SaveLoopStart | 00_sound_stream.asm |
+| `cmd_call` | CmdCall | 00_sound_stream.asm |
+| `read_jump_target` | ReadJumpTarget | 00_sound_stream.asm |
+| `sound_dispatch_jump_table` | SndJumpTable | 00_sound_start.asm |
 | `sub_1E818A` | CountModeTimer | 0F_game_modes.asm |
 | `reset_handler` | Reset | 0F_core.asm |
 | `set_scroll` | SetScrollAndCtrl | 0F_core.asm |

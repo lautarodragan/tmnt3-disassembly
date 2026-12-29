@@ -2497,7 +2497,7 @@ loc_1FF7BC:
     tax
 loc_1FF7CD:
     sta zp_00,x
-    sta ram_0100,x
+    sta sound_base_len,x
     sta oam_buffer,x
     sta ppu_queue,x
     sta obj_flags,x

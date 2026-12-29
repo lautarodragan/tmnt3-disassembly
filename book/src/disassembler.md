@@ -64,7 +64,7 @@ decoded code stop changing (usually 3 passes).
 - **Inline tables** (Konami's `jsr` + `.addr` list): a call to an "engine"
   whose code starts `asl a` / `tay` / `iny` / `pla` / `sta` / `pla` / `sta`
   (`dispatch_jump_table`) — or one listed in the hints' `jump_engines`, such as the
-  sound driver's `sub_1AAED4` — is followed by a table of code pointers, not
+  sound driver's `sound_dispatch_jump_table` — is followed by a table of code pointers, not
   by code.
 - **Indexed tables**: `lda tbl,y` / `sta p` / `lda tbl+1,y` / `sta p+1` /
   `jmp (p)`, also with split low/high tables, and the RTS trick
