@@ -154,8 +154,17 @@ map_block_attrs_area16:
     .byte $50,$0F,$FF
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_70_states:
-    .byte $7F,$C8,$F6,$C8,$11,$C9,$39,$C9,$63,$C9,$78,$C9,$00,$00,$00,$00
-    .byte $B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DC87F
+    .addr sub_0DC8F6
+    .addr sub_0DC911
+    .addr sub_0DC939
+    .addr sub_0DC963
+    .addr sub_0DC978
+    .addr $0000
+    .addr $0000
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DC87F:
     jsr lock_enemy_facing
     lda enemy_flags_4,x
@@ -457,8 +466,17 @@ sub_0DCAA4:
     jmp far_remove_enemy
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_71_states:
-    .byte $C2,$CA,$10,$CB,$36,$CB,$A8,$CB,$CC,$CB,$84,$CC,$93,$CC,$B1,$CC
-    .byte $B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DCAC2
+    .addr sub_0DCB10
+    .addr sub_0DCB36
+    .addr sub_0DCBA8
+    .addr sub_0DCBCC
+    .addr sub_0DCC84
+    .addr sub_0DCC93
+    .addr sub_0DCCB1
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DCAC2:
     jsr lock_enemy_facing
     lda #$02
@@ -787,8 +805,20 @@ data_0DCCF0:
     .byte $F0,$10
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_72_states:
-    .byte $0E,$CD,$50,$CD,$85,$CD,$EC,$CD,$FD,$CD,$0D,$CE,$34,$CE,$49,$CE
-    .byte $5A,$CE,$9F,$CE,$8E,$C9,$B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DCD0E
+    .addr sub_0DCD50
+    .addr sub_0DCD85
+    .addr sub_0DCDEC
+    .addr sub_0DCDFD
+    .addr sub_0DCE0D
+    .addr sub_0DCE34
+    .addr sub_0DCE49
+    .addr sub_0DCE5A
+    .addr sub_0DCE9F
+    .addr sub_0DC98E
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DCD0E:
     jsr lock_enemy_facing
     lda #$48
@@ -1032,7 +1062,11 @@ loc_0DCED5:
     rts
 ; CDL: not read in the traces
 tbl_enemy_73_states:
-    .byte $E5,$CE,$19,$CF,$4D,$CF,$65,$CF,$9F,$CF
+    .addr sub_0DCEE5
+    .addr sub_0DCF19
+    .addr sub_0DCF4D
+    .addr sub_0DCF65
+    .addr sub_0DCF9F
 sub_0DCEE5:
 ; (not executed in the CDL traces)
     lda #$02
@@ -1277,8 +1311,17 @@ data_0DCFF6:
     .byte $00,$06
 ; CDL: not read in the traces
 tbl_enemy_74_states:
-    .byte $0E,$D0,$38,$D0,$4B,$D0,$66,$D0,$F6,$D0,$00,$00,$00,$00,$00,$00
-    .byte $B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DD00E
+    .addr sub_0DD038
+    .addr sub_0DD04B
+    .addr sub_0DD066
+    .addr sub_0DD0F6
+    .addr $0000
+    .addr $0000
+    .addr $0000
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD00E:
 ; (not executed in the CDL traces)
     jsr lock_enemy_facing
@@ -1561,8 +1604,16 @@ loc_0DD12E:
     jmp loc_0DD098
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_75_states:
-    .byte $55,$D1,$77,$D1,$FF,$D1,$26,$D2,$00,$00,$00,$00,$00,$00,$A4,$CA
-    .byte $48,$D2,$96,$CA
+    .addr sub_0DD155
+    .addr sub_0DD177
+    .addr sub_0DD1FF
+    .addr sub_0DD226
+    .addr $0000
+    .addr $0000
+    .addr $0000
+    .addr sub_0DCAA4
+    .addr sub_0DD248
+    .addr sub_0DCA96
 sub_0DD155:
     lda #$50
     jsr far_set_enemy_anim
@@ -1683,8 +1734,18 @@ sub_0DD248:
     jmp sub_0DCA5A
 ; CDL: not read in the traces
 tbl_enemy_76_states:
-    .byte $66,$D2,$7B,$D2,$B6,$D2,$CE,$D2,$D7,$D2,$0D,$D3,$C1,$D3,$02,$D4
-    .byte $8E,$C9,$B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DD266
+    .addr sub_0DD27B
+    .addr sub_0DD2B6
+    .addr sub_0DD2CE
+    .addr sub_0DD2D7
+    .addr sub_0DD30D
+    .addr sub_0DD3C1
+    .addr sub_0DD402
+    .addr sub_0DC98E
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD266:
 ; (not executed in the CDL traces)
     lda #$55
@@ -2153,8 +2214,17 @@ sub_0DD476:
     .byte $54,$00,$53,$00,$53,$00,$53,$00,$53,$40,$53,$40,$54,$40
 ; CDL: not read in the traces
 tbl_enemy_77_states:
-    .byte $AB,$D4,$EC,$D4,$14,$D5,$4B,$D5,$00,$00,$00,$00,$00,$00,$5B,$D5
-    .byte $B3,$C9,$36,$CA,$96,$CA
+    .addr sub_0DD4AB
+    .addr sub_0DD4EC
+    .addr sub_0DD514
+    .addr sub_0DD54B
+    .addr $0000
+    .addr $0000
+    .addr $0000
+    .addr sub_0DD55B
+    .addr sub_0DC9B3
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD4AB:
 ; (not executed in the CDL traces)
     lda #$22
@@ -2331,7 +2401,8 @@ sub_0DD55B:
     jmp sub_1E9BD0
 ; CDL: not read in the traces
 tbl_enemy_78_states:
-    .byte $7C,$D5,$BD,$D5
+    .addr sub_0DD57C
+    .addr sub_0DD5BD
 sub_0DD57C:
 ; (not executed in the CDL traces)
     lda #$02
@@ -2453,7 +2524,8 @@ data_0DD605:
     .byte $08,$F8
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_79_states:
-    .byte $0B,$D6,$23,$D6
+    .addr sub_0DD60B
+    .addr sub_0DD623
 sub_0DD60B:
     lda #$03
     sta enemy_x_vel,x
@@ -2473,8 +2545,20 @@ sub_0DD623:
     jmp far_remove_enemy
 ; CDL: not read in the traces
 tbl_enemy_7A_states:
-    .byte $4F,$D6,$95,$D6,$C2,$D6,$E2,$D6,$08,$D7,$6A,$D7,$8E,$D7,$B0,$D7
-    .byte $C8,$D7,$DB,$D7,$2B,$D8,$3D,$D8,$36,$CA,$96,$CA
+    .addr sub_0DD64F
+    .addr sub_0DD695
+    .addr sub_0DD6C2
+    .addr sub_0DD6E2
+    .addr sub_0DD708
+    .addr sub_0DD76A
+    .addr sub_0DD78E
+    .addr sub_0DD7B0
+    .addr sub_0DD7C8
+    .addr sub_0DD7DB
+    .addr sub_0DD82B
+    .addr sub_0DD83D
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD64F:
 ; (not executed in the CDL traces)
     lda #$6D
@@ -2867,8 +2951,20 @@ loc_0DD851:
     jmp sub_0DC9B3
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7C_states:
-    .byte $78,$D8,$95,$D6,$C2,$D6,$E2,$D6,$84,$D8,$BD,$D8,$DD,$D8,$00,$00
-    .byte $00,$00,$DB,$D7,$2B,$D8,$F5,$D8,$36,$CA,$96,$CA
+    .addr sub_0DD878
+    .addr sub_0DD695
+    .addr sub_0DD6C2
+    .addr sub_0DD6E2
+    .addr sub_0DD884
+    .addr sub_0DD8BD
+    .addr sub_0DD8DD
+    .addr $0000
+    .addr $0000
+    .addr sub_0DD7DB
+    .addr sub_0DD82B
+    .addr sub_0DD8F5
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD878:
     lda #$04
     jsr set_enemy_target_distance
@@ -2932,7 +3028,10 @@ sub_0DD8F5:
     jmp sub_0DD83F
 ; CDL: not read in the traces
 tbl_enemy_7B_states:
-    .byte $02,$D9,$22,$D9,$32,$D9,$54,$D9
+    .addr sub_0DD902
+    .addr sub_0DD922
+    .addr sub_0DD932
+    .addr sub_0DD954
 sub_0DD902:
 ; (not executed in the CDL traces)
     lda #$07
@@ -3049,8 +3148,20 @@ data_0DD97F:
     .byte $01,$FF,$FF,$01
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7D_states:
-    .byte $9F,$D9,$D2,$D9,$E4,$D9,$3E,$DA,$59,$DA,$7B,$DA,$BA,$DA,$00,$00
-    .byte $00,$00,$ED,$DA,$00,$DB,$10,$DB,$36,$CA,$96,$CA
+    .addr sub_0DD99F
+    .addr sub_0DD9D2
+    .addr sub_0DD9E4
+    .addr sub_0DDA3E
+    .addr sub_0DDA59
+    .addr sub_0DDA7B
+    .addr sub_0DDABA
+    .addr $0000
+    .addr $0000
+    .addr sub_0DDAED
+    .addr sub_0DDB00
+    .addr sub_0DDB10
+    .addr sub_0DCA36
+    .addr sub_0DCA96
 sub_0DD99F:
     lda #$10
     jsr set_chr_1800
