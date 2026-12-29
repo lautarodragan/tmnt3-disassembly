@@ -56,7 +56,11 @@ comes out garbled here: it sets IRQ split mode `$17`, one past the end of
 `irq_first_lines` and `tbl_irq_handlers` in this ROM. The licence screen
 (compressed screen 27 instead of 3) is the other version's too. Among the
 compressed screens there is also one that only says "NOW CREATING"
-(screen 23); no code that draws it was found.
+(screen 23); no code that draws it was found. The other version's texts are
+in this ROM too: its intro story (`story_text_other_1` …, in another set of
+tiles, probably kana) and its scene cards, which call the scenes STAGE 1-8
+and name them BEACH, OCEAN, BRIDGE, NEW YORK, SEWER, TECHNODROME, BUILDING
+and SPACESHIP (`ptrs_scene_cards`, entries 16-31).
 
 ![Version byte 1: the title, code 1, code 2](img/curiosities/version1.png)
 
