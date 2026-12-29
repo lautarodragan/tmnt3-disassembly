@@ -5818,23 +5818,24 @@ loc_05DB14:
 ; CDL: read by dispatch_boss
 ; boss 7: Leatherhead (the ending's cast roll; book: Enemies)
 tbl_boss_07_states:
-    .addr sub_05DB43
-    .addr sub_05DBA8
-    .addr sub_05DBD9
-    .addr sub_05DBF8
-    .addr sub_05DC23
-    .addr sub_05DC3F
-    .addr sub_05DC64
-    .addr sub_05DC73
-    .addr sub_05DD27
-    .addr sub_05DD5B
-    .addr sub_05DD73
-    .addr sub_05DDF5
-    .addr sub_05DE2D
-    .addr sub_05DECE
-    .addr sub_05DF1B
+    .addr leatherhead_start
+    .addr leatherhead_rise
+    .addr leatherhead_surface
+    .addr leatherhead_swim_in
+    .addr leatherhead_land
+    .addr leatherhead_ready
+    .addr leatherhead_wait
+    .addr leatherhead_main
+    .addr leatherhead_bite
+    .addr leatherhead_spit_start
+    .addr leatherhead_spit
+    .addr leatherhead_lunge
+    .addr leatherhead_grab
+    .addr leatherhead_hold
+    .addr leatherhead_release
     .byte $00,$00,$F6,$A8,$09,$A9,$26,$DF,$43,$DF
-sub_05DB43:
+; boss 7, state 0: hidden (obj_flags $A0) under the sewer water: IRQ split mode 9 with its lines in ram_0390-ram_0397, palette $42; state 1
+leatherhead_start:
     lda data_1FFFEF
     lsr a
     ldy #$4F
@@ -5878,7 +5879,8 @@ loc_05DB51:
     inc enemy_state,x
     lda #$07
     jmp set_boss_resume
-sub_05DBA8:
+; state 1: the split lines move (the water parts) until ram_0393 reaches $21; state 2
+leatherhead_rise:
     dec enemy_var_1,x
     bne loc_05DBB8
     lda #$0C
@@ -5902,7 +5904,8 @@ loc_05DBD0:
     sta enemy_timer,x
     inc enemy_state,x
     rts
-sub_05DBD9:
+; state 2: after enemy_timer, visible, moving left (X velocity -1.6), sound $99; state 3
+leatherhead_surface:
     lda enemy_timer,x
     bne loc_05DBCF
     lda #$00
@@ -5915,7 +5918,8 @@ sub_05DBD9:
     sta enemy_x_vel_frac,x
     lda #$99
     jmp loc_05D37A
-sub_05DBF8:
+; state 3: moves in until X $A0, then jumps out (set_enemy_jump, sound $75); state 4
+leatherhead_swim_in:
     jsr far_move_enemy_z
     jsr move_boss
     lda obj_x+2,x
@@ -5933,7 +5937,8 @@ sub_05DBF8:
     jsr enemy_leave_ground
     lda #$75
     jmp loc_05D37A
-sub_05DC23:
+; state 4: until it lands; state 5
+leatherhead_land:
     jsr far_move_enemy_z
     jsr move_boss
     jsr check_enemy_landed
@@ -5946,7 +5951,8 @@ sub_05DC23:
     inc enemy_state,x
 loc_05DC3E:
     rts
-sub_05DC3F:
+; state 5: walking animation ($33), body box, contact hit kind 6; a wait by its health (enemy_hp / 8 frames); state 6
+leatherhead_ready:
     lda #$6D
     sta chr_banks_1000+2
     lda #$33
@@ -5966,7 +5972,8 @@ sub_05DC3F:
     lda #$01
 loc_05DC61:
     jmp loc_05D45B
-sub_05DC64:
+; state 6: waits enemy_timer; state 7
+leatherhead_wait:
     jsr sub_05DF80
     lda enemy_timer,x
     bne @return
@@ -5974,7 +5981,8 @@ sub_05DC64:
     jsr sub_1E9BD0
 @return:
     rts
-sub_05DC73:
+; state 7: on the target's line, close up it bites (state 8), a little farther it lunges; at random it spits (state 9)
+leatherhead_main:
     jsr sub_05DF80
     lda enemy_var_1,x
     bne loc_05DCA8
@@ -6081,7 +6089,8 @@ loc_05DCD1:
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_05DD27:
+; state 8: attack box $0C until the animation ends, flashing its CHR; then state 5
+leatherhead_bite:
     inc enemy_invuln_timer,x
     jsr sub_05DF80
     lda #$0C
@@ -6104,10 +6113,11 @@ loc_05DD43:
     sta chr_banks_1000+2
     lda #$33
     jmp far_set_enemy_anim
-; CDL: read by sub_05DD27
+; CDL: read by leatherhead_bite
 data_05DD54:
     .byte $6E,$6D,$6D,$6D,$6D,$6E,$6D
-sub_05DD5B:
+; state 9: after enemy_timer, the spitting animation ($35); state 10
+leatherhead_spit_start:
     jsr sub_05DF80
     lda enemy_timer,x
     bne loc_05DD42
@@ -6117,7 +6127,8 @@ sub_05DD5B:
     sta enemy_timer,x
     inc enemy_state,x
     jmp sub_1E9BC7
-sub_05DD73:
+; state 10: at enemy_timer $12 spits four aux type $1B in a spread (velocities data_05DDD5 / data_05DDE5)
+leatherhead_spit:
     jsr sub_05DF80
     lda obj_x+2,x
     clc
@@ -6166,13 +6177,14 @@ sub_05DD73:
     bpl @loop
     lda #$30
     jmp play_sound
-; CDL: read by sub_05DD73
+; CDL: read by leatherhead_spit
 data_05DDD5:
     .byte $D6,$FD,$96,$FD,$80,$FD,$00,$00,$2A,$02,$6A,$02,$80,$02,$00,$00
-; CDL: read by sub_05DD73
+; CDL: read by leatherhead_spit
 data_05DDE5:
     .byte $40,$01,$A5,$00,$00,$00,$00,$00,$40,$01,$A5,$00,$00,$00,$00,$00
-sub_05DDF5:
+; state 11: the lunge: hit kind 4 (held), speed class 3; state 12
+leatherhead_lunge:
 ; (not executed in the CDL traces)
     jsr sub_05DF80
 ; (not executed in the CDL traces)
@@ -6225,7 +6237,8 @@ loc_05DE24:
     sta enemy_flags_3,x
 ; (not executed in the CDL traces)
     rts
-sub_05DE2D:
+; state 12: attack box $0D toward the target; when it connects (bit 7 of enemy_flags_3) it holds the player (state 13), else back to state 5
+leatherhead_grab:
 ; (not executed in the CDL traces)
     jsr sub_05DF80
 ; (not executed in the CDL traces)
@@ -6373,7 +6386,8 @@ loc_05DE4F:
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
     bne @store_obj_attr
-sub_05DECE:
+; state 13: holds the turtle (hit kind 4): every 16 frames shakes it and deals 2 damage (player_damage), until enemy_timer; state 14 (emulator: hit_kind_held_by_boss)
+leatherhead_hold:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -6444,7 +6458,8 @@ loc_05DF0C:
     sta obj_z,y
 ; (not executed in the CDL traces)
     rts
-sub_05DF1B:
+; state 14: until the animation ends, then state 5
+leatherhead_release:
 ; (not executed in the CDL traces)
     jsr sub_05DF80
 ; (not executed in the CDL traces)
