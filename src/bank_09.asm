@@ -180,7 +180,7 @@ area_exit_01_step_4:
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -326,7 +326,7 @@ area_exit_02_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09C193
+    jsr area_exit_02_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -339,7 +339,7 @@ area_exit_02_step_3:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09C193
+    jsr area_exit_02_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -356,7 +356,7 @@ area_exit_02_step_3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C193:
+area_exit_02_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -689,7 +689,7 @@ area_exit_02_step_7:
 ; (not executed in the CDL traces)
     sta sprite_wave_y
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -699,11 +699,11 @@ area_exit_02_step_8:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_08B29F
+    jsr place_scene_sprites
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -749,18 +749,18 @@ area_exit_02_step_9:
     rts
 loc_09C338:
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 area_exit_02_step_10:
 ; (not executed in the CDL traces)
     ldx #$04
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_08B29F
+    jsr place_scene_sprites
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1158,7 +1158,7 @@ area_exit_03_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09C520
+    jsr area_exit_03_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -1171,7 +1171,7 @@ area_exit_03_step_3:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09C520
+    jsr area_exit_03_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -1184,7 +1184,7 @@ area_exit_03_step_3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C520:
+area_exit_03_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -1209,7 +1209,7 @@ sub_09C520:
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
-    jmp sub_08B4C2
+    jmp stop_scene_player
 loc_09C53C:
 ; (not executed in the CDL traces)
     tay
@@ -1387,7 +1387,7 @@ loc_09C5E0:
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
-    jmp sub_08B4C2
+    jmp stop_scene_player
 loc_09C5FE:
 ; (not executed in the CDL traces)
     rts
@@ -1482,7 +1482,7 @@ loc_09C655:
 ; (not executed in the CDL traces)
     bne loc_09C6BA
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     dec player_hurt_timer,x
 ; (not executed in the CDL traces)
@@ -1571,7 +1571,7 @@ loc_09C655:
 ; (not executed in the CDL traces)
     inc player_state,x
 ; (not executed in the CDL traces)
-    jmp sub_08B4C2
+    jmp stop_scene_player
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -1631,7 +1631,7 @@ loc_09C6BA:
     rts
 area_exit_03_step_4:
 ; (not executed in the CDL traces)
-    jsr sub_08B4D9
+    jsr hide_all_sprites
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1663,11 +1663,11 @@ area_exit_03_step_6:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_08B29F
+    jsr place_scene_sprites
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1922,7 +1922,7 @@ area_exit_04_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09C85D
+    jsr area_exit_04_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -1935,7 +1935,7 @@ area_exit_04_step_2:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09C85D
+    jsr area_exit_04_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -1959,7 +1959,7 @@ area_exit_04_step_2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C85D:
+area_exit_04_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -2085,7 +2085,7 @@ loc_09C8D7:
 ; (not executed in the CDL traces)
     jsr sub_09C91F
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda player_z_vel,x
 ; (not executed in the CDL traces)
@@ -2115,7 +2115,7 @@ loc_09C8FF:
 ; (not executed in the CDL traces)
     jsr sub_09C91F
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
@@ -2232,7 +2232,7 @@ area_exit_05_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09C9A9
+    jsr area_exit_05_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -2245,7 +2245,7 @@ area_exit_05_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09C9A9
+    jsr area_exit_05_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -2269,7 +2269,7 @@ area_exit_05_step_1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09C9A9:
+area_exit_05_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -2327,7 +2327,7 @@ loc_09C9DB:
 ; (not executed in the CDL traces)
     bne loc_09CA25
 ; (not executed in the CDL traces)
-    jsr sub_09CA90
+    jsr move_player_xy_plain
 ; (not executed in the CDL traces)
     cmp #$90
 ; (not executed in the CDL traces)
@@ -2402,7 +2402,7 @@ loc_09CA25:
     sta obj_z+16,x
 loc_09CA34:
 ; (not executed in the CDL traces)
-    jsr sub_09CA90
+    jsr move_player_xy_plain
 ; (not executed in the CDL traces)
     sta obj_y+16,x
 ; (not executed in the CDL traces)
@@ -2410,7 +2410,7 @@ loc_09CA34:
 ; (not executed in the CDL traces)
     sta obj_x+16,x
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda player_z_vel,x
 ; (not executed in the CDL traces)
@@ -2483,7 +2483,8 @@ loc_09CA71:
 @return_11:
 ; (not executed in the CDL traces)
     rts
-sub_09CA90:
+; X and Y by their velocities, no collision
+move_player_xy_plain:
 ; (not executed in the CDL traces)
     lda player_x_frac,x
 ; (not executed in the CDL traces)
@@ -2574,7 +2575,7 @@ area_exit_06_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09CB1C
+    jsr area_exit_06_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -2587,7 +2588,7 @@ area_exit_06_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09CB1C
+    jsr area_exit_06_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -2613,7 +2614,7 @@ area_exit_06_step_1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09CB1C:
+area_exit_06_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -2686,7 +2687,7 @@ loc_09CB43:
 ; (not executed in the CDL traces)
     sta obj_y+16,x
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda player_z_vel,x
 ; (not executed in the CDL traces)
@@ -3021,7 +3022,7 @@ area_exit_07_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09CCF6
+    jsr area_exit_07_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -3034,7 +3035,7 @@ area_exit_07_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09CCF6
+    jsr area_exit_07_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -3058,7 +3059,7 @@ area_exit_07_step_1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09CCF6:
+area_exit_07_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -3142,7 +3143,7 @@ loc_09CD49:
     jmp far_set_player_anim
 loc_09CD53:
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
@@ -3160,7 +3161,7 @@ loc_09CD53:
     bpl loc_09CD71
     cmp #$B0
     bcs loc_09CD71
-    jsr sub_08B4C2
+    jsr stop_scene_player
 ; (not executed in the CDL traces)
     jmp loc_09CC59
 loc_09CD71:
@@ -3240,7 +3241,7 @@ area_exit_08_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09CDE0
+    jsr area_exit_08_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -3253,7 +3254,7 @@ area_exit_08_step_3:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09CDE0
+    jsr area_exit_08_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -3269,7 +3270,7 @@ area_exit_08_step_3:
 loc_09CDDF:
 ; (not executed in the CDL traces)
     rts
-sub_09CDE0:
+area_exit_08_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -3374,7 +3375,7 @@ loc_09CE45:
 ; (not executed in the CDL traces)
     bne loc_09CE5C
 ; (not executed in the CDL traces)
-    jsr sub_09CA90
+    jsr move_player_xy_plain
 ; (not executed in the CDL traces)
     cmp #$88
 ; (not executed in the CDL traces)
@@ -3529,7 +3530,7 @@ area_exit_09_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09CF24
+    jsr area_exit_09_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -3542,7 +3543,7 @@ area_exit_09_step_2:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09CF24
+    jsr area_exit_09_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -3570,7 +3571,7 @@ area_exit_09_step_2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09CF24:
+area_exit_09_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -3918,11 +3919,11 @@ area_exit_09_step_5:
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
-    jsr sub_08B29A
+    jsr hide_sprites_draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -4883,7 +4884,7 @@ area_exit_0A_step_1:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09D643
+    jsr area_exit_0A_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -4896,7 +4897,7 @@ area_exit_0A_step_1:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09D643
+    jsr area_exit_0A_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @players_done:
@@ -4920,7 +4921,7 @@ area_exit_0A_step_1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09D643:
+area_exit_0A_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -4983,7 +4984,7 @@ loc_09D66A:
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
-    jmp sub_09CA90
+    jmp move_player_xy_plain
 ; by direction 1-3 (read at -4 with Y = 4 x direction): the player's X and Y velocities
 ; (integer, fraction) while the game walks the turtles at the end of an area
 area_exit_velocities:
@@ -5053,7 +5054,7 @@ loc_09D694:
 ; (not executed in the CDL traces)
     bcc @return
 ; (not executed in the CDL traces)
-    jsr sub_08B4C2
+    jsr stop_scene_player
 ; (not executed in the CDL traces)
     jmp loc_09CC59
 @return:
@@ -5131,7 +5132,7 @@ area_exit_0B_step_2:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09D773
+    jsr area_exit_0B_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -5144,7 +5145,7 @@ area_exit_0B_step_2:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_09D773
+    jsr area_exit_0B_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @call_update_hud_location:
@@ -5184,7 +5185,7 @@ loc_09D76C:
     inc play_substate
 ; (not executed in the CDL traces)
     rts
-sub_09D773:
+area_exit_0B_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
@@ -5462,7 +5463,7 @@ sub_09D818:
 ; (not executed in the CDL traces)
     jsr far_set_player_anim
 ; (not executed in the CDL traces)
-    jsr sub_08B4C2
+    jsr stop_scene_player
 ; (not executed in the CDL traces)
     jmp loc_09CC63
 @return:
@@ -5976,7 +5977,7 @@ area_exit_0B_step_7:
 ; (not executed in the CDL traces)
     jsr sub_09DAF5
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 loc_09DB1D:
 ; (not executed in the CDL traces)
     jmp sub_09DAED
@@ -5998,11 +5999,11 @@ area_exit_0B_step_8:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_08B29A
+    jsr hide_sprites_draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     jsr stop_all_sounds
 ; (not executed in the CDL traces)
@@ -6450,7 +6451,7 @@ area_exit_0C_0D_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_09DD6A
+    jsr area_exit_0C_0D_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 ; (not executed in the CDL traces)
@@ -6460,7 +6461,7 @@ area_exit_0C_0D_step_3:
 ; (not executed in the CDL traces)
     inx
 ; (not executed in the CDL traces)
-    jsr sub_09DD6A
+    jsr area_exit_0C_0D_move_player
 ; (not executed in the CDL traces)
     jsr far_animate_player
 @player_2:
@@ -6477,7 +6478,7 @@ area_exit_0C_0D_step_3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_09DD6A:
+area_exit_0C_0D_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)

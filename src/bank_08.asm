@@ -326,7 +326,7 @@ intro_story_step_29:
     jsr stop_irq_splits
 ; the next page of the intro story: its sprites (data_08A2B8, story_show_page_scene_vars_table), a fade in, the VRAM address of its text (story_text_vram)
 story_show_page:
-    jsr sub_08B4D9
+    jsr hide_all_sprites
     lda scene_vars+$22
     asl a
     tay
@@ -334,11 +334,11 @@ story_show_page:
     bmi @page_sprites
     tax
     lda data_08A2B8+1,y
-    jsr sub_08B29F
+    jsr place_scene_sprites
 @page_sprites:
     ldy scene_vars+$22
     lda story_show_page_scene_vars_table,y
-    jsr sub_08B42E
+    jsr draw_scene_screen
     lda #$80
     sta scene_vars+$20
     lda #$02
@@ -781,11 +781,11 @@ area_cutscene_08_step_0:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    jsr sub_08B29F
+    jsr place_scene_sprites
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$41
 ; (not executed in the CDL traces)
@@ -1348,7 +1348,7 @@ scene_player_jump_out:
     lsr obj_flags,x
 @update:
 ; (not executed in the CDL traces)
-    jsr sub_08B4E9
+    jsr move_scene_player
 ; (not executed in the CDL traces)
     lda player_z_vel,x
 ; (not executed in the CDL traces)
@@ -1358,7 +1358,7 @@ scene_player_jump_out:
 ; (not executed in the CDL traces)
     bpl loc_08AA3A
 ; (not executed in the CDL traces)
-    jsr sub_08B4C2
+    jsr stop_scene_player
 ; (not executed in the CDL traces)
     sta obj_z,x
 ; (not executed in the CDL traces)
@@ -1750,7 +1750,7 @@ apply_game_options:
     lda #$00
     sta zp_61
     sta play_substate
-    jsr sub_08B4D9
+    jsr hide_all_sprites
     lda data_1FFFEF
     beq @next_state
 ; (not executed in the CDL traces)
@@ -1876,7 +1876,7 @@ setup_area:
     ldy area
     lda setup_area_bg_chr_anim_table,y
     sta bg_chr_anim
-    jsr sub_08B4D9
+    jsr hide_all_sprites
     inc play_state
     lda game_mode
     cmp #$07
@@ -2663,7 +2663,7 @@ area_clear_step_5:
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
-    jsr sub_08B4C2
+    jsr stop_scene_player
 ; (not executed in the CDL traces)
     jsr clear_enemy_slots
 ; (not executed in the CDL traces)
@@ -2783,25 +2783,27 @@ clear_linked_slots:
     dey
     bne @loop2
     rts
-sub_08B29A:
+; hide_all_sprites, then draw_scene_screen
+hide_sprites_draw_scene_screen:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_08B4D9
+    jsr hide_all_sprites
 ; (not executed in the CDL traces)
     pla
-sub_08B29F:
+; A: a set of scene sprites (scene_sprite_sets: 4 bytes per object, metasprite, X, Y), placed in object slots X down to 2; then the CHR (scene_sprite_chr) and sprite palettes of the set
+place_scene_sprites:
     sta zp_00
 @loop:
     lda zp_00
     asl a
     asl a
     tay
-    lda data_08B304,y
+    lda scene_sprite_sets,y
     sta obj_sprite+2,x
-    lda data_08B304+1,y
+    lda scene_sprite_sets+1,y
     sta obj_x+2,x
-    lda data_08B306,y
+    lda scene_sprite_sets_y,y
     sta obj_y+2,x
     lda #$00
     sta obj_attr+2,x
@@ -2816,30 +2818,30 @@ sub_08B29F:
     inc zp_00
     dex
     bpl @loop
-    lda data_08B306+1,y
+    lda scene_sprite_sets_y+1,y
     asl a
     tay
     pha
-    lda data_08B3C0,y
+    lda scene_sprite_chr,y
     jsr set_chr_1000_and_1800
     pla
     tay
-    lda data_08B3C0+1,y
+    lda scene_sprite_chr+1,y
     tay
-    lda data_08B3E6,y
+    lda scene_sprite_palettes,y
     sta palette_numbers+4
-    lda data_08B3E6+1,y
+    lda scene_sprite_palettes+1,y
     sta palette_numbers+5
-    lda data_08B3E8,y
+    lda scene_sprite_palettes_2,y
     sta palette_numbers+6
-    lda data_08B3E8+1,y
+    lda scene_sprite_palettes_2+1,y
     sta palette_numbers+7
     rts
 ; CDL: not read in the traces
-data_08B304:
+scene_sprite_sets:
     .byte $B0,$70
-; CDL: read by sub_08B29F
-data_08B306:
+; CDL: read by place_scene_sprites
+scene_sprite_sets_y:
     .byte $98,$00,$B2,$94,$6F,$01,$C6,$94,$70,$02,$B8,$7C,$5F,$03,$BA,$80
     .byte $5F,$03,$BC,$90,$70,$04,$C7,$80,$60,$04,$B7,$4A,$4C,$06,$B3,$5C
     .byte $90,$06,$B3,$68,$90,$06,$B3,$56,$98,$06,$B3,$62,$98,$06,$C3,$50
@@ -2852,63 +2854,65 @@ data_08B306:
     .byte $62,$11,$EE,$AF,$6E,$11,$AB,$48,$6F,$08,$00,$6C,$62,$08,$00,$94
     .byte $62,$08,$00,$6C,$76,$08,$00,$94,$76,$08,$00,$80,$5C,$08,$00,$80
     .byte $7C,$08,$00,$66,$6C,$08,$00,$9A,$6C,$08
-; CDL: read by sub_08B29F
-data_08B3C0:
+; CDL: read by place_scene_sprites
+scene_sprite_chr:
     .byte $00,$00,$01,$04,$01,$08,$0A,$0C,$0D,$10,$0D,$14,$01,$18,$0B,$1C
     .byte $1F,$20,$1D,$24,$1A,$28,$0E,$2C,$21,$30,$21,$34,$11,$38,$16,$3C
     .byte $18,$40,$1B,$44,$1B,$44
 ; CDL: not read in the traces
-data_08B3E6:
+scene_sprite_palettes:
     .byte $51,$00
-; CDL: read by sub_08B29F
-data_08B3E8:
+; CDL: read by place_scene_sprites
+scene_sprite_palettes_2:
     .byte $00,$00,$02,$01,$56,$00,$5C,$5D,$00,$00,$61,$00,$00,$00,$64,$7E
     .byte $00,$00,$00,$7E,$65,$61,$5C,$5D,$00,$00,$7A,$7B,$7C,$7D,$F6,$7C
     .byte $04,$7D,$87,$EE,$00,$00,$00,$20,$8B,$88,$00,$01,$02,$03,$00,$94
     .byte $95,$00,$20,$96,$97,$00,$00,$01,$02,$A3,$61,$57,$AC,$AD,$00,$00
     .byte $04,$C5,$D9,$DA,$DB,$68
-sub_08B42E:
+; A: a scene screen: its CHR at $0000 (scene_screen_chr), background palettes (scene_screen_palettes), and the compressed screen (scene_screen_numbers, draw_vram_screen)
+draw_scene_screen:
     pha
     pha
     tay
-    lda data_08B45C,y
+    lda scene_screen_chr,y
     jsr set_chr_0000
     pla
     asl a
     asl a
     tay
-    lda data_08B47E,y
+    lda scene_screen_palettes,y
     sta palette_numbers
-    lda data_08B47E+1,y
+    lda scene_screen_palettes+1,y
     sta palette_numbers+1
-    lda data_08B480,y
+    lda scene_screen_palettes_2,y
     sta palette_numbers+2
-    lda data_08B480+1,y
+    lda scene_screen_palettes_2+1,y
     sta palette_numbers+3
     pla
     tay
-    lda data_08B46D,y
+    lda scene_screen_numbers,y
     tax
     jmp draw_vram_screen
-; CDL: read by sub_08B42E
-data_08B45C:
+; CDL: read by draw_scene_screen
+scene_screen_chr:
     .byte $18,$18,$19,$18,$19,$17,$19,$16,$11,$11,$11,$12,$14,$13,$1B,$17
     .byte $1C
-; CDL: read by sub_08B42E
-data_08B46D:
+; CDL: read by draw_scene_screen
+scene_screen_numbers:
     .byte $10,$12,$14,$16,$18,$1A,$1C,$1E,$20,$22,$24,$26,$28,$2A,$2C,$1A
     .byte $34
-; CDL: read by sub_08B42E
-data_08B47E:
+; CDL: read by draw_scene_screen
+scene_screen_palettes:
     .byte $52,$53
-; CDL: read by sub_08B42E
-data_08B480:
+; CDL: read by draw_scene_screen
+scene_screen_palettes_2:
     .byte $54,$55,$91,$92,$54,$93,$5E,$5F,$60,$00,$91,$92,$54,$93,$5E,$62
     .byte $60,$63,$85,$4B,$68,$86,$5E,$62,$60,$63,$88,$89,$8A,$8B,$4B,$24
     .byte $4C,$4D,$58,$59,$5A,$5B,$77,$00,$78,$79,$8E,$8F,$20,$68,$A8,$A9
     .byte $AA,$AB,$9F,$A3,$24,$7F,$DC,$DD,$DE,$DF,$F0,$5B,$68,$EF,$F5,$00
     .byte $00,$00
-sub_08B4C2:
+; the player's X, Y and Z velocities cleared
+stop_scene_player:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2927,7 +2931,9 @@ sub_08B4C2:
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
     rts
-sub_08B4D9:
+; obj_sprite of all 30 slots cleared; obj_flags,x (not ,y) is set to $80 each
+; time: only the slot in X is hidden that way, which looks like a slip for ,y
+hide_all_sprites:
     ldy #$1D
 @loop:
     lda #$00
@@ -2937,7 +2943,8 @@ sub_08B4D9:
     dey
     bpl @loop
     rts
-sub_08B4E9:
+; gravity, then X and Z by their velocities (a cutscene player)
+move_scene_player:
 ; (not executed in the CDL traces)
     lda player_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -3330,13 +3337,13 @@ area_exit_0E_step_2:
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
-    jsr sub_08BB35
+    jsr scene_fade_out_next
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
     sta fade_mode
 ; (not executed in the CDL traces)
-    jmp sub_08B4D9
+    jmp hide_all_sprites
 area_exit_0E_step_3:
 ; (not executed in the CDL traces)
     dec scene_vars
@@ -3349,11 +3356,11 @@ area_exit_0E_step_3:
 ; (not executed in the CDL traces)
     lda #$26
 ; (not executed in the CDL traces)
-    jsr sub_08B29A
+    jsr hide_sprites_draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     jsr far_clear_palettes
 ; (not executed in the CDL traces)
@@ -3686,7 +3693,7 @@ area_exit_0E_step_7:
 ; (not executed in the CDL traces)
     sta scene_vars
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 area_exit_0E_step_8:
 ; (not executed in the CDL traces)
     dec scene_vars
@@ -3695,11 +3702,11 @@ area_exit_0E_step_8:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
-    jsr sub_08B4D9
+    jsr hide_all_sprites
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$78
 ; (not executed in the CDL traces)
@@ -3861,7 +3868,7 @@ area_exit_0E_step_11:
 ; (not executed in the CDL traces)
     bne loc_08B8E4
 ; (not executed in the CDL traces)
-    jmp sub_08BB35
+    jmp scene_fade_out_next
 area_exit_0E_step_12:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
@@ -3870,11 +3877,11 @@ area_exit_0E_step_12:
 ; (not executed in the CDL traces)
     lda #$24
 ; (not executed in the CDL traces)
-    jsr sub_08B29A
+    jsr hide_sprites_draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_08B42E
+    jsr draw_scene_screen
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -4281,7 +4288,8 @@ area_exit_0E_step_18:
     dec scene_vars
 ; (not executed in the CDL traces)
     bne loc_08BB41
-sub_08BB35:
+; next play_substate and a fade out (fade_mode 1, delay 8)
+scene_fade_out_next:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -4310,7 +4318,7 @@ area_exit_0E_step_19:
 ; (not executed in the CDL traces)
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
-    jsr sub_08B4D9
+    jsr hide_all_sprites
 ; (not executed in the CDL traces)
     ldy area
 ; (not executed in the CDL traces)
@@ -5356,7 +5364,7 @@ area_exit_01_step_3:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
-    jsr sub_08BFFC
+    jsr area_exit_01_move_player
 @check_07b7:
 ; (not executed in the CDL traces)
     lda ram_07B7
@@ -5367,7 +5375,7 @@ area_exit_01_step_3:
 ; (not executed in the CDL traces)
     ldx #$01
 ; (not executed in the CDL traces)
-    jsr sub_08BFFC
+    jsr area_exit_01_move_player
 @check_07b7_2:
 ; (not executed in the CDL traces)
     lda ram_07B7
@@ -5382,7 +5390,7 @@ area_exit_01_step_3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_08BFFC:
+area_exit_01_move_player:
 ; (not executed in the CDL traces)
     lda player_state,x
     .byte $D0 ; bne $C00F (continues at the start of bank 9)
