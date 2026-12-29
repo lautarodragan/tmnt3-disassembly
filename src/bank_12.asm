@@ -3,9 +3,10 @@
 
 .segment "BANK_12"
 
-; CDL: read by update_sound_lagged
-data_12A000:
-    .byte $32,$9D,$A1,$B2,$A1,$BB,$A1,$C4,$A1,$CD,$A1,$D2,$A1,$DB,$A1,$E0
+    .byte $32
+; metasprites of set 2 from id 1 (draw_metasprite reads ptrs_metasprites_2-2,x: there is no id 0)
+ptrs_metasprites_2:
+    .byte $9D,$A1,$B2,$A1,$BB,$A1,$C4,$A1,$CD,$A1,$D2,$A1,$DB,$A1,$E0
     .byte $A1,$E9,$A1,$F2,$A1,$FB,$A1,$00,$A2,$11,$A2,$22,$A2,$33,$A2,$38
     .byte $A2,$3D,$A2,$46,$A2,$4F,$A2,$58,$A2,$61,$A2,$66,$A2,$6B,$A2,$70
     .byte $A2,$75,$A2,$7A,$A2,$7F,$A2,$88,$A2,$A9,$A2,$B6,$A2,$BF,$A2,$C8
@@ -22,7 +23,7 @@ data_12A000:
     .byte $D5,$66,$D5,$6B,$D5,$70,$D5,$75,$D5,$7A,$D5,$7F,$D5,$84,$D5,$A9
     .byte $D5,$CA,$D5,$E3,$D5,$E8,$D5,$01,$D6,$1A,$D6,$2B,$D6,$34,$D6
 ; CDL: read by draw_metasprite
-data_12A0FF:
+ptrs_metasprites_2_80:
     .byte $41,$D6,$62,$D6,$67,$D6,$6C,$D6,$71,$D6,$76,$D6,$7B,$D6,$80,$D6
     .byte $85,$D6,$8A,$D6,$8F,$D6,$94,$D6,$99,$D6,$9E,$D6,$A3,$D6,$A8,$D6
     .byte $AD,$D6,$B2,$D6,$B7,$D6,$BC,$D6,$C1,$D6,$C6,$D6,$CB,$D6,$D0,$D6
@@ -73,7 +74,7 @@ data_12A0FF:
     .byte $F9,$B3,$03,$F8,$E9,$B5,$03,$F8,$E9,$B1,$03,$00,$F9,$B5,$03,$00
     .byte $F1,$B5,$03,$08,$01,$F1,$A9,$03,$FF,$02,$F1,$BD,$03,$F8,$F1,$BF
 ; CDL: not read in the traces
-data_12A40F:
+ptrs_metasprites_3:
     .byte $03,$00,$B9,$A5,$F6,$A5,$33,$A6,$70,$A6,$A9,$A6,$E6,$A6,$1F,$A7
     .byte $64,$A7,$A5,$A7,$DE,$A7,$1B,$A8,$4C,$A8,$75,$A8,$A2,$A8,$E3,$A8
     .byte $20,$A9,$55,$A9,$8E,$A9,$C3,$A9,$FC,$A9,$39,$AA,$76,$AA,$B7,$AA
@@ -91,7 +92,7 @@ data_12A40F:
     .byte $C4,$BE,$0D,$BF,$4E,$BF,$93,$BF,$D4,$BF,$09,$C0,$4A,$C0,$7F,$C0
     .byte $B8,$C0,$F9,$C0,$3E,$C1,$7F,$C1,$C4,$C1,$FD,$C1,$3E,$C2,$7F,$C2
 ; CDL: not read in the traces
-data_12A50F:
+ptrs_metasprites_3_80:
     .byte $C0,$C2,$FD,$C2,$32,$C3,$6B,$C3,$A0,$C3,$D9,$C3,$16,$C4,$4F,$C4
     .byte $84,$C4,$B9,$C4,$F2,$C4,$23,$C5,$50,$C5,$81,$C5,$B6,$C5,$EF,$C5
     .byte $28,$C6,$61,$C6,$96,$C6,$CB,$C6,$08,$C7,$45,$C7,$82,$C7,$BB,$C7

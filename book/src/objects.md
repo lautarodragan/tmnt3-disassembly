@@ -185,7 +185,7 @@ area 3, 5 area 5, 6 areas 6 and 12, 7 area 7, 8 area 8, 9 area 9, 10 area
 attributes and X offset per sprite) from the tables chosen by
 `obj_sprite_set`, at `obj_x`, `obj_y` − `obj_z` (minus `sprite_wave_y` on the
 surfing stage), mirrored if bit 6 of `obj_attr` is set. Slot 1 goes
-through a variant (`sub_1E94B2`) with fixed tables.
+through a variant (`draw_player2_metasprite`) with fixed tables.
 
 ## Open questions
 
@@ -199,6 +199,6 @@ through a variant (`sub_1E94B2`) with fixed tables.
   (`update_enemy_shadow`: metasprite `$0A`, `$5D` in some areas; a hurt
   enemy in the air has one at the ground's height), with a short
   animation (`$56`/`$57`, `$50`/`$51`) on some occasions.
-- Why slot 1 is drawn with `sub_1E94B2`.
+- Why slot 1 is drawn with `draw_player2_metasprite`.
 - The meaning of the remaining fields; see [Enemies](enemies.md) for the
   types seen in the plays.

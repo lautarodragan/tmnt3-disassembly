@@ -3333,7 +3333,7 @@ loc_1E9386:
     lda obj_sprite,y
     dey
     bne loc_1E93B1
-    jsr sub_1E94B2
+    jsr draw_player2_metasprite
     jmp loc_1E93B4
 loc_1E93B1:
     jsr draw_metasprite
@@ -3376,7 +3376,7 @@ loc_1E93DE:
     lda obj_sprite,y
     dey
     bne loc_1E9407
-    jsr sub_1E94B2
+    jsr draw_player2_metasprite
     jmp loc_1E940A
 loc_1E9407:
     jsr draw_metasprite
@@ -3468,7 +3468,11 @@ loc_1E94A2:
     dec zp_0C
     bpl @loop
     rts
-sub_1E94B2:
+; draw_metasprite for slot 1, player 2's turtle (draw_objects calls it when
+; the slot is 1): always set 0 (ptrs_metasprites_0), and the attribute's
+; palette bit 0 is set where bit 1 is clear, so the second turtle is drawn
+; with the other sprite palettes
+draw_player2_metasprite:
     asl a
     tax
     php
@@ -3476,15 +3480,15 @@ sub_1E94B2:
     jsr map_bank_pair
     plp
     bcs loc_1E94CA
-    lda data_10A64B,x
+    lda ptrs_metasprites_0,x
     sta zp_10
-    lda data_10A64B+1,x
+    lda ptrs_metasprites_0+1,x
     sta zp_11
     jmp loc_1E94D4
 loc_1E94CA:
-    lda data_10A74B,x
+    lda ptrs_metasprites_0_80,x
     sta zp_10
-    lda data_10A74B+1,x
+    lda ptrs_metasprites_0_80+1,x
     sta zp_11
 loc_1E94D4:
     bit zp_1F
@@ -3734,15 +3738,15 @@ loc_1E95CE:
 loc_1E95D7:
     plp
     bcs loc_1E95E7
-    lda data_10A64B,x
+    lda ptrs_metasprites_0,x
     sta zp_10
-    lda data_10A64B+1,x
+    lda ptrs_metasprites_0+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E95E7:
-    lda data_10A74B,x
+    lda ptrs_metasprites_0_80,x
     sta zp_10
-    lda data_10A74B+1,x
+    lda ptrs_metasprites_0_80+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E95F4:
@@ -3757,15 +3761,15 @@ loc_1E95FB:
     jsr map_bank_pair
     plp
     bcs loc_1E9610
-    lda data_10BFD0,x
+    lda ptrs_metasprites_1,x
     sta zp_10
-    lda data_10BFD0+1,x
+    lda ptrs_metasprites_1+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E9610:
-    lda data_11C0D0,x
+    lda ptrs_metasprites_1_80,x
     sta zp_10
-    lda data_11C0D0+1,x
+    lda ptrs_metasprites_1_80+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E961D:
@@ -3773,15 +3777,15 @@ loc_1E961D:
     jsr map_bank_pair
     plp
     bcs loc_1E9632
-    lda data_1E9FFF,x
+    lda ptrs_metasprites_2-2,x
     sta zp_10
-    lda data_12A000,x
+    lda ptrs_metasprites_2-1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E9632:
-    lda data_12A0FF,x
+    lda ptrs_metasprites_2_80,x
     sta zp_10
-    lda data_12A0FF+1,x
+    lda ptrs_metasprites_2_80+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E963F:
@@ -3789,18 +3793,18 @@ loc_1E963F:
     jsr map_bank_pair
     plp
     bcs loc_1E9654
-    lda data_12A40F,x
+    lda ptrs_metasprites_3,x
     sta zp_10
-    lda data_12A40F+1,x
+    lda ptrs_metasprites_3+1,x
     sta zp_11
     jmp loc_1E96CD
 loc_1E9654:
 ; (not executed in the CDL traces)
-    lda data_12A50F,x
+    lda ptrs_metasprites_3_80,x
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda data_12A50F+1,x
+    lda ptrs_metasprites_3_80+1,x
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
@@ -4999,6 +5003,4 @@ data_1E9F69:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF
-; CDL: not read in the traces
-data_1E9FFF:
     .byte $FF
