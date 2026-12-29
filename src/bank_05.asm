@@ -388,6 +388,7 @@ loc_05C1AF:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
+; boss 12: Super Shredder (the ending's cast roll; book: Enemies)
 tbl_boss_12_states:
     .addr sub_05C1EC
     .addr sub_05C210
@@ -1626,6 +1627,7 @@ sub_05C73E:
 data_05C761:
     .byte $57,$6E,$6E,$2C,$72,$73
 ; CDL: not read in the traces
+; boss 11: Krang (the ending's cast roll; book: Enemies)
 tbl_boss_11_states:
     .addr sub_05C7BB
     .addr sub_05C8C2
@@ -4016,6 +4018,7 @@ sub_05D2FC:
 ; (not executed in the CDL traces)
     jmp sub_1E9B52
 ; CDL: not read in the traces
+; boss 5: Dirtbag (the ending's cast roll; book: Enemies)
 tbl_boss_05_states:
     .addr sub_05D32B
     .addr sub_05D361
@@ -4792,6 +4795,7 @@ loc_05D67E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
+; boss 6: Mother Mouser (areas 6 and 12) (the ending's cast roll; book: Enemies)
 tbl_boss_06_states:
     .addr sub_05D6AA
     .addr sub_05D720
@@ -5812,6 +5816,7 @@ loc_05DB14:
 ; (not executed in the CDL traces)
     jmp loc_05DFD9
 ; CDL: read by dispatch_boss
+; boss 7: Leatherhead (the ending's cast roll; book: Enemies)
 tbl_boss_07_states:
     .addr sub_05DB43
     .addr sub_05DBA8

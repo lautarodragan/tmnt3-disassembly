@@ -1069,6 +1069,7 @@ loc_04A6C9:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
+; boss 1: Rocksteady (the ending's cast roll; book: Enemies)
 tbl_boss_01_states:
     .byte $1F,$A7,$2A,$A7,$6A,$A7,$80,$A7,$9E,$A7,$58,$A8,$72,$A8,$C9,$A8
     .byte $F6,$A8,$09,$A9,$52,$A9,$E4,$A6,$06,$A7
@@ -1699,6 +1700,7 @@ loc_04A9A7:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
+; boss 2: Groundchuck (the ending's cast roll; book: Enemies)
 tbl_boss_02_states:
     .addr sub_04A9C5
     .addr sub_04AA06
@@ -2740,6 +2742,7 @@ sub_04ADDD:
 data_04AE34:
     .byte $F6,$F6,$F6,$F6,$F6,$F6,$F6,$F6,$77,$64,$64,$64,$64,$64,$64,$63
 ; CDL: not read in the traces
+; boss 3: Slash (the ending's cast roll; book: Enemies)
 tbl_boss_03_states:
     .addr sub_04AE64
     .addr sub_04AE9B
@@ -3536,6 +3539,7 @@ loc_04B1DE:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
+; boss 4: probably Bebop (the ending's cast roll; book: Enemies)
 tbl_boss_04_states:
     .addr sub_04B1EF
     .addr sub_04B21D
@@ -3915,6 +3919,7 @@ loc_04B386:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
+; boss 10: Tokka (the ending's cast roll; book: Enemies)
 tbl_boss_10_states:
     .addr sub_04B3C7
     .addr sub_04B40D
@@ -5065,6 +5070,7 @@ loc_04B8AA:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
+; boss 8: Rahzar (the ending's cast roll; book: Enemies)
 tbl_boss_08_states:
     .addr sub_04B8DD
     .addr sub_04B8FC
@@ -5818,6 +5824,7 @@ loc_04BC40:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
+; boss 9: Shredder (the ending's cast roll; book: Enemies)
 tbl_boss_09_states:
     .addr sub_04BCC3
     .addr sub_04BCFB
