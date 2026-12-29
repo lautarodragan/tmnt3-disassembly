@@ -186,7 +186,7 @@ loc_09C0D2:
     rts
 sub_09C0D3:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$07
 ; (not executed in the CDL traces)
@@ -239,7 +239,7 @@ loc_09C111:
 ; (not executed in the CDL traces)
     sta ram_06A7
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -272,9 +272,9 @@ sub_09C124:
 ; (not executed in the CDL traces)
     bne loc_09C154
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$05
 ; (not executed in the CDL traces)
@@ -314,7 +314,7 @@ sub_09C166:
 ; (not executed in the CDL traces)
     bne loc_09C16D
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C16D:
 ; (not executed in the CDL traces)
     rts
@@ -352,7 +352,7 @@ loc_09C187:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C192:
 ; (not executed in the CDL traces)
     rts
@@ -762,7 +762,7 @@ sub_09C33B:
 ; (not executed in the CDL traces)
     jsr sub_08B42E
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -944,7 +944,7 @@ loc_09C40D:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C418:
 ; (not executed in the CDL traces)
     rts
@@ -962,7 +962,7 @@ data_09C424:
     .byte $B4,$B5,$B6
 sub_09C427:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -1000,7 +1000,7 @@ sub_09C450:
 ; (not executed in the CDL traces)
     sta ram_07B8
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1052,7 +1052,7 @@ sub_09C48C:
 ; (not executed in the CDL traces)
     bne loc_09C4BE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1149,7 +1149,7 @@ loc_09C4F4:
 ; (not executed in the CDL traces)
     bcs sub_09C500
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 sub_09C500:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -1180,7 +1180,7 @@ loc_09C519:
 ; (not executed in the CDL traces)
     bne loc_09C51F
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C51F:
 ; (not executed in the CDL traces)
     rts
@@ -1190,7 +1190,7 @@ sub_09C520:
 ; (not executed in the CDL traces)
     bne loc_09C53C
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -1633,12 +1633,12 @@ sub_09C6F6:
 ; (not executed in the CDL traces)
     jsr sub_08B4D9
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09C6FC:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1704,7 +1704,7 @@ sub_09C734:
 ; (not executed in the CDL traces)
     sta ram_06B2
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C749:
 ; (not executed in the CDL traces)
     rts
@@ -1748,7 +1748,7 @@ loc_09C76E:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C775:
 ; (not executed in the CDL traces)
     rts
@@ -1821,7 +1821,7 @@ data_09C7C2:
     .byte $00,$0C,$04,$02,$00
 sub_09C7C7:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
@@ -1900,7 +1900,7 @@ sub_09C817:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 loc_09C824:
@@ -1955,7 +1955,7 @@ loc_09C857:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C85C:
 ; (not executed in the CDL traces)
     rts
@@ -1975,7 +1975,7 @@ sub_09C85D:
 ; (not executed in the CDL traces)
     bcc loc_09C876
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -2027,7 +2027,7 @@ loc_09C899:
 ; (not executed in the CDL traces)
     jsr sub_09C926
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
@@ -2204,7 +2204,7 @@ loc_09C963:
     rts
 sub_09C964:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -2265,7 +2265,7 @@ loc_09C9A3:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09C9A8:
 ; (not executed in the CDL traces)
     rts
@@ -2516,7 +2516,7 @@ sub_09CA90:
     rts
 sub_09CAB7:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -2609,7 +2609,7 @@ loc_09CB13:
 ; (not executed in the CDL traces)
     inc ram_07B2
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09CB1B:
 ; (not executed in the CDL traces)
     rts
@@ -2931,7 +2931,7 @@ loc_09CC6B:
     rts
 sub_09CC70:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -2996,7 +2996,7 @@ loc_09CCAB:
 ; (not executed in the CDL traces)
     sta ram_07B8
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -3054,7 +3054,7 @@ loc_09CCF0:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09CCF5:
 ; (not executed in the CDL traces)
     rts
@@ -3176,7 +3176,7 @@ loc_09CD71:
     rts
 sub_09CD72:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
@@ -3215,7 +3215,7 @@ sub_09CD8F:
     sta ram_07A1
 loc_09CDA1:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09CDA4:
@@ -3275,7 +3275,7 @@ loc_09CDD9:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09CDDF:
 ; (not executed in the CDL traces)
     rts
@@ -3435,7 +3435,7 @@ loc_09CE72:
     jmp loc_09CC59
 sub_09CE7F:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -3463,7 +3463,7 @@ tbl_09CE84:
     .addr sub_08BB42
 sub_09CEAE:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -3576,7 +3576,7 @@ loc_09CF1E:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09CF23:
 ; (not executed in the CDL traces)
     rts
@@ -3903,7 +3903,7 @@ loc_09D064:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D089:
 ; (not executed in the CDL traces)
     rts
@@ -3956,7 +3956,7 @@ loc_09D0C0:
     jsr play_sound
 loc_09D0C5:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -4062,7 +4062,7 @@ loc_09D110:
 ; (not executed in the CDL traces)
     sta ram_05AE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D149:
 ; (not executed in the CDL traces)
     rts
@@ -4248,7 +4248,7 @@ loc_09D208:
 ; (not executed in the CDL traces)
     sta ram_06D4
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09D213:
@@ -4307,7 +4307,7 @@ sub_09D243:
 ; (not executed in the CDL traces)
     sta ram_06C7
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D261:
 ; (not executed in the CDL traces)
     rts
@@ -4424,9 +4424,9 @@ loc_09D2DC:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)
@@ -4486,7 +4486,7 @@ loc_09D319:
 ; (not executed in the CDL traces)
     sta ram_06CE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -4498,7 +4498,7 @@ sub_09D333:
 ; (not executed in the CDL traces)
     bne loc_09D344
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -4546,7 +4546,7 @@ loc_09D35F:
 ; (not executed in the CDL traces)
     bpl loc_09D35F
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D36A:
 ; (not executed in the CDL traces)
     rts
@@ -4634,7 +4634,7 @@ loc_09D3B1:
 ; (not executed in the CDL traces)
     sta ram_06CE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09D3C7:
@@ -4649,7 +4649,7 @@ sub_09D3C7:
 ; (not executed in the CDL traces)
     beq loc_09D3D6
 ; (not executed in the CDL traces)
-    dec zp_41
+    dec play_substate
 loc_09D3D6:
 ; (not executed in the CDL traces)
     dec ram_05AE
@@ -4706,7 +4706,7 @@ loc_09D3F0:
 ; (not executed in the CDL traces)
     sta enemy_z_vel+5
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -4762,7 +4762,7 @@ loc_09D453:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09D46A:
@@ -4848,7 +4848,7 @@ data_09D528:
     .byte $8F,$20,$22,$AA,$73,$FF
 sub_09D5FE:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -4909,7 +4909,7 @@ loc_09D63D:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D642:
 ; (not executed in the CDL traces)
     rts
@@ -5053,7 +5053,7 @@ loc_09D6E5:
     rts
 sub_09D6E6:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -5163,7 +5163,7 @@ loc_09D74D:
 ; (not executed in the CDL traces)
     sta player_state+1
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D76B:
 ; (not executed in the CDL traces)
     rts
@@ -5173,7 +5173,7 @@ loc_09D76C:
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09D773:
@@ -5331,7 +5331,7 @@ loc_09D80C:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09D817:
 ; (not executed in the CDL traces)
     rts
@@ -5500,7 +5500,7 @@ sub_09D8A3:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -5562,7 +5562,7 @@ loc_09D912:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     jsr sub_1E91D1
 ; (not executed in the CDL traces)
@@ -5787,7 +5787,7 @@ loc_09D9EA:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09DA0A:
 ; (not executed in the CDL traces)
     rts
@@ -6281,7 +6281,7 @@ loc_09DC91:
 ; (not executed in the CDL traces)
     sta ppu_mask_copy
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -6349,7 +6349,7 @@ sub_09DCD3:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     jmp set_mirroring_vertical
 loc_09DCF1:
@@ -6357,7 +6357,7 @@ loc_09DCF1:
     rts
 sub_09DCF2:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
@@ -6410,7 +6410,7 @@ loc_09DD19:
 ; (not executed in the CDL traces)
     sta ram_06A6
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09DD32:
@@ -6435,7 +6435,7 @@ loc_09DD47:
     rts
 loc_09DD48:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_09DD4B:
@@ -6465,7 +6465,7 @@ loc_09DD5E:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_09DD69:
 ; (not executed in the CDL traces)
     rts

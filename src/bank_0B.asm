@@ -3340,7 +3340,7 @@ sub_0BD1D1:
 ; (not executed in the CDL traces)
     beq loc_0BD1FF
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     bmi loc_0BD219
 loc_0BD1FF:

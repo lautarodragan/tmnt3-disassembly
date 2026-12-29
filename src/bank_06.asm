@@ -4,8 +4,9 @@
 .segment "BANK_06"
 
     .byte $26
-loc_06A001:
-    lda zp_41
+; play_state 1: the SELECT YOUR TURTLE screen (emulator), steps by play_substate
+update_turtle_select:
+    lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_06A006:
@@ -19,7 +20,7 @@ tbl_06A006:
 sub_06A014:
     lda demo_active
     bne loc_06A029
-    lda zp_2F
+    lda option_menu
     cmp #$03
     beq loc_06A029
     lda data_1FFFEF
@@ -52,7 +53,7 @@ loc_06A047:
     sec
     rol a
     sta zp_42
-    inc zp_41
+    inc play_substate
     lda #$A8
     jsr play_sound
     lda #$0E
@@ -110,7 +111,7 @@ loc_06A0BC:
     sta obj_flags+7
     lda #$1E
     sta chr_banks_1000
-    inc zp_41
+    inc play_substate
     jsr sub_1E860B
     jmp sub_06A3AB
 ; CDL: read by sub_06A05E
@@ -215,7 +216,7 @@ loc_06A197:
     bne @return
     lda #$80
     sta player_z_vel_frac
-    inc zp_41
+    inc play_substate
     lda #$BC
     jmp play_sound
 @return:
@@ -269,7 +270,7 @@ loc_06A1F0:
     lda #$3B
     jmp play_sound
 sub_06A202:
-    inc zp_41
+    inc play_substate
     jmp sub_1E860B
 sub_06A207:
     lda p1_buttons_new
@@ -285,7 +286,7 @@ loc_06A219:
     lda #$01
 loc_06A21B:
     sta player_z_vel_frac
-    inc zp_41
+    inc play_substate
     jmp loc_06A23E
 loc_06A223:
     rts
@@ -312,7 +313,7 @@ sub_06A244:
     sta ram_03D0
     lda #$08
     sta ram_03D1
-    inc zp_41
+    inc play_substate
 @return:
     rts
 sub_06A256:
@@ -322,7 +323,7 @@ sub_06A256:
     dey
     sta obj_flags+6
     sta obj_flags+7
-    lda zp_2D
+    lda game_options
     and #$30
     jsr sub_1E838B
     tay
@@ -335,7 +336,7 @@ loc_06A278:
     sta p2_lives
     jsr stop_irq_splits
     lda #$00
-    sta zp_41
+    sta play_substate
     ldy #$02
     lda data_1FFFEF
     beq loc_06A290
@@ -495,7 +496,7 @@ loc_06A3C4:
     jsr sub_1E8602
     lda #$01
     sta player_anim_timer
-    lda zp_41
+    lda play_substate
     cmp #$04
     bne loc_06A3E1
     ldx #$03
@@ -3707,7 +3708,7 @@ loc_06B484:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)

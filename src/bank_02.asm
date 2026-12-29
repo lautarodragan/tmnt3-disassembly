@@ -1509,7 +1509,7 @@ loc_02A952:
     lda #$09
     jsr sub_1E83D8
     jsr clear_enemy_velocity
-    ldy zp_60
+    ldy difficulty
     lda data_02A96B,y
     tay
     lda #$20
@@ -1531,7 +1531,7 @@ loc_02A96F:
     jsr get_target_dx
     bne loc_02A998
     cmp #$64
-    ldy zp_60
+    ldy difficulty
     lda data_02A9BC,y
     pha
     lda data_02A9C0,y
@@ -1539,7 +1539,7 @@ loc_02A96F:
     pla
     bcc loc_02A9A3
 loc_02A998:
-    ldy zp_60
+    ldy difficulty
     lda data_02A9C4,y
     pha
     lda data_02A9C8,y
@@ -2640,7 +2640,7 @@ loc_02AFBB:
     inc enemy_state,x
     jsr sub_1E9B35
     jsr sub_1E9B2C
-    ldy zp_60
+    ldy difficulty
     lda data_02AFD5,y
     tay
     lda #$18
@@ -3449,18 +3449,18 @@ sub_02B3DD:
     sta obj_attr+2,x
     lda #$00
     sta enemy_body_box,x
-    ldy zp_60
+    ldy difficulty
     lda data_02B427,y
     tay
     lda #$27
     jsr $CA77                            ; bank depends on the caller
     lda #$06
     sta enemy_hit_kind,x
-    lda zp_60
+    lda difficulty
     clc
     adc #$0C
     tay
-    lda zp_60
+    lda difficulty
     clc
     adc #$0D
     jsr sub_03DA4C

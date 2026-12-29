@@ -1,0 +1,43 @@
+# Game flow
+
+`game_mode` 6 is a game in progress; inside it `play_state` picks the
+routine of the frame (`tbl_play_states`, in the fixed bank, maps the bank
+pair and jumps to it), and most of those routines step through
+`play_substate`. Seen in the emulator by logging `play_state` every frame
+from the title (with and without skipping the story with Start), through the
+end of area 0 (the stage 1 play) and a game over (the stage 3 play without
+the health cheat):
+
+| `play_state` | routine | what |
+|---|---|---|
+| 0 | `init_play` | start of a game (also after a continue) |
+| 1 | `update_turtle_select` | SELECT YOUR TURTLE; after a game over this is the continue |
+| 2 | `update_option_menu` | the OPTION menu, only after the title code (below); otherwise it goes on at once |
+| 3 | `update_intro_story` | the intro story (the turtles on vacation in Florida, April's report, Shredder takes Manhattan island); Start skips it; not after a continue |
+| 4 | `apply_game_options` | starting area, difficulty and lives from `game_options` |
+| 5 | `init_area_state` | per-area settings; each new area starts here |
+| 6 | `update_scene_title` | the scene's title card (SCENE 1, LET'S GO TURTLES! …: 300 frames at the start; 60 frames, blank in the screenshots, between areas 0 and 1) |
+| 7 | `sub_1FFA3C` | area 8 only: its cutscene (`play_area_cutscene`) |
+| 8 | `sub_1FFA4B` | the area's camera, CHR, palettes (`setup_area`) and map (`load_area_map`) |
+| 9, 10 | `loc_08AE52`, `loc_08AE71` | a few frames each (13 and 17 in area 1) |
+| 11 | `start_area_music` | the area's sound (`area_music`) |
+| 12 | `loc_08AEE0` | the IRQ split mode of the area, the HUD's turtles |
+| 13 | `sub_1FFA72` | 32 frames; areas 4, 11 and 14 run their cutscene here |
+| 14 | `update_stage` | playing |
+| 15 | `update_area_clear` | the area's end: input off |
+| 16 | `update_area_exit` | the turtles leave (at the end of area 0, onto a surfboard) |
+| 17 | `update_scene_clear` | SCENE n CLEAR and the TIME; then `play_state` 5 for the next area |
+| 18 | `update_game_over` | GAME OVER and the HIGH-SCORE; then `play_state` 1 |
+
+## The OPTION menu
+
+On the title screen, `check_title_codes` follows four button sequences
+(`ptrs_title_codes`). In this ROM only the first one works (the others need
+the byte `data_1FFFEF`, `$00` here, to be 1): **Up Up Down Down Left Right
+Left Right A B**, then Start. After the turtle select the game shows the
+OPTION menu instead of skipping it: SCENE (the starting area, BEACH, OCEAN,
+BATTLESHIP …), DIFFICULTY (NORMAL or EASY), PLAYERS (lives: 3, 5, 7 …) and
+SOUND (a sound test). The choices are the bits of `game_options`; EASY sets
+`difficulty`, which halves the enemies' health.
+
+![The OPTION menu](img/flow/option.png)

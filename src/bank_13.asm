@@ -394,13 +394,16 @@ data_13CDD9:
     .byte $00,$3F,$00,$00,$01,$00,$4F,$00,$00,$01,$00,$71,$00,$00,$01,$00
     .byte $72,$00,$00,$01,$00,$73,$00,$00,$01,$00,$7B,$00,$00,$01,$00,$7C
     .byte $00,$00,$01,$00,$7D,$00,$00,$01,$00,$7E,$00,$00
-loc_13D7C5:
-    ldy zp_2E
+; play_state 2: the OPTION menu (SCENE, DIFFICULTY, PLAYERS, SOUND, EXIT; emulator)
+; when option_code_entered is set (a title code, check_title_codes), else on at
+; goes on at once (sub_13D8FE)
+update_option_menu:
+    ldy option_code_entered
     bne loc_13D7CC
     jmp sub_13D8FE
 loc_13D7CC:
 ; (not executed in the CDL traces)
-    lda zp_2F
+    lda option_menu
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -412,7 +415,7 @@ tbl_13D7D1:
     .addr sub_13D809
 sub_13D7DB:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -422,7 +425,7 @@ tbl_13D7E0:
     .addr sub_13D8FE
 sub_13D7E6:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -432,7 +435,7 @@ tbl_13D7EB:
     .addr sub_13D91B
 sub_13D7F1:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -442,7 +445,7 @@ tbl_13D7F6:
     .addr sub_13D92F
 sub_13D7FC:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -453,7 +456,7 @@ tbl_13D801:
     .addr sub_13D91B
 sub_13D809:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -485,11 +488,11 @@ sub_13D828:
 ; (not executed in the CDL traces)
     jsr sub_1E8596
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -571,9 +574,9 @@ sub_13D84A:
 ; (not executed in the CDL traces)
     sta player_z_frac
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
-    ldy zp_2F
+    ldy option_menu
 ; (not executed in the CDL traces)
     lda data_13D8BF,y
 ; (not executed in the CDL traces)
@@ -583,7 +586,7 @@ sub_13D84A:
     .byte $B9,$C4,$D8,$8D,$96,$04
 sub_13D8AC:
 ; (not executed in the CDL traces)
-    lda zp_2F
+    lda option_menu
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -593,11 +596,11 @@ sub_13D8AC:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc zp_2F
+    sbc option_menu
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_2E
+    adc option_code_entered
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -630,16 +633,16 @@ sub_13D8E7:
 ; (not executed in the CDL traces)
     jsr sub_1E85F9
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_13D8FE:
     lda #$00
     sta zp_2B
-    sta zp_2E
-    sta zp_2F
+    sta option_code_entered
+    sta option_menu
     sta aux_z_hi+3
-    sta zp_41
+    sta play_substate
     inc play_state
     lda demo_active
     bne loc_13D918
@@ -656,13 +659,13 @@ sub_13D91B:
 ; (not executed in the CDL traces)
     sta zp_2B
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 ; (not executed in the CDL traces)
-    sta zp_2F
+    sta option_menu
 ; (not executed in the CDL traces)
     sta aux_z_hi+3
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     sta game_submode
 ; (not executed in the CDL traces)
@@ -677,13 +680,13 @@ sub_13D92F:
 ; (not executed in the CDL traces)
     sta zp_2B
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 ; (not executed in the CDL traces)
-    sta zp_2F
+    sta option_menu
 ; (not executed in the CDL traces)
     sta aux_z_hi+3
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -691,7 +694,7 @@ sub_13D92F:
 ; (not executed in the CDL traces)
     bne loc_13D94D
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -710,7 +713,7 @@ sub_13D950:
 ; (not executed in the CDL traces)
     jsr sub_13D9A0
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -725,7 +728,7 @@ sub_13D964:
 ; (not executed in the CDL traces)
     jsr sub_13D9A0
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -740,7 +743,7 @@ sub_13D978:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -755,7 +758,7 @@ sub_13D98C:
 ; (not executed in the CDL traces)
     jsr sub_13D9C4
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -778,9 +781,9 @@ sub_13D9A0:
 ; (not executed in the CDL traces)
     beq loc_13D9B6
 ; (not executed in the CDL traces)
-    inc zp_2E
+    inc option_code_entered
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
@@ -791,16 +794,16 @@ sub_13D9A0:
     bne loc_13D9BE
 loc_13D9B6:
 ; (not executed in the CDL traces)
-    dec zp_2E
+    dec option_code_entered
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     bne loc_13D9C0
 ; (not executed in the CDL traces)
     lda #$05
 loc_13D9BE:
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 loc_13D9C0:
 ; (not executed in the CDL traces)
     jmp sub_13D8AC
@@ -815,11 +818,11 @@ sub_13D9C4:
 ; (not executed in the CDL traces)
     beq loc_13D9D3
 ; (not executed in the CDL traces)
-    lda zp_2E
+    lda option_code_entered
 ; (not executed in the CDL traces)
     eor #$04
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 ; (not executed in the CDL traces)
     jmp sub_13D8AC
 loc_13D9D3:
@@ -838,7 +841,7 @@ loc_13D9DB:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$0F
 ; (not executed in the CDL traces)
@@ -866,13 +869,13 @@ loc_13D9F4:
 ; (not executed in the CDL traces)
     sta area
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$F0
 ; (not executed in the CDL traces)
     ora area
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -954,14 +957,14 @@ sub_13DA4F:
     rts
 loc_13DA56:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     eor #$80
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 sub_13DA5C:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1055,7 +1058,7 @@ loc_13DAB0:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$30
 ; (not executed in the CDL traces)
@@ -1087,16 +1090,16 @@ loc_13DADA:
 ; (not executed in the CDL traces)
     sta player_x_frac
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$CF
 ; (not executed in the CDL traces)
     ora player_x_frac
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 loc_13DAE6:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$30
 ; (not executed in the CDL traces)
@@ -1474,7 +1477,7 @@ sub_13DC3B:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 loc_13DC5E:
 ; (not executed in the CDL traces)
     rts
@@ -1489,14 +1492,14 @@ sub_13DC5F:
     rts
 loc_13DC66:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     eor #$40
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 sub_13DC6C:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -1630,7 +1633,7 @@ sub_13DCDB:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_13DCF7:
@@ -1654,7 +1657,7 @@ loc_13DCFF:
 ; (not executed in the CDL traces)
     sta ram_03D1
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_13DD0F:
 ; (not executed in the CDL traces)
     rts

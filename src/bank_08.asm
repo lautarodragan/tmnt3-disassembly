@@ -4,7 +4,10 @@
 .segment "BANK_08"
 
     .byte $28
-loc_08A001:
+; play_state 3: the intro story (emulator: the turtles on a beach in Florida,
+; April's report, Shredder takes Manhattan), steps of tbl_intro_story_steps by
+; play_substate; Start skips it
+update_intro_story:
     lda area
     ora ram_07BB
     bne loc_08A024
@@ -23,10 +26,10 @@ loc_08A001:
 loc_08A024:
     jmp sub_08A24A
 loc_08A027:
-    lda zp_41
+    lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_08A02C:
+tbl_intro_story_steps:
     .addr sub_08A06E
     .addr sub_08A2DE
     .addr sub_08A089
@@ -74,7 +77,7 @@ sub_08A06E:
 sub_08A089:
     dec aux_z_hi+2
     bne loc_08A090
-    inc zp_41
+    inc play_substate
 loc_08A090:
     rts
     .byte $4C,$D0,$A2
@@ -136,7 +139,7 @@ data_08A0F7:
 sub_08A0FB:
     jsr sub_08A2DE
     jsr sub_1E91D1
-    lda zp_41
+    lda play_substate
     cmp #$0E
     beq sub_08A10C
     lda #$56
@@ -160,7 +163,7 @@ sub_08A11E:
     sty obj_sprite+2
     dey
     sty obj_flags+2
-    inc zp_41
+    inc play_substate
 loc_08A131:
     rts
 sub_08A132:
@@ -279,7 +282,7 @@ loc_08A1F2:
     sta enemy_y_vel_frac+2,x
     rts
 loc_08A218:
-    inc zp_41
+    inc play_substate
     rts
 ; CDL: read by sub_08A17D
 data_08A21B:
@@ -293,7 +296,7 @@ data_08A221:
     .byte $A2
 sub_08A232:
     inc aux_z_hi+4
-    inc zp_41
+    inc play_substate
     lda #$01
     sta ram_03D0
     lda #$08
@@ -301,11 +304,11 @@ sub_08A232:
     dec aux_z_hi+3
     rts
 sub_08A245:
-    inc zp_41
+    inc play_substate
     jmp sub_1E91FC
 sub_08A24A:
     lda #$00
-    sta zp_41
+    sta play_substate
     sta ram_07BB
     inc play_state
     rts
@@ -352,7 +355,7 @@ loc_08A27E:
     sta ram_06CA
     sta aux_z_hi+5
     sta ram_06CB
-    inc zp_41
+    inc play_substate
     rts
 ; CDL: read by sub_08A26A
 data_08A2B8:
@@ -542,7 +545,7 @@ loc_08A434:
     lda #$00
     sta ram_06CC
     sta ram_06CB
-    inc zp_41
+    inc play_substate
     rts
 ; CDL: read by sub_08A3BC
 data_08A44E:
@@ -596,36 +599,39 @@ sub_08A4D9:
     .byte $0C,$8F,$06,$3E,$0F,$71,$73,$FF,$60,$72,$12,$1F,$1C,$12,$8F,$0B
     .byte $0F,$08,$21,$16,$8F,$B2,$FE,$00,$05,$21,$15,$12,$09,$A0,$18,$B2
     .byte $09,$02,$AA,$AA,$AA,$73,$FF,$60
-sub_08A6F1:
+; play_state 7 (area 8) and 13 (areas 4, 11, 14): the cutscene that starts some
+; areas, by area (tbl_area_cutscenes); Start skips it (sound $BC). Emulator:
+; area 8 shows a picture before SCENE 6 starts
+play_area_cutscene:
     lda area
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_08A6F6:
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08AA81
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A739
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A941
-    .addr sub_08A714
-    .addr sub_08A714
-    .addr sub_08A715
-sub_08A714:
+tbl_area_cutscenes:
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr area_cutscene_04
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr area_cutscene_08
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr area_cutscene_0B
+    .addr no_area_cutscene
+    .addr no_area_cutscene
+    .addr area_cutscene_0E
+no_area_cutscene:
 ; (not executed in the CDL traces)
     rts
-sub_08A715:
+area_cutscene_0E:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     bne loc_08A738
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -654,7 +660,7 @@ loc_08A72A:
 loc_08A738:
 ; (not executed in the CDL traces)
     rts
-sub_08A739:
+area_cutscene_08:
 ; (not executed in the CDL traces)
     lda demo_active
 ; (not executed in the CDL traces)
@@ -672,7 +678,7 @@ sub_08A739:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     bne loc_08A751
 loc_08A74E:
@@ -683,7 +689,7 @@ loc_08A751:
     jmp loc_08A8E7
 loc_08A754:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -738,7 +744,7 @@ loc_08A783:
 ; (not executed in the CDL traces)
     sta ram_03D1
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
@@ -899,7 +905,7 @@ loc_08A83E:
 ; (not executed in the CDL traces)
     bne loc_08A84F
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -977,7 +983,7 @@ loc_08A8A0:
 ; (not executed in the CDL traces)
     sta aux_z_hi+2
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08A8A7:
 ; (not executed in the CDL traces)
     rts
@@ -1009,7 +1015,7 @@ loc_08A8E7:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 loc_08A8F5:
 ; (not executed in the CDL traces)
     rts
@@ -1017,7 +1023,7 @@ sub_08A8F6:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -1073,9 +1079,9 @@ sub_08A908:
     sta obj_z+2,x
 ; (not executed in the CDL traces)
     rts
-sub_08A941:
+area_cutscene_0B:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -1122,7 +1128,7 @@ loc_08A96E:
 ; (not executed in the CDL traces)
     sta zp_42
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda ram_07B6
 ; (not executed in the CDL traces)
@@ -1200,7 +1206,7 @@ loc_08A9BD:
 ; (not executed in the CDL traces)
     bne loc_08A9D5
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda ram_07B6
 ; (not executed in the CDL traces)
@@ -1335,7 +1341,7 @@ sub_08AA3B:
     jmp sub_1E869A
 loc_08AA57:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda ram_07B6
 ; (not executed in the CDL traces)
@@ -1370,11 +1376,11 @@ sub_08AA78:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     jmp sub_1E853E
-sub_08AA81:
-    lda zp_41
+area_cutscene_04:
+    lda play_substate
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
 tbl_08AA86:
@@ -1401,7 +1407,7 @@ sub_08AA92:
     lda #$40
 loc_08AAB7:
     sta ram_0397
-    inc zp_41
+    inc play_substate
     rts
 sub_08AABD:
     dec ram_0397
@@ -1585,11 +1591,13 @@ sub_08AC03:
 loc_08AC13:
     lda #$00
     sta scroll_x
-    sta zp_41
+    sta play_substate
     inc play_state
     lda #$98
     jmp play_sound
-loc_08AC20:
+; play_state 0: the start of a game (and after a game over's continue): mirroring,
+; PPUCTRL, play_substate 0, zp_5E $80; option_menu 3 skips to play_state 2
+init_play:
     jsr sub_1E91FC
     jsr set_mirroring_horizontal
     lda #$A8
@@ -1600,14 +1608,14 @@ loc_08AC20:
     lda #$03
     sta ram_07B0
     lda #$00
-    sta zp_41
+    sta play_substate
     sta ram_07B2
     lda #$80
     sta zp_5E
     inc play_state
     lda demo_active
     bne loc_08AC61
-    lda zp_2F
+    lda option_menu
     cmp #$03
     beq loc_08AC62
     lda data_1FFFEF
@@ -1632,23 +1640,25 @@ loc_08AC62:
     sta play_state
 ; (not executed in the CDL traces)
     rts
-loc_08AC67:
+; play_state 4: the starting area, difficulty and lives from game_options (the
+; lives by data_1E8390), full health for both players
+apply_game_options:
     ldy demo_active
     bne loc_08AC71
-    lda zp_2D
+    lda game_options
     and #$0F
     sta area
 loc_08AC71:
     ldy #$00
     lda demo_active
     bne loc_08AC7C
-    lda zp_2D
+    lda game_options
     bpl loc_08AC7C
 ; (not executed in the CDL traces)
     iny
 loc_08AC7C:
-    sty zp_60
-    lda zp_2D
+    sty difficulty
+    lda game_options
     and #$30
     lsr a
     lsr a
@@ -1666,7 +1676,7 @@ loc_08AC92:
     sta player_hp+1
     lda #$00
     sta zp_61
-    sta zp_41
+    sta play_substate
     jsr sub_08B4D9
     lda data_1FFFEF
     beq loc_08ACAE
@@ -1686,7 +1696,9 @@ loc_08ACB1:
     sta play_state
 ; (not executed in the CDL traces)
     rts
-loc_08ACB6:
+; play_state 5: per-area settings (zp_A2, zp_A3, zp_A1, zp_AF, zp_AE from the
+; tables after it, by area), the HUD flags zp_74-zp_77
+init_area_state:
     jsr stop_irq_splits
     lda #$00
     sta zp_66
@@ -1725,7 +1737,7 @@ loc_08ACD9:
     sta zp_AC
     lda #$00
     sta zp_AD
-    sta zp_41
+    sta play_substate
     inc play_state
     jsr sub_08B218
     jsr sub_08B223
@@ -1746,7 +1758,10 @@ data_08AD48:
 ; CDL: read by sub_08AC03
 data_08AD58:
     .byte $BE,$BE,$A0,$BE,$BE,$BE,$BE,$90,$BE,$BE,$BE,$BE,$BE,$BE,$BE,$BE
-sub_08AD68:
+; part of play_state 8: the camera and stage_pos at the area's start
+; (data_08ADD0), spawn_index 0, the turtles' CHR banks, the area's palettes in
+; ram_03D8
+setup_area:
     lda area
     asl a
     tay
@@ -1798,23 +1813,23 @@ loc_08ADAC:
 loc_08ADCF:
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_08AD68
+; CDL: read by setup_area
 data_08ADD0:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$02,$00,$00,$00,$01,$00,$00
-; CDL: read by sub_08AD68
+; CDL: read by setup_area
 data_08ADEE:
     .byte $00,$01,$02,$04,$0A,$0B,$06,$07,$0C,$0D,$03,$05,$08,$08,$09,$10
-; CDL: read by sub_08AD68
+; CDL: read by setup_area
 data_08ADFE:
     .byte $04,$08,$0C,$10
-; CDL: read by sub_08AD68
+; CDL: read by setup_area
 data_08AE02:
     .byte $05,$13,$14,$15,$05,$1B,$1E,$18,$05,$1F,$20,$21,$05,$20,$28,$29
     .byte $05,$20,$68,$69,$05,$74,$75,$76,$05,$35,$36,$38,$05,$35,$36,$38
     .byte $05,$20,$90,$9B,$05,$20,$90,$7F,$05,$20,$23,$24,$05,$20,$24,$23
     .byte $05,$44,$20,$FE,$05,$44,$20,$41,$05,$23,$20,$24,$05,$13,$14,$15
-; CDL: read by sub_08AD68
+; CDL: read by setup_area
 data_08AE42:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$01,$FF,$FF,$FF,$FF,$FF
 loc_08AE52:
@@ -1834,7 +1849,7 @@ loc_08AE68:
     inc camera_y+1
     lda #$00
     sta zp_7F
-    sta zp_41
+    sta play_substate
     rts
 loc_08AE71:
     lda hud_draw_step
@@ -1860,7 +1875,9 @@ sub_08AE87:
     ora zp_77
 loc_08AE99:
     rts
-loc_08AE9A:
+; play_state 11: starts the area's sound (area_music) and its palette
+; (sub_1FF97E)
+start_area_music:
     jsr sub_1E85A3
     jsr sub_08AE87
     bne loc_08AEBF
@@ -1870,11 +1887,11 @@ loc_08AE9A:
     jsr set_hud_location
 loc_08AEAC:
     lda #$00
-    sta zp_41
+    sta play_substate
     inc play_state
     jsr sub_1E91D1
     ldy area
-    lda data_08AED0,y
+    lda area_music,y
     beq loc_08AEBF
     jmp play_sound
 loc_08AEBF:
@@ -1883,11 +1900,12 @@ loc_08AEBF:
 data_08AEC0:
     .byte $80,$02,$02,$02,$02,$02,$80,$02,$80,$80,$02,$02,$80,$80,$80,$80
 ; CDL: read by sub_08AE87
-data_08AED0:
+; the sound started with each area (start_area_music), by area; 0 none
+area_music:
     .byte $95,$96,$96,$97,$00,$98,$9B,$A0,$9C,$00,$00,$9E,$9F,$9F,$A5,$99
 loc_08AEE0:
     lda #$00
-    sta zp_41
+    sta play_substate
     inc play_state
     ldy area
     lda data_08AF31,y
@@ -1929,7 +1947,9 @@ loc_08AF30:
 ; CDL: read by sub_08AE87
 data_08AF31:
     .byte $11,$03,$05,$80,$0E,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
-loc_08AF41:
+; play_state 15: the area is cleared (emulator: the turtle stops on the pier at
+; the end of area 0); input cleared
+update_area_clear:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1943,7 +1963,7 @@ loc_08AF41:
 ; (not executed in the CDL traces)
     jsr sub_08B1F2
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
@@ -1962,7 +1982,7 @@ sub_08AF5F:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -2022,7 +2042,7 @@ sub_08AFA0:
 ; (not executed in the CDL traces)
     beq loc_08AFB7
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08AFB7:
 ; (not executed in the CDL traces)
     rts
@@ -2114,7 +2134,7 @@ loc_08B010:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     rts
 loc_08B019:
@@ -2352,7 +2372,7 @@ loc_08B0F8:
 ; (not executed in the CDL traces)
     sta pause_step
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -2393,7 +2413,7 @@ loc_08B12E:
 ; (not executed in the CDL traces)
     sta ram_07B5
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08B134:
@@ -2465,7 +2485,7 @@ loc_08B175:
 ; (not executed in the CDL traces)
     sta ram_07B3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08B17C:
 ; (not executed in the CDL traces)
     rts
@@ -2556,7 +2576,7 @@ loc_08B1D7:
 ; (not executed in the CDL traces)
     sta scroll_mode
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -2874,7 +2894,9 @@ sub_08B4E9:
     sta obj_z,x
 ; (not executed in the CDL traces)
     rts
-loc_08B519:
+; play_state 16: the turtles leave the area (emulator: at the end of area 0 the
+; turtle jumps off the pier onto a surfboard)
+update_area_exit:
 ; (not executed in the CDL traces)
     lda area
 ; (not executed in the CDL traces)
@@ -2898,7 +2920,7 @@ tbl_08B51E:
     .addr sub_08B53C
 sub_08B53C:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
@@ -2936,7 +2958,7 @@ tbl_08B54D:
     .addr sub_08BB48
 sub_08B575:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3057,7 +3079,7 @@ loc_08B5EA:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 loc_08B5FD:
@@ -3256,7 +3278,7 @@ sub_08B6B6:
 ; (not executed in the CDL traces)
     jsr sub_1E85F0
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -3308,7 +3330,7 @@ loc_08B6FB:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$8B
 ; (not executed in the CDL traces)
@@ -3344,7 +3366,7 @@ loc_08B70C:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     jmp sub_1E860B
 sub_08B72E:
@@ -3578,7 +3600,7 @@ loc_08B833:
     rts
 loc_08B834:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08B837:
@@ -3633,7 +3655,7 @@ loc_08B870:
 ; (not executed in the CDL traces)
     sta irq_first_line
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -3647,7 +3669,7 @@ loc_08B87E:
     rts
 sub_08B87F:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08B882:
@@ -3750,7 +3772,7 @@ loc_08B8DA:
 ; (not executed in the CDL traces)
     bcs loc_08B8E4
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08B8E4:
 ; (not executed in the CDL traces)
     rts
@@ -3798,7 +3820,7 @@ sub_08B8FD:
 ; (not executed in the CDL traces)
     jsr sub_1E862F
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08B91F:
 ; (not executed in the CDL traces)
     lda #$02
@@ -3839,7 +3861,7 @@ sub_08B92E:
     jmp sub_1E8614
 loc_08B950:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     jsr sub_1E91D1
 ; (not executed in the CDL traces)
@@ -3881,7 +3903,7 @@ loc_08B978:
 ; (not executed in the CDL traces)
     stx ppu_queue_end
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$F0
 ; (not executed in the CDL traces)
@@ -3960,7 +3982,7 @@ loc_08BA12:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BA19:
 ; (not executed in the CDL traces)
     rts
@@ -3988,7 +4010,7 @@ sub_08BA23:
 ; (not executed in the CDL traces)
     sta ram_06CE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08BA3A:
@@ -4017,7 +4039,7 @@ sub_08BA3A:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BA5B:
 ; (not executed in the CDL traces)
     rts
@@ -4194,7 +4216,7 @@ sub_08BB30:
     bne loc_08BB41
 sub_08BB35:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -4231,7 +4253,7 @@ sub_08BB48:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -4241,7 +4263,7 @@ data_08BB61:
     .byte $00,$01,$00,$00,$01,$00,$01,$00,$01,$00,$01,$00,$01,$01,$00,$00
 sub_08BB71:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
@@ -4338,7 +4360,7 @@ loc_08BBC7:
 ; (not executed in the CDL traces)
     jsr sub_08BBEE
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
@@ -4418,7 +4440,7 @@ loc_08BC1A:
     jsr sub_08BC4B
 loc_08BC2D:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -4534,7 +4556,7 @@ loc_08BCAE:
 ; (not executed in the CDL traces)
     bcs loc_08BCB9
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BCB9:
 ; (not executed in the CDL traces)
     rts
@@ -4680,13 +4702,13 @@ loc_08BD4D:
 ; (not executed in the CDL traces)
     bcc loc_08BD55
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BD55:
 ; (not executed in the CDL traces)
     rts
 sub_08BD56:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda ram_07B6
 ; (not executed in the CDL traces)
@@ -4816,7 +4838,7 @@ loc_08BDAB:
 ; (not executed in the CDL traces)
     sta obj_y+1
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -4929,7 +4951,7 @@ loc_08BE5F:
     sty obj_sprite+3
 loc_08BE65:
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BE67:
 ; (not executed in the CDL traces)
     rts
@@ -4970,7 +4992,7 @@ loc_08BE88:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08BE8E:
@@ -5025,7 +5047,7 @@ loc_08BEBF:
     rts
 sub_08BEC0:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)
@@ -5059,7 +5081,7 @@ sub_08BEDD:
 ; (not executed in the CDL traces)
     sta ram_07B7
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     rts
 sub_08BEEE:
@@ -5098,7 +5120,7 @@ loc_08BF03:
 ; (not executed in the CDL traces)
     sta ram_07B7
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -5289,7 +5311,7 @@ loc_08BFEF:
 ; (not executed in the CDL traces)
     sta ram_06A3
 ; (not executed in the CDL traces)
-    inc zp_41
+    inc play_substate
 loc_08BFFB:
 ; (not executed in the CDL traces)
     rts

@@ -74,7 +74,7 @@ in this game (book: Contributing, the evidence rule).
 | `loc_1E84CE` | FarSetFighterPose | 0F_banking.asm |
 | `loc_1FF55D` | SetIrqForFrame | 0F_irq_mmc3.asm |
 | `loc_1FF914` | ClearJoyPressed | 0F_core.asm |
-| `sub_08AD68` | HighlightOptionRow | 0C_option.asm |
+| `setup_area` | HighlightOptionRow | 0C_option.asm |
 | `sub_0CA135` | DrawText | 08_ppu_text.asm |
 | `envelope_control` | EnvelopeControl | 00_sound_frame.asm |
 | `sub_1AA7A9` | TempSubMasked | 00_sound_music.asm |

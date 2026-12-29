@@ -10,7 +10,7 @@ damage (`take_enemy_damage`) and moves it.
 
 1. A spawn-list entry or a wave (see [Objects](objects.md#spawning))
    calls `spawn_enemy`: `init_enemy_type` sets `enemy_type` and
-   `enemy_hp` (from tables by type range; halved when bit 0 of `zp_60` is
+   `enemy_hp` (from tables by type range; halved when bit 0 of `difficulty` is
    set), the position and velocity are cleared.
 2. State 0: `start_enemy_entrance` brings it in (by
    `spawn_group_entrance`).
@@ -29,7 +29,7 @@ Bosses are different: the boss is enemy slot 7, its `enemy_type` is the
 `boss_number` (1-12), and bit 5 of `ram_05D9` sends it to `update_boss`
 (bank 4) instead of `dispatch_enemy`; `boss_intro_timer` counts down first
 and plays the boss's sound. Their health comes from per-boss tables that
-depend on the number of players and `zp_60`.
+depend on the number of players and `difficulty`.
 
 ## Bosses
 

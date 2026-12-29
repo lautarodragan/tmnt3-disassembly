@@ -1717,7 +1717,7 @@ sub_0AA8DB:
 ; (not executed in the CDL traces)
     sta zp_46
 ; (not executed in the CDL traces)
-    sta zp_41
+    sta play_substate
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)

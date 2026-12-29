@@ -2868,25 +2868,25 @@ sub_1FFA0A:
     ldx #$00
     jsr sub_1E85F9
     jsr map_bank_pair_08
-    jmp loc_08AC20
+    jmp init_play
 sub_1FFA18:
     jsr map_bank_pair_06
-    jmp loc_06A001
+    jmp update_turtle_select
 sub_1FFA1E:
     jsr map_bank_pair_12
-    jmp loc_13D7C5
+    jmp update_option_menu
 sub_1FFA24:
     jsr map_bank_pair_08
-    jmp loc_08A001
+    jmp update_intro_story
 sub_1FFA2A:
     jsr map_bank_pair_08
-    jmp loc_08AC67
+    jmp apply_game_options
 sub_1FFA30:
     jsr map_bank_pair_08
-    jmp loc_08ACB6
+    jmp init_area_state
 sub_1FFA36:
     jsr map_bank_pair_14
-    jmp loc_15CEC1
+    jmp update_scene_title
 sub_1FFA3C:
     lda area
     cmp #$08
@@ -2897,10 +2897,10 @@ loc_1FFA45:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
-    jmp sub_08A6F1
+    jmp play_area_cutscene
 sub_1FFA4B:
     jsr map_bank_pair_08
-    jsr sub_08AD68
+    jsr setup_area
     jsr sub_1E8535
     jsr sub_1E853E
     jmp sub_1E8638
@@ -2912,7 +2912,7 @@ sub_1FFA60:
     jmp loc_08AE71
 sub_1FFA66:
     jsr map_bank_pair_08
-    jmp loc_08AE9A
+    jmp start_area_music
 sub_1FFA6C:
     jsr map_bank_pair_08
     jmp loc_08AEE0
@@ -2927,17 +2927,17 @@ sub_1FFA72:
 loc_1FFA80:
     inc play_state
     lda #$00
-    sta zp_41
+    sta play_substate
     jsr map_bank_pair_0C
     jmp loc_0CA2E6
 loc_1FFA8C:
     jsr map_bank_pair_08
-    jmp sub_08A6F1
+    jmp play_area_cutscene
 loc_1FFA92:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
-    jsr sub_08A6F1
+    jsr play_area_cutscene
 ; (not executed in the CDL traces)
     jsr update_stage_objects
 ; (not executed in the CDL traces)
@@ -3005,7 +3005,7 @@ sub_1FFAFA:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
-    jmp loc_08AF41
+    jmp update_area_clear
 sub_1FFB06:
 ; (not executed in the CDL traces)
     lda area
@@ -3021,10 +3021,10 @@ loc_1FFB0C:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_08
 ; (not executed in the CDL traces)
-    jmp loc_08B519
+    jmp update_area_exit
 loc_1FFB18:
 ; (not executed in the CDL traces)
-    lda zp_41
+    lda play_substate
 ; (not executed in the CDL traces)
     cmp #$0D
 ; (not executed in the CDL traces)
@@ -3038,17 +3038,17 @@ loc_1FFB18:
 ; (not executed in the CDL traces)
     jsr sub_1E8763
 ; (not executed in the CDL traces)
-    jmp loc_08B519
+    jmp update_area_exit
 sub_1FFB2A:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_14
 ; (not executed in the CDL traces)
-    jmp loc_15D5F4
+    jmp update_scene_clear
 sub_1FFB30:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_14
 ; (not executed in the CDL traces)
-    jmp loc_15DAB2
+    jmp update_game_over
 ; scroll_dx = scroll_dy = 0; zp_80-zp_85 = $FF (no row or column of the map to
 ; draw), as update_stage does at the start of each frame
 reset_scroll_requests:

@@ -2187,7 +2187,7 @@ loc_03CADC:
     lda data_03CAF3,y
     and frame_counter
     bne loc_03CADA
-    lda zp_60
+    lda difficulty
     beq @return_sec
 ; (not executed in the CDL traces)
     lda random_lo
@@ -2249,7 +2249,7 @@ sub_03CB3C:
     bne loc_03CB3A
     jsr get_target_dy
     bne loc_03CB3A
-    lda zp_60
+    lda difficulty
     beq @return_clc
 ; (not executed in the CDL traces)
     lda random_lo
@@ -4043,7 +4043,7 @@ sub_03D5DE:
     lda #$01
     rts
 loc_03D5F5:
-    ldy zp_60
+    ldy difficulty
     lda data_03D60E,y
     and enemy_timer2,x
     bne loc_03D60D
@@ -4757,7 +4757,7 @@ sub_03DC20:
     asl a
     asl a
     sta zp_10
-    lda zp_60
+    lda difficulty
     asl a
     adc zp_10
     tay
@@ -4829,7 +4829,7 @@ sub_03DCB8:
     beq loc_03DCA9
     cmp #$10
     beq loc_03DCA9
-    ldy zp_60
+    ldy difficulty
     lda data_03DD56,y
     and enemy_timer2,x
     bne loc_03DCA9

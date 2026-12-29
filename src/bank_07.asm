@@ -1003,11 +1003,11 @@ loc_07C3EA:
 ; (not executed in the CDL traces)
     bne loc_07C478
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    sta zp_2D
+    sta game_options
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1016,7 +1016,7 @@ loc_07C3EA:
     rts
 loc_07C478:
 ; (not executed in the CDL traces)
-    lda zp_2D
+    lda game_options
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)

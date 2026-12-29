@@ -1373,7 +1373,7 @@ loc_01D4F8:
     clc
     rts
 ; points for a defeated enemy (ptrs_enemy_points by the killing attack in
-; ram_0659 and by zp_60; the amount by enemy type range, data_01D5AD) to the
+; ram_0659 and by difficulty; the amount by enemy type range, data_01D5AD) to the
 ; player in bit 7 of enemy_hit (add_score)
 award_enemy_points:
     lda ram_0659,x
@@ -1383,7 +1383,7 @@ award_enemy_points:
     sbc #$06
 loc_01D569:
     asl a
-    ldy zp_60
+    ldy difficulty
     beq loc_01D571
 ; (not executed in the CDL traces)
     clc

@@ -544,7 +544,7 @@ init_enemy_type:
     cmp #$C0
     bcc loc_00A3A8
     tay
-    lda zp_60
+    lda difficulty
     lsr a
     lda loc_00A492+2,y
     bcc loc_00A39D
@@ -559,7 +559,7 @@ loc_00A3A8:
     cmp #$80
     bcc loc_00A3C5
     tay
-    lda zp_60
+    lda difficulty
     lsr a
     lda loc_00A4BC+2,y
     bcc loc_00A3BA
@@ -580,7 +580,7 @@ loc_00A3C5:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda zp_60
+    lda difficulty
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -604,7 +604,7 @@ loc_00A3DE:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda zp_60
+    lda difficulty
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -630,7 +630,7 @@ loc_00A3FA:
     ldy boss_number
     bne loc_00A41F
     tay
-    lda zp_60
+    lda difficulty
     lsr a
     lda loc_00A4DF,y
     bcc loc_00A414
@@ -657,7 +657,7 @@ loc_00A414:
 loc_00A41F:
     asl a
     tay
-    lda zp_60
+    lda difficulty
     bne loc_00A449
     lda p1_lives
     ora p2_lives

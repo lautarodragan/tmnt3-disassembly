@@ -13,7 +13,7 @@ loc_0CA001:
     lda #$00
     sta zp_3E
     sta zp_3F
-    sta zp_2D
+    sta game_options
     sta ram_07BB
     jsr sub_1E85F0
     ldx #$02
@@ -45,7 +45,7 @@ loc_0CA048:
     bne loc_0CA0A3
 loc_0CA04D:
     ldy #$00
-    sty zp_2E
+    sty option_code_entered
     sty game_type
     jsr sub_1E819D
     jmp loc_1E817E
@@ -925,7 +925,10 @@ data_0CA5CC:
     .byte $8D,$DA,$04,$8D,$DB,$04,$8D,$DC,$04,$8D,$DD,$04,$60,$A5,$F8,$F0
     .byte $67,$AC,$DA,$04,$B9,$8A,$A6,$C5,$F8,$D0,$0F,$C8,$8C,$DA,$04,$B9
     .byte $8A,$A6,$C9,$FF,$D0,$09,$A9,$01,$85,$2E,$A9,$00,$8D,$DA,$04,$60
-sub_0CA62C:
+; on the title (bank $0C): follows the four button codes of ptrs_title_codes;
+; a complete code whose data_0CA67E matches data_1FFFEF sets
+; option_code_entered and option_menu (data_0CA67A)
+check_title_codes:
     lda data_1FFFEF+1
     cmp #$4D
     bne loc_0CA679
@@ -937,13 +940,13 @@ loc_0CA63B:
     txa
     asl a
     tay
-    lda data_0CA682,y
+    lda ptrs_title_codes,y
     sta zp_00
-    lda data_0CA682+1,y
+    lda ptrs_title_codes+1,y
     sta zp_01
     lda p1_buttons_new
     beq loc_0CA674
-    ldy player_x_vel+1,x
+    ldy player_x_vel+1,x                 ; on the title, $04DA-$04DD: each code's progress
     cmp (zp_00),y
     bne loc_0CA66F
 ; (not executed in the CDL traces)
@@ -967,11 +970,11 @@ loc_0CA63B:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 ; (not executed in the CDL traces)
     lda data_0CA67A,x
 ; (not executed in the CDL traces)
-    sta zp_2F
+    sta option_menu
 loc_0CA66F:
     lda #$00
     sta player_x_vel+1,x
@@ -987,13 +990,27 @@ data_0CA67A:
 ; CDL: not read in the traces
 data_0CA67E:
     .byte $00,$01,$01,$01
-; CDL: read by sub_0CA62C
-data_0CA682:
-    .byte $8A,$A6,$95,$A6,$A0,$A6,$AB,$A6,$08,$08,$04,$04,$02,$01,$02,$01
-    .byte $80,$40,$FF,$04,$04,$08,$08,$01,$02,$01,$02,$80,$40,$FF,$08,$08
-    .byte $04,$04,$02,$01,$02,$01,$40,$80,$FF,$80,$40,$01,$02,$01,$02,$04
-    .byte $04,$08,$08,$FF,$08,$01,$01,$04,$04,$04,$02,$02,$02,$02,$40,$80
-    .byte $FF,$04,$04,$04,$40,$80,$04,$04,$04,$40,$80,$FF
+; CDL: read by check_title_codes
+; the button sequences check_title_codes looks for (bits of p1_buttons_new: $80 A,
+; $40 B, $08 Up, $04 Down, $02 Left, $01 Right; $FF ends). Only code 0 works in
+; this ROM (data_0CA67E: the others need data_1FFFEF = 1): Up Up Down Down Left
+; Right Left Right A B on the title, then Start, opens the OPTION menu (emulator)
+ptrs_title_codes:
+    .addr title_code_0
+    .addr title_code_1
+    .addr title_code_2
+    .addr title_code_3
+title_code_0:                            ; Up Up Down Down Left Right Left Right A B
+    .byte $08,$08,$04,$04,$02,$01,$02,$01,$80,$40,$FF
+title_code_1:                            ; Down Down Up Up Right Left Right Left A B
+    .byte $04,$04,$08,$08,$01,$02,$01,$02,$80,$40,$FF
+title_code_2:                            ; Up Up Down Down Left Right Left Right B A
+    .byte $08,$08,$04,$04,$02,$01,$02,$01,$40,$80,$FF
+title_code_3:                            ; A B Right Left Right Left Down Down Up Up
+    .byte $80,$40,$01,$02,$01,$02,$04,$04,$08,$08,$FF
+; (two more sequences in the same format, not referenced)
+    .byte $08,$01,$01,$04,$04,$04,$02,$02,$02,$02,$40,$80,$FF
+    .byte $04,$04,$04,$40,$80,$04,$04,$04,$40,$80,$FF
 ; CDL: not read in the traces
 data_0CA6CE:
     .byte $00,$04,$04,$04,$08,$0C,$08,$0C,$0C,$08,$10,$10,$10,$04,$04,$08

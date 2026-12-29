@@ -50,6 +50,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `game_type` | `$28` | number of players - 1, copied from title_cursor (sub_1E8241): 0 1 TURTLE, 1 both 2 TURTLES modes (sub_1E810C sets title_cursor 2 to 1 and keeps the A/B choice in friendly_fire; emulator); non-zero: update_players runs player 2 too |
 | `title_cursor` | `$29` | title menu cursor 0-2 (1 TURTLE, 2 TURTLES A, 2 TURTLES B); Select advances it (sub_1E8056); sub_1E810C turns 2 into 1 when the game starts |
 | `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and p1_turtle (data_1E8252) in setup_demo |
+| `game_options` | `$2D` | options of the OPTION menu (update_option_menu; emulator: Right on SCENE adds 1, on DIFFICULTY sets bit 7 and shows EASY, on PLAYERS adds $10 and shows 5, 7): bits 0-3 the starting area, bits 4-5 the lives (data_1E8390), bit 7 easy; apply_game_options reads it |
+| `option_code_entered` | `$2E` | 1 once a title code is complete (check_title_codes); update_option_menu then shows the menu of option_menu instead of skipping it |
+| `option_menu` | `$2F` | which menu play_state 2 shows (update_option_menu dispatches on it; 0, the OPTION menu, for the code that works in this ROM: check_title_codes); 3 goes to it at once (init_play) |
 | `chr_bank_0000` | `$30` | MMC3 R0 (2 KB CHR at $0000), written by the NMI (set_chr_banks) |
 | `chr_bank_0800` | `$32` | MMC3 R1 (2 KB CHR at $0800), written by the NMI (set_chr_banks) |
 | `chr_banks_1000` | `$0034` | MMC3 R2-R5 (1 KB CHR at $1000/$1400/$1800/$1C00), written by the NMI (set_chr_banks), which also copies them to chr_banks_1000_lag |
@@ -57,6 +60,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `friendly_fire` | `$3C` | 1 in 2 TURTLES A, 0 otherwise (set from title_cursor, loc_1E8126; emulator): check_object_hits lets a player's attack hit the other player |
 | `tamper_vram` | `$3D` | 1 when the text checked by sub_0CB35D is not in the nametable ($226A) or CHR ($0B70) as expected: doubles the damage to the players and halves the players' (hit_player_by_enemy, hit_enemy_by_player) |
 | `play_state` | `$40` | step within game_mode 6, dispatched by tbl_play_states (update_game): 1-13 story and stage setup, $0E playing (update_stage) |
+| `play_substate` | `$41` | step within play_state: the play-state routines dispatch on it (update_intro_story, update_turtle_select ...); cleared when play_state advances |
 | `random_hi` | `$43` | random number, high byte: a 16-bit shift register stirred by the idle loop of reset_handler (ror random_hi / ror random_lo); also bumped with inc by some routines |
 | `random_lo` | `$44` | random number, low byte (see random_hi) |
 | `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
@@ -66,6 +70,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when a checksum of data_0CA1A8 or the bytes of sub_1E810C do not match (sub_0CA177): the same effects as tamper_vram |
+| `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
 | `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (sub_06A40F) |
@@ -215,7 +220,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
 | `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
 | `enemy_hit` | `$0619` | damage taken this frame (low bits) and the player who dealt it (bit 7), set by hit_enemy_by_player and check_thrown_enemy_vs_enemies |
-| `enemy_hp` | `$0621` | health: set per type when the enemy is set up (init_enemy_type, tables by type range, halved when bit 0 of zp_60 is set); take_enemy_damage subtracts the damage of enemy_hit and at 0 makes it type 4 (defeated) |
+| `enemy_hp` | `$0621` | health: set per type when the enemy is set up (init_enemy_type, tables by type range, halved when bit 0 of difficulty is set); take_enemy_damage subtracts the damage of enemy_hit and at 0 makes it type 4 (defeated) |
 | `enemy_invuln_timer` | `$0629` | non-zero: the enemy cannot be hit (hit_enemy_by_player); counted down every frame by update_enemies |
 | `enemy_attack_box` | `$0631` | attack box of the enemy, bit 7: none |
 | `enemy_attack_x` | `$0639` | X of the enemy's attack box |

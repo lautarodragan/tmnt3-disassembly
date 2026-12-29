@@ -60,13 +60,13 @@ sub_1E8056:
     jsr sub_1E818A
     bne loc_1E8064
     lda #$00
-    sta zp_2E
-    sta zp_2F
+    sta option_code_entered
+    sta option_menu
     jmp loc_1E817E
 loc_1E8064:
     lda #$2C
     jsr map_bank_a000
-    jsr sub_0CA62C
+    jsr check_title_codes
     lda p1_buttons_new
     ora p2_buttons_new
     and #$20
@@ -116,7 +116,7 @@ loc_1E80B4:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    sty zp_2F
+    sty option_menu
 ; (not executed in the CDL traces)
     lda p1_buttons
 ; (not executed in the CDL traces)
@@ -127,7 +127,7 @@ loc_1E80B4:
     iny
 loc_1E80C4:
 ; (not executed in the CDL traces)
-    sty zp_2E
+    sty option_code_entered
 loc_1E80C6:
     jsr sub_1E91D1
     lda #$2C
@@ -157,11 +157,11 @@ loc_1E80E5:
 ; (not executed in the CDL traces)
     lda data_1E80FE,y
 ; (not executed in the CDL traces)
-    sta zp_2E
+    sta option_code_entered
 ; (not executed in the CDL traces)
     lda data_1E80FE+1,y
 ; (not executed in the CDL traces)
-    sta zp_2F
+    sta option_menu
 ; (not executed in the CDL traces)
     lda title_cursor
 ; (not executed in the CDL traces)
@@ -981,7 +981,7 @@ sub_1E8570:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_08
 ; (not executed in the CDL traces)
-    jsr sub_08AD68
+    jsr setup_area
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 sub_1E8579:
@@ -4877,7 +4877,7 @@ data_1E9E10:
     .byte $10,$0F,$0F,$0E,$0D,$0D,$0C,$0C,$0B,$0A,$0A,$0A,$09,$09,$08,$08
 ; CDL: read by award_enemy_points
 ; points awarded per killing attack (award_enemy_points); 12 pointers, the
-; second 6 when zp_60 is non-zero
+; second 6 when difficulty is non-zero
 ptrs_enemy_points:
     .byte $28,$9F,$34,$9F,$40,$9F,$4C,$9F,$58,$9F,$64,$9F,$70,$9F,$7C,$9F
     .byte $88,$9F,$94,$9F,$A0,$9F,$AC,$9F,$00,$06,$00,$08,$00,$04,$00,$06
