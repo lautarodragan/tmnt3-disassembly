@@ -144,11 +144,13 @@ def progress(c):
     return c.peek(game.PROGRESS) << 8 | c.peek(game.PROGRESS_SUB)
 
 
-def run(c, play, every=600, on_frame=None):
+def run(c, play, every=600, on_frame=None, start=None):
     """Plays `play` on a fresh Console; yields the number of game frames
     played every `every` of them. `on_frame(c)`, if given, is called after
-    every emulated frame (the lag report reads the timing log there)."""
-    game.start_game(c, stage=play.stage, players=play.players, menu=play.menu)
+    every emulated frame (the lag report reads the timing log there).
+    `start(c, stage, players, menu)` replaces game.start_game (tools/emu/sync.py
+    starts by logic frames)."""
+    (start or game.start_game)(c, stage=play.stage, players=play.players, menu=play.menu)
     ports = (0, 1) if play.players > 1 else (0,)
     rng = random.Random(play.seed)
     left, chunk, played, idle = 0, 0, 0, 0
