@@ -1647,49 +1647,50 @@ data_05C761:
 ; CDL: not read in the traces
 ; boss 11: Krang (the ending's cast roll; book: Enemies)
 tbl_boss_11_states:
-    .addr sub_05C7BB
-    .addr sub_05C8C2
-    .addr sub_05C91A
-    .addr sub_05C92E
-    .addr sub_05CA63
-    .addr sub_05CA87
-    .addr sub_05CAA5
-    .addr sub_05CAD5
-    .addr sub_05CAED
-    .addr sub_05CB10
-    .addr sub_05CB2A
-    .addr sub_05CC12
-    .addr sub_05CC34
-    .addr sub_05CC62
-    .addr sub_05CC9B
-    .addr sub_05CCAB
-    .addr sub_05CCF8
-    .addr sub_05CD0D
-    .addr sub_05CD40
+    .addr krang_start
+    .addr krang_rise
+    .addr krang_move_in
+    .addr krang_main
+    .addr krang_spawn_92
+    .addr krang_wait_92
+    .addr krang_flash_attack
+    .addr krang_spawn_93_start
+    .addr krang_spawn_93
+    .addr krang_wait_93
+    .addr krang_main_2
+    .addr krang_punch
+    .addr krang_jump_start
+    .addr krang_jumps
+    .addr krang_jump_land
+    .addr krang_to_centre
+    .addr krang_wait_slot_5
+    .addr krang_join
+    .addr krang_joined
     .addr $0000
-    .addr sub_05CD59
-    .addr sub_05CD8D
-    .addr sub_05CE2F
-    .addr sub_05CE61
-    .addr sub_05CE77
-    .addr sub_05CE98
-    .addr sub_05CEB4
-    .addr sub_05CEFA
-    .addr sub_05CF3D
-    .addr sub_05CCAB
+    .addr krang_hover_start
+    .addr krang_hover_main
+    .addr krang_spawn_94
+    .addr krang_wait_94
+    .addr krang_dive
+    .addr krang_dive_jump
+    .addr krang_dive_fall
+    .addr krang_dive_attack
+    .addr krang_rise_again
+    .addr krang_to_centre
     .addr loc_05CF55
     .addr $0000
-    .addr sub_05CF6F
+    .addr krang_knocked_land
     .addr boss_state_thrown_back
-    .addr sub_05CF82
+    .addr krang_explode
     .addr krang_leap_check
-    .addr sub_05D01D
-    .addr sub_05D058
-    .addr sub_05D067
-    .addr sub_05D0AD
-    .addr sub_05C7DA
-    .addr krang_restart
-sub_05C7BB:
+    .addr krang_to_point_1
+    .addr krang_hover_wait
+    .addr krang_to_point_2
+    .addr krang_end
+    .addr krang_draw_blocks
+    .addr krang_begin
+; boss 11 (Krang), state 0: music $7D, state 40 (krang_draw_blocks)
+krang_start:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
@@ -1715,7 +1716,8 @@ sub_05C7BB:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; (unreferenced: found by the scan after a routine end)
-sub_05C7DA:
+; state 40: draws nine map blocks a row (krang_blocks at krang_block_x / _y), seven rows, one every 4 frames ($40 before the last); state 41
+krang_draw_blocks:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1723,11 +1725,11 @@ sub_05C7DA:
 ; (not executed in the CDL traces)
     ldy ram_07A1
 ; (not executed in the CDL traces)
-    lda data_05C826,y
+    lda krang_block_x,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_05C82F,y
+    lda krang_block_y,y
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
@@ -1745,7 +1747,7 @@ sub_05C7DA:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_05C838,y
+    lda krang_blocks,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
@@ -1755,7 +1757,7 @@ sub_05C7DA:
 ; (not executed in the CDL traces)
     dec ram_07A1
 ; (not executed in the CDL traces)
-    bpl sub_05C7DA
+    bpl krang_draw_blocks
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -1786,22 +1788,23 @@ sub_05C7DA:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_05C826:
+krang_block_x:
     .byte $30,$50,$70,$30,$50,$70,$30,$50,$70
 ; CDL: not read in the traces
-data_05C82F:
+krang_block_y:
     .byte $00,$00,$00,$20,$20,$20,$40,$40,$40
 ; CDL: not read in the traces
-data_05C838:
+krang_blocks:
     .byte $D8,$D6,$D6,$D9,$D6,$D6,$DA,$D7,$D7,$D3,$00,$00,$D4,$00,$00,$D5
     .byte $C3,$C3,$CE,$00,$D1,$CF,$00,$D1,$D0,$C3,$D2,$C8,$00,$CB,$C9,$00
     .byte $CC,$CA,$C3,$CD,$20,$C2,$C5,$0B,$C2,$C6,$09,$C4,$C7,$20,$BC,$BF
     .byte $0B,$BD,$C0,$09,$BE,$C1,$20,$4E,$4F,$0B,$4D,$68,$09,$44,$69
 ; boss 11, state 41 (decoded by hand: it was bytes): after enemy_timer, state
-; 1, IRQ split mode $0B, palette $8C, music $57; then sub_05C8B3 goes on
-krang_restart:
+; 1, IRQ split mode $0B, palette $8C, music $57; then sub_05C8B3 goes on (CHR
+; $10, animation $6A)
+krang_begin:
     lda enemy_timer,x
-    bne sub_05C7DA+75
+    bne krang_draw_blocks+75
     lda #$01
     sta enemy_state,x
     lda #$00
@@ -1836,7 +1839,10 @@ sub_05C8B3:
     lda #$10
 ; (not executed in the CDL traces)
     jmp set_boss_resume
-sub_05C8C2:
+; state 1: CHR by animation frame; after enemy_timer and enemy_var_3: IRQ
+; split mode 1, moving down slowly, music $A3 (THEME OF KRANG in the sound
+; test); state 2
+krang_rise:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -1908,7 +1914,8 @@ loc_05C916:
 ; CDL: not read in the traces
 data_05C917:
     .byte $50,$50,$84
-sub_05C91A:
+; state 2: moves until enemy_timer; state 3
+krang_move_in:
 ; (not executed in the CDL traces)
     dec ram_07AE
 ; (not executed in the CDL traces)
@@ -1923,7 +1930,10 @@ sub_05C91A:
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
     jmp release_face_lock
-sub_05C92E:
+; state 3: walks at the target (target distance 3); close up and at random
+; the flash attack (state 6, below $30 health against an attacking player),
+; spawns enemy type $92 (state 4) or six of type $93 (state 7)
+krang_main:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1943,10 +1953,10 @@ sub_05C92E:
 ; (not executed in the CDL traces)
     dec ram_07AE
 ; (not executed in the CDL traces)
-    jmp sub_05D0F4
+    jmp check_krang_hit
 loc_05C948:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     bcs loc_05C916
 ; (not executed in the CDL traces)
@@ -2191,9 +2201,10 @@ loc_05CA08:
     lda #$11
 ; (not executed in the CDL traces)
     jmp set_boss_resume
-sub_05CA63:
+; state 4: at animation frame 2 spawns enemy type $92 in front of it (sound $63); state 5
+krang_spawn_92:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2225,9 +2236,10 @@ sub_05CA63:
 loc_05CA86:
 ; (not executed in the CDL traces)
     rts
-sub_05CA87:
+; state 5: until no enemy of type $92 is left, then resume_enemy
+krang_wait_92:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$92
 ; (not executed in the CDL traces)
@@ -2250,9 +2262,11 @@ sub_05CA87:
     jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05CAA5:
+; state 6: attack box $1B while enemy_invuln_timer runs, CHR (krang_flash_chr + 1) and palette (loc_05CACE + 2: the
+; last byte of the jmp there doubles as the first entry) by animation frame
+krang_flash_attack:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
@@ -2264,7 +2278,7 @@ sub_05CAA5:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
-    lda data_05CAD1+1,y
+    lda krang_flash_chr+1,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
@@ -2273,7 +2287,7 @@ sub_05CAA5:
     jmp set_sprite_palette_3
 loc_05CAC0:
 ; (not executed in the CDL traces)
-    lda data_05CAD1
+    lda krang_flash_chr
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -2286,11 +2300,13 @@ loc_05CACE:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; CDL: not read in the traces
-data_05CAD1:
+; the flash attack's palettes, from the byte before, and its CHR, from the byte after
+krang_flash_chr:
     .byte $8C,$8D,$85,$68
-sub_05CAD5:
+; state 7: at animation frame 2, enemy_var_3 = 5; state 8
+krang_spawn_93_start:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2311,9 +2327,10 @@ loc_05CAE7:
 loc_05CAEC:
 ; (not executed in the CDL traces)
     rts
-sub_05CAED:
+; state 8: spawns enemy type $93 every 16 frames, six of them (enemy_var_3 passed in zp_17); state 9
+krang_spawn_93:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2343,9 +2360,10 @@ sub_05CAED:
 loc_05CB0F:
 ; (not executed in the CDL traces)
     rts
-sub_05CB10:
+; state 9: until no enemy of type $93 is left, then resume_enemy
+krang_wait_93:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$93
 ; (not executed in the CDL traces)
@@ -2364,9 +2382,10 @@ sub_05CB10:
     jsr set_boss_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05CB2A:
+; state 10: as krang_main closer (target distance 1): punches (state 11) or runs and jumps (state 12)
+krang_main_2:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2567,9 +2586,10 @@ loc_05CBF0:
 loc_05CC11:
 ; (not executed in the CDL traces)
     rts
-sub_05CC12:
+; state 11: attack box $1C until the animation ($73) ends
+krang_punch:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2598,9 +2618,10 @@ loc_05CC2A:
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05CC34:
+; state 12: runs to an edge of the screen, then jumps at the target (animation $74); state 13
+krang_jump_start:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2639,9 +2660,10 @@ loc_05CC4F:
     jsr set_enemy_jump_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_05CC62:
+; state 13: attack box $1C; jumps again on landing until it lands at an edge
+krang_jumps:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2691,9 +2713,10 @@ loc_05CC70:
 loc_05CC98:
 ; (not executed in the CDL traces)
     jmp loc_05CC2A
-sub_05CC9B:
+; state 14: attack box $1D until it lands
+krang_jump_land:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
@@ -2704,7 +2727,8 @@ sub_05CC9B:
     bcc loc_05CCF7
 ; (not executed in the CDL traces)
     jmp loc_05CC2A
-sub_05CCAB:
+; states 15 and 29: moves to the point X $80, Y $78, then stands there facing left; next state
+krang_to_centre:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2774,7 +2798,8 @@ sub_05CCAB:
 loc_05CCF7:
 ; (not executed in the CDL traces)
     rts
-sub_05CCF8:
+; state 16: until enemy slot 5 is in state $1E; then gives it a Z velocity (falling); state 17
+krang_wait_slot_5:
 ; (not executed in the CDL traces)
     lda enemy_state+5
 ; (not executed in the CDL traces)
@@ -2794,7 +2819,8 @@ sub_05CCF8:
 loc_05CD0C:
 ; (not executed in the CDL traces)
     rts
-sub_05CD0D:
+; state 17: moves slot 5 down until its height is below $28, then removes it (CHR $10, sound $20): it joins Krang; state 18
+krang_join:
 ; (not executed in the CDL traces)
     lda obj_z+7
 ; (not executed in the CDL traces)
@@ -2836,7 +2862,8 @@ loc_05CD34:
     ldx ram_0760
 ; (not executed in the CDL traces)
     rts
-sub_05CD40:
+; state 18: after enemy_timer resume_enemy (CHR $11, animation $6B)
+krang_joined:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -2856,9 +2883,10 @@ sub_05CD40:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; (unreferenced: found by the scan after a routine end)
-sub_05CD59:
+; state 20: animation $72, sprite set 3, the hover (enemy_var_3 = $14 / $15 by height); resume entry $12
+krang_hover_start:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2902,9 +2930,12 @@ loc_05CD74:
 ; (not executed in the CDL traces)
     jmp set_boss_resume
 ; (unreferenced: found by the scan after a routine end)
-sub_05CD8D:
+; state 21: hovering at the target (speed class 4); dives (state 24, attack
+; 7 / 8) or spawns enemy type $94 (state 22); a hit on it (bit 0 of
+; enemy_flags_3) sends it to state $1D
+krang_hover_main:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -2918,7 +2949,7 @@ sub_05CD8D:
 ; (not executed in the CDL traces)
     jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
-    jsr sub_05CF56
+    jsr krang_hover
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -3037,9 +3068,10 @@ loc_05CE2E:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_05CE2F:
+; state 22: at animation frame 2 spawns enemy type $94 ($00-$02 by the distance to the target, sound $23); state 23
+krang_spawn_94:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -3086,9 +3118,10 @@ sub_05CE2F:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; (unreferenced: found by the scan after a routine end)
-sub_05CE61:
+; state 23: until no enemy of type $94 is left, then back to hovering
+krang_wait_94:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda #$94
 ; (not executed in the CDL traces)
@@ -3104,9 +3137,10 @@ sub_05CE61:
 ; (not executed in the CDL traces)
     jmp loc_05CD69
 ; (unreferenced: found by the scan after a routine end)
-sub_05CE77:
+; state 24: down until $40 above its shadow; animation $78; state 25
+krang_dive:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -3132,9 +3166,10 @@ sub_05CE77:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
 ; (unreferenced: found by the scan after a routine end)
-sub_05CE98:
+; state 25: at animation frame 5 jumps at the target (speed class 3); state 26
+krang_dive_jump:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -3156,9 +3191,10 @@ sub_05CE98:
 ; (not executed in the CDL traces)
     jmp set_enemy_jump_facing
 ; (unreferenced: found by the scan after a routine end)
-sub_05CEB4:
+; state 26: follows the target until it lands (or is below height 8); animation $79; state 27
+krang_dive_fall:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -3218,9 +3254,10 @@ sub_05CEB4:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_05CEFA:
+; state 27: attack box $1E from frame 2 (sound $64); then rises (state 28)
+krang_dive_attack:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -3275,9 +3312,10 @@ sub_05CEFA:
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
 ; (unreferenced: found by the scan after a routine end)
-sub_05CF3D:
+; state 28: up to height $30, then back to hovering
+krang_rise_again:
 ; (not executed in the CDL traces)
-    jsr sub_05D0F4
+    jsr check_krang_hit
 ; (not executed in the CDL traces)
     lda obj_z+2,x
 ; (not executed in the CDL traces)
@@ -3297,7 +3335,8 @@ sub_05CF3D:
 loc_05CF55:
 ; (not executed in the CDL traces)
     rts
-sub_05CF56:
+; every ram_07A1 frames alternates the jump in enemy_var_3: the hovering up and down
+krang_hover:
 ; (not executed in the CDL traces)
     dec ram_07A0
 ; (not executed in the CDL traces)
@@ -3319,7 +3358,8 @@ sub_05CF56:
 ; (not executed in the CDL traces)
     jmp set_enemy_jump_facing
 ; (unreferenced: found by the scan after a routine end)
-sub_05CF6F:
+; state 32: (knocked down by check_krang_hit) until it lands, then resume_enemy
+krang_knocked_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -3335,7 +3375,8 @@ sub_05CF6F:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; (unreferenced: found by the scan after a routine end)
-sub_05CF82:
+; state 34: every 4 frames a spark (aux type $1D) at krang_spark_offsets (sound $8B), sixteen of them; sound $8C, CHR $15, a jump; state 35
+krang_explode:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -3366,11 +3407,11 @@ loc_05CF93:
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
-    lda data_05CFD5,y
+    lda krang_spark_offsets,y
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda data_05CFD5+1,y
+    lda krang_spark_offsets+1,y
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
@@ -3410,16 +3451,16 @@ loc_05CF93:
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
 ; CDL: not read in the traces
-data_05CFD5:
+krang_spark_offsets:
     .byte $F0,$10,$14,$20,$10,$F8,$E8,$10,$00,$20,$14,$E0,$18,$08,$E8,$E0
     .byte $E8,$E8,$05,$10,$E8,$00,$12,$05,$00,$00,$F8,$F8,$08,$08,$00,$00
 ; boss 11, state 35 (decoded by hand: it was bytes): below height $20 nothing
-; (the rts before sub_05D058); else the next state, enemy_var_3 = $1C, and the
+; (the rts before krang_hover_wait); else the next state, enemy_var_3 = $1C, and the
 ; jump of sub_05D005 with Y = $1C
 krang_leap_check:
     lda obj_z+2,x
     cmp #$20
-    bcc sub_05D058-1
+    bcc krang_hover_wait-1
     inc enemy_state,x
     lda #$1C
     sta enemy_var_3,x
@@ -3444,7 +3485,8 @@ sub_05D005:
 ; (not executed in the CDL traces)
     jmp set_enemy_target_distance
 ; (unreferenced: found by the scan after a routine end)
-sub_05D01D:
+; state 36: moves to the point X $58, Y $90 (sound $8D at the end of ram_07AC); state 37
+krang_to_point_1:
 ; (not executed in the CDL traces)
     lda ram_07AC
 ; (not executed in the CDL traces)
@@ -3501,9 +3543,10 @@ sub_05D01D:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_05D058:
+; state 37: hovers until enemy_timer; state 38
+krang_hover_wait:
 ; (not executed in the CDL traces)
-    jsr sub_05CF56
+    jsr krang_hover
 ; (not executed in the CDL traces)
     jsr far_move_enemy_z
 ; (not executed in the CDL traces)
@@ -3516,7 +3559,8 @@ loc_05D066:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_05D067:
+; state 38: moves to the point X $58, Y $48; IRQ split mode $0B, music $86; state 39
+krang_to_point_2:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -3578,7 +3622,8 @@ sub_05D067:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; (unreferenced: found by the scan after a routine end)
-sub_05D0AD:
+; state 39: until ram_0390 reaches $80 (moving the IRQ split; ram_0669 by it); IRQ split mode 1, the area is clear (play_state + 1), points, remove_boss
+krang_end:
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
@@ -3638,12 +3683,15 @@ loc_05D0DA:
 ; (not executed in the CDL traces)
     jsr slow_boss_near_point
 ; (not executed in the CDL traces)
-    jsr sub_05CF56
+    jsr krang_hover
 ; (not executed in the CDL traces)
     jsr move_boss
 ; (not executed in the CDL traces)
     jmp far_move_enemy_z
-sub_05D0F4:
+; as check_boss_hit for boss 11; first, when enemy slot 7 is not flagged and
+; its health is below $60, sets bit 0 of enemy_flags_3. A strong hit in states
+; 0-4 knocks it into a jump (state $20, CHR $12, animation $6D)
+check_krang_hit:
 ; (not executed in the CDL traces)
     lda enemy_flags+7
 ; (not executed in the CDL traces)
