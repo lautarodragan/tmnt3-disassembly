@@ -52,7 +52,9 @@ IGNORE_FILE = ROOT / "book" / "names-ignore.txt"
 # files and directories the build makes, which a fresh checkout doesn't have
 GENERATED = {"build", "build/tmnt3.nes", "build/tmnt3.map", "build/tmnt3.lbl",
              "build/main.o", "book/book", "build/disasm", "build/disasm/src",
-             "build/disasm/assets", "build/disasm/disasm_report.md", "out"}
+             "build/disasm/assets", "build/disasm/disasm_report.md", "out",
+             "build/shift", "build/shift/src", "build/shift/tmnt3.nes",
+             "build/shift/base/tmnt3.nes", "build/dbg"}
 
 AUTO_LABEL = re.compile(r"^(?:sub|loc|tbl|ptrs|data)_[0-9A-F]{6}$")
 IDENT = re.compile(r"@?[A-Za-z_][A-Za-z0-9_]*")
