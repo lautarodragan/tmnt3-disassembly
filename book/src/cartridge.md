@@ -88,6 +88,26 @@ the register it selected.
   handlers switch CHR banks and scroll mid-frame. This trampoline is the only
   code that runs from RAM; there is no self-modifying code in ROM.
 
+  `set_irq_split_mode` picks the split scheme: `irq_split_mode` N installs
+  handler N at the next NMI, with the first split at `irq_first_lines`[N].
+  Seen in the emulator (the plays and the attract mode, reading
+  `irq_split_mode` every frame):
+
+  | mode | where | handler |
+  |---|---|---|
+  | `$01` | most areas (0, 3-8) | `irq_status_bar`: the HUD at the bottom (CHR `$FE`, the HUD's VRAM address, scroll 0; more splits for the portraits and HUD updates) |
+  | `$11` | area 0 (the beach) | `irq_animated_tiles`: cycles R1 through `animated_chr_banks` every 32 frames (animated background), then the HUD |
+  | `$03` | area 1 (surfing) | `irq_scroll_bands`: one split per band, each with its own scroll |
+  | `$05` | area 2 | `sub_1FEBD3` (keeps its own state in `$0390-$03A7`, sets `sprite_wave_y`) |
+  | `$02` | area 3, briefly | `sub_1FEA52` |
+  | `$0D` | area 5 | `sub_1FF288`: scroll 0 from its line, then the HUD |
+  | `$09` | area 7 | `sub_1FF0B7`: the VRAM address `$2800` from line `ram_0395` (the lower part from the other nametable) |
+  | `$16` | title | `sub_1FF525` |
+  | `$04`, `$0C`, `$0E` | story scenes of the attract mode | `sub_1FEB87`, `sub_1FF1F4`, `sub_1FF2BA` |
+
+  A handler that runs its own split above the HUD hands over to
+  `irq_status_bar` and gets reinstalled through `irq_handler_chain`.
+
 ## DMC samples
 
 The sound driver plays eight DMC samples (`play_sample`) from the table

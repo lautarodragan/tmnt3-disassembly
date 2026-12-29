@@ -141,11 +141,18 @@ dpcm_1FE300:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-sub_1FE800:
+; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
+; the scanline before writing the PPU
+delay_y:
     dey
-    bpl sub_1FE800
+    bpl delay_y
     rts
-sub_1FE804:
+; handler 1, the split of most stages (irq_split_mode 1 in areas 0, 3, 4, 5, 6,
+; 7, 8; emulator): at the top of the HUD, CHR banks $FE and the VRAM address of
+; the HUD (zp_92/zp_93) with scroll 0; a second split switches to banks
+; $F0/$F2, a third back to $FE and redraws parts of the HUD when zp_91 asks;
+; then installs irq_handler_chain if set
+irq_status_bar:
     pha
     txa
     pha
@@ -166,7 +173,7 @@ sub_1FE804:
     stx MMC3_BANK_SELECT
     inx
     ldy #$04
-    jsr sub_1FE800
+    jsr delay_y
     ldy #$FE
     sty MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
@@ -209,7 +216,7 @@ loc_1FE871:
     inx
     lda #$F0
     ldy #$05
-    jsr sub_1FE800
+    jsr delay_y
     sta MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
     lda #$F2
@@ -222,18 +229,18 @@ loc_1FE895:
     stx MMC3_BANK_SELECT
     inx
     ldy #$06
-    jsr sub_1FE800
+    jsr delay_y
     sta MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     lda zp_91
     bpl loc_1FE8BF
 loc_1FE8B2:
-    ldy zp_E8
+    ldy irq_handler_chain
     beq loc_1FE866
     jsr install_irq_handler
     lda #$00
-    sta zp_E8
+    sta irq_handler_chain
     beq loc_1FE866
 loc_1FE8BF:
     lda game_type
@@ -354,14 +361,15 @@ loc_1FE9DF:
     sta PPUDATA
     inc zp_91
     jmp loc_1FE8B2
-; irq_split_mode = A; the first scanline from data_1FEA09; irq_handler_pending
+; irq_split_mode = A; the first scanline from irq_first_lines;
+; irq_handler_pending
 ; = 2A; irq_split_on = 1.
 set_irq_split_mode:
     sta irq_split_mode
     tax
     asl a
     sta irq_handler_pending
-    lda data_1FEA09,x
+    lda irq_first_lines,x
     sta irq_first_line
     lda #$01
     sta irq_split_on
@@ -377,7 +385,8 @@ install_irq_handler:
     sta irq_trampoline+2
     rts
 ; CDL: read by set_irq_split_mode
-data_1FEA09:
+; MMC3 latch of the first split of each irq_split_mode (set_irq_split_mode)
+irq_first_lines:
     .byte $07,$BF,$3F,$03,$0B,$00,$00,$80,$01,$4F,$A8,$01,$1F,$3F,$7E,$00
     .byte $00,$9F,$60,$44,$3C,$38,$94
 ; CDL: read by install_irq_handler
@@ -385,9 +394,9 @@ data_1FEA09:
 ; Y).
 tbl_irq_handlers:
     .addr sub_1FEA4E
-    .addr sub_1FE804
+    .addr irq_status_bar
     .addr sub_1FEA52
-    .addr sub_1FEADE
+    .addr irq_scroll_bands
     .addr sub_1FEB87
     .addr sub_1FEBD3
     .addr sub_1FEEF1
@@ -401,7 +410,7 @@ tbl_irq_handlers:
     .addr sub_1FF2BA
     .addr sub_1FF300
     .addr sub_1FF376
-    .addr sub_1FF41B
+    .addr irq_animated_tiles
     .addr sub_1FF466
     .addr sub_1FF4A7
     .addr sub_1FF4C6
@@ -434,7 +443,7 @@ sub_1FEA52:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda PPUSTATUS
 ; (not executed in the CDL traces)
@@ -478,7 +487,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda PPUSTATUS
 ; (not executed in the CDL traces)
@@ -496,7 +505,7 @@ loc_1FEA91:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -533,7 +542,10 @@ loc_1FEA91:
     sta ram_03A5
 ; (not executed in the CDL traces)
     jmp loc_1FEA8D
-sub_1FEADE:
+; handler 3 (area 1, the surfing stage; emulator): a split per band of the
+; screen, each with its own PPUCTRL and X scroll (ram_03AC, ram_039E) and the
+; next line from data_1FF77E
+irq_scroll_bands:
     pha
     tya
     pha
@@ -550,7 +562,7 @@ sub_1FEADE:
     lda PPUSTATUS
     lda ram_039E,y
     ldy #$07
-    jsr sub_1FE800
+    jsr delay_y
     sta PPUSCROLL
     sta PPUSCROLL
     bcs loc_1FEB12
@@ -563,7 +575,7 @@ loc_1FEB12:
     lda #$00
     sta irq_count
     lda #$06
-    sta zp_E8
+    sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
     jmp loc_1FEB0E
@@ -630,7 +642,7 @@ sub_1FEB87:
     and #$0F
     inc irq_count
     ldy #$05
-    jsr sub_1FE800
+    jsr delay_y
     tay
     lda ram_0390,y
     sta PPUSCROLL
@@ -645,7 +657,7 @@ loc_1FEBB2:
     lda #$00
     sta irq_count
     lda ram_03A2
-    sta zp_E8
+    sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
     jmp loc_1FEBAE
@@ -829,7 +841,7 @@ loc_1FECEF:
     sbc ram_0399
     sta MMC3_IRQ_LATCH
     ldy #$14
-    jsr sub_1FE800
+    jsr delay_y
     ldx #$C0
     ldy #$20
     lda PPUSTATUS
@@ -854,7 +866,7 @@ loc_1FED2A:
     lda data_1FEE7F,y
     sta MMC3_IRQ_LATCH
     ldy #$03
-    jsr sub_1FE800
+    jsr delay_y
     lda PPUSTATUS
     lda #$28
     sta PPUADDR
@@ -864,7 +876,7 @@ loc_1FED2A:
     stx MMC3_BANK_SELECT
     inx
     ldy #$04
-    jsr sub_1FE800
+    jsr delay_y
     ldy #$FE
     sty MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
@@ -877,7 +889,7 @@ loc_1FED62:
     lda data_1FEE7F,y
     sta MMC3_IRQ_LATCH
     ldy #$14
-    jsr sub_1FE800
+    jsr delay_y
     lda PPUSTATUS
     lda #$28
     sta PPUADDR
@@ -894,7 +906,7 @@ loc_1FED83:
     sbc data_1FEE7F,y
     sta MMC3_IRQ_LATCH
     ldy #$11
-    jsr sub_1FE800
+    jsr delay_y
     lda PPUSTATUS
     lda #$28
     sta PPUADDR
@@ -953,7 +965,7 @@ loc_1FEE0C:
     lda #$00
     sta irq_count
     lda #$0A
-    sta zp_E8
+    sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
     jmp loc_1FEC94
@@ -1023,7 +1035,7 @@ sub_1FEE89:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda PPUSTATUS
 ; (not executed in the CDL traces)
@@ -1049,7 +1061,7 @@ loc_1FEEB2:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     dec irq_count
 ; (not executed in the CDL traces)
@@ -1059,7 +1071,7 @@ loc_1FEEB2:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1123,7 +1135,7 @@ sub_1FEEF1:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
@@ -1173,7 +1185,7 @@ loc_1FEF29:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy PPUSTATUS
 ; (not executed in the CDL traces)
@@ -1195,7 +1207,7 @@ loc_1FEF29:
 ; (not executed in the CDL traces)
     ldy #$0A
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$1C
 ; (not executed in the CDL traces)
@@ -1230,7 +1242,7 @@ loc_1FEF72:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
@@ -1265,7 +1277,7 @@ loc_1FEF99:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$FE
 ; (not executed in the CDL traces)
@@ -1288,7 +1300,7 @@ loc_1FEFBF:
 ; (not executed in the CDL traces)
     ldy #$06
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy PPUSTATUS
 ; (not executed in the CDL traces)
@@ -1310,7 +1322,7 @@ loc_1FEFBF:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda chr_bank_0000
 ; (not executed in the CDL traces)
@@ -1328,7 +1340,7 @@ loc_1FEFBF:
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -1502,7 +1514,7 @@ sub_1FF0B7:
     lda PPUSTATUS
     lda #$28
     ldy #$07
-    jsr sub_1FE800
+    jsr delay_y
     sta PPUADDR
     lda #$00
     sta PPUADDR
@@ -1522,7 +1534,7 @@ loc_1FF0E7:
     lda PPUSTATUS
     lda #$21
     ldy #$06
-    jsr sub_1FE800
+    jsr delay_y
     sta PPUADDR
     lda #$40
     sta PPUADDR
@@ -1553,7 +1565,7 @@ loc_1FF106:
     lda #$00
     sta irq_count
     lda #$12
-    sta zp_E8
+    sta irq_handler_chain
     ldy #$02
     jsr install_irq_handler
     jmp loc_1FF0DE
@@ -1608,7 +1620,7 @@ sub_1FF181:
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda #$FE
 ; (not executed in the CDL traces)
@@ -1642,7 +1654,7 @@ loc_1FF1BC:
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$44
 ; (not executed in the CDL traces)
@@ -1682,7 +1694,7 @@ loc_1FF1E4:
 ; (not executed in the CDL traces)
     lda #$16
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -1700,7 +1712,7 @@ sub_1FF1F4:
     lda #$AB
     sta MMC3_IRQ_LATCH
     ldy #$07
-    jsr sub_1FE800
+    jsr delay_y
     inc irq_count
     lda #$40
     sta MMC3_BANK_SELECT
@@ -1736,7 +1748,7 @@ loc_1FF246:
 loc_1FF255:
     sta MMC3_IRQ_DISABLE
     ldy #$09
-    jsr sub_1FE800
+    jsr delay_y
     lda #$FE
     ldy #$40
     sty MMC3_BANK_SELECT
@@ -1773,7 +1785,7 @@ sub_1FF288:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
@@ -1791,7 +1803,7 @@ sub_1FF288:
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -1811,13 +1823,13 @@ sub_1FF2BA:
     sta MMC3_IRQ_DISABLE
     sta MMC3_IRQ_ENABLE
     ldy #$09
-    jsr sub_1FE800
+    jsr delay_y
     lda #$40
     sec
     sbc ram_0391
     sta MMC3_IRQ_LATCH
     lda #$1C
-    sta zp_E8
+    sta irq_handler_chain
     lda #$28
     ldy #$00
     sta PPUADDR
@@ -1858,7 +1870,7 @@ sub_1FF300:
 ; (not executed in the CDL traces)
     ldy #$04
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda #$AC
 ; (not executed in the CDL traces)
@@ -1902,7 +1914,7 @@ loc_1FF33D:
 ; (not executed in the CDL traces)
     ldy #$0A
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda #$AE
 ; (not executed in the CDL traces)
@@ -1934,7 +1946,7 @@ loc_1FF33D:
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
-    sta zp_E8
+    sta irq_handler_chain
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
@@ -1963,7 +1975,7 @@ sub_1FF376:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     lda #$FE
 ; (not executed in the CDL traces)
@@ -2017,7 +2029,7 @@ loc_1FF3B7:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1FE800
+    jsr delay_y
 ; (not executed in the CDL traces)
     ldy #$42
 ; (not executed in the CDL traces)
@@ -2093,7 +2105,10 @@ loc_1FF3F3:
     sta MMC3_BANK_SELECT
 ; (not executed in the CDL traces)
     jmp loc_1FF3B3
-sub_1FF41B:
+; handler $11 (area 0, the beach: irq_split_mode $11 there, emulator): every 32
+; frames R1 (CHR $0800) steps through animated_chr_banks; then irq_status_bar,
+; which reinstalls this one (irq_handler_chain = $22)
+irq_animated_tiles:
     pha
     tya
     pha
@@ -2115,20 +2130,21 @@ sub_1FF41B:
     sta ram_0390
 loc_1FF446:
     ldy ram_0390
-    lda data_1FF461,y
+    lda animated_chr_banks,y
     ldy #$41
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     lda #$22
-    sta zp_E8
+    sta irq_handler_chain
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     pla
     tay
     pla
     rti
-; CDL: read by sub_1FF41B
-data_1FF461:
+; CDL: read by irq_animated_tiles
+; the five CHR banks irq_animated_tiles cycles through R1
+animated_chr_banks:
     .byte $AC,$CC,$CE,$CA,$C8
 sub_1FF466:
     pha
@@ -2141,7 +2157,7 @@ sub_1FF466:
     lda #$60
     sta MMC3_IRQ_LATCH
     lda #$04
-    jsr sub_1FE800
+    jsr delay_y
     ldy #$41
     lda #$F6
     sty MMC3_BANK_SELECT
@@ -2208,7 +2224,7 @@ sub_1FF4C6:
     sta MMC3_IRQ_LATCH
     inc irq_count
     ldy #$07
-    jsr sub_1FE800
+    jsr delay_y
     lda PPUSTATUS
     lda #$28
     ldy #$60
@@ -2228,7 +2244,7 @@ loc_1FF4F6:
     lda #$42
     sta MMC3_IRQ_LATCH
     ldy #$06
-    jsr sub_1FE800
+    jsr delay_y
     ldy #$40
     lda #$FC
     sty MMC3_BANK_SELECT
@@ -2237,7 +2253,7 @@ loc_1FF4F6:
 loc_1FF511:
     sta MMC3_IRQ_DISABLE
     ldy #$05
-    jsr sub_1FE800
+    jsr delay_y
     lda #$22
     ldy #$00
     sta PPUADDR
@@ -2395,57 +2411,57 @@ loc_1FF642:
     sta MMC3_MIRRORING
     rts
     .byte $A5,$EA,$8D,$00,$A0,$60
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF64E:
     .byte $00,$22,$20,$22,$40,$22,$60,$22,$E0,$23,$00,$00,$00,$00,$00,$00
     .byte $80,$28,$A0,$28,$C0,$28,$E0,$28,$C8,$2B,$00,$00,$00,$00,$00,$00
     .byte $00,$2B,$20,$2B,$40,$2B,$60,$2B,$F0,$2B,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF67E:
     .byte $00,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF680:
     .byte $00,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF682:
     .byte $00,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF684:
     .byte $8A,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF686:
     .byte $00,$00
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF688:
     .byte $35,$3F
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF68A:
     .byte $3F,$3F
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF68C:
     .byte $3F,$8C
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF68E:
     .byte $00,$01
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF690:
     .byte $02,$03
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF692:
     .byte $04,$05
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF694:
     .byte $06,$07
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF696:
     .byte $08,$09
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF698:
     .byte $0A,$0B
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF69A:
     .byte $0C,$0D
-; CDL: read by sub_1FE804
+; CDL: read by irq_status_bar
 data_1FF69C:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00
     .byte $80,$2F,$00,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D
@@ -2462,13 +2478,13 @@ data_1FF69C:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F
     .byte $3F,$10,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F,$3F,$10
     .byte $00,$00
-; CDL: read by sub_1FEADE
+; CDL: read by irq_scroll_bands
 data_1FF77E:
     .byte $23,$18,$03,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$11
-; CDL: read by sub_1FEADE
+; CDL: read by irq_scroll_bands
 data_1FF78C:
     .byte $00,$00,$03,$03,$04,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C
-; CDL: read by sub_1FEADE
+; CDL: read by irq_scroll_bands
 data_1FF79A:
     .byte $40,$10,$33,$A0,$26,$C0,$73,$40,$20,$13,$20,$40,$79,$CC
 ; RESET vector
