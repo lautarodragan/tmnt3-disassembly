@@ -592,8 +592,8 @@ sub_15D0E0:
 ; LONG, HARD BATTLE IS BEGINNING."; "SCENE 2-2" and the like for the areas
 ; that go on with a scene. The other version's cards say STAGE 1-8 with the
 ; places: BEACH, OCEAN, BRIDGE, NEW YORK, SEWER, TECHNODROME, BUILDING,
-; SPACESHIP. Letters $90-$A9; $FE new line (VRAM address follows), $FD n a
-; pause, $FC, $FF end
+; SPACESHIP. Letters $90-$A9; $FE hi lo: a new VRAM address (line), $FD n:
+; frames per letter, $FC n: a wait of n frames, $FF end (type_scene_card)
 ptrs_scene_cards:
     .addr scene_card_00
     .addr scene_card_01
