@@ -454,14 +454,14 @@ map_blocks_area4:
     .byte $01,$05,$06,$07,$08,$01,$01,$01,$01,$01,$01,$01,$01,$F9,$F9,$F9
     .byte $F9,$FB,$FB,$FB,$FB,$FB,$FB,$FB,$FB,$FD,$FD,$FD,$FD,$FA,$F9,$F9
     .byte $F9
-; CDL: read by sub_1E8C66
+; CDL: read by draw_map_row_at
 sub_14B8D5:
     .byte $FB,$FC,$FB,$FB,$FB,$FB,$FC,$FB,$FD,$FD,$FD,$FE,$E1,$E0,$E0,$E0
     .byte $E1,$E0,$E0,$E0,$E1,$E0,$E0,$E0,$E1,$E0,$E0,$E0,$80,$80,$80,$80
     .byte $A1,$A1,$A1,$A1,$A1,$A1,$A1,$A1,$A1,$A1,$A1,$A1,$5C,$5C,$5C,$5C
     .byte $26,$5C,$5C,$5C,$27,$5C,$5C,$2E,$29,$5C,$5C,$2D,$CC,$CC,$CC,$CC
     .byte $CD,$CD,$CD,$CD,$A1,$A1,$A1,$A1,$A0,$A1,$A1
-; CDL: read by sub_1E8CAC
+; CDL: read by draw_map_column
 sub_14B920:
     .byte $A1,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0
     .byte $E0,$5C,$5C,$5C,$5C,$5C,$5C,$5C,$16,$5C,$5C,$16,$19,$5C,$16,$19
@@ -470,13 +470,13 @@ sub_14B920:
     .byte $5C,$5C,$E1,$E0,$E0,$28,$E1,$E0,$E0,$28,$E1,$E0,$E0,$28,$E1,$E0
     .byte $E0,$16,$19,$18,$5C,$19,$18,$5C,$5C,$1F,$1F,$1F,$1F,$E0,$E0,$E0
     .byte $E0,$5C
-; CDL: read by sub_1E8CAC
+; CDL: read by draw_map_column
 sub_14B982:
     .byte $5C,$5C,$5C,$5C,$5C,$5C,$5C,$1F,$1F,$1F,$1F,$E0,$E0,$E0,$E0,$5C
     .byte $5C,$5C,$5C,$5C,$5C,$30,$31,$1F,$1F,$1F,$32,$E0,$E0,$E0,$E0,$28
     .byte $E1,$E0,$E0,$28,$E1,$E0,$E0,$33,$E1,$E0,$E0,$E0,$E0,$E0,$E0,$E0
     .byte $E0,$A2,$35,$E0
-; CDL: read by sub_1E8CAC
+; CDL: read by draw_map_column
 sub_14B9B6:
     .byte $E0,$A2,$38,$E0,$E0,$A2,$A2,$E0,$E0,$A2,$A2,$36,$36,$36,$36,$36
     .byte $36,$36,$36,$3A,$36,$36,$36,$3A,$36,$36,$36,$36,$36,$36,$37,$36

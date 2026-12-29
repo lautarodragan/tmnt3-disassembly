@@ -1072,7 +1072,7 @@ sub_04A6E4:
 ; (not executed in the CDL traces)
     jsr sub_1E83E3
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$74
 ; (not executed in the CDL traces)
@@ -1728,7 +1728,7 @@ sub_04A9C5:
 ; (not executed in the CDL traces)
     jsr sub_04A553
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$7B
 ; (not executed in the CDL traces)
@@ -2265,7 +2265,7 @@ sub_04AC3C:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     lda #$78
 ; (not executed in the CDL traces)
@@ -2279,7 +2279,7 @@ sub_04AC3C:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     lda #$52
 ; (not executed in the CDL traces)
@@ -2841,7 +2841,7 @@ loc_04AEB2:
 ; (not executed in the CDL traces)
     inc ram_07AD
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$9A
 ; (not executed in the CDL traces)
@@ -3914,7 +3914,7 @@ sub_04B3C7:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$73
 ; (not executed in the CDL traces)
@@ -5043,7 +5043,7 @@ tbl_boss_08_states:
     .byte $66,$BB,$C2,$BA,$76,$BB,$8E,$BB,$EC,$BB,$09,$A9,$52,$A9
 sub_04B8DD:
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$7D
 ; (not executed in the CDL traces)
@@ -5168,7 +5168,7 @@ loc_04B954:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jmp sub_1E8662
+    jmp far_draw_map_block
 ; CDL: not read in the traces
 data_04B96E:
     .byte $20,$40,$60,$80
@@ -5841,7 +5841,7 @@ loc_04BC8E:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -5972,7 +5972,7 @@ loc_04BD0A:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_04BD4D
 ; (not executed in the CDL traces)

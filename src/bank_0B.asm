@@ -650,7 +650,7 @@ sub_0BC303:
 ; (not executed in the CDL traces)
     sta zp_18
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0BC334
 ; (not executed in the CDL traces)
@@ -859,7 +859,7 @@ sub_0BC447:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jmp sub_1E8662
+    jmp far_draw_map_block
 ; CDL: not read in the traces
 data_0BC477:
     .byte $D9,$D6,$F9,$D7,$D9,$D2,$F9,$D3,$D9,$C8,$F9,$C9,$D9,$D4,$F9,$D5
@@ -1151,7 +1151,7 @@ sub_0BC75E:
     sta zp_02
     lda #$34
     sta zp_08
-    jsr sub_1E8662
+    jsr far_draw_map_block
     bcs loc_0BC7C8
     lda #$10
     sta enemy_timer,x
@@ -1182,7 +1182,7 @@ sub_0BC7A3:
     sta zp_02
     lda #$33
     sta zp_08
-    jsr sub_1E8662
+    jsr far_draw_map_block
     bcs loc_0BC7C8
     dec ram_0601,x
     bmi loc_0BC7C9
@@ -1417,7 +1417,7 @@ loc_0BC892:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0BC8DC
 ; (not executed in the CDL traces)
@@ -1632,7 +1632,7 @@ sub_0BC98C:
     sta camera_x
 sub_0BC9BD:
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2006,7 +2006,7 @@ loc_0BCB71:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0BCBA0
 ; (not executed in the CDL traces)
@@ -2461,7 +2461,7 @@ sub_0BCD56:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -2785,7 +2785,7 @@ loc_0BCF5C:
     jmp sub_0BCF29
 loc_0BCF62:
 ; (not executed in the CDL traces)
-    jsr sub_1E818A
+    jsr tick_mode_timer
 ; (not executed in the CDL traces)
     bne loc_0BCF84
 ; (not executed in the CDL traces)
@@ -2813,9 +2813,9 @@ sub_0BCF85:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
     lda #$F2
 ; (not executed in the CDL traces)
@@ -2823,9 +2823,9 @@ sub_0BCF85:
 ; (not executed in the CDL traces)
     ldx #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E9201
+    jsr draw_vram_screen
 ; (not executed in the CDL traces)
-    jsr sub_1E825E
+    jsr clear_stage_ram
 ; (not executed in the CDL traces)
     jsr sub_1E85F0
 ; (not executed in the CDL traces)
@@ -2847,7 +2847,7 @@ loc_0BCFAE:
     ldy #$00
 loc_0BCFB0:
 ; (not executed in the CDL traces)
-    jsr sub_1E819F
+    jsr set_mode_timer
 loc_0BCFB3:
 ; (not executed in the CDL traces)
     inc game_submode
@@ -2888,7 +2888,7 @@ sub_0BCFDA:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
@@ -3103,7 +3103,7 @@ loc_0BD0D8:
     jmp loc_0BCFB3
 sub_0BD0EF:
 ; (not executed in the CDL traces)
-    jsr sub_1E867E
+    jsr far_draw_map_rows_to_a0
 ; (not executed in the CDL traces)
     bcs loc_0BD0F5
 ; (not executed in the CDL traces)
@@ -3193,7 +3193,7 @@ sub_0BD113:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_4A
+    sta mode_timer
 loc_0BD158:
 ; (not executed in the CDL traces)
     rts
@@ -3330,7 +3330,7 @@ sub_0BD1D1:
 ; (not executed in the CDL traces)
     sta obj_sprite+18
 ; (not executed in the CDL traces)
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
@@ -3386,7 +3386,7 @@ loc_0BD219:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jmp sub_1E819F
+    jmp set_mode_timer
 sub_0BD233:
 ; (not executed in the CDL traces)
     lda #$00

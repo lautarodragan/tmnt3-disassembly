@@ -8,7 +8,7 @@ loc_0CA001:
     lda game_submode
     bne loc_0CA03B
     jsr stop_irq_splits
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     jsr clear_game_ram
     lda #$00
     sta zp_3E
@@ -20,14 +20,14 @@ loc_0CA001:
     jsr sub_1E85F9
     jsr sub_1E85E7
     lda #$1A
-    jsr sub_1E90C8
+    jsr set_chr_0000
     ldx #$06
     lda data_1FFFEF
     beq loc_0CA032
 ; (not executed in the CDL traces)
     ldx #$36
 loc_0CA032:
-    jsr sub_1E9201
+    jsr draw_vram_screen
     jsr sub_0CA0FC
     jmp loc_1FF8A3
 loc_0CA03B:
@@ -41,14 +41,14 @@ loc_0CA03B:
 ; (not executed in the CDL traces)
     bne loc_0CA04D
 loc_0CA048:
-    jsr sub_1E818A
+    jsr tick_mode_timer
     bne loc_0CA0A3
 loc_0CA04D:
     ldy #$00
     sty option_code_entered
     sty game_type
-    jsr sub_1E819D
-    jmp loc_1E817E
+    jsr set_mode_timer_hi
+    jmp next_game_mode
 loc_0CA059:
     lda #$A8
     sta ppu_ctrl_copy
@@ -61,7 +61,7 @@ loc_0CA059:
     bne loc_0CA074
 loc_0CA06E:
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     jsr clear_game_ram
 loc_0CA074:
@@ -69,16 +69,16 @@ loc_0CA074:
     sta demo_active
     sta ram_0380
     jsr stop_irq_splits
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
     ldx #$04
-    jsr sub_1E9201
+    jsr draw_vram_screen
     jsr sub_1E85F0
     ldx data_1FFFEF
     jsr sub_1E85F9
     jsr sub_1E85E7
     lda #$00
-    jsr sub_1E907B
+    jsr load_chr_bank_set
     lda #$00
     sta player_x_vel+1
     sta title_cursor
@@ -132,13 +132,13 @@ loc_0CA0F3:
     jsr set_irq_split_mode
 sub_0CA0FC:
     inc game_submode
-    jmp sub_1E819B
+    jmp set_mode_timer_256
 loc_0CA101:
     lda data_1FFFEF
     asl a
     asl a
     sta zp_00
-    lda zp_4A
+    lda mode_timer
     and #$04
     asl a
     asl a
@@ -148,7 +148,7 @@ loc_0CA101:
     adc title_cursor
     adc zp_00
     jsr sub_1E8596
-    dec zp_4A
+    dec mode_timer
     bne loc_0CA0A3
     lda #$00
     sta obj_sprite
@@ -160,7 +160,7 @@ loc_0CA101:
     lda #$05
     sta render_off_frames
     inc game_submode
-    jmp sub_1E91D1
+    jmp stop_all_sounds
 sub_0CA135:
     asl a
     tay
@@ -601,7 +601,7 @@ loc_0CA48B:
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
-    jsr sub_1E9201
+    jsr draw_vram_screen
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
@@ -911,7 +911,7 @@ loc_0CA5BF:
 ; (not executed in the CDL traces)
     beq loc_0CA5CB
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     jmp sub_1E85A3
 loc_0CA5CB:
@@ -2184,7 +2184,7 @@ loc_0CB3AD:
     lda p1_buttons_new
     and #$30
     bne loc_0CB3DF
-    jsr sub_1E818A
+    jsr tick_mode_timer
     bne loc_0CB408
     lda game_submode
     jsr dispatch_jump_table
@@ -2230,17 +2230,17 @@ loc_0CB3EE:
     sta ppu_mask_copy
     jsr blank_next_frames
     lda #$02
-    jmp sub_1E8185
+    jmp set_game_mode
 loc_0CB408:
     rts
 sub_0CB409:
     jsr stop_irq_splits
     jsr sub_0CB823
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     ldx #$02
-    jsr sub_1E9201
+    jsr draw_vram_screen
     jsr set_mirroring_horizontal
-    jsr sub_1E825E
+    jsr clear_stage_ram
     jsr sub_1E85F0
     ldx #$04
     jsr sub_1E85F9
@@ -2268,13 +2268,13 @@ sub_0CB409:
     sta demo_active
 loc_0CB458:
     ldy #$00
-    jsr sub_1E819F
+    jsr set_mode_timer
 loc_0CB45D:
     inc game_submode
 loc_0CB45F:
     rts
 sub_0CB460:
-    jsr sub_1E8670
+    jsr far_draw_map_rows_to_d0
     bcc loc_0CB45F
     ldx #$00
     jsr sub_0CB923
@@ -2354,7 +2354,7 @@ sub_0CB4EE:
     sta ram_0384
     sta scroll_dy
     jsr sub_1E8A7F
-    jmp sub_1E869A
+    jmp far_update_map_drawing
 sub_0CB50D:
     jsr sub_0CB53C
     jsr sub_0CB53C
@@ -2381,7 +2381,7 @@ sub_0CB53C:
     lda ram_0381
     sta scroll_dy
     jsr sub_1E8A7F
-    jmp sub_1E869A
+    jmp far_update_map_drawing
 ; CDL: read by sub_0CB50D
 data_0CB54A:
     .byte $BB,$BC,$BD,$BE
@@ -2406,7 +2406,7 @@ sub_0CB561:
     sta ram_0381
     sta scroll_dy
     jsr sub_1E8A7F
-    jmp sub_1E869A
+    jmp far_update_map_drawing
 sub_0CB57D:
     ldx #$04
     jsr sub_0CB923
@@ -2563,9 +2563,9 @@ loc_0CB6A7:
     jsr sub_0CB81A
     jmp loc_0CB45D
 sub_0CB6B7:
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
     ldx #$30
-    jsr sub_1E9201
+    jsr draw_vram_screen
     jsr set_mirroring_horizontal
     lda #$EC
     sta ram_0388
@@ -2614,7 +2614,7 @@ loc_0CB721:
     jsr sub_0CB81A
     jmp loc_0CB45D
 sub_0CB729:
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
     lda #$88
     sta ram_0388
     lda #$8A
@@ -2981,7 +2981,7 @@ data_0CBC04:
     .byte $BD,$AB,$BD,$AB,$BD,$AB,$BD,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$02,$00,$03,$00,$00,$00,$00,$04
     .byte $05,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_1E8D18
+; CDL: read by draw_map_attr_row_at
 sub_0CBCCB:
     .byte $06,$07,$00,$00,$00,$00,$10,$11,$00,$08,$09,$00,$00,$12,$13,$14
     .byte $00,$0A,$0B,$00,$00,$15,$16,$17,$0C,$0D,$0E,$0F,$0F,$18,$19,$1A
@@ -2989,13 +2989,13 @@ sub_0CBCCB:
     .byte $00,$1E,$1F,$20,$2A,$2B,$2C,$2D,$21,$21,$22,$23,$2E,$2F,$30,$31
     .byte $1C,$32,$33,$34,$3F,$40,$41,$42,$1C,$35,$36,$37,$43,$44,$45,$46
     .byte $38,$39,$3A,$3B,$47,$48,$49,$4A,$0C,$3C,$3D,$3E,$4B
-; CDL: read by sub_1E8E17
+; CDL: read by block_tiles_ptr
 data_0CBD28:
     .byte $4C,$4D,$4E,$4F,$50,$51,$52,$53,$57,$53,$51,$51,$53,$50,$50,$55
-; CDL: read by sub_1E8E17
+; CDL: read by block_tiles_ptr
 data_0CBD38:
     .byte $52,$53,$52,$54,$50,$55,$53,$51,$55,$58,$54,$4F,$55,$54,$56,$50
-; CDL: read by sub_1E8E17
+; CDL: read by block_tiles_ptr
 data_0CBD48:
     .byte $57,$50,$52,$58,$55,$52,$55,$55,$50,$55,$50,$4F,$56,$4F,$51,$57
     .byte $4F,$5B,$57,$58,$56,$50,$57,$50,$52,$55,$52,$0C,$0C,$59,$5A,$0C

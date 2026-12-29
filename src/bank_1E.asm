@@ -18,27 +18,32 @@ loc_1E8010:
 ; CDL: read by dispatch_jump_table
 ; routine of each game_mode (run_game_frame).
 tbl_game_modes:
-    .addr sub_1E8026
-    .addr sub_1E802C
-    .addr sub_1E8032
+    .addr run_licence_screen
+    .addr run_intro_story
+    .addr run_title
     .addr update_demo_mode
     .addr start_new_game
-    .addr sub_1E816E
+    .addr start_play
     .addr update_game
-    .addr sub_1E8178
+    .addr run_ending
 loc_1E8023:
     jmp loc_1E85DE
-sub_1E8026:
+; game_mode 0: the licence screen shown at power-on (emulator)
+run_licence_screen:
     jsr map_bank_pair_0C
     jmp loc_0CA001
-sub_1E802C:
+; game_mode 1: the intro story, shown after each attract demo (emulator)
+run_intro_story:
     jsr map_bank_pair_0C
     jmp loc_0CB3AD
-sub_1E8032:
+; game_mode 2: the title screen, by game_submode (tbl_title_steps)
+run_title:
     lda game_submode
     jsr dispatch_jump_table
 ; CDL: read by dispatch_jump_table
-tbl_1E8037:
+; steps of the title screen (run_title): draw it, show it, start the timer,
+; the menu (sub_1E8056), then two steps after Start
+tbl_title_steps:
     .addr sub_1E8043
     .addr sub_1E8049
     .addr sub_1E804F
@@ -57,12 +62,12 @@ sub_1E804F:
     inc game_submode
     rts
 sub_1E8056:
-    jsr sub_1E818A
+    jsr tick_mode_timer
     bne loc_1E8064
     lda #$00
     sta option_code_entered
     sta option_menu
-    jmp loc_1E817E
+    jmp next_game_mode
 loc_1E8064:
     lda #$2C
     jsr map_bank_a000
@@ -84,14 +89,14 @@ loc_1E807F:
     sta obj_y
     lda #$3B
     jsr play_sound
-    jsr sub_1E819B
+    jsr set_mode_timer_256
 loc_1E8090:
     lda p1_buttons_new
     ora p2_buttons_new
     and #$10
     beq loc_1E80FA
     lda #$70
-    sta zp_4A
+    sta mode_timer
     inc game_submode
     lda data_1FFFEF+1
     cmp #$4D
@@ -129,9 +134,9 @@ loc_1E80C4:
 ; (not executed in the CDL traces)
     sty option_code_entered
 loc_1E80C6:
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     lda #$2C
-    jsr sub_1E8763
+    jsr map_bank_a000_and_0f
     lda #$BB
     jmp play_sound
 loc_1E80D3:
@@ -189,7 +194,7 @@ sub_1E810C:
 loc_1E810F:
     jsr sub_0CB35D
     lda #$04
-    jsr sub_1E8185
+    jsr set_game_mode
     lda data_1FFFEF
     bne loc_1E8129
     lda title_cursor
@@ -217,7 +222,7 @@ update_demo_mode:
     bne loc_1E813C
     jsr setup_demo
     inc game_submode
-    jmp sub_1E819B
+    jmp set_mode_timer_256
 loc_1E813C:
     lda p1_buttons_new
     ora p2_buttons_new
@@ -228,69 +233,82 @@ loc_1E813C:
     beq loc_1E8184
     jsr blank_next_frames
     lda #$00
-    sta zp_4A
-    sta zp_4B
+    sta mode_timer
+    sta mode_timer+1
     lda #$01
-    jmp sub_1E8185
+    jmp set_game_mode
 loc_1E8159:
 ; (not executed in the CDL traces)
     jsr blank_next_frames
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jmp sub_1E8185
+    jmp set_game_mode
 ; game_mode 4: clear_game_ram, demo_active = 0, area 0 and game_type from
-; title_cursor (sub_1E8241).
+; title_cursor (init_game_type).
 start_new_game:
     jsr clear_game_ram
     lda #$00
     sta demo_active
-    jsr sub_1E8241
-    jmp loc_1E817E
-sub_1E816E:
+    jsr init_game_type
+    jmp next_game_mode
+; game_mode 5: clear_stage_ram, play_state 0, then game_mode 6
+start_play:
     lda #$00
     sta play_state
-    jsr sub_1E825E
-    jmp loc_1E817E
-sub_1E8178:
+    jsr clear_stage_ram
+    jmp next_game_mode
+; game_mode 7, after the last area (area $0F ends the game)
+run_ending:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0A
 ; (not executed in the CDL traces)
     jmp loc_0BCF62
-loc_1E817E:
+next_game_mode:
     inc game_mode
 loc_1E8180:
     lda #$00
     sta game_submode
 loc_1E8184:
     rts
-sub_1E8185:
+; game_mode = A, game_submode = 0
+set_game_mode:
     sta game_mode
     jmp loc_1E8180
-sub_1E818A:
-    lda zp_4A
-    ora zp_4B
+; count mode_timer down; A = 0 (Z set) once it has run out
+tick_mode_timer:
+    lda mode_timer
+    ora mode_timer+1
     beq loc_1E819A
-    lda zp_4A
+    lda mode_timer
     bne loc_1E8196
-    dec zp_4B
+    dec mode_timer+1
 loc_1E8196:
-    dec zp_4A
+    dec mode_timer
     lda #$01
 loc_1E819A:
     rts
-sub_1E819B:
+; mode_timer = $100
+set_mode_timer_256:
     ldy #$01
-sub_1E819D:
+; mode_timer = Y x 256
+set_mode_timer_hi:
     lda #$00
-sub_1E819F:
-    sta zp_4A
-    sty zp_4B
-loc_1E81A3:
+; mode_timer = Y x 256 + A
+set_mode_timer:
+    sta mode_timer
+    sty mode_timer+1
     rts
+; PPUCTRL increment bit of each ppu_queue entry type 1-5 (flush_ppu_queue)
+ppu_queue_increments:
     .byte $00,$04,$00,$00,$04
-; copy ppu_queue to VRAM (format at ppu_queue in ram.inc), then empty it
-; (ppu_queue_end = 0).
+; copy ppu_queue to VRAM, then empty it (ppu_queue_end = 0). Each entry: a
+; type byte, the VRAM address (low, high), then by type: 1 bytes until $FF
+; (PPU address +1 after each), 2 the same going down (+32); 3 a count and
+; that many bytes, then $FF to end the entry or any byte < $80 followed by
+; another address, count and bytes; 4 a count and one byte repeated (+1), 5
+; the same going down (+32). A type 0 ends the queue. The increment comes
+; from ppu_queue_increments
 flush_ppu_queue:
     ldy #$00
 loc_1E81AB:
@@ -298,7 +316,7 @@ loc_1E81AB:
     beq loc_1E81D1
     lda ppu_ctrl_copy
     and #$7B
-    ora loc_1E81A3,x
+    ora ppu_queue_increments-1,x
     sta PPUCTRL
     iny
     lda ppu_queue+1,y
@@ -344,7 +362,7 @@ loc_1E81F6:
     dex
     bne @loop
     iny
-    lda ram_02FF,y
+    lda ppu_queue-1,y
     bmi loc_1E81AB
     lda ppu_queue+1,y
     sta PPUADDR
@@ -378,7 +396,8 @@ setup_demo:
 loc_1E823E:
     stx demo_number
     rts
-sub_1E8241:
+; area 0; game_type = title_cursor
+init_game_type:
     lda #$00
     sta area
     lda title_cursor
@@ -394,7 +413,8 @@ data_1E8252:
 clear_game_ram:
     ldx #$40
     bne loc_1E8260
-sub_1E825E:
+; clear_game_ram from $58 instead of $40 (keeps $40-$57: play_state ...)
+clear_stage_ram:
     ldx #$58
 loc_1E8260:
     lda #$00
@@ -1114,13 +1134,14 @@ far_get_bg_collision:
     jsr push_bank_pair
     jsr get_bg_collision
     jmp pop_bank_pair
-sub_1E864C:
+; get_bg_collision_code with map_bank mapped
+far_get_bg_collision_code:
 ; (not executed in the CDL traces)
     lda map_bank
 ; (not executed in the CDL traces)
     jsr push_bank_pair
 ; (not executed in the CDL traces)
-    jsr sub_1E878F
+    jsr get_bg_collision_code
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
 ; get_bg_collision_16 with map_bank mapped
@@ -1129,29 +1150,32 @@ far_get_bg_collision_16:
     jsr push_bank_pair
     jsr get_bg_collision_16
     jmp pop_bank_pair
-sub_1E8662:
+; draw_map_block with map_bank mapped (carry kept)
+far_draw_map_block:
     lda map_bank
     jsr push_bank_pair
-    jsr sub_1E894F
+    jsr draw_map_block
     php
     jsr pop_bank_pair
     plp
     rts
-sub_1E8670:
+; draw_map_rows_to_d0 with map_bank mapped (carry kept)
+far_draw_map_rows_to_d0:
     lda map_bank
     jsr push_bank_pair
-    jsr sub_1E8E9A
+    jsr draw_map_rows_to_d0
     php
     jsr pop_bank_pair
     plp
     rts
-sub_1E867E:
+; draw_map_rows_to_a0 with map_bank mapped (carry kept)
+far_draw_map_rows_to_a0:
 ; (not executed in the CDL traces)
     lda map_bank
 ; (not executed in the CDL traces)
     jsr push_bank_pair
 ; (not executed in the CDL traces)
-    jsr sub_1E8ECB
+    jsr draw_map_rows_to_a0
 ; (not executed in the CDL traces)
     php
 ; (not executed in the CDL traces)
@@ -1160,18 +1184,20 @@ sub_1E867E:
     plp
 ; (not executed in the CDL traces)
     rts
-sub_1E868C:
+; draw_map_rows_to_c0 with map_bank mapped (carry kept)
+far_draw_map_rows_to_c0:
     lda map_bank
     jsr push_bank_pair
-    jsr sub_1E8EC2
+    jsr draw_map_rows_to_c0
     php
     jsr pop_bank_pair
     plp
     rts
-sub_1E869A:
+; update_map_drawing with map_bank mapped
+far_update_map_drawing:
     lda map_bank
     jsr push_bank_pair
-    jsr sub_1E8BD9
+    jsr update_map_drawing
     jmp pop_bank_pair
 ; push_bank_pair with A = $20 (banks 0/1; MMC3 uses the low 5 bits)
 push_bank_pair_00:
@@ -1306,7 +1332,8 @@ pop_bank_a000:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
-sub_1E8763:
+; R7 = A ($A000), R6 = bank $0F ($C000)
+map_bank_a000_and_0f:
     ldy #$47
     sty bank_select_copy
     sty MMC3_BANK_SELECT
@@ -1317,19 +1344,23 @@ sub_1E8763:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     rts
-sub_1E877A:
+; VRAM address (zp_04/zp_05) of the screen point (zp_00, zp_02) relative to
+; the camera (X kept)
+point_to_vram_address:
     stx zp_15
     lda #$00
     sta zp_01
-    jsr sub_1E8EFD
+    jsr camera_offset_to_map_point
     lda zp_11
     and #$F8
     lsr a
     lsr a
     lsr a
     sta zp_16
-    jmp sub_1E8DE1
-sub_1E878F:
+    jmp map_point_vram_address
+; bg_collision of the tile at the screen point (zp_00, zp_02), like
+; get_bg_collision but without the bg_height probe
+get_bg_collision_code:
 ; (not executed in the CDL traces)
     lda map_flags
 ; (not executed in the CDL traces)
@@ -1341,13 +1372,13 @@ sub_1E878F:
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    jsr sub_1E8EFD
+    jsr camera_offset_to_map_point
 ; (not executed in the CDL traces)
-    jsr sub_1E8DA9
+    jsr map_point_to_block
 ; (not executed in the CDL traces)
-    jsr sub_1E8E37
+    jsr screen_grid_ptr
 ; (not executed in the CDL traces)
-    jsr sub_1E8E17
+    jsr block_tiles_ptr
 ; (not executed in the CDL traces)
     lda (zp_06),y
 ; (not executed in the CDL traces)
@@ -1383,12 +1414,12 @@ loc_1E87B5:
 ; (not executed in the CDL traces)
     rts
 ; get_bg_collision for a 16-bit signed point offset (zp_00/zp_01, zp_02/zp_03)
-; from the camera (sub_1E8F54)
+; from the camera (camera_offset_to_map_point_16)
 get_bg_collision_16:
     lda map_flags
     bmi bg_collision_no_map
     stx zp_15
-    jsr sub_1E8F54
+    jsr camera_offset_to_map_point_16
     jmp bg_collision_lookup
 ; map_flags bit 7 (no collision map): bg_collision = $80 (and bg_height 0)
 ; above Y $70 (zp_02), 0 below; shared by get_bg_collision and
@@ -1414,13 +1445,13 @@ get_bg_collision:
     stx zp_15
     lda #$00
     sta zp_01
-    jsr sub_1E8EFD
+    jsr camera_offset_to_map_point
 ; the map point (zp_11/zp_12, zp_13/zp_14) -> screen, block, tile -> collision
 ; code; get_bg_collision_16 joins here
 bg_collision_lookup:
-    jsr sub_1E8DA9
-    jsr sub_1E8E37
-    jsr sub_1E8E17
+    jsr map_point_to_block
+    jsr screen_grid_ptr
+    jsr block_tiles_ptr
     lda (zp_06),y
     sta bg_tile
     lsr a
@@ -1663,7 +1694,7 @@ loc_1E8919:
     lda zp_0F
 loc_1E892D:
     sta zp_0F
-    jsr sub_1E8E17
+    jsr block_tiles_ptr
 loc_1E8932:
     lda (zp_06),y
     lsr a
@@ -1685,12 +1716,16 @@ loc_1E8942:
 ; player code stops or climbs: bank 6, sub_06A88D)
 bg_collision_flags:
     .byte $00,$80,$C0,$C1,$C2,$E0,$E1,$E2,$40,$41
-sub_1E894F:
+; queue the 16 tiles and the attribute of the map block (32x32) at the screen
+; point (zp_00, zp_02): three type-3 strings of 4 tiles and one of the
+; attribute byte; carry set (nothing queued) when ppu_queue is too full (X
+; >= $50). The enemies use it to change the background
+draw_map_block:
     stx zp_15
     lda #$00
     sta zp_01
     sta zp_10
-    jsr sub_1E8EFD
+    jsr camera_offset_to_map_point
     lda zp_11
     and #$E0
     lsr a
@@ -1704,12 +1739,12 @@ sub_1E894F:
     lda zp_13
     and #$E0
     sta zp_13
-    jsr sub_1E8DE1
-    jsr sub_1E8E37
+    jsr map_point_vram_address
+    jsr screen_grid_ptr
     lda #$03
-    jsr sub_1E8E48
+    jsr queue_header
     lda zp_08
-    jsr sub_1E8E1B
+    jsr block_tiles_ptr_a
     cpx #$50
     bcs loc_1E89E4
     lda #$03
@@ -1732,11 +1767,11 @@ sub_1E894F:
     inx
     dec zp_16
     bmi @done
-    lda oam_buffer+248,x
+    lda ppu_queue-8,x
     clc
     adc #$20
     sta ppu_queue,x
-    lda oam_buffer+249,x
+    lda ppu_queue-7,x
     adc #$00
     sta ppu_queue+1,x
     inx
@@ -2151,16 +2186,19 @@ loc_1E8BCA:
     lda #$00
     sta zp_85
     rts
-sub_1E8BD9:
+; once per frame in a stage (update_stage): queue the map row (zp_80), column
+; (zp_81), attribute row (zp_82) and attribute column (zp_83) that the scroll
+; uncovered (sub_1E8A7F sets them: $FF none, 0 or 1 the side)
+update_map_drawing:
     lda map_bank
     jsr map_bank_pair
-    jsr sub_1E8C5F
-    jsr sub_1E8CAC
-    jsr sub_1E8D11
+    jsr draw_map_row
+    jsr draw_map_column
+    jsr draw_map_attr_row
     lda zp_83
     bmi loc_1E8BC9
     jsr sub_1E8ED4
-    jsr sub_1E8DFB
+    jsr map_point_attr_address
 @loop:
     jsr sub_1E8E59
 @loop2:
@@ -2193,7 +2231,7 @@ sub_1E8BD9:
     adc #$08
     sta zp_04
     dec zp_15
-    beq sub_1E8C56
+    beq end_ppu_string
     lda zp_0F
     clc
     adc #$08
@@ -2226,25 +2264,30 @@ sub_1E8BD9:
     sta zp_05
 ; (not executed in the CDL traces)
     jmp @loop
-sub_1E8C56:
+; end a string in ppu_queue with $FF; ppu_queue_end = X + 1
+end_ppu_string:
     lda #$FF
     sta ppu_queue,x
     inx
     stx ppu_queue_end
     rts
-sub_1E8C5F:
+; the tile row requested by zp_80 (0 when the camera moved down, 1 up; the
+; point's offset from data_1E8F34)
+draw_map_row:
     lda zp_80
     bmi loc_1E8CAB
     jsr sub_1E8EE6
-sub_1E8C66:
-    jsr sub_1E8DDE
+; queue the row of 32 tiles at the map point (zp_11-zp_14), one type-1 string
+; per block row
+draw_map_row_at:
+    jsr map_point_to_vram
     lda #$20
     sta zp_15
 @loop:
-    jsr sub_1E8E37
-    jsr sub_1E8E46
+    jsr screen_grid_ptr
+    jsr queue_string_header
 @loop2:
-    jsr sub_1E8E17
+    jsr block_tiles_ptr
 @loop3:
     lda (zp_06),y
     sta ppu_queue,x
@@ -2280,26 +2323,28 @@ sub_1E8C66:
 ; (not executed in the CDL traces)
     sta zp_04
 ; (not executed in the CDL traces)
-    jsr sub_1E8C56
+    jsr end_ppu_string
 ; (not executed in the CDL traces)
     bne @loop
 @done:
-    jmp sub_1E8C56
+    jmp end_ppu_string
 loc_1E8CAB:
     rts
-sub_1E8CAC:
+; queue the column of 28 tiles requested by zp_81 (0 when the camera moved
+; right, 1 left; offset from data_1E8F34), a type-2 (vertical) string
+draw_map_column:
     lda zp_81
     bmi loc_1E8CAB
     jsr sub_1E8EE8
-    jsr sub_1E8DDE
+    jsr map_point_to_vram
     lda #$1C
     sta zp_15
 @loop:
-    jsr sub_1E8E37
+    jsr screen_grid_ptr
     lda #$02
-    jsr sub_1E8E48
+    jsr queue_header
 @loop2:
-    jsr sub_1E8E17
+    jsr block_tiles_ptr
 @loop3:
     lda (zp_06),y
     sta ppu_queue,x
@@ -2352,17 +2397,19 @@ sub_1E8CAC:
 ; (not executed in the CDL traces)
     sta zp_05
 ; (not executed in the CDL traces)
-    jsr sub_1E8C56
+    jsr end_ppu_string
 ; (not executed in the CDL traces)
     jmp @loop
 @done2:
-    jmp sub_1E8C56
-sub_1E8D11:
+    jmp end_ppu_string
+; the attribute row requested by zp_82
+draw_map_attr_row:
     lda zp_82
     bmi loc_1E8CAB
     jsr sub_1E8EE4
-sub_1E8D18:
-    jsr sub_1E8DFB
+; queue the 8 attribute bytes of the row at the map point (type 3)
+draw_map_attr_row_at:
+    jsr map_point_attr_address
 loc_1E8D1B:
     jsr sub_1E8E90
     lda #$03
@@ -2425,7 +2472,7 @@ loc_1E8D44:
 ; (not executed in the CDL traces)
     bne loc_1E8D1B
 @done:
-    jsr sub_1E8C56
+    jsr end_ppu_string
     ldx zp_1C
     lda zp_1D
     sta ppu_queue,x
@@ -2474,7 +2521,10 @@ loc_1E8DA0:
 ; (not executed in the CDL traces)
     jmp loc_1E8D44
     .byte $60
-sub_1E8DA9:
+; the map point (zp_11/zp_12 X, zp_13/zp_14 Y) -> screen number zp_0E (row x
+; (map_width_m1 + 1) + column), block in the screen zp_0F (row x 8 + column,
+; 32x32 blocks), tile in the block zp_10 (row x 4 + column)
+map_point_to_block:
     lda #$00
     ldy zp_14
     beq loc_1E8DB5
@@ -2510,9 +2560,12 @@ loc_1E8DB5:
     ora zp_17
     sta zp_10
     rts
-sub_1E8DDE:
-    jsr sub_1E8DA9
-sub_1E8DE1:
+; map_point_to_block, then map_point_vram_address
+map_point_to_vram:
+    jsr map_point_to_block
+; the nametable address of the point (zp_04/zp_05; the screen row's parity
+; picks the nametable, vertical arrangement); X = ppu_queue_end
+map_point_vram_address:
     lda zp_14
     and #$01
     asl a
@@ -2528,8 +2581,10 @@ sub_1E8DE1:
     sta zp_04
     ldx ppu_queue_end
     rts
-sub_1E8DFB:
-    jsr sub_1E8DA9
+; map_point_to_block; zp_04/zp_05 = its attribute byte's address ($23C0 or
+; $2BC0 + block); zp_15 = 8; X = ppu_queue_end
+map_point_attr_address:
+    jsr map_point_to_block
     lda zp_0F
     clc
     adc #$C0
@@ -2545,10 +2600,13 @@ sub_1E8DFB:
     sta zp_15
     ldx ppu_queue_end
     rts
-sub_1E8E17:
+; zp_06 = the 16 tiles of block zp_0F of the current screen grid (zp_0A):
+; map_blocks + 16 x block number; Y = zp_10
+block_tiles_ptr:
     ldy zp_0F
     lda (zp_0A),y
-sub_1E8E1B:
+; the same for block number A
+block_tiles_ptr_a:
     asl a
     rol zp_17
     asl a
@@ -2566,7 +2624,8 @@ sub_1E8E1B:
     sta zp_07
     ldy zp_10
     rts
-sub_1E8E37:
+; zp_0A = map_screens[zp_0E], the block grid of the screen
+screen_grid_ptr:
     ldy zp_0E
 loc_1E8E39:
     tya
@@ -2580,9 +2639,11 @@ sub_1E8E3C:
     lda (map_screens),y
     sta zp_0B
     rts
-sub_1E8E46:
+; queue a type-1 entry header: 1, zp_04, zp_05
+queue_string_header:
     lda #$01
-sub_1E8E48:
+; queue an entry header: A (the type), zp_04, zp_05
+queue_header:
     sta ppu_queue,x
     inx
     lda zp_04
@@ -2634,12 +2695,15 @@ loc_1E8E8D:
 ; (not executed in the CDL traces)
     jmp loc_1E8E39
 sub_1E8E90:
-    jsr sub_1E8E37
+    jsr screen_grid_ptr
     ldy zp_0E
     iny
     tya
     jmp loc_1E8E7B
-sub_1E8E9A:
+; while an area is drawn (play_state steps): the attribute row and the tile
+; rows at lines zp_7F and zp_7F + 8 (zp_7F += 16); carry set once zp_7F
+; reaches $D0
+draw_map_rows_to_d0:
     jsr sub_1E8EA3
     jsr sub_1E8EB4
     cmp #$D0
@@ -2651,21 +2715,23 @@ sub_1E8EA3:
     sta zp_80
     sta zp_82
     jsr sub_1E8ED8
-    jsr sub_1E8D18
+    jsr draw_map_attr_row_at
 sub_1E8EB4:
     jsr sub_1E8ED8
-    jsr sub_1E8C66
+    jsr draw_map_row_at
     lda zp_7F
     clc
     adc #$08
     sta zp_7F
     rts
-sub_1E8EC2:
+; the same up to line $C0
+draw_map_rows_to_c0:
     jsr sub_1E8EA3
     jsr sub_1E8EB4
     cmp #$C0
     rts
-sub_1E8ECB:
+; the same up to line $A0
+draw_map_rows_to_a0:
 ; (not executed in the CDL traces)
     jsr sub_1E8EA3
 ; (not executed in the CDL traces)
@@ -2683,7 +2749,7 @@ sub_1E8ED8:
     lda #$00
     sta zp_00
     sta zp_01
-    bpl sub_1E8EFD
+    bpl camera_offset_to_map_point
 sub_1E8EE4:
     ora #$04
 sub_1E8EE6:
@@ -2699,7 +2765,9 @@ sub_1E8EE8:
     lda data_1E8F36,y
     sta zp_02
     lda data_1E8F36+1,y
-sub_1E8EFD:
+; the map point zp_11-zp_14 = camera + (zp_00/zp_01, zp_02/A): the screens
+; are 240 lines high, so Y skips 16 at each screen
+camera_offset_to_map_point:
     sta zp_03
     lda camera_x
     clc
@@ -2743,7 +2811,8 @@ data_1E8F34:
 data_1E8F36:
     .byte $00,$00,$04,$00,$00,$00,$04,$00,$CC,$00,$04,$00,$00,$00,$00,$01
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$D0,$00,$00,$00,$00,$00
-sub_1E8F54:
+; the same for a signed 16-bit Y offset (zp_02/zp_03)
+camera_offset_to_map_point_16:
     lda camera_x
     clc
     adc zp_00
@@ -2878,7 +2947,9 @@ map_header_area14:
 map_header_area16:
     .addr $BC93, $BDEB, $C7CB, $B2A1
     .byte $00,$0F,$2C,$00
-sub_1E907B:
+; the 8 bytes from chr_bank_0000 (R0-R5 and the bytes between) from
+; chr_bank_sets[A] (only set 0 exists)
+load_chr_bank_set:
     asl a
     asl a
     asl a
@@ -2886,16 +2957,18 @@ sub_1E907B:
     tay
     ldx #$07
 @loop:
-    lda data_1E908D,y
+    lda chr_bank_sets,y
     sta chr_bank_0000,x
     dey
     dex
     bpl @loop
     rts
-; CDL: read by sub_1E907B
-data_1E908D:
+; CDL: read by load_chr_bank_set
+; 8 bytes per set (load_chr_bank_set)
+chr_bank_sets:
     .byte $F8,$00,$FA,$00,$04,$04,$59,$61
-sub_1E9095:
+; R2-R5 (chr_banks_1000) from entries A and A+1 of chr_1k_pairs
+set_chr_1000_and_1800:
     asl a
     tay
     lda data_1E90D5,y
@@ -2907,7 +2980,8 @@ sub_1E9095:
     lda data_1E90D7+1,y
     sta chr_banks_1000+3
     rts
-sub_1E90AC:
+; R2/R3 from entry A of chr_1k_pairs
+set_chr_1000:
     asl a
     tay
     lda chr_banks_1000
@@ -2916,7 +2990,8 @@ sub_1E90AC:
     lda data_1E90D5+1,y
     sta chr_banks_1000+1
     rts
-sub_1E90BB:
+; R4/R5 from entry A of chr_1k_pairs
+set_chr_1800:
     asl a
     tay
     lda data_1E90D5,y
@@ -2924,26 +2999,28 @@ sub_1E90BB:
     lda data_1E90D5+1,y
     sta chr_banks_1000+3
     rts
-sub_1E90C8:
+; R0/R1 (chr_bank_0000, chr_bank_0800) from entry A of chr_2k_pairs
+set_chr_0000:
     asl a
     tay
-    lda data_1E911B,y
+    lda chr_2k_pairs,y
     sta chr_bank_0000
-    lda data_1E911B+1,y
+    lda chr_2k_pairs+1,y
     sta chr_bank_0800
     rts
 ; CDL: not read in the traces
 data_1E90D5:
     .byte $D3,$D9
-; CDL: read by sub_1E9095
+; CDL: read by set_chr_1000_and_1800
 data_1E90D7:
     .byte $8C,$8D,$4A,$4B,$48,$3E,$49,$40,$4E,$28,$4C,$28,$4D,$28,$21,$28
     .byte $20,$28,$D7,$D8,$8D,$8E,$F0,$F2,$D7,$8E,$8C,$8D,$8E,$E0,$47,$3E
     .byte $8C,$E4,$8E,$E0,$2D,$28,$2D,$28,$2C,$28,$E4,$EB,$26,$8F,$2C,$28
     .byte $4A,$23,$1D,$8E,$1F,$27,$E0,$EE,$8D,$27,$31,$0A,$16,$13,$00,$28
     .byte $4D,$00,$FF,$F2
-; CDL: read by sub_1E90C8
-data_1E911B:
+; CDL: read by set_chr_0000
+; pairs of 2 KB CHR banks for R0/R1 (set_chr_0000)
+chr_2k_pairs:
     .byte $B8,$B4,$AC,$00,$B0,$B2,$BA,$C8,$A8,$AA,$BC,$BE,$98,$9A,$98,$9A
     .byte $C0,$C2,$C4,$C6,$9C,$9E,$A2,$A6,$90,$92,$90,$96,$F4,$F2,$3C,$F2
     .byte $0E,$10,$D8,$DA,$DE,$E0,$E2,$E4,$E8,$EA,$00,$00,$DC,$E0,$FE,$FE
@@ -2955,15 +3032,15 @@ update_sound:
     sty bank_select_copy
     sty MMC3_BANK_SELECT
     stx MMC3_BANK_DATA
-    inc zp_2A
+    inc sound_call_busy
     jsr sound_frame
-    dec zp_2A
+    dec sound_call_busy
 loc_1E9168:
     rts
-; the same from nmi_lagged, unless a play_sound call was interrupted (zp_2A);
+; the same from nmi_lagged, unless a play_sound call was interrupted (sound_call_busy);
 ; restores the banks at $A000/$C000.
 update_sound_lagged:
-    lda zp_2A
+    lda sound_call_busy
     bne loc_1E9168
     lda bank_select_copy
     pha
@@ -2995,7 +3072,7 @@ play_sound:
     lda demo_active
     bne loc_1E91CF
     lda #$01
-    sta zp_2A
+    sta sound_call_busy
     sty zp_F1
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
@@ -3012,14 +3089,15 @@ play_sound:
     lda zp_F0
     sta MMC3_BANK_DATA
     ldy zp_F1
-    dec zp_2A
+    dec sound_call_busy
     rts
 loc_1E91CF:
     pla
     rts
-sub_1E91D1:
+; sound_stop_all with the sound driver's bank mapped at $A000 (X kept)
+stop_all_sounds:
     lda #$01
-    sta zp_2A
+    sta sound_call_busy
     stx zp_F1
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     sta zp_F0
@@ -3035,15 +3113,22 @@ sub_1E91D1:
     sty MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
     ldx zp_F1
-    dec zp_2A
+    dec sound_call_busy
     rts
-sub_1E91FC:
+; vertical mirroring, then draw_vram_screen 0
+draw_vram_screen_0:
     jsr set_mirroring_vertical
     ldx #$00
-sub_1E9201:
-    lda data_1E929E,x
+; draw compressed screen X/2 (ptrs_vram_screens; bank pair vram_screen_banks)
+; straight into VRAM, with the NMI and rendering off (render_off_frames = 5,
+; scroll 0). Format: a VRAM address (low, high), then commands: $00-$7E n, b:
+; n copies of b; $80-$BF: (n & $3F) bytes follow, copied; $C0-$FE b: (n & $3F)
+; bytes b, b+1, b+2 ...; $7F: a new VRAM address follows; $FF: end. Callers:
+; the licence screen (6, or $36 when data_1FFFEF is not 0), the title (4)
+draw_vram_screen:
+    lda ptrs_vram_screens,x
     sta zp_08
-    lda data_1E929E+1,x
+    lda ptrs_vram_screens+1,x
     sta zp_09
     jsr disable_nmi_and_rendering
     lda #$05
@@ -3054,7 +3139,7 @@ sub_1E9201:
     txa
     lsr a
     tay
-    lda data_1E92DA,y
+    lda vram_screen_banks,y
     jsr push_bank_pair
 loc_1E9221:
     lda PPUSTATUS
@@ -3127,14 +3212,16 @@ loc_1E9288:
     dey
     bne @loop
     jmp loc_1E9276
-; CDL: read by sub_1E9201
-data_1E929E:
+; CDL: read by draw_vram_screen
+; compressed screens (draw_vram_screen), indexed by 2 x screen
+ptrs_vram_screens:
     .byte $BE,$D8,$E8,$D8,$77,$DB,$84,$B2,$F3,$D8,$35,$DA,$B7,$B0,$3A,$B4
     .byte $05,$D2,$DD,$D2,$B8,$D3,$DD,$D2,$91,$D4,$79,$D5,$D7,$D6,$B3,$D7
     .byte $E3,$D9,$A8,$DA,$6B,$DB,$44,$DC,$E7,$DC,$CD,$DE,$93,$DF,$66,$D8
     .byte $E0,$DB,$C7,$B5,$59,$DC,$87,$B3,$9A,$DC,$EA,$B1
-; CDL: read by sub_1E9201
-data_1E92DA:
+; CDL: read by draw_vram_screen
+; bank pair of each compressed screen (draw_vram_screen)
+vram_screen_banks:
     .byte $36,$36,$36,$2E,$36,$36,$2E,$2E,$36,$36,$36,$36,$36,$36,$36,$36
     .byte $38,$38,$38,$38,$38,$38,$38,$36,$36,$2E,$36,$2E,$36,$2E
 loc_1E92F8:

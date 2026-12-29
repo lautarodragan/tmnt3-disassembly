@@ -544,11 +544,11 @@ sub_13D84A:
 ; (not executed in the CDL traces)
     lda #$1E
 ; (not executed in the CDL traces)
-    jsr sub_1E90AC
+    jsr set_chr_1000
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E90C8
+    jsr set_chr_0000
 ; (not executed in the CDL traces)
     ldx #$06
 ; (not executed in the CDL traces)
@@ -582,7 +582,7 @@ sub_13D84A:
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
-    jmp sub_1E9201
+    jmp draw_vram_screen
     .byte $B9,$C4,$D8,$8D,$96,$04
 sub_13D8AC:
 ; (not executed in the CDL traces)
@@ -623,7 +623,7 @@ sub_13D8E7:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
     jsr sub_1E85F0
 ; (not executed in the CDL traces)
@@ -1194,7 +1194,7 @@ loc_13DB27:
     jmp play_sound
 loc_13DB40:
 ; (not executed in the CDL traces)
-    jmp sub_1E91D1
+    jmp stop_all_sounds
 loc_13DB43:
 ; (not executed in the CDL traces)
     lda p1_buttons_new
@@ -1615,7 +1615,7 @@ sub_13DCDB:
 ; (not executed in the CDL traces)
     ldx #$38
 ; (not executed in the CDL traces)
-    jsr sub_1E9201
+    jsr draw_vram_screen
 ; (not executed in the CDL traces)
     lda #$17
 ; (not executed in the CDL traces)

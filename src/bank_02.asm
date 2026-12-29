@@ -2596,7 +2596,7 @@ sub_02AF4E:
     lda #$41
 loc_02AF62:
     sta zp_08
-    jsr sub_1E8662
+    jsr far_draw_map_block
     bcs loc_02AFD4
     inc enemy_state,x
     lda #$06
@@ -5330,7 +5330,7 @@ loc_02BE2D:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    jsr sub_1E877A
+    jsr point_to_vram_address
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)

@@ -289,13 +289,13 @@ sub_15CEE2:
     jmp loc_15CF5E
 loc_15CEEC:
     jsr stop_irq_splits
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
     jsr sub_15D5E4
     lda #$1A
-    jsr sub_1E90C8
+    jsr set_chr_0000
     lda #$22
-    jsr sub_1E90AC
+    jsr set_chr_1000
     lda ppu_ctrl_copy
     and #$DF
     sta ppu_ctrl_copy
@@ -713,7 +713,7 @@ loc_15D613:
 ; (not executed in the CDL traces)
     beq loc_15D610
 ; (not executed in the CDL traces)
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
 ; (not executed in the CDL traces)
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
@@ -1925,11 +1925,11 @@ sub_15DACB:
 ; (not executed in the CDL traces)
     ldx #$32
 ; (not executed in the CDL traces)
-    jsr sub_1E9201
+    jsr draw_vram_screen
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_1E90C8
+    jsr set_chr_0000
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2047,7 +2047,7 @@ loc_15DB68:
 ; (not executed in the CDL traces)
     jsr sub_15DF44
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$B0
 ; (not executed in the CDL traces)
@@ -2501,11 +2501,11 @@ sub_15DD84:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    sta zp_4A
+    sta mode_timer
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_4B
+    sta mode_timer+1
 ; (not executed in the CDL traces)
     jsr sub_1E8579
 ; (not executed in the CDL traces)

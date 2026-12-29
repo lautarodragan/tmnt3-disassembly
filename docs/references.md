@@ -25,7 +25,7 @@ What it found (on the static disassembly of milestone 1):
   the routines differ in details (TMNT II's jump engine saves Y first, for
   instance), so names don't carry over mechanically. The matches are the
   NMI handler, the joypad reading and the PPU scroll/control setup in the
-  fixed bank 31, the mode timer `sub_1E818A` and the PPU text queue
+  fixed bank 31, the mode timer `tick_mode_timer` and the PPU text queue
   `sub_0CA135`; the short ones (`VAL_EQ_ZERO`, `SHIFTED_ONE`, `NE_TWO`,
   `SKIP_UNK`, `TODO`) are tails too generic to mean anything.
 - **The sound driver (bank 26) is the one of Tournament Fighters**, a year
@@ -56,7 +56,7 @@ in this game (book: Contributing, the evidence rule).
 | `sub_08BC4B` | SHIFTED_ONE | TMNT2.bank10.asm |
 | `sub_0BD113` | MAP_ARRAYS_UPDATE? | TMNT2.bank16.asm |
 | `sub_0CA135` | PREMADE_UPDATE_BUF_QUEUE | TMNT2.bank28.asm |
-| `sub_1E818A` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |
+| `tick_mode_timer` | SUB_40/41_TIMER_RET_FLAG | TMNT2.bank30.asm |
 | `sub_1E8EE8` | NE_TWO | TMNT2.bank22.asm |
 | `nmi_handler` | NMI_HANDLER | TMNT2.bank31.asm |
 | `set_scroll` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
@@ -86,7 +86,7 @@ in this game (book: Contributing, the evidence rule).
 | `cmd_call` | CmdCall | 00_sound_stream.asm |
 | `read_jump_target` | ReadJumpTarget | 00_sound_stream.asm |
 | `sound_dispatch_jump_table` | SndJumpTable | 00_sound_start.asm |
-| `sub_1E818A` | CountModeTimer | 0F_game_modes.asm |
+| `tick_mode_timer` | CountModeTimer | 0F_game_modes.asm |
 | `reset_handler` | Reset | 0F_core.asm |
 | `set_scroll` | SetScrollAndCtrl | 0F_core.asm |
 | `read_joypads` | ReadJoypads | 0F_core.asm |

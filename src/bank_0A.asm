@@ -98,7 +98,7 @@ sub_0AA0A9:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -241,7 +241,7 @@ sub_0AA12A:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0AA129
 loc_0AA153:
@@ -315,7 +315,7 @@ sub_0AA1AA:
     lda enemy_x_hi,x
     bne loc_0AA1C4
     lda #$09
-    jsr sub_1E90BB
+    jsr set_chr_1800
     lda #$00
     sta enemy_body_box,x
     sta obj_flags+2,x
@@ -364,7 +364,7 @@ sub_0AA1F2:
     sta zp_02
     lda data_0AA2E3,y
     sta zp_08
-    jmp sub_1E8662
+    jmp far_draw_map_block
 sub_0AA213:
     jsr sub_0AAE2C
     lda obj_x+2,x
@@ -481,7 +481,7 @@ sub_0AA312:
     lda enemy_x_hi,x
     bne loc_0AA324
     lda #$09
-    jsr sub_1E90BB
+    jsr set_chr_1800
     lda #$06
     sta enemy_hit_kind,x
     inc enemy_state,x
@@ -567,7 +567,7 @@ sub_0AA3AB:
     sta zp_00
     lda data_0AA47C,y
     sta zp_08
-    jmp sub_1E8662
+    jmp far_draw_map_block
 sub_0AA3C4:
     jsr sub_0AAE2C
     lda #$00
@@ -676,7 +676,7 @@ sub_0AA48E:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -770,7 +770,7 @@ sub_0AA4EE:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$E4
 ; (not executed in the CDL traces)
@@ -830,7 +830,7 @@ sub_0AA52D:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -932,7 +932,7 @@ sub_0AA595:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -1018,7 +1018,7 @@ sub_0AA5F5:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1068,7 +1068,7 @@ loc_0AA61E:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0AA61D
 ; (not executed in the CDL traces)
@@ -1769,7 +1769,7 @@ sub_0AA91D:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda scroll_x
 ; (not executed in the CDL traces)
@@ -2117,7 +2117,7 @@ sub_0AAA9D:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
@@ -2193,7 +2193,7 @@ loc_0AAAD8:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jmp sub_1E8662
+    jmp far_draw_map_block
 loc_0AAAF4:
 ; (not executed in the CDL traces)
     sta zp_10
@@ -2302,7 +2302,7 @@ sub_0AAB80:
     sta zp_02
     lda data_0AAC07,y
     sta zp_08
-    jsr sub_1E8662
+    jsr far_draw_map_block
     bcs loc_0AAB7F
     dec ram_05F1,x
     dec ram_05F9,x
@@ -2508,7 +2508,7 @@ sub_0AAC9B:
 ; (not executed in the CDL traces)
     adc #$14
 ; (not executed in the CDL traces)
-    jsr sub_1E90BB
+    jsr set_chr_1800
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
@@ -3596,7 +3596,7 @@ loc_0AB480:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_0AB4A0
 ; (not executed in the CDL traces)
@@ -3870,7 +3870,7 @@ sub_0AB5F5:
 ; (not executed in the CDL traces)
     stx ram_0760
 ; (not executed in the CDL traces)
-    jsr sub_1E877A
+    jsr point_to_vram_address
 ; (not executed in the CDL traces)
     ldx zp_15
 ; (not executed in the CDL traces)
@@ -4585,7 +4585,7 @@ sub_0ABA53:
     sbc obj_z+2,x
     sta zp_02
     stx ram_0760
-    jsr sub_1E877A
+    jsr point_to_vram_address
     ldx zp_15
     lda ram_0601,x
     asl a

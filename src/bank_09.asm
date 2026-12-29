@@ -1102,7 +1102,7 @@ loc_09C4BE:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     jmp sub_09C500
 sub_09C4CE:
@@ -1913,7 +1913,7 @@ loc_09C824:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 sub_09C831:
 ; (not executed in the CDL traces)
     lda zp_42
@@ -3887,7 +3887,7 @@ loc_09D064:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_09D089
 ; (not executed in the CDL traces)
@@ -5108,7 +5108,7 @@ sub_09D719:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -5283,7 +5283,7 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     jsr update_hud_location
 ; (not executed in the CDL traces)
@@ -5521,7 +5521,7 @@ sub_09D8E3:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     lda obj_x
 ; (not executed in the CDL traces)
@@ -5564,7 +5564,7 @@ loc_09D912:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$83
 ; (not executed in the CDL traces)
@@ -5620,7 +5620,7 @@ loc_09D93F:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     dec ram_05A9
 ; (not executed in the CDL traces)
@@ -5996,7 +5996,7 @@ sub_09DB20:
 ; (not executed in the CDL traces)
     jsr sub_08B42E
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$AD
 ; (not executed in the CDL traces)

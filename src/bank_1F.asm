@@ -2970,7 +2970,7 @@ loc_1FFAC0:
     jsr far_update_players
     jsr update_camera_events
     jsr update_hud_location
-    jsr sub_1E8BD9
+    jsr update_map_drawing
     jsr update_stage_objects
     jsr update_hit_sparks
     jsr far_check_object_hits
@@ -3036,7 +3036,7 @@ loc_1FFB18:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
-    jsr sub_1E8763
+    jsr map_bank_a000_and_0f
 ; (not executed in the CDL traces)
     jmp update_area_exit
 sub_1FFB2A:

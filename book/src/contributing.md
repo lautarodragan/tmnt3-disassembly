@@ -22,7 +22,7 @@ once.
 ## Renaming: `tools/rename.py`
 
 ```sh
-python3 tools/rename.py sub_1E818A NEW_NAME                 # one symbol
+python3 tools/rename.py tick_mode_timer NEW_NAME                 # one symbol
 python3 tools/rename.py OLD1 NEW1 OLD2 NEW2                 # several
 python3 tools/rename.py --map names.txt                     # a batch: "OLD NEW" per line, # comments
 python3 tools/rename.py -n --map names.txt                  # dry run: show the files it would change

@@ -65,7 +65,7 @@ tbl_intro_story_steps:
     .addr sub_08A24A
 sub_08A06E:
     jsr stop_irq_splits
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     lda #$A6
     jsr play_sound
     lda #$00
@@ -138,7 +138,7 @@ data_08A0F7:
     .byte $09,$09,$09,$09
 sub_08A0FB:
     jsr sub_08A2DE
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     lda play_substate
     cmp #$0E
     beq sub_08A10C
@@ -305,7 +305,7 @@ sub_08A232:
     rts
 sub_08A245:
     inc play_substate
-    jmp sub_1E91FC
+    jmp draw_vram_screen_0
 sub_08A24A:
     lda #$00
     sta play_substate
@@ -313,7 +313,7 @@ sub_08A24A:
     inc play_state
     rts
 sub_08A254:
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     lda #$A7
     jsr play_sound
 sub_08A25C:
@@ -1338,7 +1338,7 @@ sub_08AA3B:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jmp sub_1E869A
+    jmp far_update_map_drawing
 loc_08AA57:
 ; (not executed in the CDL traces)
     inc play_substate
@@ -1598,7 +1598,7 @@ loc_08AC13:
 ; play_state 0: the start of a game (and after a game over's continue): mirroring,
 ; PPUCTRL, play_substate 0, zp_5E $80; option_menu 3 skips to play_state 2
 init_play:
-    jsr sub_1E91FC
+    jsr draw_vram_screen_0
     jsr set_mirroring_horizontal
     lda #$A8
     sta ppu_ctrl_copy
@@ -1779,7 +1779,7 @@ setup_area:
     sta spawn_index
     ldy area
     lda data_08ADEE,y
-    jsr sub_1E90C8
+    jsr set_chr_0000
     ldy player_anim
     lda data_08ADFE,y
     sta chr_banks_1000
@@ -1833,7 +1833,7 @@ data_08AE02:
 data_08AE42:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$01,$FF,$FF,$FF,$FF,$FF
 loc_08AE52:
-    jsr sub_1E8670
+    jsr far_draw_map_rows_to_d0
     bcc loc_08AE67
     inc play_state
     lda #$7F
@@ -1856,7 +1856,7 @@ loc_08AE71:
     bpl loc_08AE67
     jsr sub_08AE87
     bne loc_08AE84
-    jsr sub_1E868C
+    jsr far_draw_map_rows_to_c0
     bcc loc_08AE67
     dec camera_y+1
     inc play_state
@@ -1889,7 +1889,7 @@ loc_08AEAC:
     lda #$00
     sta play_substate
     inc play_state
-    jsr sub_1E91D1
+    jsr stop_all_sounds
     ldy area
     lda area_music,y
     beq loc_08AEBF
@@ -2470,7 +2470,7 @@ loc_08B162:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
@@ -2739,7 +2739,7 @@ loc_08B2A1:
     tay
     pha
     lda data_08B3C0,y
-    jsr sub_1E9095
+    jsr set_chr_1000_and_1800
     pla
     tay
     lda data_08B3C0+1,y
@@ -2790,7 +2790,7 @@ sub_08B42E:
     pha
     tay
     lda data_08B45C,y
-    jsr sub_1E90C8
+    jsr set_chr_0000
     pla
     asl a
     asl a
@@ -2807,7 +2807,7 @@ sub_08B42E:
     tay
     lda data_08B46D,y
     tax
-    jmp sub_1E9201
+    jmp draw_vram_screen
 ; CDL: read by sub_08B42E
 data_08B45C:
     .byte $18,$18,$19,$18,$19,$17,$19,$16,$11,$11,$11,$12,$14,$13,$1B,$17
@@ -3002,7 +3002,7 @@ loc_08B59D:
 ; (not executed in the CDL traces)
     sta chr_banks_1000+3
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$89
 ; (not executed in the CDL traces)
@@ -3288,7 +3288,7 @@ sub_08B6B6:
 ; (not executed in the CDL traces)
     sta ram_03D1
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$88
 ; (not executed in the CDL traces)
@@ -3863,7 +3863,7 @@ loc_08B950:
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$BB
 ; (not executed in the CDL traces)
@@ -4600,7 +4600,7 @@ sub_08BCD6:
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
-    jsr sub_1E869A
+    jsr far_update_map_drawing
 ; (not executed in the CDL traces)
     lda ram_04E9
 ; (not executed in the CDL traces)
@@ -5110,7 +5110,7 @@ loc_08BF03:
 ; (not executed in the CDL traces)
     bne loc_08BF4A
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$AC
 ; (not executed in the CDL traces)
@@ -5152,7 +5152,7 @@ loc_08BF03:
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
-    jsr sub_1E9095
+    jsr set_chr_1000_and_1800
 ; (not executed in the CDL traces)
     lda #$6D
 ; (not executed in the CDL traces)

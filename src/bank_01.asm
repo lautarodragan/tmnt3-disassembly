@@ -1881,7 +1881,7 @@ update_enemies:
     lda stage_pos_x
     sec
     sbc zp_4D
-    sta zp_4B
+    sta mode_timer+1
     lda stage_pos_x
     sta zp_4D
     lda stage_pos_y

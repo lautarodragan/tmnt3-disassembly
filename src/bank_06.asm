@@ -57,9 +57,9 @@ loc_06A047:
     lda #$A8
     jsr play_sound
     lda #$0E
-    jsr sub_1E90C8
+    jsr set_chr_0000
     ldx #$0E
-    jmp sub_1E9201
+    jmp draw_vram_screen
 sub_06A05E:
     lda #$12
     jsr set_irq_split_mode
@@ -5503,7 +5503,7 @@ loc_06BE6D:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    jsr sub_1E864C
+    jsr far_get_bg_collision_code
 ; (not executed in the CDL traces)
     lda bg_collision
 ; (not executed in the CDL traces)

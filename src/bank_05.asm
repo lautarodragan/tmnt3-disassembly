@@ -461,7 +461,7 @@ sub_05C210:
 ; (not executed in the CDL traces)
     jsr sub_1E83D8
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$53
 ; (not executed in the CDL traces)
@@ -1669,7 +1669,7 @@ sub_05C7BB:
 ; (not executed in the CDL traces)
     jsr sub_1E9BC7
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$7D
 ; (not executed in the CDL traces)
@@ -1709,7 +1709,7 @@ sub_05C7DA:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     bcs loc_05C825
 ; (not executed in the CDL traces)
@@ -3500,7 +3500,7 @@ loc_05D088:
 ; (not executed in the CDL traces)
     ldx ram_0760
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$86
 ; (not executed in the CDL traces)
@@ -3703,7 +3703,7 @@ loc_05D168:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$8A
 ; (not executed in the CDL traces)
@@ -4259,7 +4259,7 @@ sub_05D3F0:
 ; (not executed in the CDL traces)
     jsr sub_1E9B52
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$99
 ; (not executed in the CDL traces)
@@ -4864,7 +4864,7 @@ sub_05D6AA:
 ; (not executed in the CDL traces)
     sta ram_05F1,x
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$7E
 ; (not executed in the CDL traces)
@@ -4899,7 +4899,7 @@ loc_05D6F4:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_1E91D1
+    jsr stop_all_sounds
 ; (not executed in the CDL traces)
     lda #$72
 ; (not executed in the CDL traces)
@@ -4937,7 +4937,7 @@ loc_05D732:
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    jsr sub_1E8662
+    jsr far_draw_map_block
 ; (not executed in the CDL traces)
     dec ram_05F1,x
 ; (not executed in the CDL traces)

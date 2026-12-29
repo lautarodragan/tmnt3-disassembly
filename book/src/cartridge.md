@@ -56,7 +56,7 @@ The game keeps a stack of mapped banks in zero page (`bank_stack_depth` is its d
 | `map_bank_pair` | map the pair A without pushing |
 | `pop_bank_pair` | pop and map that pair |
 | `push_bank_a000` / `pop_bank_a000` | the same as `push_bank_pair` / `pop_bank_pair` for `$A000` only |
-| `sub_1E8763` | R7 = A, R6 = bank 15 |
+| `map_bank_a000_and_0f` | R7 = A, R6 = bank 15 |
 
 and a row of entry points before them (`push_bank_pair_00`: `lda #$20` /
 `bne push_bank_pair`, and so on for every pair) used by far-call veneers of the
