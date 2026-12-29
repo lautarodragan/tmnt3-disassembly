@@ -325,7 +325,7 @@ loc_0BC1C0:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-tbl_0BC1C1:
+tbl_enemy_C3_states:
     .addr sub_0BC1C5
     .addr sub_0BC1D7
 sub_0BC1C5:
@@ -423,7 +423,7 @@ loc_0BC223:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC226:
+tbl_enemy_D6_states:
     .addr sub_0BC22E
     .addr sub_0BC24C
     .addr sub_0BC274
@@ -548,7 +548,7 @@ loc_0BC2B3:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC2B6:
+tbl_enemy_C5_states:
     .addr sub_0BC2BC
     .addr sub_0BC2CE
     .addr sub_0BC2E0
@@ -678,7 +678,7 @@ data_0BC335:
     .byte $00,$10,$00,$EF,$FF,$F0,$E0,$EC,$10,$E0,$F0,$F0,$00,$00,$10,$00
     .byte $EF,$FF,$F0,$E0,$00,$10,$E0,$F1,$F0,$00,$00,$10,$00,$EF,$FF
 ; CDL: not read in the traces
-tbl_0BC3A4:
+tbl_enemy_C6_states:
     .addr sub_0BC3AE
     .addr sub_0BC3DB
     .addr sub_0BC41A
@@ -870,7 +870,7 @@ sub_0BC498:
     pla
     .byte $F9,$69
 ; CDL: read by dispatch_stage_object
-tbl_0BC49B:
+tbl_enemy_C7_states:
     .addr sub_0BC49F
     .addr sub_0BC4B4
 sub_0BC49F:
@@ -930,11 +930,11 @@ loc_0BC4FC:
     lda #$01
     jmp sub_0BCDAF
 ; CDL: read by dispatch_stage_object
-tbl_0BC506:
+tbl_enemy_FC_states:
     .addr sub_0BC50E
     .addr sub_0BC529
 ; CDL: not read in the traces
-tbl_0BC50A:
+tbl_enemy_FD_states:
     .addr sub_0BC513
     .addr sub_0BC529
 sub_0BC50E:
@@ -973,7 +973,7 @@ loc_0BC539:
     sta a:hud_redraw_2,y
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC556:
+tbl_enemy_CB_states:
     .addr sub_0BC558
 sub_0BC558:
 ; (not executed in the CDL traces)
@@ -985,7 +985,7 @@ sub_0BC558:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC561:
+tbl_enemy_CE_states:
     .addr sub_0BC565
     .addr sub_0BC56C
 sub_0BC565:
@@ -1005,7 +1005,7 @@ sub_0BC56C:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC576:
+tbl_enemy_CF_states:
     .addr sub_0BC57A
     .addr sub_0BC583
 sub_0BC57A:
@@ -1059,7 +1059,7 @@ data_0BC5A9:
 data_0BC5AC:
     .byte $FF,$FF,$FF
 ; CDL: read by dispatch_stage_object
-tbl_0BC5AF:
+tbl_enemy_CC_states:
     .addr sub_0BC5B3
     .addr sub_0BC5D2
 sub_0BC5B3:
@@ -1127,7 +1127,7 @@ data_0BC60B:
     .byte $00,$70,$F0,$01,$00,$E0,$CA,$01,$01,$20,$CA,$01,$00,$E0,$DA,$01
     .byte $01,$20,$DA,$00
 ; CDL: read by dispatch_stage_object
-tbl_0BC73F:
+tbl_enemy_D1_states:
     .addr sub_0BC747
     .addr sub_0BC75E
     .addr sub_0BC783
@@ -1194,7 +1194,7 @@ loc_0BC7C8:
 loc_0BC7C9:
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BC7CC:
+tbl_enemy_E3_states:
     .addr sub_0BC7DC
     .addr sub_0BC7F3
     .addr sub_0BC805
@@ -1728,7 +1728,7 @@ data_0BCA58:
 data_0BCA5A:
     .byte $00,$A0
 ; CDL: not read in the traces
-tbl_0BCA5C:
+tbl_enemy_E7_states:
     .addr sub_0BCA60
     .addr sub_0BCA77
 sub_0BCA60:
@@ -1770,7 +1770,7 @@ sub_0BCA77:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BCA8D:
+tbl_enemy_E5_states:
     .addr sub_0BCA93
     .addr sub_0BCAA1
     .addr sub_0BCAB4
@@ -1924,7 +1924,7 @@ loc_0BCB1B:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BCB25:
+tbl_enemy_EA_states:
     .addr sub_0BCB29
     .addr sub_0BCB40
 sub_0BCB29:
@@ -2053,7 +2053,7 @@ loc_0BCB71:
 data_0BCBA1:
     .byte $E8,$E9,$E6,$E7,$E4,$E5
 ; CDL: not read in the traces
-tbl_0BCBA7:
+tbl_enemy_EB_states:
     .addr sub_0BCBAF
     .addr sub_0BCBE5
     .addr sub_0BCC43
@@ -2304,7 +2304,7 @@ loc_0BCCC8:
 data_0BCCC9:
     .byte $00,$00,$00,$00,$00,$00,$00,$77,$AA,$AA,$AA,$AA,$AA,$AA
 ; CDL: not read in the traces
-tbl_0BCCD7:
+tbl_enemy_EC_states:
     .addr sub_0BCCDF
     .addr sub_0BCCFB
     .addr sub_0BCD27
@@ -2418,7 +2418,7 @@ sub_0BCD30:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
-tbl_0BCD52:
+tbl_enemy_ED_states:
     .addr sub_0BCD56
     .addr sub_0BCD9B
 sub_0BCD56:

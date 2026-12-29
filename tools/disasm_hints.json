@@ -81,6 +81,16 @@
       "_": "object types $80-$95 (1E:8481)"
     },
     {
+      "at": "01:DF5C",
+      "count": 15,
+      "kind": "ptrs",
+      "map": [
+        13,
+        12
+      ],
+      "_": "enemy types $70-$7E (ptrs_enemy_types_70): per type a table of state handlers in banks $0C/$0D (dispatch_enemy maps the pair $2C)"
+    },
+    {
       "at": "1F:EA20",
       "count": 23,
       "kind": "words",

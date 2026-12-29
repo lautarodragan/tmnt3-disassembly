@@ -5,7 +5,7 @@
 
     .byte $22
 ; CDL: read by jump_through_zp08_y
-tbl_02A001:
+tbl_enemy_01_02_states:
     .addr sub_02A265
     .addr sub_02A2D9
 ; CDL: read by jump_through_zp08_y
@@ -28,20 +28,20 @@ tbl_enemy_defeated:
     .addr sub_02A772
     .addr sub_02A78F
 ; CDL: read by jump_through_zp08_y
-tbl_02A01D:
+tbl_enemy_05_states:
     .addr brawler_start_05
 ; CDL: read by jump_through_zp08_y
-tbl_02A01F:
+tbl_enemy_19_states:
     .addr brawler_start_19
 ; CDL: read by jump_through_zp08_y
-tbl_02A021:
+tbl_enemy_1A_states:
     .addr brawler_start_1A
     .addr brawler_main
     .addr brawler_leap
     .addr brawler_attack
     .addr brawler_holding
 ; CDL: read by jump_through_zp08_y
-tbl_02A02B:
+tbl_enemy_06_states:
     .addr sub_02AA0F
     .addr sub_02AA5C
     .addr sub_02AA75
@@ -50,7 +50,7 @@ tbl_02A02B:
     .addr sub_02AB1D
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
-tbl_02A039:
+tbl_enemy_07_states:
     .addr sub_02AB75
     .addr sub_02AB93
     .addr sub_02AC0E
@@ -58,7 +58,7 @@ tbl_02A039:
     .addr brawler_attack
     .addr sub_02AC55
 ; CDL: not read in the traces
-tbl_02A045:
+tbl_enemy_08_states:
     .addr sub_02AC68
     .addr sub_02AC86
     .addr sub_02ACE2
@@ -66,32 +66,32 @@ tbl_02A045:
     .addr sub_02AD25
     .addr brawler_attack
 ; CDL: read by jump_through_zp08_y
-tbl_02A051:
+tbl_enemy_09_states:
     .addr sub_02AD37
     .addr sub_02AD55
     .addr sub_02ADA1
     .addr sub_02ADBD
     .addr brawler_attack
 ; CDL: not read in the traces
-tbl_02A05B:
+tbl_enemy_0A_states:
     .addr sub_02ADC9
     .addr sub_02ADE7
     .addr sub_02AE29
     .addr sub_02AE35
 ; CDL: not read in the traces
-tbl_02A063:
+tbl_enemy_0B_states:
     .addr sub_02AE49
     .addr sub_02AE67
     .addr sub_02AEA9
     .addr sub_02AEB5
 ; CDL: not read in the traces
-tbl_02A06B:
+tbl_enemy_0C_states:
     .addr sub_02AEC9
     .addr sub_02AEE7
     .addr sub_02AF2E
     .addr sub_02AF3A
 ; CDL: read by jump_through_zp08_y
-tbl_02A073:
+tbl_enemy_0D_states:
     .addr sub_02AF4E
     .addr sub_02AFAB
     .addr sub_02AFD9
@@ -99,7 +99,7 @@ tbl_02A073:
     .addr sub_02B00D
     .addr brawler_leap
 ; CDL: not read in the traces
-tbl_02A07F:
+tbl_enemy_0E_states:
     .addr sub_02B03C
     .addr sub_02B05A
     .addr brawler_leap
@@ -107,7 +107,7 @@ tbl_02A07F:
     .addr sub_02B0F5
     .addr sub_02B107
 ; CDL: not read in the traces
-tbl_02A08B:
+tbl_enemy_0F_states:
     .addr sub_02B114
     .addr sub_02B12D
     .addr brawler_leap
@@ -116,32 +116,32 @@ tbl_02A08B:
     .addr sub_02B1BA
     .addr sub_02B1C9
 ; CDL: not read in the traces
-tbl_02A099:
+tbl_enemy_10_states:
     .addr sub_02B216
     .addr sub_02B234
     .addr sub_02B25C
 ; CDL: not read in the traces
-tbl_02A09F:
+tbl_enemy_11_12_states:
     .addr sub_02B267
     .addr sub_02B285
     .addr sub_02B2CB
     .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
-tbl_02A0A7:
+tbl_enemy_13_states:
     .addr sub_02B306
     .addr sub_02B356
     .addr sub_02B378
 ; CDL: read by jump_through_zp08_y
-tbl_02A0AD:
+tbl_enemy_14_states:
     .addr sub_02B337
     .addr sub_02B3C0
 ; CDL: read by jump_through_zp08_y
-tbl_02A0B1:
+tbl_enemy_15_states:
     .addr sub_02B3DD
     .addr sub_02B42B
     .addr sub_02B444
 ; CDL: not read in the traces
-tbl_02A0B7:
+tbl_enemy_16_states:
     .addr sub_02B6C5
     .addr sub_02B6E1
     .addr brawler_attack
@@ -149,39 +149,39 @@ tbl_02A0B7:
     .addr sub_02B755
     .addr sub_02B781
 ; CDL: read by jump_through_zp08_y
-tbl_02A0C3:
+tbl_enemy_17_states:
     .addr sub_02B7ED
     .addr brawler_main
     .addr brawler_leap
     .addr brawler_attack
 ; CDL: not read in the traces
-tbl_02A0CB:
+tbl_enemy_1D_states:
     .addr sub_02B7F1
 ; CDL: not read in the traces
-tbl_02A0CD:
+tbl_enemy_1E_states:
     .addr sub_02B804
 ; CDL: read by jump_through_zp08_y
-tbl_02A0CF:
+tbl_enemy_1F_states:
     .addr sub_02B811
     .addr sub_02B838
     .addr brawler_attack
     .addr sub_02B8B1
 ; CDL: read by jump_through_zp08_y
-tbl_02A0D7:
+tbl_enemy_18_states:
     .addr sub_02AB4E
     .addr sub_02AAD7
     .addr sub_02AB1D
     .addr brawler_leap
 ; CDL: not read in the traces
-tbl_02A0DF:
+tbl_enemy_1B_1C_states:
     .addr sub_02A810
 ; CDL: read by jump_through_zp08_y
-tbl_02A0E1:
+tbl_enemy_20_states:
     .addr sub_03C7FD
     .addr sub_03C81A
     .addr sub_03C863
 ; CDL: not read in the traces
-tbl_02A0E7:
+tbl_enemy_21_states:
     .addr sub_02B928
     .addr sub_02B938
     .addr brawler_leap
@@ -190,7 +190,7 @@ tbl_02A0E7:
     .addr sub_02B98F
     .addr sub_02B99B
 ; CDL: read by jump_through_zp08_y
-tbl_02A0F5:
+tbl_enemy_22_states:
     .addr sub_02B9B1
     .addr sub_02B9CC
     .addr brawler_leap
@@ -198,304 +198,304 @@ tbl_02A0F5:
     .addr sub_02BA0B
     .addr sub_02BA24
 ; CDL: not read in the traces
-tbl_02A101:
+tbl_enemy_23_states:
     .addr sub_02AB6F
 ; CDL: not read in the traces
-tbl_02A103:
+tbl_enemy_24_states:
     .addr sub_02AC62
 ; CDL: not read in the traces
-tbl_02A105:
+tbl_enemy_25_states:
     .addr sub_02AD31
 ; CDL: not read in the traces
-tbl_02A107:
+tbl_enemy_26_states:
     .addr sub_02B261
 ; CDL: read by jump_through_zp08_y
-tbl_02A109:
+tbl_enemy_27_states:
     .addr sub_02BA39
     .addr sub_02BA56
     .addr sub_02BA69
 ; CDL: not read in the traces
-tbl_02A10F:
+tbl_enemy_28_states:
     .addr sub_02BA83
     .addr sub_02BAD0
     .addr sub_02BAFD
     .addr sub_02B5A9
 ; CDL: read by jump_through_zp08_y
-tbl_02A117:
+tbl_enemy_2F_states:
     .addr sub_02BB19
     .addr sub_02BB24
     .addr sub_02BA56
     .addr sub_02BA69
 ; CDL: not read in the traces
-tbl_02A11F:
+tbl_enemy_29_states:
     .addr sub_02BB43
     .addr sub_02BB9E
     .addr sub_02BBCF
 ; CDL: not read in the traces
-tbl_02A125:
+tbl_enemy_2A_states:
     .addr sub_02BBE3
     .addr sub_02BC02
     .addr sub_02BC19
 ; CDL: not read in the traces
-tbl_02A12B:
+tbl_enemy_2B_states:
     .addr sub_02A79A
     .addr sub_02A7BE
 ; CDL: not read in the traces
-tbl_02A12F:
+tbl_enemy_2C_states:
     .addr sub_02BC29
     .addr sub_02BC58
 ; CDL: not read in the traces
-tbl_02A133:
+tbl_enemy_2D_states:
     .addr sub_02BC7B
     .addr sub_02BC9D
 ; CDL: not read in the traces
-tbl_02A137:
+tbl_enemy_2E_states:
     .addr sub_02BCB9
     .addr sub_02BCBF
 ; CDL: not read in the traces
-tbl_02A13B:
+tbl_enemy_30_states:
     .addr sub_02BCCB
     .addr sub_02BD5E
     .addr sub_02BD96
 ; CDL: not read in the traces
-tbl_02A141:
+tbl_enemy_31_states:
     .addr sub_02BDB0
     .addr sub_02BDCC
     .addr sub_02BDEA
     .addr sub_02BD96
 ; CDL: not read in the traces
-tbl_02A149:
+tbl_enemy_32_33_states:
     .addr sub_02BE06
     .addr sub_02BE1E
     .addr sub_02BECD
     .addr sub_02BB9E
     .addr sub_02BEF3
 ; CDL: not read in the traces
-tbl_02A153:
+tbl_enemy_34_states:
     .addr sub_02BF07
     .addr sub_02BF1E
     .addr sub_02BF65
     .addr sub_02BF82
     .addr sub_02BFA8
 ; CDL: not read in the traces
-tbl_02A15D:
+tbl_enemy_35_states:
     .addr sub_02BFBE
     .addr sub_02BFE5
     .addr $BFFB
     .addr sub_03C035
 ; CDL: not read in the traces
-tbl_02A165:
+tbl_enemy_36_states:
     .addr sub_03C057
 ; CDL: not read in the traces
-tbl_02A167:
+tbl_enemy_37_states:
     .addr sub_03C062
     .addr sub_03C07D
 ; CDL: not read in the traces
-tbl_02A16B:
+tbl_enemy_38_states:
     .addr sub_02B210
 ; CDL: read by jump_through_zp08_y
-tbl_02A16D:
+tbl_enemy_39_states:
     .addr sub_03C0A3
     .addr sub_03C0CA
     .addr sub_03C0DB
     .addr sub_03C0F5
 ; CDL: not read in the traces
-tbl_02A175:
+tbl_enemy_3A_states:
     .addr sub_03C109
     .addr sub_03C12A
 ; CDL: read by jump_through_zp08_y
-tbl_02A179:
+tbl_enemy_3B_states:
     .addr sub_03C13E
     .addr sub_02B917
 ; CDL: not read in the traces
-tbl_02A17D:
+tbl_enemy_3C_states:
     .addr sub_03C15A
     .addr sub_03C181
     .addr sub_02BC02
     .addr sub_03C1A5
 ; CDL: not read in the traces
-tbl_02A185:
+tbl_enemy_3D_states:
     .addr sub_03C1E8
     .addr sub_03C1EE
 ; CDL: not read in the traces
-tbl_02A189:
+tbl_enemy_3E_states:
     .addr sub_03C1F3
     .addr sub_03C1F9
 ; CDL: not read in the traces
-tbl_02A18D:
+tbl_enemy_3F_states:
     .addr sub_03C1B5
     .addr sub_03C1D9
 ; CDL: not read in the traces
-tbl_02A191:
+tbl_enemy_40_states:
     .addr sub_03C68E
     .addr sub_03C6B5
     .addr sub_03C72C
     .addr sub_03C740
     .addr sub_03C75A
 ; CDL: not read in the traces
-tbl_02A19B:
+tbl_enemy_41_states:
     .addr sub_03C209
     .addr sub_02BD96
 ; CDL: not read in the traces
-tbl_02A19F:
+tbl_enemy_42_43_states:
     .addr sub_03C8AD
     .addr sub_03C8DD
 ; CDL: not read in the traces
-tbl_02A1A3:
+tbl_enemy_44_states:
     .addr sub_03C8F7
     .addr sub_03C914
 ; CDL: not read in the traces
-tbl_02A1A7:
+tbl_enemy_45_states:
     .addr sub_03C91C
     .addr sub_03C937
     .addr sub_03C95B
     .addr sub_03C971
 ; CDL: not read in the traces
-tbl_02A1AF:
+tbl_enemy_46_states:
     .byte $FE,$C1,$04,$C2
 ; CDL: not read in the traces
-tbl_02A1B3:
+tbl_enemy_50_states:
     .addr sub_03C234
     .addr sub_03C257
     .addr sub_03C2AF
     .addr sub_03C2EA
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1BD:
+tbl_enemy_51_states:
     .addr sub_03C2F6
     .addr sub_03C319
     .addr sub_03C36B
     .addr sub_03C3A1
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1C7:
+tbl_enemy_52_states:
     .addr sub_03C3AD
     .addr sub_03C3CE
     .addr sub_03C429
     .addr sub_03C45E
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1D1:
+tbl_enemy_53_states:
     .addr sub_03C4C2
     .addr sub_03C4CA
     .addr sub_03C51B
     .addr sub_03C549
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1DB:
+tbl_enemy_54_states:
     .addr sub_03C555
     .addr sub_03C578
     .addr sub_03C5B7
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1E3:
+tbl_enemy_55_states:
     .addr sub_03C5C3
     .addr sub_03C5E6
     .addr sub_03C614
     .addr sub_03C685
 ; CDL: not read in the traces
-tbl_02A1EB:
+tbl_enemy_56_57_states:
     .byte $6A,$C4,$7A,$C4,$91,$C4
 ; CDL: read by jump_through_zp08_y
-tbl_02A1F1:
+tbl_enemy_80_states:
     .addr sub_03C79D
     .addr sub_03C7B9
     .addr sub_03C7F1
 ; CDL: not read in the traces
-tbl_02A1F7:
+tbl_enemy_81_states:
     .addr sub_03C842
     .addr sub_03C863
 ; CDL: not read in the traces
-tbl_02A1FB:
+tbl_enemy_82_states:
     .addr sub_03C98D
     .addr sub_03C9B0
     .addr sub_03C9ED
 ; CDL: not read in the traces
-tbl_02A201:
+tbl_enemy_83_states:
     .addr sub_03C9FA
     .addr sub_03CA1B
     .addr sub_03CA39
 ; CDL: not read in the traces
-tbl_02A207:
+tbl_enemy_84_states:
     .addr sub_02B455
     .addr sub_02B471
 ; CDL: not read in the traces
-tbl_02A20B:
+tbl_enemy_85_states:
     .addr sub_02B5EC
     .addr sub_02B6A0
     .addr sub_02B6B3
 ; CDL: not read in the traces
-tbl_02A211:
+tbl_enemy_86_states:
     .addr sub_02B5EC
     .addr sub_02B7D1
     .addr sub_02B7DF
 ; CDL: read by jump_through_zp08_y
-tbl_02A217:
+tbl_enemy_87_states:
     .addr sub_02B8EE
     .addr sub_02B917
 ; CDL: not read in the traces
-tbl_02A21B:
+tbl_enemy_88_states:
     .addr sub_02B5B7
     .addr sub_02B5C5
     .addr sub_02B6A0
     .addr sub_02B5DF
 ; CDL: not read in the traces
-tbl_02A223:
+tbl_enemy_89_states:
     .addr sub_03CBBC
     .addr sub_03CC0F
 ; CDL: not read in the traces
-tbl_02A227:
+tbl_enemy_8A_states:
     .addr sub_02B543
     .addr sub_02B6A0
     .addr sub_02B5A9
 ; CDL: not read in the traces
-tbl_02A22D:
+tbl_enemy_8B_states:
     .addr sub_02B4DE
     .addr sub_02B6A0
     .addr sub_02B5A9
 ; CDL: not read in the traces
-tbl_02A233:
+tbl_enemy_8C_states:
     .addr sub_02B47C
     .addr sub_02B6A0
     .addr sub_02B5A9
 ; CDL: not read in the traces
-tbl_02A239:
+tbl_enemy_8D_states:
     .addr sub_03CD29
     .addr sub_03CD3C
 ; CDL: not read in the traces
-tbl_02A23D:
+tbl_enemy_8E_states:
     .addr sub_03CD4C
     .addr sub_03CD73
 ; CDL: not read in the traces
-tbl_02A241:
+tbl_enemy_8F_states:
     .addr sub_03CD8F
     .addr sub_03CDAC
 ; CDL: not read in the traces
-tbl_02A245:
+tbl_enemy_90_states:
     .addr sub_03CDB8
     .addr sub_03CDC8
     .addr sub_03CE31
 ; CDL: not read in the traces
-tbl_02A24B:
+tbl_enemy_91_states:
     .addr sub_03CE97
     .addr sub_03CEA5
 ; CDL: not read in the traces
-tbl_02A24F:
+tbl_enemy_92_states:
     .addr sub_03CEC7
     .addr sub_03CEEE
 ; CDL: not read in the traces
-tbl_02A253:
+tbl_enemy_93_states:
     .addr sub_03CEFE
     .addr sub_03CF38
     .addr sub_03CF5A
     .addr sub_03CF8A
 ; CDL: not read in the traces
-tbl_02A25B:
+tbl_enemy_94_states:
     .addr sub_03CF9A
     .addr sub_03CFCF
     .addr sub_03CFE4
 ; CDL: not read in the traces
-tbl_02A261:
+tbl_enemy_95_states:
     .addr sub_03CFEF
     .addr sub_03D003
 sub_02A265:
