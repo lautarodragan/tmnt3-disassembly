@@ -2979,10 +2979,10 @@ map_header_area3:
     .addr map_screens_area3, map_blocks_area3, map_block_attrs_area3, map_tile_collision_area3
     .byte $0E,$00,$36,$01
 map_header_area4:
-    .addr map_screens_area4, map_blocks_area4, $C851, $C951
+    .addr map_screens_area4, map_blocks_area4, map_block_attrs_area4, map_tile_collision_area4
     .byte $0C,$03,$34,$01
 map_header_area5:
-    .addr $CAD1, $CB71, $CE11, $CE41
+    .addr map_screens_area5, map_blocks_area5, map_block_attrs_area5, map_tile_collision_area5
     .byte $02,$00,$34,$01
 map_header_area6:
     .addr map_screens_area6, map_blocks_area6, map_block_attrs_area6, map_tile_collision_area6
@@ -3016,7 +3016,7 @@ map_header_area14:
     .addr map_screens_area14, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area14
     .byte $00,$00,$34,$00
 map_header_area16:
-    .addr $BC93, $BDEB, $C7CB, $B2A1
+    .addr map_screens_area16, map_blocks_area16, map_block_attrs_area16, map_tile_collision_area16
     .byte $00,$0F,$2C,$00
 ; the 8 bytes from chr_bank_0000 (R0-R5 and the bytes between) from
 ; chr_bank_sets[A] (only set 0 exists)
