@@ -847,7 +847,7 @@ sub_08A7A8:
 ; (not executed in the CDL traces)
     lda data_08A850,x
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 ; (not executed in the CDL traces)
     lda data_08A854,x
 ; (not executed in the CDL traces)
@@ -1111,7 +1111,7 @@ sub_08A908:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_05C9,x
+    sbc enemy_flags,x
 ; (not executed in the CDL traces)
     sta enemy_z_vel_frac,x
 ; (not executed in the CDL traces)

@@ -833,7 +833,7 @@ loc_09C37D:
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -878,7 +878,7 @@ loc_09C3AC:
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    sbc ram_05C9,x
+    sbc enemy_flags,x
 ; (not executed in the CDL traces)
     sta enemy_z_vel_frac,x
 ; (not executed in the CDL traces)

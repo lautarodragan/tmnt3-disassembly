@@ -26,7 +26,7 @@ damage (`take_enemy_damage`) and moves it.
    `award_enemy_points`.
 
 Bosses are different: the boss is enemy slot 7, its `enemy_type` is the
-`boss_number` (1-12), and bit 5 of `ram_05D9` sends it to `update_boss`
+`boss_number` (1-12), and bit 5 of `enemy_flags_3` sends it to `update_boss`
 (bank 4) instead of `dispatch_enemy`; `boss_intro_timer` counts down first
 and plays the boss's sound. Their health comes from per-boss tables that
 depend on the number of players and `difficulty`.
@@ -133,14 +133,15 @@ bytes each):
 | `enemy_anim`, `enemy_anim_frame`, `enemy_anim_timer` | animation (`set_enemy_anim`, `step_enemy_anim`) |
 | `enemy_resume_type`, `enemy_resume_state`, `enemy_resume_anim` | what it goes back to after a hurt reaction (`resume_enemy`); the killing attack is kept in `enemy_resume_state` for `award_enemy_points` |
 
-Partly understood, kept as placeholders:
-`ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a
-hit; bit 3 holding a player, whose index is in `enemy_var_3`; bits 2-4 stop
-the facing), `ram_05D9` (bits 0-1 from the spawn entry; bit 5 a boss;
-bits 6-7 which player its attack hit), `ram_05E1` (bit 0 cleared by a
-player's hit, set by a thrown enemy's; bit 5 counts for the lock of the
-spawn list, bit 6 set for spawn-list enemies), `ram_0689` (delay before a
-spawned enemy acts).
+Bit fields, named generically because each holds several flags (their
+bits are listed in `src/ram.inc`): `enemy_flags` (flying after a throw,
+landed, animation ended, hit, holding a player, facing locked),
+`enemy_flags_2` (a mode in bits 4-5, shadow shown), `enemy_flags_3` (speed
+class, boss, which player its attack hit), `enemy_flags_4` (counted for the
+spawn list's lock, came from the spawn list). `enemy_var_1` - `enemy_var_3`
+are per-enemy variables whose meaning depends on the handler (most use the
+first two as gravity). `ram_0689` is the delay before a spawned enemy acts
+(and, for a boss, its blink after a hit).
 
 ## Census
 

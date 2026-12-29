@@ -41,7 +41,7 @@ has no boxes), so each player is tested every other frame in each role:
      (`check_player_attack_vs_enemy` → `hit_enemy_by_player`);
    - the enemy's attack against the target's body
      (`check_enemy_attack_vs_player` → `hit_player_by_enemy`);
-   - an enemy flying after a throw (bit 7 of `ram_05C9`) against the other
+   - an enemy flying after a throw (bit 7 of `enemy_flags`) against the other
      enemies (`check_thrown_enemy_vs_enemies`: 2 damage from the player who
      threw it);
 2. for each aux object (shots, thrown hazards) with a box: against the
@@ -60,7 +60,7 @@ routines drop the return address with `pla`/`pla`).
 
 | who is hit | damage | where |
 |---|---|---|
-| player, by an enemy | `enemy_type_damage` by `enemy_type`: 6 for every type except `$8E` (`$20`); bosses (bit 5 of `ram_05D9`) use `boss_attack_damage` | `player_damage`, `player_hit_kind` = the enemy's `enemy_hit_kind` |
+| player, by an enemy | `enemy_type_damage` by `enemy_type`: 6 for every type except `$8E` (`$20`); bosses (bit 5 of `enemy_flags_3`) use `boss_attack_damage` | `player_damage`, `player_hit_kind` = the enemy's `enemy_hit_kind` |
 | player, by an aux object | `aux_type_damage` by `aux_type`: mostly 3 | `player_hit_kind` = `aux_hit_kind` |
 | player, by the other player | `player_attack_damage` of the attacker's animation | `player_hit_kind` = `$11` |
 | enemy | `player_attack_damage`, by the attacking turtle and attack: 4 entries per turtle; the special attack does 8 (Leonardo), 7 (Raphael), 11 (Michelangelo), 9 (Donatello), the ordinary attack 3 | `enemy_hit` (damage, and the player in bit 7) |

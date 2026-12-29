@@ -4090,10 +4090,10 @@ set_enemy_target_distance:
     rts
 sub_1E9789:
     sta zp_10
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$F0
     ora zp_10
-    sta ram_05D1,x
+    sta enemy_flags_2,x
     rts
 sub_1E9796:
     stx ram_0760
@@ -4117,13 +4117,13 @@ sub_1E9796:
     lda enemy_target,x
     and #$B8
     sta enemy_target,x
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$10
     beq @next
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$CF
-    sta ram_05D1,x
+    sta enemy_flags_2,x
 @next:
     dex
     bpl @loop
@@ -4456,12 +4456,12 @@ clear_enemy_velocity:
     sta enemy_z_vel,x
     sta enemy_z_vel_frac,x
     rts
-; carry set when the enemy has landed (bit 6 of ram_05C9, move_enemy_z): its
+; carry set when the enemy has landed (bit 6 of enemy_flags, move_enemy_z): its
 ; velocity and gravity cleared, obj_z = the shadow's, bit 7 of enemy_target
 ; cleared
 check_enemy_landed:
     clc
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$40
     beq loc_1E9A64
     lda obj_flags+18,x
@@ -4488,7 +4488,7 @@ face_target_player:
     lda enemy_type,x
     cmp #$02
     beq loc_1E9A75
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$20
     beq loc_1E9AA1
@@ -4520,9 +4520,9 @@ loc_1E9A99:
     sta obj_attr+2,x
 loc_1E9AA1:
     rts
-; A = bit 5 of ram_05C9: set when enemy_anim has run to its end (step_enemy_anim)
+; A = bit 5 of enemy_flags: set when enemy_anim has run to its end (step_enemy_anim)
 check_enemy_anim_ended:
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$20
     rts
 ; enemy_type,x = A, enemy_state,x = 0.
@@ -4607,27 +4607,27 @@ set_sprite_palette_3:
 ; enemy_hit_kind = A, then lock_enemy_facing
 set_enemy_hit_kind:
     sta enemy_hit_kind,x
-; bit 2 of ram_05C9: face_target_player leaves the facing alone
+; bit 2 of enemy_flags: face_target_player leaves the facing alone
 lock_enemy_facing:
-    lda ram_05C9,x
+    lda enemy_flags,x
     ora #$04
-    sta ram_05C9,x
+    sta enemy_flags,x
     rts
 ; clear_enemy_attack_box, then unlock_enemy_facing
 end_enemy_attack:
     jsr clear_enemy_attack_box
-; clears bits 2-4 of ram_05C9 (the facing follows the target again), and mode 2 of ram_05D1
+; clears bits 2-4 of enemy_flags (the facing follows the target again), and mode 2 of enemy_flags_2
 unlock_enemy_facing:
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$E3
-    sta ram_05C9,x
-    lda ram_05D1,x
+    sta enemy_flags,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$20
     bne @return
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$CF
-    sta ram_05D1,x
+    sta enemy_flags_2,x
 @return:
     rts
 ; bit 7 of enemy_attack_box: no attack
@@ -4652,23 +4652,23 @@ loc_1E9B62:
 loc_1E9B72:
     sta obj_flags+2,x
     rts
-; bit 7 of ram_05D1: update_enemy_shadow shows the shadow
+; bit 7 of enemy_flags_2: update_enemy_shadow shows the shadow
 show_enemy_shadow:
 ; (not executed in the CDL traces)
-    lda ram_05D1,x
+    lda enemy_flags_2,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
     bne loc_1E9B82
-; clears bit 7 of ram_05D1
+; clears bit 7 of enemy_flags_2
 hide_enemy_shadow:
 ; (not executed in the CDL traces)
-    lda ram_05D1,x
+    lda enemy_flags_2,x
 ; (not executed in the CDL traces)
     and #$7F
 loc_1E9B82:
 ; (not executed in the CDL traces)
-    sta ram_05D1,x
+    sta enemy_flags_2,x
 ; (not executed in the CDL traces)
     rts
 ; Z set when the animation is at frame A with Y frames left
@@ -4681,10 +4681,10 @@ is_enemy_anim_at:
     rts
 sub_1E9B90:
     sta zp_10
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$F0
     ora zp_10
-    sta ram_05D1,x
+    sta enemy_flags_2,x
     rts
 sub_1E9B9D:
     jsr find_enemy_of_type
@@ -4716,15 +4716,15 @@ find_enemy_of_type:
     iny
     rts
 sub_1E9BC7:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$CF
     ora #$10
     bne loc_1E9BD5
 sub_1E9BD0:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$CF
 loc_1E9BD5:
-    sta ram_05D1,x
+    sta enemy_flags_2,x
     rts
 sub_1E9BD9:
     lda obj_flags+18,x
@@ -4745,15 +4745,15 @@ sub_1E9BE9:
     lda #$09
     jmp far_spawn_aux_from_enemy_on_screen
     .byte $BD,$12,$04,$29,$04,$60
-; bits 2-4 of ram_05D9 = A: the speed class of set_enemy_velocity_to_point
+; bits 2-4 of enemy_flags_3 = A: the speed class of set_enemy_velocity_to_point
 set_enemy_speed_class:
     asl a
     asl a
     sta zp_10
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$E3
     ora zp_10
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     rts
 sub_1E9C0A:
 ; (not executed in the CDL traces)
@@ -4898,18 +4898,18 @@ sub_1E9C81:
 ; (not executed in the CDL traces)
     rts
 sub_1E9C8C:
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$03
     tay
     rts
     .byte $1E,$E1,$05,$5E,$E1,$05,$60
 sub_1E9C9A:
 ; (not executed in the CDL traces)
-    asl ram_05E1,x
+    asl enemy_flags_4,x
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
-    ror ram_05E1,x
+    ror enemy_flags_4,x
 ; (not executed in the CDL traces)
     rts
 ; set_enemy_jump with the X velocity negated when facing left

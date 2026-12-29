@@ -829,7 +829,7 @@ check_object_hits:
     bmi @check_thrown
     jsr check_enemy_attack_vs_player
 @check_thrown:
-    lda ram_05C9,x
+    lda enemy_flags,x
     bpl @next_enemy
     jsr check_thrown_enemy_vs_enemies
 @next_enemy:
@@ -934,7 +934,7 @@ check_enemy_attack_vs_player:
 @hit:
     ldy zp_08
     jmp hit_player_by_enemy
-; an enemy with bit 7 of ram_05C9 against the other enemies: they get 2 damage
+; an enemy with bit 7 of enemy_flags against the other enemies: they get 2 damage
 ; (enemy_hit) from the player who threw it (bit 7)
 check_thrown_enemy_vs_enemies:
     ldy #$07
@@ -1003,9 +1003,9 @@ check_thrown_enemy_vs_enemies:
     and #$80
     ora #$02
     sta enemy_hit,y
-    lda ram_05E1,y
+    lda enemy_flags_4,y
     ora #$01
-    sta ram_05E1,y
+    sta enemy_flags_4,y
     lda obj_flags+SLOT_ENEMIES,y
     and #$FE
     sta zp_04
@@ -1144,7 +1144,7 @@ hit_player_by_aux:
     pla
     rts
 ; player_hit_kind from enemy_hit_kind, player_damage from enemy_type_damage
-; (doubled when tamper_vram or tamper_prg is set); bits 6-7 of ram_05D9 say
+; (doubled when tamper_vram or tamper_prg is set); bits 6-7 of enemy_flags_3 say
 ; which player was hit
 hit_player_by_enemy:
     lda enemy_x_hi,x
@@ -1164,10 +1164,10 @@ hit_player_by_enemy:
     asl a
 @mark_player:
     sta zp_10
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$3F
     ora zp_10
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     lda enemy_type,x
     cmp #$FC
     bcs loc_0EAA65
@@ -1184,7 +1184,7 @@ hit_player_by_enemy:
     lda tamper_vram
     ora tamper_prg
     lsr a
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$20
     bne loc_0EAA58
     ldy enemy_type,x
@@ -1270,9 +1270,9 @@ hit_enemy_by_player:
 @store_hit:
     ora zp_06
     sta enemy_hit,x
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$FE
-    sta ram_05E1,x
+    sta enemy_flags_4,x
     lda obj_x+SLOT_ENEMIES,x
 loc_0EAAE0:
     ldy zp_04

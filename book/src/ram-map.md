@@ -83,7 +83,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `p2_score` | `$006E` | player 2's score (as p1_score) |
 | `hud_redraw` | `$0074` | 2 bytes, per player: parts of the HUD to redraw (update_hud): bit 0 the health bar (pay_special_health, player_fell_off_screen ...), bit 2 the lives, bit 7 the turtle's portrait and name (a new turtle: update_player_select_turtle); hud_redraw_2 gets the same bits |
 | `hud_redraw_2` | `$0076` | 2 bytes, per player: a second copy of hud_redraw's bits, which update_hud handles after the first |
-| `scroll_mode` | `$78` | directions the camera follows the players in (scroll_camera): 0 right, 1 right and down together (diagonally), 2 right and up together, 3 left and up together, 4 and up each direction freely; set by the camera events (next_camera_event, type 0). Bit 7 locks the scroll: set by a spawn-list entry with the lock flag (bit 3), cleared by update_enemies when no enemy with bit 5 of ram_05E1 and no wave is left (and stops the self-scrolling of areas 1 and 10, update_stage_objects); bits 0-6 are also read by the player movement (bank 6, loc_06BA2D) |
+| `scroll_mode` | `$78` | directions the camera follows the players in (scroll_camera): 0 right, 1 right and down together (diagonally), 2 right and up together, 3 left and up together, 4 and up each direction freely; set by the camera events (next_camera_event, type 0). Bit 7 locks the scroll: set by a spawn-list entry with the lock flag (bit 3), cleared by update_enemies when no enemy with bit 5 of enemy_flags_4 and no wave is left (and stops the self-scrolling of areas 1 and 10, update_stage_objects); bits 0-6 are also read by the player movement (bank 6, loc_06BA2D) |
 | `scroll_dx` | `$79` | how far the camera moved right this frame: the player pushing the screen sets 1 (bank 6, loc_06BBDB); subtracted from the X of the objects (sub_1FFDD0, the enemy code) |
 | `scroll_dy` | `$7A` | the same vertically |
 | `camera_x` | `$007B` | X of the camera in the area's map (16 bits): scroll_x is its low byte, aligned to 8 by load_area_map; get_bg_collision adds it to screen points; stage_pos_x is copied from it |
@@ -99,7 +99,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
 | `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
-| `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of ram_05D9 (a boss); set with the attack by set_boss_attack (Y) |
+| `boss_attack_damage` | `$A5` | damage of the boss's attack: hit_player_by_enemy uses it instead of enemy_type_damage for an enemy with bit 5 of enemy_flags_3 (a boss); set with the attack by set_boss_attack (Y) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
 | `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |
@@ -256,12 +256,16 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_y_vel_frac` | `$0581` | Y velocity, fraction |
 | `enemy_z_vel` | `$0589` | Z velocity, integer part |
 | `enemy_z_vel_frac` | `$0591` | Z velocity, fraction |
-| `enemy_anim` | `$0599` | animation number (set_enemy_anim): step_enemy_anim reads its frames (metasprite, duration, body height) from the tables indexed by it (the boss tables when bit 5 of ram_05D9 is set); 0 not animated (animate_enemies) |
-| `enemy_anim_frame` | `$05A1` | index of the next frame of enemy_anim (step_enemy_anim; back to 0 when the animation ends, which sets bit 5 of ram_05C9) |
+| `enemy_anim` | `$0599` | animation number (set_enemy_anim): step_enemy_anim reads its frames (metasprite, duration, body height) from the tables indexed by it (the boss tables when bit 5 of enemy_flags_3 is set); 0 not animated (animate_enemies) |
+| `enemy_anim_frame` | `$05A1` | index of the next frame of enemy_anim (step_enemy_anim; back to 0 when the animation ends, which sets bit 5 of enemy_flags) |
 | `enemy_anim_timer` | `$05A9` | frames left of the current animation frame (animate_enemy counts it down, step_enemy_anim sets it) |
 | `enemy_timer` | `$05B1` | decremented every frame by update_enemies, whatever the state |
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
 | `enemy_target` | `$05C1` | where the enemy goes around its target player: bits 0-1 its side (1 left, 2 right; 0 or 3 none: counted in player_side_counts), bit 2 the target player (get_target_player, target_counts), bits 3-5 the distance class (set_enemy_target_distance, approach_target_player: data_01D91A), bit 6 placed by sub_1E97DC (re-targeting after ram_0671 frames), bit 7 set by enemy_leave_ground (tested by the hurt handlers, update_enemy_shadow) |
+| `enemy_flags` | `$05C9` | bit flags of the enemy: bit 7 flying after a throw (check_thrown_enemy_vs_enemies), bit 6 landed (move_enemy_z, check_enemy_landed), bit 5 the animation has ended (step_enemy_anim), bit 4 hit (take_enemy_damage), bit 3 holding a player (enemy_var_3), bit 2 facing locked (lock_enemy_facing; bits 2-4 stop face_target_player), bits 0-1 from the spawn entry |
+| `enemy_flags_2` | `$05D1` | bit flags of the enemy: bits 4-5 a mode (sub_1E9BC7 sets 1, 2 and 3 are tested; mode 2 stops face_target_player and is cleared by unlock_enemy_facing), bit 6 does not land / defeated at once (update_enemies), bit 7 shadow shown (show_enemy_shadow); bits 0-3 set by sub_1E9B90 |
+| `enemy_flags_3` | `$05D9` | bit flags of the enemy: bits 0-1 from the spawn entry or group, bits 2-4 the speed class (set_enemy_speed_class, set_enemy_velocity_to_point), bit 5 a boss (update_boss, boss_attack_damage), bits 6-7 which player its attack hit (hit_player_by_enemy) |
+| `enemy_flags_4` | `$05E1` | bit flags of the enemy: bit 0 cleared by a player's hit, set by a thrown enemy's; bit 3 from the spawn entry; bit 5 must be beaten before the lock of the spawn list opens (scroll_mode); bit 6 set for spawn-list enemies (not counted in wave_enemy_count) |
 | `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
 | `enemy_var_1` | `$05F1` | per-enemy variable whose use depends on the handler: for most, the fraction of the gravity apply_enemy_z_velocity subtracts (set_enemy_jump, set_enemy_leap); counters in others (bank 10); the story uses it for its pictures' frames |
 | `enemy_var_2` | `$05F9` | per-enemy variable as enemy_var_1: mostly the integer part of the gravity |
@@ -317,12 +321,12 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `spawn_group_entrance` | `$076E` | entrance of the group's enemies (bits 3-7 of its second byte), read by start_enemy_entrance |
 | `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (free_enemy_slot) or comes from a single spawn-list entry |
 | `spawn_wave` | `$0770` | wave number of the running wave (index into ptrs_spawn_waves, ptrs_spawn_waves_80 for $80 and up), from the spawn-list entry |
-| `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to ram_05D9, bit 2 to bit 3 of ram_05E1, bit 3: no entry delay (ram_0689) |
+| `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to enemy_flags_3, bit 2 to bit 3 of enemy_flags_4, bit 3: no entry delay (ram_0689) |
 | `target_counts` | `$0773` | enemies that have each player as their target (bit 2 of enemy_target): low nibble player 1, high nibble player 2; sub_1E9796 clears a player's, remove_enemy takes one off |
 | `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of enemy_target (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
 | `palette_request` | `$0782` | 1: update_enemies loads the sprite palettes (load_sprite_palettes) once ppu_queue has room (set_sprite_palette_3) |
-| `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
+| `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of enemy_flags_3, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |
 | `sound_ptr_lo` | `$07C0` | stream position of each channel. Tournament Fighters: sndPtrLo |

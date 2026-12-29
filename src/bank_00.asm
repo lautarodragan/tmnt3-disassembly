@@ -181,11 +181,11 @@ spawn_stage_objects:
     iny
     lda (zp_10),y
     and #$03
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     lda (zp_10),y
     asl a
     and #$08
-    sta ram_05E1,x
+    sta enemy_flags_4,x
     lda (zp_10),y
     and #$08
     beq @set_delay
@@ -218,7 +218,7 @@ spawn_stage_objects:
     iny
     lda (zp_10),y
     ora zp_1B
-    sta ram_05C9,x
+    sta enemy_flags,x
     inc enemy_state,x
     dec wave_enemy_count
     inc spawn_index
@@ -229,7 +229,7 @@ spawn_stage_objects:
     lda #$20
 @set_flags_e1:
     ora #$40
-    sta ram_05E1,x
+    sta enemy_flags_4,x
     jmp loc_00A22C
 @wave_or_boss:
     lda #$01
@@ -308,7 +308,7 @@ spawn_stage_objects:
     iny
     lda (zp_10),y
     ora #$20
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     iny
     lda #$03
     ora zp_A3
@@ -352,7 +352,7 @@ loc_00A22C:
     bne loc_00A24F
     ldy #$07
 @loop:
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$20
     bne loc_00A24F
 ; (not executed in the CDL traces)
@@ -522,12 +522,12 @@ update_spawn_wave:
     lsr a
     lsr a
     ora zp_1B
-    sta ram_05C9,x
+    sta enemy_flags,x
     lda spawn_group_flags
     and #$03
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     lda ram_07AB
-    sta ram_05E1,x
+    sta enemy_flags_4,x
     lda spawn_group_type
     jsr spawn_enemy
     dec spawn_group_count
@@ -667,7 +667,7 @@ init_enemy_type:
     lda boss_hp_1p+1,y
     sta enemy_hp,x
     lda boss_hp_1p,y
-    sta ram_05C9,x
+    sta enemy_flags,x
     jmp @stir_random
 @boss_two_players:
 ; (not executed in the CDL traces)
@@ -677,7 +677,7 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     lda boss_hp_2p,y
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 ; (not executed in the CDL traces)
     jmp @stir_random
 @boss_easy:
@@ -694,7 +694,7 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     lda boss_hp_easy_1p,y
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 ; (not executed in the CDL traces)
     jmp @stir_random
 @boss_easy_two_players:
@@ -705,7 +705,7 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     lda boss_hp_easy_2p,y
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 @stir_random:
     lda nmi_handler,x
     adc random_hi
@@ -732,7 +732,7 @@ loc_00A492:
     sta enemy_body_z,x
     sta enemy_hit,x
     sta enemy_target,x
-    sta ram_05D1,x
+    sta enemy_flags_2,x
     sta enemy_invuln_timer,x
     sta enemy_var_1,x
     sta enemy_var_2,x
@@ -772,7 +772,7 @@ enemy_hp_table:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; CDL: read by init_enemy_type
-; per boss_number (2 bytes, from entry 1): the boss's first ram_05C9 and its
+; per boss_number (2 bytes, from entry 1): the boss's first enemy_flags and its
 ; enemy_hp; four tables: one player / two players (neither p1_lives nor
 ; p2_lives with bit 7), normal / EASY (init_enemy_type)
 boss_hp_1p:

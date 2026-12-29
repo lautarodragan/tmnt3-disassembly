@@ -132,14 +132,14 @@ byte is set; `$FF` ends the list.
 | 0 | flags (below) |
 | 1-2 | position, high byte first, compared with `stage_pos_x` (or `stage_pos_y` with bit 7) |
 | 3 | enemy type, wave number or boss number |
-| 4-11 | (12-byte entries) X and Y (high, low: relative to the screen, plus `scroll_dx`/`scroll_dy`), Z (high, low), then for an enemy a byte for `ram_05D9` (bits 0-1), `ram_05E1` (bit 2 → bit 3) and the entry delay `ram_0689` (bit 3), and the initial `ram_05C9`; for a boss a byte for `ram_05D9` |
+| 4-11 | (12-byte entries) X and Y (high, low: relative to the screen, plus `scroll_dx`/`scroll_dy`), Z (high, low), then for an enemy a byte for `enemy_flags_3` (bits 0-1), `enemy_flags_4` (bit 2 → bit 3) and the entry delay `ram_0689` (bit 3), and the initial `enemy_flags`; for a boss a byte for `enemy_flags_3` |
 
 | flag | meaning |
 |---|---|
 | bit 7 | the position is vertical (`stage_pos_y`) |
 | bit 6 | one enemy (`spawn_enemy`), at the position in the entry |
-| bit 5 | with bit 2: the area's boss (`boss_number`, in enemy slot 7, bit 5 of `ram_05D9` set: `update_boss` runs it); without: start a wave (`spawn_wave`) |
-| bit 3 | lock: sets bit 7 of `scroll_mode`, which `update_enemies` clears once no enemy with bit 5 of `ram_05E1` is left (an enemy entry with this bit gets it) and no wave runs; the player code reads `scroll_mode` (bank 6) |
+| bit 5 | with bit 2: the area's boss (`boss_number`, in enemy slot 7, bit 5 of `enemy_flags_3` set: `update_boss` runs it); without: start a wave (`spawn_wave`) |
+| bit 3 | lock: sets bit 7 of `scroll_mode`, which `update_enemies` clears once no enemy with bit 5 of `enemy_flags_4` is left (an enemy entry with this bit gets it) and no wave runs; the player code reads `scroll_mode` (bank 6) |
 | bit 1 | only with two players (skipped if either player's lives have bit 7) |
 | bit 0 | only with one player |
 
@@ -154,7 +154,7 @@ and up; `spawn_wave_00` …) are run by `update_spawn_wave` while
 | 0 | enemy type (`spawn_group_type`) |
 | 1 | bits 0-2: how many (`spawn_group_count`); bits 3-7: the entrance (`spawn_group_entrance`) |
 | 2-4 | X, Y, Z where they appear (`spawn_pos`) |
-| 5 | `spawn_group_flags`: bits 0-1 → `ram_05D9`, bit 2 → bit 3 of `ram_05E1`, bit 3: no entry delay |
+| 5 | `spawn_group_flags`: bits 0-1 → `enemy_flags_3`, bit 2 → bit 3 of `enemy_flags_4`, bit 3: no entry delay |
 | (6) | optional `$FE`: start the next group at once (`spawn_wave_next_now`) instead of waiting for this one to be beaten |
 
 A group's enemies appear one per frame while a slot is free

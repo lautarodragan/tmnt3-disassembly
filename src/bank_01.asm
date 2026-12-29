@@ -961,9 +961,9 @@ set_enemy_anim:
     sta enemy_anim,x
     lda #$00
     sta enemy_anim_frame,x
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$DF
-    sta ram_05C9,x
+    sta enemy_flags,x
     jmp step_enemy_anim
 ; as set_enemy_anim, then the first frame lasts Y frames (enemy_anim_timer)
 set_enemy_anim_timed:
@@ -971,9 +971,9 @@ set_enemy_anim_timed:
     sty zp_17
     lda #$00
     sta enemy_anim_frame,x
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$DF
-    sta ram_05C9,x
+    sta enemy_flags,x
     jsr step_enemy_anim
     lda zp_17
     sta enemy_anim_timer,x
@@ -997,12 +997,12 @@ loc_01C715:
 ; counts enemy_anim_timer down and then shows the next frame (step_enemy_anim);
 ; for some animations (bit 7 of data_01CD01) only while the enemy moves
 animate_enemy:
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$DF
-    sta ram_05C9,x
+    sta enemy_flags,x
     lda enemy_anim_timer,x
     beq loc_01C715
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$20
     bne @count_down
     ldy enemy_anim,x
@@ -1030,12 +1030,12 @@ animate_enemy:
     bne loc_01C715
 ; the next frame of enemy_anim: obj_sprite, its duration (enemy_anim_timer) and
 ; enemy_body_z from three tables of frame lists (boss ones with bit 5 of
-; ram_05D9); a 0 restarts the animation and sets bit 5 of ram_05C9
+; enemy_flags_3); a 0 restarts the animation and sets bit 5 of enemy_flags
 step_enemy_anim:
     lda enemy_anim,x
     asl a
     tay
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$20
     beq @normal_tables
     lda ptrs_boss_anim_sprites-2,y
@@ -1070,9 +1070,9 @@ step_enemy_anim:
     tay
     lda (zp_10),y
     bne @done
-    lda ram_05C9,x
+    lda enemy_flags,x
     ora #$20
-    sta ram_05C9,x
+    sta enemy_flags,x
     lda #$00
     sta enemy_anim_frame,x
     beq @loop
@@ -1612,7 +1612,7 @@ data_01CD01:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00
-; the same three tables for the bosses (bit 5 of ram_05D9), animations 1-125
+; the same three tables for the bosses (bit 5 of enemy_flags_3), animations 1-125
 ptrs_boss_anim_sprites:
     .addr boss_anim_sprites_01, boss_anim_sprites_02, boss_anim_sprites_03, boss_anim_sprites_04
     .addr boss_anim_sprites_05, boss_anim_sprites_06, boss_anim_sprites_07, boss_anim_sprites_08
@@ -2238,7 +2238,7 @@ spawn_enemy_from_enemy:
     lda zp_12
     jsr far_spawn_enemy
     lda #$00
-    sta ram_05D9,x
+    sta enemy_flags_3,x
     lda zp_12
     cmp #$80
     bcc @state_1
@@ -2252,10 +2252,10 @@ spawn_enemy_from_enemy:
 sub_01D39E:
     lda zp_17
     and #$03
-    sta ram_05C9,x
+    sta enemy_flags,x
     lda #$00
     sta ram_0689,x
-    sta ram_05E1,x
+    sta enemy_flags_4,x
     sta zp_14
     sta zp_15
     sta zp_16
@@ -2576,9 +2576,9 @@ remove_enemy:
     sta player_side_counts,y
 ; empties enemy slot X: type, state, sprite, the flag fields and its linked slot
 ; 18+X; one less in wave_enemy_count unless it came from the spawn list (bit 6
-; of ram_05E1)
+; of enemy_flags_4)
 free_enemy_slot:
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$40
     bne @clear_fields
     dec wave_enemy_count
@@ -2587,10 +2587,10 @@ free_enemy_slot:
     sta ram_0689,x
     sta obj_sprite+2,x
     sta enemy_target,x
-    sta ram_05C9,x
-    sta ram_05D1,x
-    sta ram_05D9,x
-    sta ram_05E1,x
+    sta enemy_flags,x
+    sta enemy_flags_2,x
+    sta enemy_flags_3,x
+    sta enemy_flags_4,x
     sta obj_flags+18,x
     sta obj_sprite+18,x
     sta obj_attr+18,x
@@ -2629,7 +2629,7 @@ loc_01D650:
 ; (not executed in the CDL traces)
     rts
 ; sets enemy X's velocity toward the point zp_18/zp_1D (X), zp_19/zp_1F (Y):
-; the speed from data_01D7B7 by bits 2-4 of ram_05D9, split between X and Y by
+; the speed from data_01D7B7 by bits 2-4 of enemy_flags_3, split between X and Y by
 ; the slope sub_1E9D8F finds (zp_09); an enemy off screen first comes back on
 ; at 1 pixel per frame; it stops within 6 pixels of X and on the point's Y
 set_enemy_velocity_to_point:
@@ -2687,7 +2687,7 @@ set_enemy_velocity_to_point:
 ; (not executed in the CDL traces)
     jmp @check_y_screen
 @x_on_screen:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$30
     beq @check_x_reached
@@ -2720,7 +2720,7 @@ set_enemy_velocity_to_point:
     lda zp_09
     asl a
     sta zp_0C
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     lsr a
     lsr a
     and #$07
@@ -2803,7 +2803,7 @@ set_enemy_velocity_to_point:
 ; (not executed in the CDL traces)
     rts
 @y_on_screen:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$30
     beq @check_y_reached
@@ -2835,7 +2835,7 @@ set_enemy_velocity_to_point:
     sbc zp_09
     asl a
     sta zp_0C
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     lsr a
     lsr a
     and #$07
@@ -3041,12 +3041,12 @@ update_enemies:
     bne @queued_hud
     ldx #$07
 @loop:
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$20
     bne @queued_hud
     lda enemy_type,x
     beq @next
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$40
     beq @queued_hud
 @next:
@@ -3090,7 +3090,7 @@ loc_01D9B9:
 @timers:
     dec enemy_timer,x
     dec enemy_timer2,x
-    lda ram_05D9,x
+    lda enemy_flags_3,x
     and #$20
     beq @not_boss
     jsr far_update_boss
@@ -3109,7 +3109,7 @@ loc_01D9B9:
     bcs @check_state
     cmp #ENEMY_TYPE_DEFEATED
     beq @check_state
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$40
     beq @check_state
     pla
@@ -3119,9 +3119,9 @@ loc_01D9B9:
     lda #$01
     sta enemy_state,x
     sta enemy_anim_timer,x
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$BF
-    sta ram_05D1,x
+    sta enemy_flags_2,x
 @check_state:
     lda enemy_state,x
     beq @dispatch
@@ -3168,19 +3168,19 @@ loc_01DA4E:
     sbc #$00
     beq loc_01DA82
 @check_keep:
-    lda ram_05E1,x
+    lda enemy_flags_4,x
     and #$10
     bne loc_01DA82
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$30
     cmp #$10
     beq loc_01DA82
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$CF
     ora #$20
-    sta ram_05D1,x
+    sta enemy_flags_2,x
 loc_01DA82:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$40
     beq @check_x_hi
     lda obj_y+2,x
@@ -3198,9 +3198,9 @@ loc_01DA82:
     lda obj_flags+2,x
     ora #$80
     sta obj_flags+2,x
-    lda ram_05C9,x
+    lda enemy_flags,x
     and #$7F
-    sta ram_05C9,x
+    sta enemy_flags,x
     lda #$80
     sta enemy_attack_box,x
 @check_boss:
@@ -3219,11 +3219,11 @@ loc_01DA82:
 ; (not executed in the CDL traces)
     lsr enemy_body_box,x
 ; (not executed in the CDL traces)
-    lda ram_05C9,x
+    lda enemy_flags,x
 ; (not executed in the CDL traces)
     and #$EF
 ; (not executed in the CDL traces)
-    sta ram_05C9,x
+    sta enemy_flags,x
 @next_enemy:
     dex
     bmi @return
@@ -3556,7 +3556,7 @@ data_01DCCD:
 ; the enemy's linked slot 18+X: its shadow (metasprite $0A, or $5D low over the
 ; ground where zp_A3 is negative; emulator: a hurt enemy in the air has
 ; metasprite $0A in its linked slot at the ground's height), shown only while
-; bit 7 of ram_05D1 or of enemy_target is set and the enemy is on screen; bits 0-4 of its obj_flags run a short
+; bit 7 of enemy_flags_2 or of enemy_target is set and the enemy is on screen; bits 0-4 of its obj_flags run a short
 ; animation instead ($56/$57, $50/$51, ram_074D frames each)
 update_enemy_shadow:
     lda enemy_type,x
@@ -3565,11 +3565,11 @@ update_enemy_shadow:
     ora enemy_y_hi,x
     ora enemy_z_hi,x
     bne @hidden
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     and #$40
     bne @hidden
 @check_visible:
-    lda ram_05D1,x
+    lda enemy_flags_2,x
     bpl @check_flag_c1
 ; (not executed in the CDL traces)
     lda obj_flags+18,x
@@ -3744,7 +3744,7 @@ update_boss_flash:
     lda palette_buffer+15
     cmp #$7F
     beq @no_flash
-    lda ram_05D0
+    lda enemy_flags+7
     lsr a
     bcs @follow_0689
     lda ram_0789
