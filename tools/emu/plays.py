@@ -30,13 +30,14 @@ from . import game
 MOVES = [("right",), ("right", "b"), ("right", "b"), ("right", "a"), ("right", "up", "b"),
          ("right", "down", "b"), ("right", "up"), ("right", "down"), ("b",), ("left", "b"),
          ("up", "b"), ("down", "b"), ("a", "b"), ("right", "a", "b")]
-# When the stage stops progressing (game.PROGRESS and the scroll registers
-# unchanged for STUCK_AFTER game frames): push in one direction at a time,
-# attacking and jumping, switching every STUCK_DIR_FRAMES.
-STUCK_DIRS = [("right", "up"), ("right", "down"), ("up",), ("down",), ("left",),
-              ("right",), ("left", "up"), ("left", "down")]
-STUCK_AFTER = 360
-STUCK_DIR_FRAMES = 240
+# The plays push in one direction at a time (with random attacks and
+# jumps): every CHECK_EVERY game frames, if the stage's progress
+# (game.PROGRESS, game.PROGRESS_SUB) did not grow twice in a row, the next
+# direction of DIRS is tried (never left: the stages go right, up or down). One move in RANDOM_SHARE is any of MOVES instead.
+DIRS = [("right",), ("right", "up"), ("right", "down"), ("up",), ("down",)]
+ACTIONS = [(), ("b",), ("b",), ("b",), ("a",), ("a", "b")]
+CHECK_EVERY = 150
+RANDOM_SHARE = 5
 START_EVERY = 30        # game frames between Start presses outside the stages
 
 
@@ -84,9 +85,9 @@ def _hold(c, move, port, frame):
 
 
 def progress(c):
-    """What changes while a stage advances: the section counter and its
-    sub-position, the scroll registers."""
-    return (c.peek(game.PROGRESS), c.peek(game.PROGRESS_SUB), c.ram(0xFC, 4))
+    """How far the stage has advanced: the section counter and the position
+    in the section (both only grow while a stage advances)."""
+    return c.peek(game.PROGRESS) << 8 | c.peek(game.PROGRESS_SUB)
 
 
 def run(c, play, every=600, on_frame=None):
@@ -99,11 +100,14 @@ def run(c, play, every=600, on_frame=None):
     left, chunk, played, idle = 0, 0, 0, 0
     moves = {}
     counter = c.peek(game.GAME_FRAME)
-    last, since = None, 0       # progress() and game frames since it last changed
+    direction, best, stage, fails = 0, -1, None, 0
     while played < play.frames:
         playing = c.peek(game.PLAY_STATE) == game.PLAY_STATE_PLAYING
-        if play.stop_at_stage and playing and c.peek(game.STAGE) == play.stop_at_stage - 1:
-            break
+        if playing and c.peek(game.STAGE) != stage:
+            stage = c.peek(game.STAGE)
+            direction, best = 0, -1
+            if play.stop_at_stage and stage == play.stop_at_stage - 1:
+                break
         if not playing:
             # the story between stages: Start skips it
             for port in ports:
@@ -112,13 +116,13 @@ def run(c, play, every=600, on_frame=None):
                 c.hold("start")
             moves, left = {}, 0
         elif left == 0:
-            if since >= STUCK_AFTER:
-                d = STUCK_DIRS[(since - STUCK_AFTER) // STUCK_DIR_FRAMES % len(STUCK_DIRS)]
-                moves = {port: d + rng.choice([(), ("b",), ("b",), ("a",), ("a", "b")])
-                         for port in ports}
-            else:
-                moves = {port: rng.choice(MOVES) for port in ports}
-            left = rng.randint(4, 30)
+            moves = {}
+            for port in ports:
+                if rng.randrange(RANDOM_SHARE) == 0:
+                    moves[port] = rng.choice(MOVES)
+                else:
+                    moves[port] = DIRS[direction] + rng.choice(ACTIONS)
+            left = rng.randint(4, 24)
             chunk = 0
             cheat(c, play.players)
         for port, mv in moves.items():
@@ -136,10 +140,14 @@ def run(c, play, every=600, on_frame=None):
                 idle = 0
             else:
                 idle += 1
-            if played % 60 == 0:
+            if playing and played % CHECK_EVERY == 0:
                 cur = progress(c)
-                since = 0 if cur != last else since + 60
-                last = cur
+                if cur > best:
+                    best, fails = cur, 0
+                else:
+                    fails += 1
+                    if fails % 2 == 0:
+                        direction = (direction + 1) % len(DIRS)
             if played % every == 0:
                 yield played
     for port in ports:

@@ -64,7 +64,8 @@ def boot(rom=None, core=None):
 def start_game(c, stage=1, players=1, menu=None, max_frames=3000):
     """From power-on: wait for the title, pick 1 TURTLE (players=1) or
     2 TURTLES A (players=2; menu=2 for 2 TURTLES B), choose turtles (player 1
-    Leonardo, player 2 Raphael), then skip the intro story with Start,
+    takes the first, Leonardo; player 2 presses Right once and gets
+    Michelangelo, as the screenshots show), then skip the intro story with Start,
     poking STAGE (1-based `stage`) until the stage is playing.
     Returns the number of emulated frames it took."""
     start = c.frame_count
@@ -78,7 +79,7 @@ def start_game(c, stage=1, players=1, menu=None, max_frames=3000):
     c.press("start", frames=3, after=30)       # player 1: Leonardo
     if menu:
         c.press("right", frames=3, after=20, port=1)
-        c.press("start", frames=3, after=30, port=1)   # player 2: Raphael
+        c.press("start", frames=3, after=30, port=1)   # player 2
     c.run(30)
     i = 0
     while c.peek(PLAY_STATE) != PLAY_STATE_PLAYING or c.peek(GAME_MODE) != 6:

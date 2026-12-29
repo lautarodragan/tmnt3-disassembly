@@ -60,7 +60,8 @@ def collect(play, rom, shots_at=None, shot_dir=None):
     last = max(shots_at) if shots_at else None
 
     def on_frame(c):
-        recs = c.frames()
+        # one retro_run per call; older records are from start_game
+        recs = c.frames()[-1:]
         mode = c.peek(game.GAME_MODE)
         in_stage = mode == 6 and c.peek(game.PLAY_STATE) == game.PLAY_STATE_PLAYING
         counter = c.peek(game.GAME_FRAME)
@@ -93,7 +94,8 @@ def collect(play, rom, shots_at=None, shot_dir=None):
 
 
 def summarize(play, stats):
-    st = [s for s in stats if s.in_stage]
+    # frames playing the play's own stage (not the next one it may reach)
+    st = [s for s in stats if s.in_stage and s.stage == play.stage]
     n = len(st)
     lag = [s.lagged for s in st]
     mism = sum(1 for s in st[1:] if s.lagged == s.advanced)
