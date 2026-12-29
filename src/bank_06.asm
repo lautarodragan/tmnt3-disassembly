@@ -691,23 +691,23 @@ tbl_player_hit_kinds:
     .addr hit_kind_flinch
     .addr hit_kind_grabbed
     .addr hit_kind_swarmed
-    .addr sub_06A537
+    .addr hit_kind_tokka_pounce
     .addr hit_kind_held_by_boss
     .addr hit_kind_flinch
     .addr hit_kind_knocked_down
     .addr hit_kind_pinned
-    .addr sub_06A57D
+    .addr hit_kind_82
     .addr hit_kind_knocked_back
     .addr hit_kind_shocked
-    .addr sub_06A5A9
-    .addr sub_06A5B5
-    .addr sub_06A5C9
+    .addr hit_kind_0B
+    .addr hit_kind_shredder_dash
+    .addr hit_kind_super_shredder_shot
     .addr hit_kind_burned
     .addr hit_kind_flattened
     .addr hit_kind_dizzy
     .addr hit_kind_by_partner
-    .addr sub_06A611
-    .addr sub_06A61D
+    .addr hit_kind_tokka_attack
+    .addr hit_kind_13
 ; hit kinds 0 and 5: a short flinch (animation $01, 11 frames; emulator: kind
 ; 5 is the commonest, from the Foot soldiers' blows; kind 0 from the gold
 ; soldiers' shots)
@@ -745,18 +745,19 @@ tbl_hit_swarmed_steps:
     .addr hit_swarmed_step_0
     .addr hit_swarmed_step_1
     .addr hit_swarmed_step_2
-sub_06A537:
+; hit kind 3: given by boss 10's pounce (tokka_pounce, tokka_pin holds the player under it)
+hit_kind_tokka_pounce:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A53D:
-    .addr sub_06B180
-    .addr sub_06B1AC
-    .addr sub_06B1BF
-    .addr sub_06B1CF
-    .addr sub_06B1DC
+tbl_hit_tokka_pounce_steps:
+    .addr hit_tokka_pounce_step_0
+    .addr hit_tokka_pounce_step_1
+    .addr hit_tokka_pounce_step_2
+    .addr hit_tokka_pounce_step_3
+    .addr hit_tokka_pounce_step_4
 ; hit kind 4: held by boss 7, Leatherhead (animation $17, about 155 frames; emulator, area 7)
 hit_kind_held_by_boss:
 ; (not executed in the CDL traces)
@@ -797,15 +798,16 @@ tbl_hit_pinned_steps:
     .addr hit_pinned_step_1
     .addr hit_pinned_step_2
     .addr hit_pinned_step_3
-sub_06A57D:
+; hit kind 8: given by the touch of enemy type $82 (launched by type $0C)
+hit_kind_82:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A583:
-    .addr sub_06AE10
-    .addr sub_06AE48
+tbl_hit_82_steps:
+    .addr hit_82_step_0
+    .addr hit_82_step_1
 ; hit kind 9: knocked back by the burrower's throw (emulator: area 0, type 6 nearby; animation $05, 33 frames)
 hit_kind_knocked_back:
     lda player_substate,x
@@ -829,42 +831,45 @@ tbl_hit_shocked_steps:
     .addr hit_shocked_step_0
     .addr hit_shocked_step_1
     .addr hit_shocked_step_2
-sub_06A5A9:
+; hit kind $0B (no setter found in the code read so far)
+hit_kind_0B:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A5AF:
-    .addr sub_06AD6B
-    .addr sub_06ADBA
-    .addr sub_06ADE7
-sub_06A5B5:
+tbl_hit_0B_steps:
+    .addr hit_0B_step_0
+    .addr hit_0B_step_1
+    .addr hit_0B_step_2
+; hit kind $0C: given by boss 9's dash (shredder_dash puts the caught player in front of him)
+hit_kind_shredder_dash:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A5BB:
-    .addr sub_06B289
-    .addr sub_06B2A6
-    .addr sub_06B2D1
-    .addr sub_06B2E4
-    .addr sub_06B327
-    .addr sub_06B3AA
-    .addr sub_06B3E4
-sub_06A5C9:
+tbl_hit_shredder_dash_steps:
+    .addr hit_shredder_dash_step_0
+    .addr hit_shredder_dash_step_1
+    .addr hit_shredder_dash_step_2
+    .addr hit_shredder_dash_step_3
+    .addr hit_shredder_dash_step_4
+    .addr hit_shredder_dash_step_5
+    .addr hit_shredder_dash_step_6
+; hit kind $0D: given by enemy type $8E, the shot of boss 12 (super_shredder_shoot_8E)
+hit_kind_super_shredder_shot:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A5CF:
-    .addr sub_06AEB6
-    .addr sub_06AEF2
-    .addr sub_06AF10
-    .addr sub_06AF6C
-    .addr sub_06AF75
+tbl_hit_super_shredder_shot_steps:
+    .addr hit_super_shredder_shot_step_0
+    .addr hit_super_shredder_shot_step_1
+    .addr hit_super_shredder_shot_step_2
+    .addr hit_super_shredder_shot_step_3
+    .addr hit_super_shredder_shot_step_4
 ; hit kind $0E: burned by the ship's cannon shot (aux type 7; animations $15, $16; about 117 frames)
 hit_kind_burned:
     lda player_substate,x
@@ -905,25 +910,27 @@ tbl_hit_by_partner_steps:
     .addr hit_flinch_step_5
     .addr hit_flinch_step_6
     .addr hit_flinch_step_7
-sub_06A611:
+; hit kind $12: given by boss 10's close attack (tokka_main, state 4)
+hit_kind_tokka_attack:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A617:
-    .addr sub_06B03C
-    .addr sub_06B078
-    .addr sub_06B0A6
-sub_06A61D:
+tbl_hit_tokka_attack_steps:
+    .addr hit_tokka_attack_step_0
+    .addr hit_tokka_attack_step_1
+    .addr hit_tokka_attack_step_2
+; hit kind $13 (no setter found in the code read so far)
+hit_kind_13:
 ; (not executed in the CDL traces)
     lda player_substate,x
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_06A623:
-    .addr sub_06B0F5
-    .addr sub_06B12D
+tbl_hit_13_steps:
+    .addr hit_13_step_0
+    .addr hit_13_step_1
 hit_by_partner_step_0:
     jsr apply_player_damage
     jmp loc_06A639
@@ -2146,7 +2153,7 @@ hit_swarmed_step_2:
 loc_06AD6A:
 ; (not executed in the CDL traces)
     rts
-sub_06AD6B:
+hit_0B_step_0:
 ; (not executed in the CDL traces)
     jsr apply_player_damage
 ; (not executed in the CDL traces)
@@ -2221,7 +2228,7 @@ sub_06AD6B:
 loc_06ADB9:
 ; (not executed in the CDL traces)
     rts
-sub_06ADBA:
+hit_0B_step_1:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2267,7 +2274,7 @@ loc_06ADDE:
     inc player_substate,x
 ; (not executed in the CDL traces)
     rts
-sub_06ADE7:
+hit_0B_step_2:
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
@@ -2303,7 +2310,7 @@ sub_06ADE7:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06AE10:
+hit_82_step_0:
 ; (not executed in the CDL traces)
     lda player_action,x
 ; (not executed in the CDL traces)
@@ -2353,7 +2360,7 @@ sub_06AE10:
 loc_06AE47:
 ; (not executed in the CDL traces)
     rts
-sub_06AE48:
+hit_82_step_1:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2449,7 +2456,7 @@ hit_pinned_step_3:
     bmi loc_06AE93
 ; (not executed in the CDL traces)
     jmp sub_06A728
-sub_06AEB6:
+hit_super_shredder_shot_step_0:
 ; (not executed in the CDL traces)
     jsr apply_player_damage
 ; (not executed in the CDL traces)
@@ -2500,7 +2507,7 @@ sub_06AEB6:
     lda #$01
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06AEF2:
+hit_super_shredder_shot_step_1:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2531,7 +2538,7 @@ sub_06AEF2:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06AF10:
+hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     lda player_input,x
 ; (not executed in the CDL traces)
@@ -2619,7 +2626,7 @@ data_06AF63:
 ; CDL: not read in the traces
 data_06AF66:
     .byte $00,$00,$00,$60,$FF,$A0
-sub_06AF6C:
+hit_super_shredder_shot_step_3:
 ; (not executed in the CDL traces)
     dec player_anim_timer,x
 ; (not executed in the CDL traces)
@@ -2629,7 +2636,7 @@ sub_06AF6C:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06AF75:
+hit_super_shredder_shot_step_4:
 ; (not executed in the CDL traces)
     lda obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
@@ -2772,7 +2779,7 @@ sub_06B02E:
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
-sub_06B03C:
+hit_tokka_attack_step_0:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2822,7 +2829,7 @@ sub_06B03C:
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
     jmp loc_07CDD9
-sub_06B078:
+hit_tokka_attack_step_1:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -2868,7 +2875,7 @@ sub_06B078:
 loc_06B0A5:
 ; (not executed in the CDL traces)
     rts
-sub_06B0A6:
+hit_tokka_attack_step_2:
 ; (not executed in the CDL traces)
     lda player_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -2932,7 +2939,7 @@ sub_06B0A6:
 @dying:
 ; (not executed in the CDL traces)
     jmp loc_06A487
-sub_06B0F5:
+hit_13_step_0:
 ; (not executed in the CDL traces)
     jsr apply_player_damage
 ; (not executed in the CDL traces)
@@ -2978,7 +2985,7 @@ sub_06B0F5:
     lda #$06
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06B12D:
+hit_13_step_1:
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
@@ -3047,7 +3054,7 @@ sub_06B12D:
     sta player_action,x
 ; (not executed in the CDL traces)
     jmp hit_shocked_step_0
-sub_06B180:
+hit_tokka_pounce_step_0:
 ; (not executed in the CDL traces)
     txa
 ; (not executed in the CDL traces)
@@ -3087,7 +3094,7 @@ sub_06B180:
     sta player_hit_kind,x
 ; (not executed in the CDL traces)
     jmp loc_07CDD9
-sub_06B1AC:
+hit_tokka_pounce_step_1:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3105,7 +3112,7 @@ sub_06B1AC:
     lda #$18
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06B1BF:
+hit_tokka_pounce_step_2:
 ; (not executed in the CDL traces)
     lda zp_A4
 ; (not executed in the CDL traces)
@@ -3121,7 +3128,7 @@ sub_06B1BF:
     inc player_substate,x
 ; (not executed in the CDL traces)
     rts
-sub_06B1CF:
+hit_tokka_pounce_step_3:
 ; (not executed in the CDL traces)
     inc player_substate,x
 ; (not executed in the CDL traces)
@@ -3132,7 +3139,7 @@ sub_06B1CF:
     lda #$06
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06B1DC:
+hit_tokka_pounce_step_4:
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
@@ -3243,7 +3250,7 @@ hit_grabbed_step_3:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06B289:
+hit_shredder_dash_step_0:
 ; (not executed in the CDL traces)
     jsr apply_player_damage
 ; (not executed in the CDL traces)
@@ -3266,7 +3273,7 @@ sub_06B289:
     lda #$1A
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06B2A6:
+hit_shredder_dash_step_1:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3310,7 +3317,7 @@ sub_06B2A6:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06B2D1:
+hit_shredder_dash_step_2:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3328,7 +3335,7 @@ sub_06B2D1:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_06B2E4:
+hit_shredder_dash_step_3:
 ; (not executed in the CDL traces)
     dec player_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3389,7 +3396,7 @@ sub_06B2E4:
 ; CDL: not read in the traces
 data_06B323:
     .byte $07,$00,$F9,$00
-sub_06B327:
+hit_shredder_dash_step_4:
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
@@ -3503,7 +3510,7 @@ sub_06B327:
 ; CDL: not read in the traces
 data_06B3A4:
     .byte $E4,$18,$DC,$20,$D2,$2A
-sub_06B3AA:
+hit_shredder_dash_step_5:
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
@@ -3553,7 +3560,7 @@ loc_06B3C4:
     lda #$1C
 ; (not executed in the CDL traces)
     jmp set_player_anim
-sub_06B3E4:
+hit_shredder_dash_step_6:
 ; (not executed in the CDL traces)
     lda player_anim,x
 ; (not executed in the CDL traces)
