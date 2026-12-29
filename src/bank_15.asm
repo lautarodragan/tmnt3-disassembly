@@ -342,7 +342,7 @@ sub_15CF48:
     ora p2_buttons_new
     and #$F0
     bne loc_15CF5E
-    jsr sub_15CFAA
+    jsr type_scene_card
     jmp sub_15D0D2
 sub_15CF56:
     jsr sub_15D0D2
@@ -395,7 +395,9 @@ area_time_limits:
 loc_15CFA6:
     dec scene_vars+$2B
     rts
-sub_15CFAA:
+; writes the scene card (ptrs_scene_cards, by version and area) one letter per
+; step through ppu_queue
+type_scene_card:
     lda scene_vars+$2B
     bne loc_15CFA6
     lda data_1FFFEF
@@ -406,9 +408,9 @@ sub_15CFAA:
     ora area
     asl a
     tay
-    lda data_15D102,y
+    lda ptrs_scene_cards,y
     sta zp_00
-    lda data_15D102+1,y
+    lda ptrs_scene_cards+1,y
     sta zp_01
     ldy scene_vars+$27
     lda (zp_00),y
@@ -584,83 +586,177 @@ sub_15D0E0:
     sta obj_flags+2,x
 @return:
     rts
-; CDL: read by sub_15CFAA
-data_15D102:
-    .byte $42,$D1,$95,$D1,$C0,$D3,$DD,$D1,$17,$D2,$CC,$D3,$73,$D2,$D8,$D3
-    .byte $CF,$D2,$E4,$D3,$16,$D3,$F0,$D3,$64,$D3,$FC,$D3,$08,$D4,$C0,$D3
-    .byte $14,$D4,$3B,$D4,$60,$D5,$65,$D4,$89,$D4,$6C,$D5,$B0,$D4,$78,$D5
-    .byte $DD,$D4,$84,$D5,$06,$D5,$90,$D5,$2D,$D5,$9C,$D5,$A8,$D5,$C0,$D3
+; CDL: read by type_scene_card
+; the title card of each area (update_scene_title), 16 per version (index:
+; data_1FFFEF x 16 + area): "SCENE 1 / LET'S GO TURTLES! / THE START OF A
+; LONG, HARD BATTLE IS BEGINNING."; "SCENE 2-2" and the like for the areas
+; that go on with a scene. The other version's cards say STAGE 1-8 with the
+; places: BEACH, OCEAN, BRIDGE, NEW YORK, SEWER, TECHNODROME, BUILDING,
+; SPACESHIP. Letters $90-$A9; $FE new line (VRAM address follows), $FD n a
+; pause, $FC, $FF end
+ptrs_scene_cards:
+    .addr scene_card_00
+    .addr scene_card_01
+    .addr scene_card_02
+    .addr scene_card_03
+    .addr scene_card_04
+    .addr scene_card_05
+    .addr scene_card_06
+    .addr scene_card_07
+    .addr scene_card_08
+    .addr scene_card_09
+    .addr scene_card_0A
+    .addr scene_card_0B
+    .addr scene_card_0C
+    .addr scene_card_0D
+    .addr scene_card_0E
+    .addr scene_card_02
+    .addr other_scene_card_00
+    .addr other_scene_card_01
+    .addr other_scene_card_02
+    .addr other_scene_card_03
+    .addr other_scene_card_04
+    .addr other_scene_card_05
+    .addr other_scene_card_06
+    .addr other_scene_card_07
+    .addr other_scene_card_08
+    .addr other_scene_card_09
+    .addr other_scene_card_0A
+    .addr other_scene_card_0B
+    .addr other_scene_card_0C
+    .addr other_scene_card_0D
+    .addr other_scene_card_0E
+    .addr scene_card_02
+scene_card_00:
     .byte $FC,$20,$A2,$92,$94,$9D,$94,$00,$81,$FE,$21,$64,$FD,$02,$9B,$94
     .byte $A3,$AD,$A2,$00,$96,$9E,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$AA,$FE
     .byte $21,$A4,$A3,$97,$94,$00,$A2,$A3,$90,$A1,$A3,$00,$9E,$95,$00,$90
     .byte $00,$9B,$9E,$9D,$96,$AC,$FE,$21,$E4,$97,$90,$A1,$93,$00,$91,$90
     .byte $A3,$A3,$9B,$94,$00,$98,$A2,$00,$91,$94,$96,$98,$9D,$9D,$98,$9D
-    .byte $96,$AB,$FF,$A2,$92,$94,$9D,$94,$00,$82,$FE,$21,$66,$FD,$02,$92
+    .byte $96,$AB,$FF
+scene_card_01:
+    .byte $A2,$92,$94,$9D,$94,$00,$82,$FE,$21,$66,$FD,$02,$92
     .byte $9E,$A6,$90,$91,$A4,$9D,$96,$90,$00,$93,$A4,$93,$94,$A2,$AA,$FE
     .byte $21,$A6,$9B,$94,$A3,$AD,$A2,$00,$A1,$98,$93,$94,$00,$A3,$97,$94
     .byte $00,$A6,$90,$A5,$94,$FE,$21,$E6,$91,$90,$92,$9A,$00,$A3,$9E,$00
-    .byte $9C,$90,$9D,$97,$90,$A3,$A3,$90,$9D,$AB,$FF,$A2,$92,$94,$9D,$94
+    .byte $9C,$90,$9D,$97,$90,$A3,$A3,$90,$9D,$AB,$FF
+scene_card_03:
+    .byte $A2,$92,$94,$9D,$94
     .byte $00,$83,$FE,$21,$64,$FD,$02,$A6,$90,$A3,$92,$97,$00,$A8,$9E,$A4
     .byte $A1,$00,$A2,$A3,$94,$9F,$00,$90,$9B,$9E,$9D,$96,$FE,$21,$A4,$A3
     .byte $97,$94,$00,$91,$A1,$98,$93,$96,$94,$00,$9E,$95,$00,$93,$90,$9D
-    .byte $96,$94,$A1,$AB,$FF,$A2,$92,$94,$9D,$94,$00,$84,$FE,$21,$66,$FD
+    .byte $96,$94,$A1,$AB,$FF
+scene_card_04:
+    .byte $A2,$92,$94,$9D,$94,$00,$84,$FE,$21,$66,$FD
     .byte $02,$9D,$94,$A6,$00,$A8,$9E,$A1,$9A,$00,$97,$90,$A2,$00,$91,$94
     .byte $94,$9D,$FE,$21,$A6,$93,$94,$A2,$A3,$A1,$9E,$A8,$94,$93,$AA,$00
     .byte $9C,$94,$90,$9D,$A6,$97,$98,$9B,$94,$FE,$21,$E6,$9C,$90,$9D,$97
     .byte $90,$A3,$A3,$90,$9D,$00,$98,$A2,$00,$A2,$A4,$A2,$9F,$94,$9D,$93
     .byte $94,$93,$FE,$22,$26,$98,$9D,$00,$A3,$97,$94,$00,$A2,$9A,$A8,$AB
-    .byte $FF,$A2,$92,$94,$9D,$94,$00,$85,$FE,$21,$64,$FD,$02,$96,$9E,$98
+    .byte $FF
+scene_card_06:
+    .byte $A2,$92,$94,$9D,$94,$00,$85,$FE,$21,$64,$FD,$02,$96,$9E,$98
     .byte $9D,$96,$00,$A4,$9D,$93,$94,$A1,$96,$A1,$9E,$A4,$9D,$93,$00,$93
     .byte $A4,$93,$94,$A2,$AA,$FE,$21,$A4,$A3,$97,$98,$A2,$00,$93,$90,$9D
     .byte $96,$94,$A1,$9E,$A4,$A2,$00,$A2,$94,$A6,$94,$A1,$FE,$21,$E4,$9B
     .byte $94,$90,$93,$A2,$00,$A3,$9E,$00,$A3,$97,$94,$00,$A3,$94,$92,$97
-    .byte $9D,$9E,$AE,$FE,$22,$24,$93,$A1,$9E,$9C,$94,$AB,$FF,$A2,$92,$94
+    .byte $9D,$9E,$AE,$FE,$22,$24,$93,$A1,$9E,$9C,$94,$AB,$FF
+scene_card_08:
+    .byte $A2,$92,$94
     .byte $9D,$94,$00,$86,$FE,$21,$66,$FD,$02,$9B,$94,$A3,$AD,$A2,$00,$95
     .byte $98,$9D,$93,$00,$90,$9F,$A1,$98,$9B,$AA,$FE,$21,$A6,$A3,$97,$94
     .byte $9D,$00,$A6,$94,$AD,$9B,$9B,$00,$96,$94,$A3,$00,$A3,$97,$90,$A3
     .byte $FE,$21,$E6,$91,$9E,$96,$90,$A1,$A3,$00,$A2,$97,$A1,$94,$93,$93
-    .byte $94,$A1,$AB,$FF,$A2,$92,$94,$9D,$94,$00,$87,$FE,$21,$66,$FD,$02
+    .byte $94,$A1,$AB,$FF
+scene_card_0A:
+    .byte $A2,$92,$94,$9D,$94,$00,$87,$FE,$21,$66,$FD,$02
     .byte $97,$94,$A8,$00,$A3,$A4,$A1,$A3,$9B,$94,$A2,$AC,$00,$A3,$90,$9A
     .byte $94,$00,$A3,$9E,$FE,$21,$A6,$A3,$97,$94,$00,$A2,$9A,$A8,$AC,$00
     .byte $A6,$94,$00,$92,$90,$9D,$AD,$A3,$00,$9B,$94,$A3,$FE,$21,$E6,$A2
     .byte $97,$A1,$94,$93,$93,$94,$A1,$00,$96,$94,$A3,$00,$90,$A6,$90,$A8
-    .byte $AB,$FF,$A2,$92,$94,$9D,$94,$00,$88,$FE,$21,$6B,$FD,$02,$92,$9E
+    .byte $AB,$FF
+scene_card_0C:
+    .byte $A2,$92,$94,$9D,$94,$00,$88,$FE,$21,$6B,$FD,$02,$92,$9E
     .byte $A6,$90,$91,$A4,$9D,$96,$90,$AA,$FE,$21,$A4,$A6,$94,$00,$97,$90
     .byte $A5,$94,$00,$A3,$9E,$00,$97,$A4,$A1,$A1,$A8,$00,$98,$9D,$00,$9E
     .byte $A1,$93,$94,$A1,$FE,$21,$E4,$A3,$9E,$00,$A2,$A3,$9E,$9F,$00,$A2
     .byte $97,$A1,$94,$93,$93,$94,$A1,$00,$90,$9D,$93,$FE,$22,$24,$A2,$90
-    .byte $A5,$94,$00,$9C,$90,$9D,$97,$90,$A3,$A3,$90,$9D,$AB,$FF,$FC,$20
-    .byte $A2,$92,$94,$9D,$94,$00,$82,$AE,$82,$FF,$FC,$20,$A2,$92,$94,$9D
-    .byte $94,$00,$84,$AE,$82,$FF,$FC,$20,$A2,$92,$94,$9D,$94,$00,$85,$AE
-    .byte $82,$FF,$FC,$20,$A2,$92,$94,$9D,$94,$00,$86,$AE,$82,$FF,$FC,$20
-    .byte $A2,$92,$94,$9D,$94,$00,$87,$AE,$82,$FF,$FC,$20,$A2,$92,$94,$9D
-    .byte $94,$00,$88,$AE,$82,$FF,$FC,$20,$A2,$92,$94,$9D,$94,$00,$88,$AE
-    .byte $83,$FF,$FC,$20,$A2,$A3,$90,$96,$94,$00,$81,$FE,$21,$4D,$FD,$02
+    .byte $A5,$94,$00,$9C,$90,$9D,$97,$90,$A3,$A3,$90,$9D,$AB,$FF
+scene_card_02:
+    .byte $FC,$20
+    .byte $A2,$92,$94,$9D,$94,$00,$82,$AE,$82,$FF
+scene_card_05:
+    .byte $FC,$20,$A2,$92,$94,$9D
+    .byte $94,$00,$84,$AE,$82,$FF
+scene_card_07:
+    .byte $FC,$20,$A2,$92,$94,$9D,$94,$00,$85,$AE
+    .byte $82,$FF
+scene_card_09:
+    .byte $FC,$20,$A2,$92,$94,$9D,$94,$00,$86,$AE,$82,$FF
+scene_card_0B:
+    .byte $FC,$20
+    .byte $A2,$92,$94,$9D,$94,$00,$87,$AE,$82,$FF
+scene_card_0D:
+    .byte $FC,$20,$A2,$92,$94,$9D
+    .byte $94,$00,$88,$AE,$82,$FF
+scene_card_0E:
+    .byte $FC,$20,$A2,$92,$94,$9D,$94,$00,$88,$AE
+    .byte $83,$FF
+other_scene_card_00:
+    .byte $FC,$20,$A2,$A3,$90,$96,$94,$00,$81,$FE,$21,$4D,$FD,$02
     .byte $91,$94,$90,$92,$97,$FE,$21,$A8,$3A,$BD,$2E,$29,$8F,$AE,$AA,$00
-    .byte $2C,$AE,$2F,$39,$2B,$8F,$AA,$AA,$FF,$A2,$A3,$90,$96,$94,$00,$82
+    .byte $2C,$AE,$2F,$39,$2B,$8F,$AA,$AA,$FF
+other_scene_card_01:
+    .byte $A2,$A3,$90,$96,$94,$00,$82
     .byte $FE,$21,$4D,$FD,$02,$9E,$92,$94,$90,$9D,$FE,$21,$A6,$27,$3C,$31
     .byte $8F,$3D,$27,$8F,$AA,$00,$1B,$0A,$8F,$0D,$35,$3D,$31,$BD,$2C,$3D
-    .byte $AA,$AA,$FF,$A2,$A3,$90,$96,$94,$00,$83,$FE,$21,$4D,$FD,$02,$91
+    .byte $AA,$AA,$FF
+other_scene_card_03:
+    .byte $A2,$A3,$90,$96,$94,$00,$83,$FE,$21,$4D,$FD,$02,$91
     .byte $A1,$98,$93,$96,$94,$FE,$21,$A9,$01,$0B,$1C,$12,$14,$B2,$10,$BB
-    .byte $03,$02,$0D,$1D,$AA,$AA,$FF,$A2,$A3,$90,$96,$94,$00,$84,$FE,$21
+    .byte $03,$02,$0D,$1D,$AA,$AA,$FF
+other_scene_card_04:
+    .byte $A2,$A3,$90,$96,$94,$00,$84,$FE,$21
     .byte $4C,$FD,$02,$9D,$94,$A6,$00,$A8,$9E,$A1,$9A,$FE,$21,$A8,$0E,$1E
-    .byte $15,$03,$04,$15,$B2,$35,$3D,$31,$BD,$2C,$3D,$AA,$AA,$FF,$A2,$A3
+    .byte $15,$03,$04,$15,$B2,$35,$3D,$31,$BD,$2C,$3D,$AA,$AA,$FF
+other_scene_card_06:
+    .byte $A2,$A3
     .byte $90,$96,$94,$00,$85,$FE,$21,$4D,$FD,$02,$A2,$94,$A6,$94,$A1,$FE
     .byte $21,$A4,$10,$06,$14,$0D,$24,$14,$BB,$03,$B2,$08,$8F,$0C,$02,$12
-    .byte $8F,$03,$11,$8F,$33,$BC,$25,$2F,$AA,$AA,$FF,$A2,$A3,$90,$96,$94
+    .byte $8F,$03,$11,$8F,$33,$BC,$25,$2F,$AA,$AA,$FF
+other_scene_card_08:
+    .byte $A2,$A3,$90,$96,$94
     .byte $00,$86,$FE,$21,$4A,$FD,$02,$A3,$94,$92,$97,$9D,$9E,$93,$A1,$9E
     .byte $9C,$94,$FE,$21,$A9,$26,$25,$33,$B1,$38,$39,$23,$B2,$0A,$06,$8F
-    .byte $0D,$AA,$AA,$FF,$A2,$A3,$90,$96,$94,$00,$87,$FE,$21,$4C,$FD,$02
+    .byte $0D,$AA,$AA,$FF
+other_scene_card_0A:
+    .byte $A2,$A3,$90,$96,$94,$00,$87,$FE,$21,$4C,$FD,$02
     .byte $91,$A4,$98,$9B,$93,$98,$9D,$96,$FE,$21,$A9,$15,$06,$8F,$0C,$06
-    .byte $B2,$2A,$BE,$3A,$BD,$2C,$8F,$AE,$AA,$AA,$FF,$A2,$A3,$90,$96,$94
+    .byte $B2,$2A,$BE,$3A,$BD,$2C,$8F,$AE,$AA,$AA,$FF
+other_scene_card_0C:
+    .byte $A2,$A3,$90,$96,$94
     .byte $00,$88,$FE,$21,$4B,$FD,$02,$A2,$9F,$90,$92,$94,$A2,$97,$98,$9F
     .byte $FE,$21,$A4,$0A,$02,$09,$8F,$15,$0F,$0F,$06,$02,$B2,$01,$02,$09
-    .byte $12,$16,$8F,$16,$27,$3C,$31,$8F,$3D,$27,$8F,$AA,$AA,$FF,$FC,$20
-    .byte $A2,$A3,$90,$96,$94,$00,$82,$AE,$82,$FF,$FC,$20,$A2,$A3,$90,$96
-    .byte $94,$00,$84,$AE,$82,$FF,$FC,$20,$A2,$A3,$90,$96,$94,$00,$85,$AE
-    .byte $82,$FF,$FC,$20,$A2,$A3,$90,$96,$94,$00,$86,$AE,$82,$FF,$FC,$20
-    .byte $A2,$A3,$90,$96,$94,$00,$87,$AE,$82,$FF,$FC,$20,$A2,$A3,$90,$96
-    .byte $94,$00,$88,$AE,$82,$FF,$FC,$20,$A2,$A3,$90,$96,$94,$00,$88,$AE
+    .byte $12,$16,$8F,$16,$27,$3C,$31,$8F,$3D,$27,$8F,$AA,$AA,$FF
+other_scene_card_02:
+    .byte $FC,$20
+    .byte $A2,$A3,$90,$96,$94,$00,$82,$AE,$82,$FF
+other_scene_card_05:
+    .byte $FC,$20,$A2,$A3,$90,$96
+    .byte $94,$00,$84,$AE,$82,$FF
+other_scene_card_07:
+    .byte $FC,$20,$A2,$A3,$90,$96,$94,$00,$85,$AE
+    .byte $82,$FF
+other_scene_card_09:
+    .byte $FC,$20,$A2,$A3,$90,$96,$94,$00,$86,$AE,$82,$FF
+other_scene_card_0B:
+    .byte $FC,$20
+    .byte $A2,$A3,$90,$96,$94,$00,$87,$AE,$82,$FF
+other_scene_card_0D:
+    .byte $FC,$20,$A2,$A3,$90,$96
+    .byte $94,$00,$88,$AE,$82,$FF
+other_scene_card_0E:
+    .byte $FC,$20,$A2,$A3,$90,$96,$94,$00,$88,$AE
     .byte $83,$FF
 sub_15D5B4:
     ldy #$08
