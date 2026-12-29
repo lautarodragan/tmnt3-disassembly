@@ -327,6 +327,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of enemy_target (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
 | `palette_request` | `$0782` | 1: update_enemies loads the sprite palettes (load_sprite_palettes) once ppu_queue has room (set_sprite_palette_3) |
+| `spawn_count` | `$0785` | how many enemies a spawning stage object has left to make (pod_spawner, creature_spawner, hopper_spawner, hover_spawner ...) |
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of enemy_flags_3, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |
 | `boss_intro_timer` | `$07A9` | counted down by update_boss before the boss acts; at a per-boss value it plays the boss's sound (boss_intro_sounds) |

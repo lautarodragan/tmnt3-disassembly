@@ -871,9 +871,10 @@ sub_0BC498:
     .byte $F9,$69
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C7_states:
-    .addr sub_0BC49F
-    .addr sub_0BC4B4
-sub_0BC49F:
+    .addr dizzy_trap_start
+    .addr dizzy_trap
+; type $C7 (areas 0 and 4, emulator; never visible), state 1: unhittable, hidden, contact hit kind $10 (hit_kind_dizzy); state 2
+dizzy_trap_start:
     inc enemy_invuln_timer,x
     asl enemy_flags_4,x
     sec
@@ -882,7 +883,10 @@ sub_0BC49F:
     sta enemy_hit_kind,x
     inc enemy_state,x
     jmp sub_1E9BC7
-sub_0BC4B4:
+; state 2: attack box 1, no body box; a player it touches is held at its X
+; and Y + 7; when only type $C7 objects are left the scroll lock opens; removed
+; once scrolled past X $19
+dizzy_trap:
     inc enemy_invuln_timer,x
     lda enemy_x_hi,x
     bne loc_0BC4C6

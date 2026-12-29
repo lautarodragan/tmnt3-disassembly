@@ -786,9 +786,10 @@ loc_0AA4E7:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_C9_states:
-    .addr sub_0AA4EE
-    .addr sub_0AA501
-sub_0AA4EE:
+    .addr creature_spawner_start
+    .addr creature_spawner_spawn
+; type $C9 (area 6, emulator; invisible), state 1: CHR 2, palette $E4, spawn_count 8; state 2
+creature_spawner_start:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -800,12 +801,13 @@ sub_0AA4EE:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA501:
+; state 2: every 64 frames, with fewer than 7 in the wave, a water creature (enemy type $71) at it; removed after the eighth
+creature_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -835,7 +837,7 @@ sub_0AA501:
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     beq loc_0AA526
 @return:
@@ -846,9 +848,10 @@ loc_0AA526:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CA_states:
-    .addr sub_0AA52D
-    .addr sub_0AA540
-sub_0AA52D:
+    .addr pod_spawner_start
+    .addr pod_spawner_spawn
+; type $CA (area 8, emulator; invisible), state 1: CHR 4, palette $0E, spawn_count 4; state 2
+pod_spawner_start:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -860,13 +863,14 @@ sub_0AA52D:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 loc_0AA53F:
 ; (not executed in the CDL traces)
     rts
-sub_0AA540:
+; state 2: every 64 frames, with fewer than 2 in the wave, a pod (enemy type $72) near a player (random offsets); removed after the fourth
+pod_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -937,7 +941,7 @@ sub_0AA540:
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     beq loc_0AA58C
 ; (not executed in the CDL traces)
@@ -962,7 +966,7 @@ sub_0AA595:
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 loc_0AA5A7:
@@ -1017,7 +1021,7 @@ sub_0AA5BD:
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     beq loc_0AA5E6
 ; (not executed in the CDL traces)
@@ -2132,10 +2136,11 @@ data_0AAA95:
     .byte $23,$2C
 ; CDL: not read in the traces
 tbl_enemy_DE_states:
-    .addr sub_0AAA9D
-    .addr sub_0AAAB0
-    .addr sub_0AAAC5
-sub_0AAA9D:
+    .addr hopper_spawner_start
+    .addr hopper_spawner_wait
+    .addr hopper_spawner_open
+; type $DE (not seen in the plays), state 1: CHR 5, palette $0E, spawn_count 6; state 2
+hopper_spawner_start:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -2147,13 +2152,14 @@ sub_0AAA9D:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 loc_0AAAAF:
 ; (not executed in the CDL traces)
     rts
-sub_0AAAB0:
+; state 2: with fewer than 4 in the wave, enemy_var_3 = 7, $40 frames; state 3
+hopper_spawner_wait:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -2172,7 +2178,8 @@ sub_0AAAB0:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AAAC5:
+; state 3: every 8 frames a map block (data_0AAB10), and at step 3 a hopper (enemy type $74); then again (state 2) until spawn_count runs out
+hopper_spawner_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2182,7 +2189,7 @@ sub_0AAAC5:
 ; (not executed in the CDL traces)
     bne loc_0AAB0C
 ; (not executed in the CDL traces)
-    lda ram_0785
+    lda spawn_count
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -2235,7 +2242,7 @@ loc_0AAAD8:
     jmp far_spawn_enemy_from_enemy
 loc_0AAB04:
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     bmi loc_0AAB0D
 ; (not executed in the CDL traces)
@@ -2517,9 +2524,10 @@ data_0AAC95:
     .byte $20,$6F
 ; CDL: not read in the traces
 tbl_enemy_E4_E6_states:
-    .addr sub_0AAC9B
-    .addr sub_0AACB9
-sub_0AAC9B:
+    .addr hover_spawner_start
+    .addr hover_spawner_spawn
+; types $E4-$E6 (not seen in the plays), state 1: CHR $14/$15, palette $0D/$0C by bit 0 of enemy_flags, spawn_count 7; state 2
+hover_spawner_start:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -2543,12 +2551,13 @@ sub_0AAC9B:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AACB9:
+; state 2: every 64 frames, with few in the wave, a hovering enemy (type $7A, or $7C with bit 0 of enemy_flags) at an offset of data_0AACF9; removed after the seventh
+hover_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2570,7 +2579,7 @@ sub_0AACB9:
 ; (not executed in the CDL traces)
     bcc @return
 ; (not executed in the CDL traces)
-    lda ram_0785
+    lda spawn_count
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
@@ -2603,7 +2612,7 @@ sub_0AACB9:
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     beq loc_0AACF6
 @return:
@@ -2632,7 +2641,7 @@ sub_0AAD03:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta ram_0785
+    sta spawn_count
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2765,7 +2774,7 @@ loc_0AAD6F:
 ; (not executed in the CDL traces)
     bne loc_0AAD9B
 ; (not executed in the CDL traces)
-    dec ram_0785
+    dec spawn_count
 ; (not executed in the CDL traces)
     beq loc_0AAD9C
 ; (not executed in the CDL traces)
@@ -2777,8 +2786,9 @@ loc_0AAD9C:
     jmp remove_stage_object
 ; CDL: read by dispatch_stage_object
 tbl_enemy_E9_states:
-    .addr sub_0AADA1
-sub_0AADA1:
+    .addr split_off_trigger
+; type $E9 (area 0, in a slot from the start, emulator; invisible), state 1: at X $80; once camera_x reaches $0390, IRQ split mode 1, and removed
+split_off_trigger:
     lda #$80
     sta obj_x+2,x
     lda camera_x+1
@@ -3029,9 +3039,10 @@ sub_0AB1CF:
     jmp remove_stage_object
 ; CDL: read by dispatch_stage_object
 tbl_enemy_F6_states:
-    .addr sub_0AB1DB
-    .addr sub_0AB1EC
-sub_0AB1DB:
+    .addr dropper_start
+    .addr dropper_drop
+; type $F6 (area 7, emulator; invisible), state 1: CHR $15, palette $EB; state 2
+dropper_start:
     inc enemy_state,x
     lda #$01
     sta enemy_timer,x
@@ -3039,7 +3050,8 @@ sub_0AB1DB:
     sta chr_banks_1000+2
     lda #$EB
     jmp set_sprite_palette_3
-sub_0AB1EC:
+; state 2: every $80 frames an aux object of type $23 at it, starting at height $80
+dropper_drop:
     lda enemy_timer,x
     bne loc_0AB22F
     lda #$80
@@ -3172,8 +3184,9 @@ sub_0AB230:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_F1_states:
-    .addr sub_0AB28C
-sub_0AB28C:
+    .addr camera_trigger
+; type $F1 (area 5, emulator; invisible), state 1: when it is the last of the wave (wave_enemy_count 1), camera_x = 2 and removed
+camera_trigger:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
