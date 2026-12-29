@@ -65,7 +65,7 @@ sub_01C03F:
     beq loc_01C03E
 loc_01C044:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_01C047:
     inc aux_state,x
     lda #$40
@@ -100,7 +100,7 @@ sub_01C068:
 sub_01C08F:
     jsr check_aux_anim_ended
     beq loc_01C03E
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 ; aux object X starts animation A (aux_anim) from its first frame
 set_aux_anim:
     sta aux_anim,x
@@ -231,7 +231,7 @@ move_aux:
     cmp #$02
     bcc @near_screen
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 @near_screen:
     lda ram_0703,x
     bmi @return
@@ -399,7 +399,7 @@ loc_01C396:
     bcs @free
     rts
 @free:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 ; X and Y; freed off screen
 aux_move_xy:
     jsr move_aux_x
@@ -407,13 +407,13 @@ aux_move_xy:
     lda aux_x_hi,x
     ora aux_y_hi,x
     beq loc_01C3C9
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 ; X only; freed off screen
 aux_move_x:
     jsr move_aux_x
     lda aux_x_hi,x
     beq loc_01C3C9
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 loc_01C3C9:
     rts
 ; speeds up in X toward its facing (by $0030 per frame)
@@ -460,7 +460,7 @@ aux_move_x_fall:
 @check_x_hi:
     lda aux_x_hi,x
     beq @return
-    jsr sub_1E843D
+    jsr far_free_aux_slot
 @return:
     rts
 ; does not move
@@ -2022,7 +2022,7 @@ update_enemies:
     ldy #$01
     jsr sub_1E9796
 @animate:
-    jsr sub_1E83C0
+    jsr far_animate_enemies
     jsr scroll_enemies
     ldx #$07
 loc_01D9B9:

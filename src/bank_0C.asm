@@ -95,18 +95,18 @@ loc_0CA0A4:
     asl a
     asl a
     sta zp_00
-    jsr sub_1E8596
+    jsr far_draw_text
     inc zp_00
     lda zp_00
-    jsr sub_1E8596
+    jsr far_draw_text
     inc zp_00
     lda zp_00
-    jsr sub_1E8596
+    jsr far_draw_text
     inc zp_00
     lda zp_00
-    jsr sub_1E8596
+    jsr far_draw_text
     lda #$09
-    jsr sub_1E8596
+    jsr far_draw_text
     lda #$22
     sta obj_sprite
     lda #$00
@@ -152,7 +152,7 @@ loc_0CA101:
     asl a
     adc title_cursor
     adc zp_00
-    jsr sub_1E8596
+    jsr far_draw_text
     dec mode_timer
     bne loc_0CA0A3
     lda #$00

@@ -10,7 +10,9 @@ pair back (book: The cartridge, "The bank stack"):
         jmp pop_bank_pair            ; or php / jsr pop_bank_pair / plp / rts
 
 (pha/pla, tya/tay around the push keep the caller's A and Y). The
-convention for its name is far_ + the target's name. This lists the
+convention for its name is far_ + the target's name. A far jump (map a
+pair, then jmp: the play states, the game modes) is far_jmp_ + the
+target's name. This lists the
 veneers whose name is still a placeholder (sub_XXXXXX) and whose target
 has a real name, as a rename map:
 
@@ -51,6 +53,18 @@ def routines(path):
         yield name, body
 
 
+MAP = re.compile(r"^jsr (map_bank_pair(_[0-9A-F]{2})?|map_bank_a000)$")
+
+
+def jump_target(body):
+    """`jsr map_bank_pair_NN` / `jmp target` (a far jump: the pair stays
+    mapped): the target, or None."""
+    b = [x for x in body if not re.match(r"^lda #\$[0-9A-F]{2}$", x)]
+    if len(b) == 2 and MAP.match(b[0]) and re.match(r"^jmp [A-Za-z_][A-Za-z0-9_]*$", b[1]):
+        return b[1].split()[1]
+    return None
+
+
 def veneer_target(body):
     """The routine a veneer calls, or None if body is not a veneer."""
     if not body or len(body) > 12:
@@ -85,6 +99,9 @@ def main(argv):
             t = veneer_target(body)
             if t:
                 found.append((name, t))
+            t = jump_target(body)
+            if t and name.startswith("sub_"):     # loc_: a branch target inside a routine
+                found.append((name, "jmp_" + t))
     # dispatch_enemy's tails map a pair and call a fixed-bank routine that
     # jumps through a pointer: not veneers
     def dispatches(t):
@@ -92,13 +109,15 @@ def main(argv):
         return any(x.startswith("jmp (") or x.startswith("jmp sub_1E84DB") for x in b)
     found = [(n, t) for n, t in found if not dispatches(t)]
     names = {n for n, _ in found}
+    printed = set()
     for name, target in found:
         if show_all:
             print("%-28s -> %s" % (name, target))
-        elif PLACEHOLDER.match(name) and not PLACEHOLDER.match(target):
+        elif PLACEHOLDER.match(name) and not PLACEHOLDER.match(target.replace("jmp_", "", 1)):
             new = "far_" + target
-            if new in names:
+            if new in names or new in printed:
                 continue
+            printed.add(new)
             print(name, new)
     return 0
 

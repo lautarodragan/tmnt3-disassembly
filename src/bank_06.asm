@@ -369,7 +369,7 @@ loc_06A29F:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     lda #$3C
 ; (not executed in the CDL traces)

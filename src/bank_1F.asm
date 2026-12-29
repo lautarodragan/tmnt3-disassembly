@@ -2859,25 +2859,25 @@ loc_1FF9CD:
 ; routine of each play_state (update_game).
 tbl_play_states:
     .addr sub_1FFA0A
-    .addr sub_1FFA18
-    .addr sub_1FFA1E
-    .addr sub_1FFA24
-    .addr sub_1FFA2A
-    .addr sub_1FFA30
-    .addr sub_1FFA36
+    .addr far_jmp_update_turtle_select
+    .addr far_jmp_update_option_menu
+    .addr far_jmp_update_intro_story
+    .addr far_jmp_apply_game_options
+    .addr far_jmp_init_area_state
+    .addr far_jmp_update_scene_title
     .addr sub_1FFA3C
     .addr sub_1FFA4B
     .addr sub_1FFA5A
     .addr sub_1FFA60
-    .addr sub_1FFA66
+    .addr far_jmp_start_area_music
     .addr sub_1FFA6C
     .addr sub_1FFA72
     .addr update_stage
     .addr sub_1FFAFA
     .addr sub_1FFB06
-    .addr sub_1FFB2A
-    .addr sub_1FFB30
-    .addr sub_1FFA1E
+    .addr far_jmp_update_scene_clear
+    .addr far_jmp_update_game_over
+    .addr far_jmp_update_option_menu
 loc_1FF9F8:
     jsr map_bank_pair_0C
     lda pause_step
@@ -2896,22 +2896,28 @@ sub_1FFA0A:
     jsr sub_1E85F9
     jsr map_bank_pair_08
     jmp init_play
-sub_1FFA18:
+; jump to update_turtle_select with banks $06/$07 mapped
+far_jmp_update_turtle_select:
     jsr map_bank_pair_06
     jmp update_turtle_select
-sub_1FFA1E:
+; jump to update_option_menu with banks $12/$13 mapped
+far_jmp_update_option_menu:
     jsr map_bank_pair_12
     jmp update_option_menu
-sub_1FFA24:
+; jump to update_intro_story with banks $08/$09 mapped
+far_jmp_update_intro_story:
     jsr map_bank_pair_08
     jmp update_intro_story
-sub_1FFA2A:
+; jump to apply_game_options with banks $08/$09 mapped
+far_jmp_apply_game_options:
     jsr map_bank_pair_08
     jmp apply_game_options
-sub_1FFA30:
+; jump to init_area_state with banks $08/$09 mapped
+far_jmp_init_area_state:
     jsr map_bank_pair_08
     jmp init_area_state
-sub_1FFA36:
+; jump to update_scene_title with banks $14/$15 mapped
+far_jmp_update_scene_title:
     jsr map_bank_pair_14
     jmp update_scene_title
 sub_1FFA3C:
@@ -2937,7 +2943,8 @@ sub_1FFA5A:
 sub_1FFA60:
     jsr map_bank_pair_08
     jmp loc_08AE71
-sub_1FFA66:
+; jump to start_area_music with banks $08/$09 mapped
+far_jmp_start_area_music:
     jsr map_bank_pair_08
     jmp start_area_music
 sub_1FFA6C:
@@ -3066,12 +3073,14 @@ loc_1FFB18:
     jsr map_bank_a000_and_0f
 ; (not executed in the CDL traces)
     jmp update_area_exit
-sub_1FFB2A:
+; jump to update_scene_clear with banks $14/$15 mapped
+far_jmp_update_scene_clear:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_14
 ; (not executed in the CDL traces)
     jmp update_scene_clear
-sub_1FFB30:
+; jump to update_game_over with banks $14/$15 mapped
+far_jmp_update_game_over:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_14
 ; (not executed in the CDL traces)

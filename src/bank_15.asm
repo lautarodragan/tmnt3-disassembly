@@ -754,7 +754,7 @@ loc_15D613:
 ; (not executed in the CDL traces)
     tax
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     lda #$83
 ; (not executed in the CDL traces)
@@ -1564,7 +1564,7 @@ loc_15D985:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     inc play_substate
 ; (not executed in the CDL traces)
@@ -1804,7 +1804,7 @@ sub_15DA52:
 ; (not executed in the CDL traces)
     ora #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 loc_15DA64:
 ; (not executed in the CDL traces)
     lda p1_buttons_new

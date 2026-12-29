@@ -44,13 +44,14 @@ run_title:
 ; steps of the title screen (run_title): draw it, show it, start the timer,
 ; the menu (sub_1E8056), then two steps after Start
 tbl_title_steps:
-    .addr sub_1E8043
+    .addr far_jmp_init_title_menu
     .addr sub_1E8049
     .addr sub_1E804F
     .addr sub_1E8056
     .addr sub_1E8104
     .addr sub_1E810C
-sub_1E8043:
+; jump to init_title_menu with banks $0C/$0D mapped
+far_jmp_init_title_menu:
     jsr map_bank_pair_0C
     jmp init_title_menu
 sub_1E8049:
@@ -714,11 +715,13 @@ far_update_aux_objects:
     jsr push_bank_pair_00
     jsr update_aux_objects
     jmp pop_bank_pair
-sub_1E83C0:
+; animate_enemies with banks $00/$01 mapped
+far_animate_enemies:
     jsr push_bank_pair_00
     jsr animate_enemies
     jmp pop_bank_pair
-sub_1E83C9:
+; set_enemy_anim_timed with banks $00/$01 mapped
+far_set_enemy_anim_timed:
     pha
     tya
     pha
@@ -728,13 +731,15 @@ sub_1E83C9:
     pla
     jsr set_enemy_anim_timed
     jmp pop_bank_pair
-sub_1E83D8:
+; set_enemy_anim with banks $00/$01 mapped
+far_set_enemy_anim:
     pha
     jsr push_bank_pair_00
     pla
     jsr set_enemy_anim
     jmp pop_bank_pair
-sub_1E83E3:
+; spawn_enemy_from_enemy with banks $00/$01 mapped
+far_spawn_enemy_from_enemy:
     pha
     tya
     pha
@@ -747,7 +752,8 @@ sub_1E83E3:
     jsr pop_bank_pair
     plp
     rts
-sub_1E83F5:
+; spawn_aux_from_enemy_on_screen with banks $00/$01 mapped
+far_spawn_aux_from_enemy_on_screen:
     pha
     tya
     pha
@@ -760,7 +766,8 @@ sub_1E83F5:
     jsr pop_bank_pair
     plp
     rts
-sub_1E8407:
+; spawn_aux_from_enemy with None mapped
+far_spawn_aux_from_enemy:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -797,34 +804,41 @@ far_award_enemy_points:
     jsr award_enemy_points
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E842B:
+; remove_enemy with banks $00/$01 mapped
+far_remove_enemy:
     jsr push_bank_pair_00
     jsr remove_enemy
     jmp pop_bank_pair
-sub_1E8434:
+; free_enemy_slot with banks $00/$01 mapped
+far_free_enemy_slot:
     jsr push_bank_pair_00
     jsr free_enemy_slot
     jmp pop_bank_pair
-sub_1E843D:
+; free_aux_slot with banks $00/$01 mapped
+far_free_aux_slot:
     jsr push_bank_pair_00
     jsr free_aux_slot
     jmp pop_bank_pair
-loc_1E8446:
+; remove_defeated_enemy with banks $00/$01 mapped
+far_remove_defeated_enemy:
     jsr push_bank_pair_00
     jsr remove_defeated_enemy
     jmp pop_bank_pair
-sub_1E844F:
+; set_enemy_velocity_to_point with banks $00/$01 mapped
+far_set_enemy_velocity_to_point:
 ; (not executed in the CDL traces)
     jsr push_bank_pair_00
 ; (not executed in the CDL traces)
     jsr set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
     jmp pop_bank_pair
-sub_1E8458:
+; approach_target_player with banks $00/$01 mapped
+far_approach_target_player:
     jsr push_bank_pair_00
     jsr approach_target_player
     jmp pop_bank_pair
-sub_1E8461:
+; approach_target_player_at with banks $00/$01 mapped
+far_approach_target_player_at:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -1035,7 +1049,8 @@ sub_1E858D:
     jsr push_bank_pair_0A
     jsr sub_0BCEE1
     jmp pop_bank_pair
-sub_1E8596:
+; draw_text with bank $0C at $A000 mapped
+far_draw_text:
     pha
     lda #$2C
     jsr push_bank_a000
@@ -4470,7 +4485,7 @@ sub_1E9AB1:
     sta enemy_state,x
     lda enemy_resume_anim,x
     ldy #$08
-    jmp sub_1E83C9
+    jmp far_set_enemy_anim_timed
 ; Y = the enemy's target player (bit 2 of ram_05C1,x).
 get_target_player:
     lda ram_05C1,x
@@ -4664,7 +4679,7 @@ sub_1E9BE9:
     sta zp_11
     tay
     lda #$09
-    jmp sub_1E83F5
+    jmp far_spawn_aux_from_enemy_on_screen
     .byte $BD,$12,$04,$29,$04,$60
 sub_1E9BFB:
     asl a

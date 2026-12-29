@@ -478,7 +478,7 @@ sub_13D817:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     jsr sub_13DC6C
 ; (not executed in the CDL traces)
@@ -491,7 +491,7 @@ sub_13D828:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     lda game_options
 ; (not executed in the CDL traces)
@@ -510,7 +510,7 @@ sub_13D83D:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
@@ -892,7 +892,7 @@ loc_13D9F4:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 loc_13DA03:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
@@ -1251,7 +1251,7 @@ loc_13DB64:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_1E8596
+    jsr far_draw_text
 ; (not executed in the CDL traces)
     lda player_x_frac+1
 ; (not executed in the CDL traces)

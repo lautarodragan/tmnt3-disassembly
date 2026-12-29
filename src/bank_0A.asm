@@ -106,7 +106,7 @@ sub_0AA0A9:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
@@ -141,7 +141,7 @@ sub_0AA0D7:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -171,7 +171,7 @@ sub_0AA0EA:
 ; (not executed in the CDL traces)
     lda #$88
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -385,7 +385,7 @@ loc_0AA22D:
     ldy #$00
     sty zp_11
     lda #$07
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
     bcs loc_0AA286
     stx zp_00
     ldy zp_10
@@ -402,7 +402,7 @@ loc_0AA22D:
     sta aux_y_vel,y
     ldx zp_00
     lda #$59
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
     inc ram_05F1,x
     lda ram_05F1,x
     cmp #$03
@@ -440,7 +440,7 @@ sub_0AA2A2:
     and #$FC
     sta obj_attr+2,x
     lda #$08
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_0AA2BF:
     lda ram_05C9,x
     and #$20
@@ -586,7 +586,7 @@ sub_0AA3C4:
     ldy #$00
     sty zp_11
     lda #$15
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
     lda #$23
     jmp play_sound
 loc_0AA3F3:
@@ -746,7 +746,7 @@ sub_0AA4BE:
     lda #$70
 loc_0AA4D8:
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     jmp loc_0AA4B0
 loc_0AA4DE:
@@ -811,7 +811,7 @@ sub_0AA501:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_0785
 ; (not executed in the CDL traces)
@@ -913,7 +913,7 @@ loc_0AA55E:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_0785
 ; (not executed in the CDL traces)
@@ -985,7 +985,7 @@ sub_0AA5BD:
 ; (not executed in the CDL traces)
     ldy #$30
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda #$18
 ; (not executed in the CDL traces)
@@ -1124,7 +1124,7 @@ sub_0AA664:
 ; (not executed in the CDL traces)
     ldy #$20
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_0601,x
 ; (not executed in the CDL traces)
@@ -1865,7 +1865,7 @@ sub_0AA961:
 ; (not executed in the CDL traces)
     lda #$78
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     bcs loc_0AA93E
 ; (not executed in the CDL traces)
@@ -2210,7 +2210,7 @@ loc_0AAAF4:
 ; (not executed in the CDL traces)
     lda #$74
 ; (not executed in the CDL traces)
-    jmp sub_1E83E3
+    jmp far_spawn_enemy_from_enemy
 loc_0AAB04:
 ; (not executed in the CDL traces)
     dec ram_0785
@@ -2578,7 +2578,7 @@ sub_0AACB9:
     lda #$7C
 loc_0AACED:
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_0785
 ; (not executed in the CDL traces)
@@ -2732,7 +2732,7 @@ loc_0AAD6F:
 ; (not executed in the CDL traces)
     lda #$7B
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
@@ -2844,7 +2844,7 @@ sub_0AADCF:
 ; (not executed in the CDL traces)
     lda #$77
 ; (not executed in the CDL traces)
-    jmp sub_1E83E3
+    jmp far_spawn_enemy_from_enemy
 loc_0AAE07:
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
@@ -3021,7 +3021,7 @@ sub_0AB1EC:
     sty zp_10
     sty zp_11
     lda #$23
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
     ldy zp_10
     lda #$80
     sta obj_z+10,y
@@ -3114,7 +3114,7 @@ loc_0AB25E:
 ; (not executed in the CDL traces)
     lda #$42
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -3305,7 +3305,7 @@ sub_0AB32D:
 ; (not executed in the CDL traces)
     lda #$87
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -3415,7 +3415,7 @@ sub_0AB3B5:
 ; (not executed in the CDL traces)
     lda #$EF
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
@@ -3512,7 +3512,7 @@ sub_0AB41E:
 ; (not executed in the CDL traces)
     lda #$41
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_05F9,x
 ; (not executed in the CDL traces)
@@ -3644,7 +3644,7 @@ sub_0AB4E3:
 ; (not executed in the CDL traces)
     lda #$31
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -3778,7 +3778,7 @@ sub_0AB585:
 ; (not executed in the CDL traces)
     lda #$31
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -4044,7 +4044,7 @@ sub_0AB711:
 ; (not executed in the CDL traces)
     lda #$7C
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$4C
 ; (not executed in the CDL traces)
@@ -4093,7 +4093,7 @@ sub_0AB72C:
 ; (not executed in the CDL traces)
     lda #$30
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda ram_05D9,x
 ; (not executed in the CDL traces)
@@ -4294,7 +4294,7 @@ sub_0AB801:
 ; (not executed in the CDL traces)
     ldy zp_02
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -4426,7 +4426,7 @@ sub_0AB920:
 ; (not executed in the CDL traces)
     ldy zp_02
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -4494,7 +4494,7 @@ sub_0AB9BD:
 ; (not executed in the CDL traces)
     lda #$28
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     dec ram_0601,x
 ; (not executed in the CDL traces)
@@ -4539,7 +4539,7 @@ sub_0ABA0F:
     sty zp_10
     sty zp_11
     lda enemy_resume_type,x
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
     dec ram_0601,x
     bne loc_0ABA06
     jsr sub_1E9C8C
@@ -4768,7 +4768,7 @@ loc_0ABB73:
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
@@ -4954,7 +4954,7 @@ loc_0ABC8C:
 ; (not executed in the CDL traces)
     lda #$8C
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda ram_0681,x
 ; (not executed in the CDL traces)
@@ -5513,7 +5513,7 @@ loc_0ABF73:
 ; (not executed in the CDL traces)
     lda #$56
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 loc_0ABF92:
 ; (not executed in the CDL traces)
     lda #$08
@@ -5596,7 +5596,7 @@ sub_0ABFE4:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E83C9
+    jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jmp loc_0ABF73
 sub_0ABFFF:

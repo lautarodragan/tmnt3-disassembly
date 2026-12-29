@@ -2139,7 +2139,7 @@ sub_00B8DC:
     bne loc_00B8E2
     rts
 loc_00B8E2:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00B8E5:
     inc aux_state,x
     lda #$02
@@ -2176,7 +2176,7 @@ loc_00B931:
     bne loc_00B934
     rts
 loc_00B934:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00B937:
     rts
 sub_00B938:
@@ -2240,7 +2240,7 @@ sub_00B988:
     bne loc_00B98E
     rts
 loc_00B98E:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00B991:
 ; (not executed in the CDL traces)
     lda #$06
@@ -2280,7 +2280,7 @@ sub_00B9B4:
     rts
 loc_00B9BA:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00B9BD:
 ; (not executed in the CDL traces)
     lda #$29
@@ -2316,7 +2316,7 @@ sub_00B9F1:
     cmp #$13
     beq loc_00B9FE
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 loc_00B9FE:
     lda aux_anim_frame,x
     asl a
@@ -2332,7 +2332,7 @@ loc_00B9FE:
     lda aux_x_hi,x
     beq loc_00BA44
 loc_00BA1F:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
     .byte $11,$F8,$21,$E8,$31,$D8
 sub_00BA28:
     inc aux_state,x
@@ -2354,7 +2354,7 @@ sub_00BA45:
     jsr check_aux_anim_ended
     beq loc_00BA44
 loc_00BA4F:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BA52:
     lda #$01
     sta obj_sprite_set+10,x
@@ -2380,7 +2380,7 @@ loc_00BA74:
 sub_00BA8D:
     jsr check_aux_anim_ended
     beq loc_00BAD7
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BA95:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -2436,7 +2436,7 @@ sub_00BACF:
 ; (not executed in the CDL traces)
     beq loc_00BAD7
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 loc_00BAD7:
     rts
 sub_00BAD8:
@@ -2476,7 +2476,7 @@ sub_00BAFD:
 ; (not executed in the CDL traces)
     beq loc_00BB4B
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BB05:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -2536,7 +2536,7 @@ sub_00BB43:
 ; (not executed in the CDL traces)
     beq loc_00BB4B
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 loc_00BB4B:
 ; (not executed in the CDL traces)
     rts
@@ -2623,7 +2623,7 @@ sub_00BBA3:
     beq loc_00BBA2
 loc_00BBA8:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BBAB:
 ; (not executed in the CDL traces)
     jsr check_aux_anim_ended
@@ -2774,7 +2774,7 @@ sub_00BC4E:
 ; (not executed in the CDL traces)
     bpl loc_00BC5B
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 loc_00BC5B:
 ; (not executed in the CDL traces)
     lda #$11
@@ -2902,7 +2902,7 @@ sub_00BCE9:
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -2984,7 +2984,7 @@ sub_00BD44:
 ; (not executed in the CDL traces)
     beq loc_00BD43
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BD4C:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3021,7 +3021,7 @@ sub_00BD6D:
     rts
 loc_00BD73:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BD76:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3066,7 +3066,7 @@ sub_00BDA4:
 ; (not executed in the CDL traces)
     beq @return
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -3264,7 +3264,7 @@ sub_00BEAE:
 loc_00BEB3:
     rts
 loc_00BEB4:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BEB7:
 ; (not executed in the CDL traces)
     txa
@@ -3288,7 +3288,7 @@ sub_00BEB7:
     jmp set_aux_anim
 loc_00BECC:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BECF:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3325,7 +3325,7 @@ loc_00BEF6:
     rts
 loc_00BEF7:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BEFA:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3347,7 +3347,7 @@ sub_00BF02:
 ; (not executed in the CDL traces)
     beq loc_00BEB3
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BF14:
 ; (not executed in the CDL traces)
     inc aux_state,x
@@ -3386,7 +3386,7 @@ sub_00BF35:
     beq loc_00BEF6
 loc_00BF3F:
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BF42:
     lda #$01
     sta obj_sprite_set+10,x
@@ -3398,7 +3398,7 @@ sub_00BF42:
 sub_00BF54:
     jsr check_aux_anim_ended
     beq loc_00BEF6
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BF5C:
     inc aux_state,x
     lda #$06
@@ -3418,7 +3418,7 @@ sub_00BF78:
     bne loc_00BF83
     rts
 loc_00BF83:
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BF86:
 ; (not executed in the CDL traces)
     lda #$34
@@ -3478,7 +3478,7 @@ sub_00BFC4:
 ; (not executed in the CDL traces)
     beq loc_00BFBB
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BFCC:
 ; (not executed in the CDL traces)
     lda #$26
@@ -3498,7 +3498,7 @@ sub_00BFD8:
 ; (not executed in the CDL traces)
     beq loc_00BFBB
 ; (not executed in the CDL traces)
-    jmp sub_1E843D
+    jmp far_free_aux_slot
 sub_00BFE0:
 ; (not executed in the CDL traces)
     inc aux_state,x

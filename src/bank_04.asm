@@ -162,7 +162,7 @@ loc_04A0ED:
     lda ram_05C9,x
     and #$1C
     bne loc_04A0FA
-    jsr sub_1E8458
+    jsr far_approach_target_player
     jsr face_target_player
 loc_04A0FA:
     lda ram_05D1,x
@@ -670,7 +670,7 @@ sub_04A458:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_1E8461
+    jsr far_approach_target_player_at
 ; (not executed in the CDL traces)
     lda enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -1070,7 +1070,7 @@ sub_04A6E4:
 ; (not executed in the CDL traces)
     lda #$95
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     jsr stop_all_sounds
 ; (not executed in the CDL traces)
@@ -1146,7 +1146,7 @@ sub_04A72A:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9B2C
 ; (not executed in the CDL traces)
@@ -1158,7 +1158,7 @@ sub_04A72A:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1195,7 +1195,7 @@ sub_04A780:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
@@ -1277,7 +1277,7 @@ loc_04A7E1:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 loc_04A7F3:
@@ -1366,7 +1366,7 @@ loc_04A824:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp loc_04A648
 sub_04A858:
@@ -1434,7 +1434,7 @@ sub_04A872:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jmp sub_1E83F5
+    jmp far_spawn_aux_from_enemy_on_screen
 loc_04A8A4:
 ; (not executed in the CDL traces)
     lda #$E7
@@ -1449,7 +1449,7 @@ loc_04A8A4:
 ; (not executed in the CDL traces)
     lda #$12
 ; (not executed in the CDL traces)
-    jmp sub_1E83F5
+    jmp far_spawn_aux_from_enemy_on_screen
 loc_04A8B3:
 ; (not executed in the CDL traces)
     jsr sub_1E9AA2
@@ -1644,7 +1644,7 @@ loc_04A995:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 loc_04A99A:
 ; (not executed in the CDL traces)
     sec
@@ -1710,7 +1710,7 @@ sub_04A9C5:
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -1785,7 +1785,7 @@ sub_04AA06:
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9BC7
 ; (not executed in the CDL traces)
@@ -1942,7 +1942,7 @@ loc_04AAE6:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -2055,7 +2055,7 @@ loc_04AB6B:
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp loc_04A648
 loc_04AB77:
@@ -2213,7 +2213,7 @@ loc_04AC12:
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
-    jsr sub_1E844F
+    jsr far_set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
     jmp sub_04A44F
 loc_04AC26:
@@ -2234,7 +2234,7 @@ loc_04AC26:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_04AC3C:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
@@ -2298,7 +2298,7 @@ loc_04AC71:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2387,7 +2387,7 @@ loc_04ACD1:
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 loc_04ACEC:
@@ -2600,7 +2600,7 @@ loc_04ADC9:
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 loc_04ADCE:
 ; (not executed in the CDL traces)
     sec
@@ -2745,7 +2745,7 @@ sub_04AE64:
 ; (not executed in the CDL traces)
     lda #$59
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$83
 ; (not executed in the CDL traces)
@@ -2763,7 +2763,7 @@ sub_04AE64:
 ; (not executed in the CDL traces)
     lda #$D3
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
@@ -2835,7 +2835,7 @@ loc_04AEB2:
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
@@ -2868,7 +2868,7 @@ sub_04AEF7:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_1E83C9
+    jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 loc_04AF15:
@@ -2964,7 +2964,7 @@ loc_04AF6D:
 ; (not executed in the CDL traces)
     lda #$14
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -3010,7 +3010,7 @@ loc_04AFA5:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jsr sub_1E83C9
+    jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jsr sub_04A458
 ; (not executed in the CDL traces)
@@ -3121,7 +3121,7 @@ loc_04B031:
 ; (not executed in the CDL traces)
     sta zp_19
 ; (not executed in the CDL traces)
-    jsr sub_1E844F
+    jsr far_set_enemy_velocity_to_point
 ; (not executed in the CDL traces)
     jmp sub_04A44F
 loc_04B03E:
@@ -3149,7 +3149,7 @@ sub_04B047:
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -3182,7 +3182,7 @@ sub_04B062:
 ; (not executed in the CDL traces)
     lda #$16
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
@@ -3328,7 +3328,7 @@ loc_04B11A:
 ; (not executed in the CDL traces)
     lda #$15
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_04B126:
 ; (not executed in the CDL traces)
     jsr sub_04B177
@@ -3441,7 +3441,7 @@ sub_04B177:
 ; (not executed in the CDL traces)
     lda #$17
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda ram_05C1,x
 ; (not executed in the CDL traces)
@@ -3541,7 +3541,7 @@ sub_04B1EF:
 ; (not executed in the CDL traces)
     lda #$1A
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -3650,7 +3650,7 @@ loc_04B27A:
 ; (not executed in the CDL traces)
     lda #$1B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -3663,7 +3663,7 @@ loc_04B29B:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9B2C
 ; (not executed in the CDL traces)
@@ -3755,7 +3755,7 @@ sub_04B2E3:
 ; (not executed in the CDL traces)
     lda #$89
 ; (not executed in the CDL traces)
-    jsr sub_1E83E3
+    jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
     lda zp_10
 ; (not executed in the CDL traces)
@@ -3855,7 +3855,7 @@ loc_04B36E:
 ; (not executed in the CDL traces)
     lda #$1D
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 loc_04B382:
 ; (not executed in the CDL traces)
     sec
@@ -3954,7 +3954,7 @@ sub_04B3DC:
 ; (not executed in the CDL traces)
     lda #$39
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -3969,7 +3969,7 @@ sub_04B40D:
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp loc_04A775
 sub_04B41A:
@@ -3982,7 +3982,7 @@ sub_04B41A:
 ; (not executed in the CDL traces)
     lda #$3A
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_04A48A
 ; (not executed in the CDL traces)
@@ -4061,7 +4061,7 @@ loc_04B462:
 ; (not executed in the CDL traces)
     lda #$3C
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 loc_04B486:
@@ -4078,7 +4078,7 @@ loc_04B486:
 ; (not executed in the CDL traces)
     lda #$3D
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$33
 ; (not executed in the CDL traces)
@@ -4118,7 +4118,7 @@ loc_04B4A9:
 ; (not executed in the CDL traces)
     lda #$3E
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$13
 ; (not executed in the CDL traces)
@@ -4145,7 +4145,7 @@ loc_04B4CC:
 ; (not executed in the CDL traces)
     lda #$41
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
@@ -4176,7 +4176,7 @@ loc_04B4E8:
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9B2C
 ; (not executed in the CDL traces)
@@ -4401,7 +4401,7 @@ loc_04B5F0:
 ; (not executed in the CDL traces)
     lda #$42
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -4453,7 +4453,7 @@ loc_04B62A:
 ; (not executed in the CDL traces)
     lda #$43
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -4531,7 +4531,7 @@ loc_04B689:
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_04B68E:
 ; (not executed in the CDL traces)
     jsr sub_04B840
@@ -4552,7 +4552,7 @@ sub_04B68E:
 ; (not executed in the CDL traces)
     lda #$39
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_04B6A8:
 ; (not executed in the CDL traces)
     jsr sub_04B840
@@ -4594,7 +4594,7 @@ loc_04B6C6:
 ; (not executed in the CDL traces)
     lda #$44
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -4638,7 +4638,7 @@ sub_04B6FE:
 ; (not executed in the CDL traces)
     lda #$39
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
@@ -4782,7 +4782,7 @@ loc_04B797:
 ; (not executed in the CDL traces)
     lda #$3B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9B52
 ; (not executed in the CDL traces)
@@ -4832,7 +4832,7 @@ loc_04B7D0:
 ; (not executed in the CDL traces)
     lda #$4E
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr sub_1E9B52
 ; (not executed in the CDL traces)
@@ -4992,7 +4992,7 @@ loc_04B87E:
 ; (not executed in the CDL traces)
     lda #$3F
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda ram_05C1,x
 ; (not executed in the CDL traces)
@@ -5116,7 +5116,7 @@ sub_04B91C:
 ; (not executed in the CDL traces)
     lda #$45
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
@@ -5304,7 +5304,7 @@ loc_04BA00:
 ; (not executed in the CDL traces)
     lda #$47
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jmp clear_enemy_velocity
 loc_04BA17:
@@ -5323,7 +5323,7 @@ loc_04BA17:
 ; (not executed in the CDL traces)
     lda #$46
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -5354,7 +5354,7 @@ loc_04BA45:
 ; (not executed in the CDL traces)
     lda #$45
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -5430,7 +5430,7 @@ loc_04BA9D:
 ; (not executed in the CDL traces)
     lda #$48
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -5478,7 +5478,7 @@ sub_04BAC2:
 ; (not executed in the CDL traces)
     lda #$4B
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0A
 ; (not executed in the CDL traces)
@@ -5506,7 +5506,7 @@ loc_04BAF8:
 ; (not executed in the CDL traces)
     lda #$4C
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 ; (unreferenced: found by the scan after a routine end)
 sub_04BAFD:
 ; (not executed in the CDL traces)
@@ -5540,7 +5540,7 @@ sub_04BAFD:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
 ; (not executed in the CDL traces)
     dec ram_0601,x
 loc_04BB25:
@@ -5574,7 +5574,7 @@ loc_04BB44:
 ; (not executed in the CDL traces)
     lda #$46
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 loc_04BB4C:
 ; (not executed in the CDL traces)
     rts
@@ -5630,7 +5630,7 @@ sub_04BB66:
 ; (not executed in the CDL traces)
     lda #$4D
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 loc_04BB8D:
 ; (not executed in the CDL traces)
     rts
@@ -5667,7 +5667,7 @@ sub_04BB8E:
 ; (not executed in the CDL traces)
     lda #$1C
 ; (not executed in the CDL traces)
-    jsr sub_1E83F5
+    jsr far_spawn_aux_from_enemy_on_screen
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -5763,7 +5763,7 @@ loc_04BC2B:
 ; (not executed in the CDL traces)
     lda #$49
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 loc_04BC3C:
 ; (not executed in the CDL traces)
     sec
@@ -5912,7 +5912,7 @@ sub_04BCC3:
 ; (not executed in the CDL traces)
     lda #$7D
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
@@ -6126,7 +6126,7 @@ sub_04BDDE:
 ; (not executed in the CDL traces)
     lda #$4F
 ; (not executed in the CDL traces)
-    jmp sub_1E83D8
+    jmp far_set_enemy_anim
 sub_04BDFD:
 ; (not executed in the CDL traces)
     jsr sub_04A44F
@@ -6337,7 +6337,7 @@ loc_04BED6:
 ; (not executed in the CDL traces)
     lda #$50
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -6387,7 +6387,7 @@ loc_04BF17:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -6421,7 +6421,7 @@ loc_04BF31:
 ; (not executed in the CDL traces)
     lda #$53
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -6499,7 +6499,7 @@ loc_04BF6F:
 ; (not executed in the CDL traces)
     lda #$54
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$7C
 ; (not executed in the CDL traces)
@@ -6551,7 +6551,7 @@ loc_04BFC0:
 ; (not executed in the CDL traces)
     lda #$58
 ; (not executed in the CDL traces)
-    jsr sub_1E83D8
+    jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
     lda #$0C
 ; (not executed in the CDL traces)
