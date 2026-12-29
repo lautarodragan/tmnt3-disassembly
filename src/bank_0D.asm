@@ -1054,12 +1054,13 @@ loc_0DCED5:
     rts
 ; CDL: not read in the traces
 tbl_enemy_73_states:
-    .addr sub_0DCEE5
-    .addr sub_0DCF19
-    .addr sub_0DCF4D
-    .addr sub_0DCF65
-    .addr sub_0DCF9F
-sub_0DCEE5:
+    .addr type_73_start
+    .addr type_73_bounce
+    .addr type_73_lie
+    .addr type_73_shake
+    .addr type_73_burst
+; type $73 (not seen in the plays), state 0: CHR 2, palette $E4, animation $45, contact hit kind $0F (hit_kind_flattened); bounces in; state 1
+type_73_start:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1102,7 +1103,8 @@ sub_0DCEE5:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DCF19:
+; state 1: unhittable, attack box 6; two bounces (sound $16); then $10 frames; state 2
+type_73_bounce:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -1147,7 +1149,8 @@ loc_0DCF3A:
 loc_0DCF4C:
 ; (not executed in the CDL traces)
     rts
-sub_0DCF4D:
+; state 2: until it is hit or enemy_timer runs out; no body box; state 3
+type_73_lie:
 ; (not executed in the CDL traces)
     lda enemy_hit,x
 ; (not executed in the CDL traces)
@@ -1169,7 +1172,8 @@ loc_0DCF57:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DCF65:
+; state 3: shakes (type_73_shake_dx) and flickers; then sound $4B and state 4
+type_73_shake:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1183,7 +1187,7 @@ sub_0DCF65:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0DCF9B,y
+    adc type_73_shake_dx,y
 ; (not executed in the CDL traces)
     sta obj_x+2,x
 ; (not executed in the CDL traces)
@@ -1219,9 +1223,10 @@ loc_0DCF84:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-data_0DCF9B:
+type_73_shake_dx:
     .byte $01,$FF,$FF,$01
-sub_0DCF9F:
+; state 4: every 4 frames spawns an enemy of type $71 (bit 0 of enemy_flags: water_creature_start_hop), six of them (enemy_var_3); moves in two steps (data_0DCFF4 / data_0DCFF6), then removed
+type_73_burst:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1302,18 +1307,19 @@ data_0DCFF6:
     .byte $00,$06
 ; CDL: not read in the traces
 tbl_enemy_74_states:
-    .addr sub_0DD00E
-    .addr sub_0DD038
-    .addr sub_0DD04B
-    .addr sub_0DD066
-    .addr sub_0DD0F6
+    .addr hopper_start
+    .addr hopper_jump_in
+    .addr hopper_land
+    .addr hopper_main
+    .addr hopper_dodge_air
     .addr $0000
     .addr $0000
     .addr $0000
     .addr type_70_hurt_start
     .addr type_70_hurt_fall
     .addr type_70_defeated
-sub_0DD00E:
+; type $74 (not seen in the plays), state 0: animation $4F, target distance 2, hidden; state 1
+hopper_start:
 ; (not executed in the CDL traces)
     jsr lock_enemy_facing
 ; (not executed in the CDL traces)
@@ -1348,7 +1354,8 @@ sub_0DD00E:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0DD038:
+; state 1: a jump in (set_type_70_velocity 0 / 1); state 2
+hopper_jump_in:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1366,7 +1373,8 @@ sub_0DD038:
 loc_0DD04A:
 ; (not executed in the CDL traces)
     rts
-sub_0DD04B:
+; state 2: when it lands, visible, body box 3; state 3
+hopper_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -1386,11 +1394,15 @@ sub_0DD04B:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_0DD069
-sub_0DD066:
+    jmp hopper_update
+; state 3: the hit check, then hopper_update
+hopper_main:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
-sub_0DD069:
+; hops about (at random, set_type_70_velocity 0 / 7 or 8), wrapping round
+; the screen's edges (hopper_wrap); when a player on its row presses A or B,
+; its next hop is a dodge (hopper_dodge)
+hopper_update:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -1431,7 +1443,7 @@ loc_0DD08B:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
-    bne sub_0DD0AE
+    bne hopper_dodge
 loc_0DD098:
 ; (not executed in the CDL traces)
     txa
@@ -1456,7 +1468,8 @@ loc_0DD0A6:
     jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_0DD0AE:
+; a long hop away (set_type_70_velocity_facing 5), animation $4F, 5 frames; state 4
+hopper_dodge:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
@@ -1481,10 +1494,11 @@ sub_0DD0AE:
     jmp lock_enemy_facing
 loc_0DD0CB:
 ; (not executed in the CDL traces)
-    jsr sub_0DD0D1
+    jsr hopper_wrap
 ; (not executed in the CDL traces)
     jmp loc_0DD08B
-sub_0DD0D1:
+; off screen: back in at the other edge (X mirrored, X velocity negated, the side in enemy_target flipped)
+hopper_wrap:
 ; (not executed in the CDL traces)
     lda enemy_target,x
 ; (not executed in the CDL traces)
@@ -1516,7 +1530,8 @@ sub_0DD0D1:
 loc_0DD0F5:
 ; (not executed in the CDL traces)
     rts
-sub_0DD0F6:
+; state 4: in the air: at enemy_timer $F8 a shot (aux type $0F, sound $25); when it lands back to state 3 with a hop
+hopper_dodge_air:
 ; (not executed in the CDL traces)
     jsr check_type_70_hit
 ; (not executed in the CDL traces)
@@ -1524,7 +1539,7 @@ sub_0DD0F6:
 ; (not executed in the CDL traces)
     beq loc_0DD101
 ; (not executed in the CDL traces)
-    jsr sub_0DD0D1
+    jsr hopper_wrap
 loc_0DD101:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
