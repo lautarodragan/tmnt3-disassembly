@@ -91,6 +91,14 @@ are named after what they do. Read so far:
 | `groundchuck_*` | boss 2 | charges across the deck three times; at half health walks to the centre and smashes the deck (two map blocks redrawn), then fights differently |
 | `slash_*` | boss 3 | rides in on a truck (type `$D3`), attacks, leaps, and rolls in his spiked shell from the screen's edge |
 | `bebop_*` | boss 4 | walks in, contact attack, close attack, calls an enemy of type `$89` |
+| `dirtbag_*` | boss 5 | rolls in on a mine cart (its attack box), waits at the left edge, rides right and jumps out; throws (aux `$17`), swings the pickaxe three times, leaps to the player's ground |
+| `mouser_*` | boss 6 | breaks out of the wall (map blocks redrawn), attacks, shoots (aux `$19`), jumps; destroyed it explodes in sparks (aux `$1D`): in area 6 the scroll goes on, in area 12 the area ends |
+| `leatherhead_*` | boss 7 | rises from the sewer water (an IRQ split moves), swims in and jumps out; bites close up, spits four shots (aux `$1B`), and below `$40` health lunges and holds the turtle (hit kind 4, 2 damage every 16 frames) |
+| `rahzer_*` | boss 8 | comes in as a whirlwind (attack box `$1F`); attacks, dashes, runs to the edge and shoots (aux `$1C`), a fan of six shots |
+| `shredder_*` | boss 9 | draws part of the background and fades it in, comes down, then attacks (two kinds), dashes and puts the player it catches in front of it, jumps to the wall and dives off it, leaps |
+| `tokka_*` | boss 10 | jumps in; attacks, charges and bites, hops, rests, pounces and holds the player under it |
+| `krang_*` | boss 11 | draws part of the background; first walks (punches, jumps, a flashing attack, calls enemies of types `$92` and `$93`), joins with the object in slot 5 in the centre, then hovers (dives, calls type `$94`); destroyed: sparks, then moves the IRQ split before the area ends |
+| `super_shredder_*` | boss 12 | changes (two animations alternating faster, palette flashes), then attacks, jumps leaving enemies of type `$8D`, shoots type `$8E`, sprays type `$8F`, and vanishes and reappears at random while type `$90` lasts |
 
 The bosses share `check_boss_hit` (or their own), `boss_state_hurt`,
 `boss_state_thrown_back` and `boss_state_defeated`. Their `enemy_state`
