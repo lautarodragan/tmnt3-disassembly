@@ -20,6 +20,11 @@ which keeps the patch small. The patch adds (`Core/NesCdl.*`,
   mapper registers): writer PC and PRG location, value, frame,
 * frame timing: per `retro_run`, CPU cycles, cycles spent in a given idle
   loop, NMIs and where they interrupted the CPU, IRQs,
+* (`cores/patches/mesen-profile.patch`, applied after it: `Core/NesProf.*`)
+  an exact cycle profiler: every instruction's cycles by location and by
+  routine on a shadow call stack that follows S, (caller, callee) edges
+  with inclusive cycles, interrupts kept apart, and NMI runs split into
+  on-time and lagged ones (`tools/emu/prof.py`),
 * side-effect-free access to the CPU and PPU buses, PRG/CHR ROM, internal
   RAM, PRG RAM, nametables, palette, OAM, the current PRG/CHR mapping and
   the CPU registers.
@@ -57,6 +62,11 @@ RAM addresses and how they were found: `tools/emu/game.py`.
   (`make trace-quick`: plays cut to 3000 game frames).
 * `make lag` writes the lag report (`python3 -m tools.lag --docs` writes
   `docs/lag-report.md` and its screenshots in `docs/lag/`).
+* `make profile` (`tools/profile.py`): where the NMI handler's cycles go
+  over a play's stage, ranked by routine, as a call tree, per interrupt,
+  with a lag model and what-if savings (`out/profile/<play>.md`;
+  `PROFILE=--docs` writes `docs/profile/`). Analysis of stage 2:
+  `docs/profile-stage2.md`.
 * `make emu-test`: golden screenshots (title, attract demo, every stage
   start, stage 2 in 2P), harness and CDL checks. `make goldens` rewrites
   the goldens. CI (`.github/workflows/emu.yml`) builds the core and runs the

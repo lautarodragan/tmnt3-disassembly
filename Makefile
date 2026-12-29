@@ -88,7 +88,7 @@ book: book-check
 # (tools/emu/rom.py: $TMNT3_ROM, build/tmnt3.nes or rom/tmnt3.nes).
 CORE   := build/cores/mesen_libretro.so
 
-.PHONY: cores emu-test goldens trace trace-quick lag
+.PHONY: cores emu-test goldens trace trace-quick lag profile
 
 # The libretro core (Mesen, pinned commit + cores/patches/mesen-cdl.patch).
 cores: $(CORE)
@@ -119,3 +119,11 @@ trace-quick: cores
 # stretches, with screenshots (out/lag/), summary in docs/lag-report.md.
 lag: cores
 	$(PYTHON) -m tools.lag $(LAG)
+
+# profile: exact cycle profile of the NMI handler over a play's stage
+# (tools/profile.py; default stage2_2p and stage2), ranked tables in
+# out/profile/<play>.md; PROFILE="--docs" also writes docs/profile/.
+#   make profile [PROFILE="stage2_2p --frames 3000"]
+profile: cores
+	$(PYTHON) -m tools.profile $(PROFILE)
+

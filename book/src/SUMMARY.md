@@ -15,3 +15,4 @@
 - [The cartridge](cartridge.md)
 - [Objects](objects.md)
 - [RAM map](ram-map.md)
+- [Performance](performance.md)

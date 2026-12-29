@@ -1,0 +1,499 @@
+diff --git a/Core/NesCdl.cpp b/Core/NesCdl.cpp
+index 2983c0a..da06d62 100644
+--- a/Core/NesCdl.cpp
++++ b/Core/NesCdl.cpp
+@@ -13,6 +13,7 @@
+ #include "stdafx.h"
+ #include "NesCdl.h"
+ #include "BaseMapper.h"
++#include "NesProf.h"
+ 
+ #include <string.h>
+ #include <unordered_map>
+@@ -182,6 +183,9 @@ enum { F_JMP_IND = 1, F_RTS_DISPATCH = 2, F_NMI = 3, F_IRQ = 4, F_BRK = 5, F_JSR
+ 
+ void ExecEnd(uint16_t pc, uint8_t op, uint16_t operand, uint16_t newPc, uint8_t sp, uint32_t cycles, uint64_t cycleCount)
+ {
++	if(g_nesprof_active) {
++		NesProf::Exec(loc_of(pc), op, sp, cycles, cycleCount, (op == 0x20 || op == 0x4C || op == 0x6C) ? loc_of(newPc) : NONE);
++	}
+ 	if(timing_on && idle_n) {
+ 		bool idle = is_idle(pc);
+ 		if(idle) {
+@@ -296,6 +300,7 @@ void Write(uint16_t addr, uint8_t value, bool dummy)
+ 
+ void DmaRead(uint16_t addr, bool dmc)
+ {
++	if(dmc && g_nesprof_active) NesProf::Dmc();
+ 	if(!cdl_on) return;
+ 	int32_t off = rom_off(addr);
+ 	if(off < 0) return;
+@@ -309,6 +314,7 @@ void DmaRead(uint16_t addr, bool dmc)
+ 
+ void Interrupt(bool nmi, uint16_t interruptedPc, uint16_t target, uint64_t cycleCount)
+ {
++	if(g_nesprof_active) NesProf::Interrupt(nmi, loc_of(target), cycleCount);
+ 	if(timing_on) {
+ 		if(nmi) {
+ 			if(cur_frame.nmi_count == 0) {
+diff --git a/Core/NesProf.cpp b/Core/NesProf.cpp
+new file mode 100644
+index 0000000..be37e1d
+--- /dev/null
++++ b/Core/NesProf.cpp
+@@ -0,0 +1,314 @@
++/*****************************************************************************
++   Cycle profiler. See NesProf.h.
++*****************************************************************************/
++#include "stdafx.h"
++#include "NesProf.h"
++#include <string.h>
++#include <unordered_map>
++#include <vector>
++
++bool g_nesprof_active = false;
++
++namespace NesCdl { extern uint32_t frame_no; }
++
++namespace NesProf {
++
++static const int BINS = 3;
++static const int MAXDEPTH = 96;
++static const uint64_t RUN_MAX_CYCLES = 8 * 29781;
++static const size_t RUNS_MAX = 1 << 20, LOG_MAX = 1 << 23;
++
++struct Acc { uint64_t cycles, count; };
++struct Frame {
++	uint32_t entry, parent;
++	uint8_t sp;           /* S right after the call; the frame ends when S > sp */
++	bool intr, nmi;
++	uint8_t depth;        /* depth inside the run (0: the run's NMI frame) */
++	uint64_t start;       /* cycle count at the first cycle of the frame */
++	uint64_t intr_start;  /* ended nested interrupt cycles at the start */
++};
++/* nested_cycles: interrupts nested in the run (IRQs, NMIs of lagged frames);
++   nmi_cycles: the part of them in nested NMIs (the short path) */
++struct RunRec { uint32_t frame, cycles, lagged, nested_cycles, dmc, nmis, nmi_cycles, reserved; };
++struct LogRec { uint32_t run, depth, parent, child, cycles; };
++
++static uint32_t prg = 0, n = 0, MAIN = 0, INTR = 0;
++static uint64_t *flat_c[BINS], *flat_n[BINS], *self_c[BINS];
++static std::unordered_map<uint64_t, Acc> edges[BINS];
++static uint64_t bin_cycles[BINS], bin_dmc[BINS], bin_runs[BINS];
++
++/* the run being collected */
++static bool run_active = false, run_lagged = false;
++static uint32_t run_nmis = 0, run_frame = 0, run_dmc = 0, run_nmi_cycles = 0;
++static uint64_t run_start = 0, run_cycles_acc = 0, run_intr_start = 0;
++static uint32_t *p_flat_c = nullptr, *p_flat_n = nullptr, *p_self = nullptr;
++static uint8_t *p_touched = nullptr;
++static std::vector<uint32_t> touched;
++static std::unordered_map<uint64_t, Acc> p_edges;
++static std::vector<LogRec> p_log;
++
++static std::vector<RunRec> runs;
++static std::vector<LogRec> runlog;
++static int log_depth = 2;
++
++static Frame stack[MAXDEPTH];
++static int depth = 0;
++static uint64_t intr_total = 0;   /* net cycles of interrupt frames that have ended */
++static uint8_t last_sp = 0xFD;
++
++static inline uint32_t idx(uint32_t loc)
++{
++	if(loc == 0xffffffffu) return MAIN;
++	if(loc & 0x01000000u) return prg + (loc & 0xffff);
++	return loc & 0xffffff;
++}
++
++static inline void touch(uint32_t i)
++{
++	if(!p_touched[i]) { p_touched[i] = 1; touched.push_back(i); }
++}
++
++static inline void charge(uint32_t at, uint32_t routine, uint32_t cycles, uint32_t count)
++{
++	if(run_active) {
++		touch(at); touch(routine);
++		p_flat_c[at] += cycles; p_flat_n[at] += count;
++		p_self[routine] += cycles;
++		run_cycles_acc += cycles;
++	} else {
++		flat_c[0][at] += cycles; flat_n[0][at] += count;
++		self_c[0][routine] += cycles;
++		bin_cycles[0] += cycles;
++	}
++}
++
++static void discard_run()
++{
++	for(uint32_t i : touched) { p_flat_c[i] = p_flat_n[i] = p_self[i] = 0; p_touched[i] = 0; }
++	touched.clear();
++	p_edges.clear();
++	p_log.clear();
++	run_active = run_lagged = false;
++	run_cycles_acc = 0;
++	run_dmc = run_nmis = run_nmi_cycles = 0;
++}
++
++static void commit_run(uint64_t now)
++{
++	int b = run_lagged ? 2 : 1;
++	for(uint32_t i : touched) {
++		flat_c[b][i] += p_flat_c[i]; flat_n[b][i] += p_flat_n[i];
++		self_c[b][i] += p_self[i];
++	}
++	for(auto &kv : p_edges) {
++		Acc &a = edges[b][kv.first];
++		a.cycles += kv.second.cycles; a.count += kv.second.count;
++	}
++	bin_cycles[b] += run_cycles_acc;
++	bin_dmc[b] += run_dmc;
++	bin_runs[b]++;
++	uint32_t run_id = (uint32_t)runs.size();
++	if(runs.size() < RUNS_MAX) {
++		runs.push_back(RunRec{run_frame, (uint32_t)(now - run_start), run_lagged ? 1u : 0u,
++			(uint32_t)(intr_total - run_intr_start), run_dmc, run_nmis, run_nmi_cycles, 0});
++		for(LogRec r : p_log) {
++			if(runlog.size() >= LOG_MAX) break;
++			r.run = run_id;
++			runlog.push_back(r);
++		}
++	}
++	discard_run();
++}
++
++static void pop(uint64_t now)
++{
++	Frame f = stack[--depth];
++	uint64_t net = (now - f.start) - (intr_total - f.intr_start);
++	uint64_t key = ((uint64_t)f.parent << 32) | f.entry;
++	if(run_active) {
++		Acc &a = p_edges[key];
++		a.cycles += net; a.count++;
++		if(f.depth <= log_depth) p_log.push_back(LogRec{0, f.depth, f.parent, f.entry, (uint32_t)net});
++	} else {
++		Acc &a = edges[0][key];
++		a.cycles += net; a.count++;
++	}
++	if(run_active && f.intr && f.depth == 0 && f.start == run_start) {
++		commit_run(now);
++	} else if(run_active && f.nmi) {
++		run_nmi_cycles += (uint32_t)net;
++	}
++	if(f.intr) intr_total += net;
++}
++
++static inline void unwind(uint8_t sp, uint64_t now)
++{
++	while(depth > 0 && sp > stack[depth - 1].sp) pop(now);
++}
++
++static void push(uint32_t entry, uint32_t parent, uint8_t sp, bool intr, uint64_t start, bool nmi = false)
++{
++	if(depth >= MAXDEPTH) {
++		/* runaway (a stack reset we do not follow): start over */
++		if(run_active) commit_run(start);
++		depth = 0;
++	}
++	uint8_t d = 0;
++	if(depth > 0) d = (uint8_t)(stack[depth - 1].depth < 250 ? stack[depth - 1].depth + 1 : 250);
++	stack[depth++] = Frame{entry, parent, sp, intr, nmi, d, start, intr_total};
++}
++
++void Exec(uint32_t loc, uint8_t op, uint8_t sp, uint32_t cycles, uint64_t now, uint32_t target)
++{
++	uint32_t at = idx(loc);
++	uint32_t routine = depth > 0 ? stack[depth - 1].entry : MAIN;
++	charge(at, routine, cycles, 1);
++	unwind(sp, now);
++	if((op == 0x4C || op == 0x6C) && depth > 0 && stack[depth - 1].entry == at && at >= prg) {
++		/* a JMP trampoline outside PRG ROM (the IRQ vector points to a JMP
++		   in RAM): the frame is the routine it jumps to */
++		stack[depth - 1].entry = idx(target);
++	}
++	if(op == 0x20) {
++		uint32_t caller = depth > 0 ? stack[depth - 1].entry : MAIN;
++		push(idx(target), caller, sp, false, now);
++	}
++	last_sp = sp;
++}
++
++void Interrupt(bool nmi, uint32_t target, uint64_t now)
++{
++	uint32_t t = idx(target);
++	uint64_t start = now - 7;
++	bool new_run = false;
++	if(nmi) {
++		if(run_active && now - run_start > RUN_MAX_CYCLES) {
++			/* the run never returned (the handler left through a stack
++			   reset): close it where it is */
++			commit_run(start);
++			depth = 0;
++		}
++		if(run_active) {
++			run_lagged = true;
++			run_nmis++;
++		} else {
++			/* a new run, from the first cycle of the interrupt sequence */
++			run_active = true;
++			run_lagged = false;
++			run_start = start;
++			run_frame = NesCdl::frame_no;
++			run_nmis = 1;
++			run_cycles_acc = 0;
++			run_dmc = 0;
++			run_intr_start = intr_total;
++			new_run = true;
++		}
++	}
++	uint8_t sp = (uint8_t)(last_sp - 3);
++	push(t, INTR, sp, true, start, nmi);
++	if(new_run) stack[depth - 1].depth = 0;   /* depths count inside the run */
++	charge(t, t, 7, 0);
++	last_sp = sp;
++}
++
++void Dmc()
++{
++	if(run_active) run_dmc++; else bin_dmc[0]++;
++}
++
++void Enable(bool on, uint32_t prgSize)
++{
++	if(on && (prgSize != prg || !flat_c[0])) {
++		for(int b = 0; b < BINS; b++) { delete[] flat_c[b]; delete[] flat_n[b]; delete[] self_c[b]; }
++		delete[] p_flat_c; delete[] p_flat_n; delete[] p_self; delete[] p_touched;
++		prg = prgSize;
++		n = prg + 0x10000 + 4;
++		MAIN = prg + 0x10000;
++		INTR = MAIN + 1;
++		for(int b = 0; b < BINS; b++) {
++			flat_c[b] = new uint64_t[n](); flat_n[b] = new uint64_t[n](); self_c[b] = new uint64_t[n]();
++		}
++		p_flat_c = new uint32_t[n](); p_flat_n = new uint32_t[n](); p_self = new uint32_t[n]();
++		p_touched = new uint8_t[n]();
++		touched.clear();
++		Clear();
++	}
++	if(!on && flat_c[0]) {
++		/* drop a half-collected run and the frames: they would not end */
++		discard_run();
++		depth = 0;
++	}
++	g_nesprof_active = on && flat_c[0];
++}
++
++void Clear()
++{
++	if(!flat_c[0]) return;
++	for(int b = 0; b < BINS; b++) {
++		memset(flat_c[b], 0, n * 8); memset(flat_n[b], 0, n * 8); memset(self_c[b], 0, n * 8);
++		edges[b].clear();
++		bin_cycles[b] = bin_dmc[b] = bin_runs[b] = 0;
++	}
++	discard_run();
++	runs.clear();
++	runlog.clear();
++	depth = 0;
++	intr_total = 0;
++}
++
++void SetLogDepth(int d) { log_depth = d; }
++uint32_t Size() { return n; }
++
++void Flat(int bin, uint64_t *cycles, uint64_t *counts)
++{
++	if(bin < 0 || bin >= BINS || !flat_c[0]) return;
++	if(cycles) memcpy(cycles, flat_c[bin], n * 8);
++	if(counts) memcpy(counts, flat_n[bin], n * 8);
++}
++
++void Self(int bin, uint64_t *cycles)
++{
++	if(bin < 0 || bin >= BINS || !flat_c[0]) return;
++	memcpy(cycles, self_c[bin], n * 8);
++}
++
++size_t Edges(int bin, uint32_t *out, size_t max)
++{
++	if(bin < 0 || bin >= BINS) return 0;
++	size_t i = 0;
++	if(out) {
++		for(auto &kv : edges[bin]) {
++			if(i >= max) break;
++			uint32_t *o = out + 6 * i++;
++			o[0] = (uint32_t)(kv.first >> 32); o[1] = (uint32_t)kv.first;
++			o[2] = (uint32_t)kv.second.cycles; o[3] = (uint32_t)(kv.second.cycles >> 32);
++			o[4] = (uint32_t)kv.second.count; o[5] = (uint32_t)(kv.second.count >> 32);
++		}
++	}
++	return edges[bin].size();
++}
++
++size_t Runs(uint32_t *out, size_t max)
++{
++	if(out) {
++		for(size_t i = 0; i < runs.size() && i < max; i++) memcpy(out + 8 * i, &runs[i], 8 * 4);
++	}
++	return runs.size();
++}
++
++size_t RunLog(uint32_t *out, size_t max)
++{
++	if(out) {
++		for(size_t i = 0; i < runlog.size() && i < max; i++) memcpy(out + 5 * i, &runlog[i], 5 * 4);
++	}
++	return runlog.size();
++}
++
++void Stats(uint64_t *out)
++{
++	for(int b = 0; b < BINS; b++) {
++		out[3 * b] = bin_cycles[b]; out[3 * b + 1] = bin_dmc[b]; out[3 * b + 2] = bin_runs[b];
++	}
++}
++
++} // namespace NesProf
+diff --git a/Core/NesProf.h b/Core/NesProf.h
+new file mode 100644
+index 0000000..792c7d5
+--- /dev/null
++++ b/Core/NesProf.h
+@@ -0,0 +1,56 @@
++#pragma once
++/*****************************************************************************
++   Cycle profiler for the Mesen libretro core (tmnt3-disassembly,
++   cores/patches/mesen-profile.patch, applied after mesen-cdl.patch).
++
++   Exact attribution, no sampling: every instruction's cycles (as the CPU
++   counted them, so DMC DMA stalls and the 513/514 cycles of an OAM DMA are
++   included in the instruction that suffered them) go to
++
++     * its own location (flat profile), and
++     * the routine on top of a shadow call stack (self time).
++
++   The shadow stack follows the CPU stack pointer: JSR pushes a frame, an
++   NMI/IRQ pushes an interrupt frame (the 7 cycles of the interrupt sequence
++   are charged to the handler), and a frame ends as soon as S rises above
++   the S it had right after the call (RTS, RTI, PLA PLA + RTS, TXS ...). An
++   RTS used as a dispatch (push address, RTS) does not raise S above the
++   frame and so stays inside the calling routine.
++   A frame whose first instruction is a JMP outside PRG ROM (the IRQ
++   vector points to a JMP in RAM) is renamed after the JMP's target.
++
++   Each frame end adds its inclusive cycles to the (caller, callee) edge;
++   cycles of interrupts nested in it are excluded (they are counted on their
++   own edge, from the pseudo caller INTR).
++
++   Bins: 0 everything outside an NMI "run"; a run is a top-level NMI frame
++   (an NMI that did not interrupt another NMI frame) from its first cycle to
++   its end. A run that is interrupted by another NMI before it ends is a
++   lagged run (bin 2), otherwise bin 1. Run data is collected aside and
++   committed to its bin when the run ends.
++
++   Locations (indices): 0 .. prg_size-1 PRG ROM offset; prg_size + CPU
++   address for code outside PRG ROM; prg_size + 0x10000 + k pseudo routines
++   (k = 0 MAIN: code with no frame, 1 INTR: caller of interrupt frames).
++*****************************************************************************/
++#include <stdint.h>
++#include <stddef.h>
++
++extern bool g_nesprof_active;
++
++namespace NesProf {
++	void Exec(uint32_t loc, uint8_t opcode, uint8_t sp, uint32_t cycles, uint64_t cycleCount, uint32_t targetLoc);
++	void Interrupt(bool nmi, uint32_t targetLoc, uint64_t cycleCount);
++	void Dmc();
++
++	void Enable(bool on, uint32_t prgSize);
++	void Clear();
++	void SetLogDepth(int depth);
++	uint32_t Size();
++	void Flat(int bin, uint64_t *cycles, uint64_t *counts);
++	void Self(int bin, uint64_t *cycles);
++	size_t Edges(int bin, uint32_t *out, size_t max);
++	size_t Runs(uint32_t *out, size_t max);
++	size_t RunLog(uint32_t *out, size_t max);
++	void Stats(uint64_t *out);
++}
+diff --git a/Libretro/Makefile.common b/Libretro/Makefile.common
+index c1972c1..8540fc1 100644
+--- a/Libretro/Makefile.common
++++ b/Libretro/Makefile.common
+@@ -32,6 +32,7 @@ SOURCES_CXX := $(LIBRETRO_DIR)/libretro.cpp \
+                $(CORE_DIR)/ControlManager.cpp \
+                $(CORE_DIR)/CPU.cpp \
+                $(CORE_DIR)/NesCdl.cpp \
++               $(CORE_DIR)/NesProf.cpp \
+                $(CORE_DIR)/CrossFeedFilter.cpp \
+                $(CORE_DIR)/DefaultVideoFilter.cpp \
+                $(CORE_DIR)/RawVideoFilter.cpp \
+diff --git a/Libretro/nescdl_api.inc b/Libretro/nescdl_api.inc
+index 553976c..7b7a911 100644
+--- a/Libretro/nescdl_api.inc
++++ b/Libretro/nescdl_api.inc
+@@ -38,6 +38,21 @@
+               records of 8 u32 {frame, cycles, idle_cycles, nmi_count,
+               nmi_pc, nmi_cycle, irq_count, idle_entry_cycle}
+      void     retro_cdl_frames_clear(void)
++   Cycle profiler (cores/patches/mesen-profile.patch; Core/NesProf.h)
++     void     retro_prof_enable(int on)     off drops a half-collected run
++     void     retro_prof_clear(void)
++     void     retro_prof_log_depth(int depth)   run log keeps frames up to it
++     uint32_t retro_prof_size(void)        number of locations (NesProf.h)
++     void     retro_prof_flat(int bin, uint64_t *cycles, uint64_t *counts)
++     void     retro_prof_self(int bin, uint64_t *cycles)
++     size_t   retro_prof_edges(int bin, uint32_t *out, size_t max)
++              records of 6 u32 {caller, callee, cycles_lo, hi, calls_lo, hi}
++     size_t   retro_prof_runs(uint32_t *out, size_t max)
++              records of 8 u32 {frame, cycles, lagged, nested_cycles, dmc, nmis,
++              nested_nmi_cycles, 0}
++     size_t   retro_prof_runlog(uint32_t *out, size_t max)
++              records of 5 u32 {run, depth, caller, callee, cycles}
++     void     retro_prof_stats(uint64_t out[9])   per bin: cycles, dmc, runs
+    Memory
+      size_t   retro_nes_read(int space, uint32_t addr, uint8_t *out, size_t len)
+               space: 0 CPU bus (no side effects), 1 PPU bus $0000-$3FFF,
+@@ -53,6 +68,7 @@
+               mirroring(0)
+ *****************************************************************************/
+ #include "../Core/NesCdl.h"
++#include "../Core/NesProf.h"
+ #include "../Core/CPU.h"
+ #include "../Core/PPU.h"
+ 
+@@ -66,7 +82,7 @@ struct NesCdlAccess {
+ 
+ static void nescdl_update_active()
+ {
+-	g_nescdl_active = NesCdl::cdl_on || NesCdl::timing_on || NesCdl::watch_on;
++	g_nescdl_active = NesCdl::cdl_on || NesCdl::timing_on || NesCdl::watch_on || g_nesprof_active;
+ }
+ 
+ /* the reset handler is an entry point too (power-on happened before the
+@@ -293,3 +309,23 @@ RETRO_API void retro_nes_regs(uint32_t *out)
+ }
+ 
+ } // extern "C"
++
++extern "C" {
++RETRO_API void retro_prof_enable(int on)
++{
++	if(!_console || !_console->GetMapper()) return;
++	BaseMapper *m = _console->GetMapper();
++	NesCdl::SetMapper(m);
++	NesProf::Enable(on != 0, m->GetMemorySize(DebugMemoryType::PrgRom));
++	nescdl_update_active();
++}
++RETRO_API void retro_prof_clear(void) { NesProf::Clear(); }
++RETRO_API void retro_prof_log_depth(int d) { NesProf::SetLogDepth(d); }
++RETRO_API uint32_t retro_prof_size(void) { return NesProf::Size(); }
++RETRO_API void retro_prof_flat(int bin, uint64_t *c, uint64_t *n) { NesProf::Flat(bin, c, n); }
++RETRO_API void retro_prof_self(int bin, uint64_t *c) { NesProf::Self(bin, c); }
++RETRO_API size_t retro_prof_edges(int bin, uint32_t *out, size_t max) { return NesProf::Edges(bin, out, max); }
++RETRO_API size_t retro_prof_runs(uint32_t *out, size_t max) { return NesProf::Runs(out, max); }
++RETRO_API size_t retro_prof_runlog(uint32_t *out, size_t max) { return NesProf::RunLog(out, max); }
++RETRO_API void retro_prof_stats(uint64_t *out) { NesProf::Stats(out); }
++}
