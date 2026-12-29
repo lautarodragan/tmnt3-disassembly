@@ -45,7 +45,7 @@ position (the background is the area's start, not the boss's place). The
 names are the ones the ending's cast roll (`run_ending`, game_mode 7) gives
 to the same sprites, each shown in its stage; the cast follows the game's
 order (Rocksteady, Groundchuck, Slash, Bebop, Dirtbag, Mother Mouser,
-Leatherhead, Rahzar, Shredder, Tokka, Krang, Super Shredder):
+Leatherhead, Rahzer, Shredder, Tokka, Krang, Super Shredder):
 
 | boss | area | handlers | who (cast roll) and what it looks like | screen |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ Leatherhead, Rahzar, Shredder, Tokka, Krang, Super Shredder):
 | 5 | 5 | `tbl_boss_05_states` | Dirtbag: a green mole mutant with a pickaxe, riding a mine cart | ![5](img/bosses/boss05.png) |
 | 6 | 6, 12 | `tbl_boss_06_states` | Mother Mouser: a white robot | ![6](img/bosses/boss06.png) |
 | 7 | 7 | `tbl_boss_07_states` | Leatherhead: an alligator mutant in purple (sewer) | ![7](img/bosses/boss07.png) |
-| 8 | 8 | `tbl_boss_08_states` | Rahzar: a brown wolf mutant (and a blue whirlwind) | ![8](img/bosses/boss08.png) |
+| 8 | 8 | `tbl_boss_08_states` | Rahzer: a brown wolf mutant (and a blue whirlwind) | ![8](img/bosses/boss08.png) |
 | 9 | 9 | `tbl_boss_09_states` | Shredder | ![9](img/bosses/boss09.png) |
 | 10 | 11 | `tbl_boss_10_states` | Tokka: a large green snapping-turtle mutant | ![10](img/bosses/boss10.png) |
 | 11 | 13 | `tbl_boss_11_states` | Krang in his android body | ![11](img/bosses/boss11.png) |

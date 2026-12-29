@@ -5070,7 +5070,7 @@ loc_04B8AA:
 ; (not executed in the CDL traces)
     jmp sub_05D166
 ; CDL: not read in the traces
-; boss 8: Rahzar (the ending's cast roll; book: Enemies)
+; boss 8: Rahzer (the ending's cast roll; book: Enemies)
 tbl_boss_08_states:
     .addr sub_04B8DD
     .addr sub_04B8FC

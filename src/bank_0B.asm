@@ -2804,7 +2804,7 @@ tbl_ending_steps:
     .addr sub_0BCFD2
     .addr ending_setup_cast_member
     .addr sub_0BD0EF
-    .addr sub_0BD113
+    .addr ending_type_cast_name
     .addr sub_0BD176
     .addr sub_0BD1D1
     .addr ending_start_staff
@@ -3141,7 +3141,9 @@ loc_0BD0F5:
     lda #$18
 ; (not executed in the CDL traces)
     jmp loc_0BCFAE
-sub_0BD113:
+; step 6: writes the cast member's name (ptrs_cast_names by ending_index) one
+; letter per call
+ending_type_cast_name:
 ; (not executed in the CDL traces)
     lda ending_index
 ; (not executed in the CDL traces)
@@ -3149,11 +3151,11 @@ sub_0BD113:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BD4E7,y
+    lda ptrs_cast_names,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_0BD4E7+1,y
+    lda ptrs_cast_names+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -3713,21 +3715,87 @@ data_0BD45D:
     .byte $7E,$00,$8C,$6C,$5C,$78,$20,$84,$9A,$00,$40,$CB,$60,$7E,$00,$84
     .byte $7E,$00,$80,$A6,$50,$98,$00,$88,$90,$00
 ; CDL: not read in the traces
-data_0BD4E7:
-    .byte $0B,$D5,$15,$D5,$1E,$D5,$2C,$D5,$37,$D5,$44,$D5,$52,$D5,$5E,$D5
-    .byte $6B,$D5,$74,$D5,$7D,$D5,$87,$D5,$95,$D5,$A2,$D5,$AB,$D5,$B5,$D5
-    .byte $BE,$D5,$C7,$D5,$00,$9B,$94,$9E,$9D,$90,$A1,$93,$9E,$20,$00,$A1
-    .byte $90,$9F,$97,$90,$94,$9B,$20,$9C,$98,$92,$97,$90,$94,$9B,$90,$9D
-    .byte $96,$94,$9B,$9E,$20,$00,$93,$9E,$9D,$90,$A3,$94,$9B,$9B,$9E,$20
-    .byte $95,$9E,$9E,$A3,$00,$A2,$9E,$9B,$93,$98,$94,$A1,$20,$A2,$A3,$9E
-    .byte $9D,$94,$00,$A6,$90,$A1,$A1,$98,$9E,$A1,$20,$00,$A1,$9E,$92,$9A
-    .byte $A2,$A3,$94,$90,$93,$A8,$20,$00,$96,$A1,$9E,$A4,$9D,$93,$92,$97
-    .byte $A4,$92,$9A,$20,$00,$00,$00,$A2,$9B,$90,$A2,$97,$20,$00,$00,$00
-    .byte $91,$94,$91,$9E,$9F,$20,$00,$00,$93,$98,$A1,$A3,$91,$90,$96,$20
-    .byte $9C,$9E,$A3,$97,$94,$A1,$00,$9C,$9E,$A4,$A2,$94,$A1,$20,$00,$9B
-    .byte $94,$90,$A3,$97,$94,$A1,$97,$94,$90,$93,$20,$00,$00,$A1,$90,$97
-    .byte $A9,$94,$A1,$20,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20,$00,$00
-    .byte $00,$A3,$9E,$9A,$9A,$90,$20,$00,$00,$00,$9A,$A1,$90,$9D,$96,$20
+ptrs_cast_names:
+    .addr cast_name_leonardo
+    .addr cast_name_raphael
+    .addr cast_name_michaelangelo
+    .addr cast_name_donatello
+    .addr cast_name_foot_soldier
+    .addr cast_name_stone_warrior
+    .addr cast_name_rocksteady
+    .addr cast_name_groundchuck
+    .addr cast_name_slash
+    .addr cast_name_bebop
+    .addr cast_name_dirtbag
+    .addr cast_name_mother_mouser
+    .addr cast_name_leatherhead
+    .addr cast_name_rahzer
+    .addr cast_name_shredder
+    .addr cast_name_tokka
+    .addr cast_name_krang
+    .addr cast_name_super_shredder
+; LEONARDO (the cast roll: letters $90-$A9, $20 ends)
+cast_name_leonardo:
+    .byte $00,$9B,$94,$9E,$9D,$90,$A1,$93,$9E,$20
+; RAPHAEL
+cast_name_raphael:
+    .byte $00,$A1
+    .byte $90,$9F,$97,$90,$94,$9B,$20
+; MICHAELANGELO
+cast_name_michaelangelo:
+    .byte $9C,$98,$92,$97,$90,$94,$9B,$90,$9D
+    .byte $96,$94,$9B,$9E,$20
+; DONATELLO
+cast_name_donatello:
+    .byte $00,$93,$9E,$9D,$90,$A3,$94,$9B,$9B,$9E,$20
+; FOOT SOLDIER
+cast_name_foot_soldier:
+    .byte $95,$9E,$9E,$A3,$00,$A2,$9E,$9B,$93,$98,$94,$A1,$20
+; STONE WARRIOR
+cast_name_stone_warrior:
+    .byte $A2,$A3,$9E
+    .byte $9D,$94,$00,$A6,$90,$A1,$A1,$98,$9E,$A1,$20
+; ROCKSTEADY
+cast_name_rocksteady:
+    .byte $00,$A1,$9E,$92,$9A
+    .byte $A2,$A3,$94,$90,$93,$A8,$20
+; GROUNDCHUCK
+cast_name_groundchuck:
+    .byte $00,$96,$A1,$9E,$A4,$9D,$93,$92,$97
+    .byte $A4,$92,$9A,$20
+; SLASH
+cast_name_slash:
+    .byte $00,$00,$00,$A2,$9B,$90,$A2,$97,$20
+; BEBOP
+cast_name_bebop:
+    .byte $00,$00,$00
+    .byte $91,$94,$91,$9E,$9F,$20
+; DIRTBAG
+cast_name_dirtbag:
+    .byte $00,$00,$93,$98,$A1,$A3,$91,$90,$96,$20
+; MOTHER MOUSER
+cast_name_mother_mouser:
+    .byte $9C,$9E,$A3,$97,$94,$A1,$00,$9C,$9E,$A4,$A2,$94,$A1,$20
+; LEATHERHEAD
+cast_name_leatherhead:
+    .byte $00,$9B
+    .byte $94,$90,$A3,$97,$94,$A1,$97,$94,$90,$93,$20
+; RAHZER
+cast_name_rahzer:
+    .byte $00,$00,$A1,$90,$97
+    .byte $A9,$94,$A1,$20
+; SHREDDER
+cast_name_shredder:
+    .byte $00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20
+; TOKKA
+cast_name_tokka:
+    .byte $00,$00
+    .byte $00,$A3,$9E,$9A,$9A,$90,$20
+; KRANG
+cast_name_krang:
+    .byte $00,$00,$00,$9A,$A1,$90,$9D,$96,$20
+; SUPER SHREDDER
+cast_name_super_shredder:
     .byte $A2,$A4,$9F,$94,$A1,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20
 ; CDL: not read in the traces
 ptrs_staff_texts:
