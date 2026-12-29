@@ -12,10 +12,10 @@ update_boss:
     dec boss_intro_timer
     ldy boss_number
     cmp boss_intro_sound_times-1,y
-    beq @load_boss_intro_sounds
+    beq @play_intro_sound
 @return:
     rts
-@load_boss_intro_sounds:
+@play_intro_sound:
     lda boss_intro_sounds,y
     jmp play_sound
 @check_enemy_timer:
@@ -92,7 +92,7 @@ update_boss:
 ; (not executed in the CDL traces)
     ora #$02
 ; (not executed in the CDL traces)
-    bne @store_enemy_target
+    bne @set_target_side
 @check_enemy_target_3:
 ; (not executed in the CDL traces)
     lda enemy_target,x
@@ -100,7 +100,7 @@ update_boss:
     and #$FC
 ; (not executed in the CDL traces)
     ora #$01
-@store_enemy_target:
+@set_target_side:
 ; (not executed in the CDL traces)
     sta enemy_target,x
 ; (not executed in the CDL traces)
@@ -230,7 +230,7 @@ loc_04A153:
 loc_04A17C:
     ror obj_flags+2,x
     ror obj_flags+2,x
-    bcc @load_bg_collision
+    bcc @check_wall
 ; (not executed in the CDL traces)
     rol obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -241,7 +241,7 @@ loc_04A17C:
     bmi loc_04A1A1
 ; (not executed in the CDL traces)
     jmp loc_04A1E2
-@load_bg_collision:
+@check_wall:
     lda bg_collision
     php
     asl a
@@ -368,7 +368,7 @@ loc_04A23F:
 ; (not executed in the CDL traces)
     ror obj_flags+2,x
 ; (not executed in the CDL traces)
-    bcc @load_bg_collision
+    bcc @check_wall
 ; (not executed in the CDL traces)
     rol obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -379,7 +379,7 @@ loc_04A23F:
     bmi @check_bg_height
 ; (not executed in the CDL traces)
     jmp loc_04A297
-@load_bg_collision:
+@check_wall:
 ; (not executed in the CDL traces)
     lda bg_collision
 ; (not executed in the CDL traces)
@@ -402,7 +402,7 @@ loc_04A23F:
 ; (not executed in the CDL traces)
     beq loc_04A29A
 ; (not executed in the CDL traces)
-    bpl @load_bg_height
+    bpl @add_height
 ; (not executed in the CDL traces)
     lda bg_height
 ; (not executed in the CDL traces)
@@ -415,7 +415,7 @@ loc_04A23F:
     sta obj_z+18,x
 ; (not executed in the CDL traces)
     bcs loc_04A297
-@load_bg_height:
+@add_height:
 ; (not executed in the CDL traces)
     lda bg_height
 ; (not executed in the CDL traces)
@@ -738,7 +738,7 @@ set_boss_attack_box:
 @check_obj_attr:
     lda obj_attr+2,x
     and #$40
-    beq @load_obj_x
+    beq @box_right
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -755,7 +755,7 @@ set_boss_attack_box:
     bne loc_04A4ED
 ; (not executed in the CDL traces)
     beq loc_04A4D8
-@load_obj_x:
+@box_right:
     lda obj_x+2,x
     clc
     adc zp_10
@@ -941,14 +941,14 @@ face_boss_velocity:
 ; (not executed in the CDL traces)
     lda enemy_x_vel,x
 ; (not executed in the CDL traces)
-    bpl @load_obj_attr
+    bpl @face_right
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
     and #$BF
 ; (not executed in the CDL traces)
     jmp @set_facing
-@load_obj_attr:
+@face_right:
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -3190,10 +3190,10 @@ slash_to_edge:
 ; (not executed in the CDL traces)
     and #$40
 ; (not executed in the CDL traces)
-    beq @store_zp_18
+    beq @set_point_x
 ; (not executed in the CDL traces)
     iny
-@store_zp_18:
+@set_point_x:
 ; (not executed in the CDL traces)
     sty zp_18
 ; (not executed in the CDL traces)
@@ -4844,7 +4844,7 @@ loc_04B75C:
 ; (not executed in the CDL traces)
     plp
 ; (not executed in the CDL traces)
-    bne @load_zp_01
+    bne @positive
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
@@ -4853,7 +4853,7 @@ loc_04B75C:
     sec
 ; (not executed in the CDL traces)
     bcs @add_enemy_x_vel
-@load_zp_01:
+@positive:
 ; (not executed in the CDL traces)
     lda zp_01
 ; (not executed in the CDL traces)
@@ -5488,11 +5488,11 @@ loc_04BA37:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    bne @store_enemy_state
+    bne @set_state
 @set_enemy_state:
 ; (not executed in the CDL traces)
     lda #$0A
-@store_enemy_state:
+@set_state:
 ; (not executed in the CDL traces)
     sta enemy_state,x
 ; (not executed in the CDL traces)
@@ -5990,10 +5990,10 @@ loc_04BC7B:
 ; (not executed in the CDL traces)
     ldy #$60
 ; (not executed in the CDL traces)
-    bcc @store_zp_00
+    bcc @set_column
 ; (not executed in the CDL traces)
     ldy #$80
-@store_zp_00:
+@set_column:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -6001,10 +6001,10 @@ loc_04BC7B:
 ; (not executed in the CDL traces)
     ldy #$20
 ; (not executed in the CDL traces)
-    bcc @store_zp_02
+    bcc @set_row
 ; (not executed in the CDL traces)
     ldy #$40
-@store_zp_02:
+@set_row:
 ; (not executed in the CDL traces)
     sty zp_02
 ; (not executed in the CDL traces)
@@ -6108,10 +6108,10 @@ shredder_draw_blocks:
 ; (not executed in the CDL traces)
     ldy #$60
 ; (not executed in the CDL traces)
-    bcc @store_zp_00
+    bcc @set_column
 ; (not executed in the CDL traces)
     ldy #$80
-@store_zp_00:
+@set_column:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
@@ -6414,7 +6414,7 @@ loc_04BE5A:
 ; (not executed in the CDL traces)
     cmp #$0B
 ; (not executed in the CDL traces)
-    bne @call_get_target_player
+    bne @check_kick
 ; (not executed in the CDL traces)
     lda random_lo
 ; (not executed in the CDL traces)
@@ -6422,10 +6422,10 @@ loc_04BE5A:
 ; (not executed in the CDL traces)
     and #$3F
 ; (not executed in the CDL traces)
-    bne @call_get_target_player
+    bne @check_kick
 ; (not executed in the CDL traces)
     jmp loc_04BF31
-@call_get_target_player:
+@check_kick:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -6446,12 +6446,12 @@ loc_04BE5A:
 ; (not executed in the CDL traces)
     cpy #$10
 ; (not executed in the CDL traces)
-    bcc @call_get_target_dx
+    bcc @check_close
 ; (not executed in the CDL traces)
     cpy #$F0
 ; (not executed in the CDL traces)
     bcc loc_04BEAA
-@call_get_target_dx:
+@check_close:
 ; (not executed in the CDL traces)
     jsr get_target_dx
 ; (not executed in the CDL traces)
@@ -6486,10 +6486,10 @@ loc_04BEAA:
 ; (not executed in the CDL traces)
     cmp #$30
 ; (not executed in the CDL traces)
-    bcc @call_get_target_dy
+    bcc @check_row
 ; (not executed in the CDL traces)
     jmp loc_04BF63
-@call_get_target_dy:
+@check_row:
 ; (not executed in the CDL traces)
     jsr get_target_dy
 ; (not executed in the CDL traces)
