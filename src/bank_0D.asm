@@ -2386,9 +2386,12 @@ sub_0DD55B:
     jmp sub_1E9BD0
 ; CDL: not read in the traces
 tbl_enemy_78_states:
-    .addr sub_0DD57C
-    .addr sub_0DD5BD
-sub_0DD57C:
+    .addr type_78_start
+    .addr type_78_bounce
+; type $78 (not seen in the plays), state 0: sprite set 2, sprites $1D / $8D,
+; contact hit kind $0A (hit_kind_shocked), velocities X 8 - ram_0396, Y 8; no
+; body box
+type_78_start:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -2439,7 +2442,8 @@ sub_0DD57C:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DD5BD:
+; state 1: unhittable, attack box 3; turns back in Y at $70 and $B7; removed past X $CC off screen
+type_78_bounce:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2509,9 +2513,10 @@ data_0DD605:
     .byte $08,$F8
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_79_states:
-    .addr sub_0DD60B
-    .addr sub_0DD623
-sub_0DD60B:
+    .addr cart_start
+    .addr cart_roll
+; type $79 (a cart, area 6), state 0: X velocity 3, body box 3, sprite set 3, contact hit kind 6 (knocked down); state 1
+cart_start:
     lda #$03
     sta enemy_x_vel,x
     sta enemy_body_box,x
@@ -2521,7 +2526,8 @@ sub_0DD60B:
     sta enemy_hit_kind,x
     inc enemy_state,x
     jmp lock_enemy_facing
-sub_0DD623:
+; state 1: unhittable, attack box 4, until it leaves the screen (removed)
+cart_roll:
     inc enemy_invuln_timer,x
     lda #$04
     jsr set_type_70_attack_box
@@ -3011,11 +3017,12 @@ sub_0DD8F5:
     jmp sub_0DD83F
 ; CDL: not read in the traces
 tbl_enemy_7B_states:
-    .addr sub_0DD902
-    .addr sub_0DD922
-    .addr sub_0DD932
-    .addr sub_0DD954
-sub_0DD902:
+    .addr falling_object_start
+    .addr falling_object_wait
+    .addr falling_object_fall
+    .addr falling_object_shake
+; type $7B (not seen in the plays), state 0: animation $2B, in the air, contact hit kind 7 (hit_kind_pinned), no body box, $30 frames; state 1
+falling_object_start:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
@@ -3040,7 +3047,8 @@ sub_0DD902:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DD922:
+; state 1: after enemy_timer falls (set_type_70_velocity 0 / 2); state 2
+falling_object_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -3056,7 +3064,8 @@ sub_0DD922:
 loc_0DD931:
 ; (not executed in the CDL traces)
     rts
-sub_0DD932:
+; state 2: unhittable, attack box 5, until it lands: sound $17, $18-$19 frames; state 3
+falling_object_fall:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3085,7 +3094,8 @@ sub_0DD932:
     lda #$17
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0DD954:
+; state 3: shakes (X by falling_object_shake_dx), blinking below $10 frames; then removed
+falling_object_shake:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -3097,7 +3107,7 @@ sub_0DD954:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0DD97F,y
+    lda falling_object_shake_dx,y
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
@@ -3126,7 +3136,7 @@ loc_0DD97C:
 ; (not executed in the CDL traces)
     jmp far_remove_enemy
 ; CDL: not read in the traces
-data_0DD97F:
+falling_object_shake_dx:
     .byte $01,$FF,$FF,$01
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7D_states:
@@ -3345,9 +3355,10 @@ loc_0DDB43:
     rts
 ; CDL: not read in the traces
 tbl_enemy_7E_states:
-    .addr sub_0DDB48
-    .addr sub_0DDB62
-sub_0DDB48:
+    .addr type_7E_start
+    .addr type_7E_fall
+; type $7E (not seen in the plays), state 0: a jump (set_type_70_velocity 0 / 1), no shadow sprite, shadow at $20; state 1
+type_7E_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3368,7 +3379,8 @@ sub_0DDB48:
     sta obj_z+18,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0DDB62:
+; state 1: when it lands, removed
+type_7E_fall:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
