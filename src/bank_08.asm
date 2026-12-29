@@ -1316,7 +1316,7 @@ sub_08AA3B:
 ; (not executed in the CDL traces)
     beq loc_08AA57
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1787,7 +1787,7 @@ loc_08ADAC:
     bne loc_08ADAC
     ldy area
     lda data_08AE42,y
-    sta zp_62
+    sta bg_chr_anim
     jsr sub_08B4D9
     inc play_state
     lda game_mode
@@ -1823,7 +1823,7 @@ loc_08AE52:
     inc play_state
     lda #$7F
     sta zp_90
-    jsr sub_1FF944
+    jsr update_hud_location
     lda map_flags
     lsr a
     bcs loc_08AE68
@@ -1837,7 +1837,7 @@ loc_08AE68:
     sta zp_41
     rts
 loc_08AE71:
-    lda zp_91
+    lda hud_draw_step
     bpl loc_08AE67
     jsr sub_08AE87
     bne loc_08AE84
@@ -1867,7 +1867,7 @@ loc_08AE9A:
     ldx area
     lda data_08AEC0,x
     bmi loc_08AEAC
-    jsr sub_1FF97E
+    jsr set_hud_location
 loc_08AEAC:
     lda #$00
     sta zp_41
@@ -2554,7 +2554,7 @@ loc_08B1D7:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 ; (not executed in the CDL traces)
     sta zp_41
 ; (not executed in the CDL traces)
@@ -4570,7 +4570,7 @@ loc_08BCD5:
     rts
 sub_08BCD6:
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)

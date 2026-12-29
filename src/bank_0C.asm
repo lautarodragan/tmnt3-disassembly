@@ -359,7 +359,7 @@ loc_0CA386:
 ; (not executed in the CDL traces)
     bpl loc_0CA3A0
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     sta ram_03CF
 ; (not executed in the CDL traces)
@@ -852,7 +852,7 @@ loc_0CA58A:
     rts
 sub_0CA58B:
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda p1_buttons
 ; (not executed in the CDL traces)
@@ -864,7 +864,7 @@ sub_0CA58B:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 loc_0CA598:
 ; (not executed in the CDL traces)
     lda p1_buttons
@@ -883,9 +883,9 @@ loc_0CA598:
 ; (not executed in the CDL traces)
     sta scroll_dy
 ; (not executed in the CDL traces)
-    jsr sub_1FFB4E
+    jsr update_camera_events
 ; (not executed in the CDL traces)
-    jsr sub_1FF944
+    jsr update_hud_location
 ; (not executed in the CDL traces)
     jsr sub_1E8A7F
 ; (not executed in the CDL traces)
@@ -2211,7 +2211,7 @@ loc_0CB3EE:
     lda ppu_mask_copy
     and #$F9
     sta ppu_mask_copy
-    jsr sub_1FF8CC
+    jsr blank_next_frames
     lda #$02
     jmp sub_1E8185
 loc_0CB408:
@@ -2244,7 +2244,7 @@ sub_0CB409:
     sta zp_2B
     jsr sub_1E8638
     lda #$04
-    sta zp_78
+    sta scroll_mode
     lda #$0C
     jsr set_irq_split_mode
     lda #$00

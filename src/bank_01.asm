@@ -1923,9 +1923,9 @@ loc_01D960:
     bpl @loop
     lda spawn_wave_active
     bne loc_01D988
-    lda zp_78
+    lda scroll_mode
     and #$7F
-    sta zp_78
+    sta scroll_mode
 loc_01D988:
     lda ram_0782
     beq loc_01D99C
@@ -1997,7 +1997,7 @@ loc_01DA0D:
     lda enemy_type,x
     cmp #$70
     bcs loc_01DA2E
-    lda zp_78
+    lda scroll_mode
     bmi loc_01DA22
     lda #$00
     sta ram_0689,x
@@ -2354,7 +2354,7 @@ sub_01DC76:
 ; (not executed in the CDL traces)
     sta enemy_y_hi,x
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)

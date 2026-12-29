@@ -62,7 +62,7 @@ in this game (book: Contributing, the evidence rule).
 | `set_scroll` | SET_PPU_ADDR/SCROLL/CTRL | TMNT2.bank31.asm |
 | `read_joypads` | CTRL_READ_SAFE | TMNT2.bank31.asm |
 | `update_pad_buttons` | CTRL_X_PROCESS | TMNT2.bank31.asm |
-| `sub_1FFB5E` | SKIP_UNK | TMNT2.bank06.asm |
+| `next_camera_event` | SKIP_UNK | TMNT2.bank06.asm |
 
 ### TMNT: Tournament Fighters (ghostdogtm/tmnt_tf_disassembly)
 

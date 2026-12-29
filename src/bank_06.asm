@@ -4615,7 +4615,7 @@ loc_06BA2A:
 loc_06BA2B:
     sta zp_1D
 loc_06BA2D:
-    lda zp_78
+    lda scroll_mode
     and #$7F
     cmp #$01
     beq loc_06BA65
@@ -4655,7 +4655,7 @@ loc_06BA65:
 ; (not executed in the CDL traces)
     sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    bit zp_78
+    bit scroll_mode
 ; (not executed in the CDL traces)
     bpl loc_06BA7B
 ; (not executed in the CDL traces)
@@ -4698,7 +4698,7 @@ loc_06BA94:
 ; (not executed in the CDL traces)
     sbc obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    bit zp_78
+    bit scroll_mode
 ; (not executed in the CDL traces)
     bpl loc_06BAAA
 ; (not executed in the CDL traces)
@@ -4762,7 +4762,7 @@ loc_06BAFD:
 ; (unreferenced: found by the scan after a routine end)
 sub_06BB05:
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
@@ -4827,7 +4827,7 @@ loc_06BB63:
     lda ram_04E9,x
     and #$40
     bne loc_06BB7C
-    lda zp_78
+    lda scroll_mode
     and #$80
     ora player_state,x
     ora zp_A2
@@ -4848,7 +4848,7 @@ loc_06BB8E:
     sta obj_y,x
     rts
 loc_06BB99:
-    lda zp_78
+    lda scroll_mode
     and #$7F
     cmp #$01
     beq loc_06BBA6
@@ -5543,7 +5543,7 @@ loc_06BEA0:
     ldy zp_09
     bne loc_06BF17
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     cmp #$02
 ; (not executed in the CDL traces)

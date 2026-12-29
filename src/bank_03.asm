@@ -3898,7 +3898,7 @@ loc_03D4CD:
     cmp #$3F
     beq loc_03D4EF
 loc_03D4E9:
-    lda zp_78
+    lda scroll_mode
     and #$03
     beq loc_03D518
 loc_03D4EF:

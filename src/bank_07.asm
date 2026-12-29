@@ -153,7 +153,7 @@ loc_07C0CE:
     lda ram_04E9,x
     and #$40
     bne loc_07C0E7
-    lda zp_78
+    lda scroll_mode
     and #$80
     ora player_state,x
     ora zp_A2
@@ -180,7 +180,7 @@ sub_07C12F:
     lda zp_A8
     beq loc_07C12E
 ; (not executed in the CDL traces)
-    ldy zp_78
+    ldy scroll_mode
 ; (not executed in the CDL traces)
     bmi loc_07C12E
 ; (not executed in the CDL traces)
@@ -196,7 +196,7 @@ sub_07C12F:
 ; (not executed in the CDL traces)
     bne loc_07C12E
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
@@ -212,7 +212,7 @@ sub_07C12F:
 ; (not executed in the CDL traces)
     dec zp_A8
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     cpy #$01
 ; (not executed in the CDL traces)
@@ -318,7 +318,7 @@ sub_07C1B0:
 ; (not executed in the CDL traces)
     bcc loc_07C1DE
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     beq loc_07C1DC
 ; (not executed in the CDL traces)
@@ -3902,7 +3902,7 @@ loc_07DD2E:
     lda play_state
     cmp #$0E
     bne loc_07DD55
-    lda zp_78
+    lda scroll_mode
     and #$80
     ora zp_A8
     bne loc_07DD55
@@ -3913,7 +3913,7 @@ loc_07DD2E:
     bne loc_07DD55
     jmp loc_07DDE7
 loc_07DD49:
-    lda zp_78
+    lda scroll_mode
     cmp #$01
     beq loc_07DD78
     bcc loc_07DD58

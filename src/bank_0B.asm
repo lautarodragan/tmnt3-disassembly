@@ -901,9 +901,9 @@ loc_0BC4C8:
 loc_0BC4D1:
     dey
     bpl loc_0BC4C8
-    lda zp_78
+    lda scroll_mode
     and #$7F
-    sta zp_78
+    sta scroll_mode
 loc_0BC4DA:
     lda ram_05D9,x
     bpl loc_0BC4FC
@@ -977,11 +977,11 @@ tbl_0BC556:
     .addr sub_0BC558
 sub_0BC558:
 ; (not executed in the CDL traces)
-    lda zp_78,x
+    lda scroll_mode,x
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta zp_78,x
+    sta scroll_mode,x
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
 ; CDL: not read in the traces
@@ -2707,7 +2707,7 @@ sub_0BCEE1:
     lda enemy_y_hi,x
     ora enemy_x_hi,x
     beq loc_0BCF5B
-    lda zp_78
+    lda scroll_mode
     bmi loc_0BCF5B
     lda scroll_dy
     beq loc_0BCF15

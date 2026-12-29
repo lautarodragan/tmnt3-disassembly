@@ -1709,7 +1709,7 @@ sub_0AA8DB:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta zp_62
+    sta bg_chr_anim
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)

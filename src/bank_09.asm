@@ -1094,7 +1094,7 @@ sub_09C498:
     jmp sub_1E855C
 loc_09C4BE:
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1905,7 +1905,7 @@ sub_09C817:
     rts
 loc_09C824:
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -5077,11 +5077,11 @@ sub_09D705:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
-    sta zp_91
+    sta hud_draw_step
 ; (not executed in the CDL traces)
     lda #$7B
 ; (not executed in the CDL traces)
@@ -5100,7 +5100,7 @@ sub_09D719:
 ; (not executed in the CDL traces)
     beq loc_09D76C
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -5141,7 +5141,7 @@ loc_09D740:
     jsr sub_1E8567
 loc_09D74D:
 ; (not executed in the CDL traces)
-    jsr sub_1FF944
+    jsr update_hud_location
 ; (not executed in the CDL traces)
     jsr sub_1E85A3
 ; (not executed in the CDL traces)
@@ -5271,7 +5271,7 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     dec ram_06A3
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #<data_1FFF01
 ; (not executed in the CDL traces)
@@ -5285,7 +5285,7 @@ sub_09D7C9:
 ; (not executed in the CDL traces)
     jsr sub_1E869A
 ; (not executed in the CDL traces)
-    jsr sub_1FF944
+    jsr update_hud_location
 ; (not executed in the CDL traces)
     jsr sub_1E85A3
 ; (not executed in the CDL traces)
@@ -5513,7 +5513,7 @@ sub_09D8A3:
     jmp sub_1E85E7
 sub_09D8E3:
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -5612,7 +5612,7 @@ loc_09D93F:
 ; (not executed in the CDL traces)
     beq loc_09D986
 ; (not executed in the CDL traces)
-    jsr sub_1FFB36
+    jsr reset_scroll_requests
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)

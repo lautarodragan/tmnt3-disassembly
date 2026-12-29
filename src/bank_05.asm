@@ -5713,11 +5713,11 @@ sub_05DAA9:
 ; (not executed in the CDL traces)
     beq loc_05DAC5
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 ; (not executed in the CDL traces)
     lda #$9B
 ; (not executed in the CDL traces)

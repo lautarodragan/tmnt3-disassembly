@@ -343,9 +343,9 @@ loc_00A22C:
     lda zp_12
     and #$08
     beq loc_00A24F
-    lda zp_78
+    lda scroll_mode
     ora #$80
-    sta zp_78
+    sta scroll_mode
     lda spawn_wave_active
     bne loc_00A24F
     ldy #$07
@@ -358,11 +358,11 @@ loc_00A22C:
 ; (not executed in the CDL traces)
     bpl @loop
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 loc_00A24F:
     lda ram_0780
     bne @done

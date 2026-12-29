@@ -44,11 +44,11 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `game_submode` | `$21` | step within game_mode (dispatched by tbl_1E8037 in the title mode) |
 | `frame_counter` | `$23` | +1 per frame whose game logic ran (inc at the top of run_game_frame) |
 | `nmi_busy` | `$24` | set while the NMI's frame work runs; an NMI that finds it set takes the lag path (nmi_handler) |
-| `render_off_frames` | `$25` | while > 1, the NMI writes PPUMASK with background and sprites off and counts it down; set to 3 by sub_1FF8CC |
+| `render_off_frames` | `$25` | while > 1, the NMI writes PPUMASK with background and sprites off and counts it down; set to 3 by blank_next_frames |
 | `ppu_queue_end` | `$26` | offset of the end of ppu_queue; the NMI writes the 0 terminator there, flush_ppu_queue clears it |
 | `demo_active` | `$27` | 1 during the attract demo (setup_demo), 0 in a game (start_new_game): play_sound and check_pause do nothing while it is set |
-| `game_type` | `$28` | title choice copied from title_cursor (sub_1E8241): 0 1 TURTLE, 1 2 TURTLES A, 2 2 TURTLES B; non-zero: update_players runs player 2 too |
-| `title_cursor` | `$29` | title menu cursor 0-2; Select advances it (sub_1E8056) |
+| `game_type` | `$28` | number of players - 1, copied from title_cursor (sub_1E8241): 0 1 TURTLE, 1 both 2 TURTLES modes (sub_1E810C sets title_cursor 2 to 1 and keeps the A/B choice in friendly_fire; emulator); non-zero: update_players runs player 2 too |
+| `title_cursor` | `$29` | title menu cursor 0-2 (1 TURTLE, 2 TURTLES A, 2 TURTLES B); Select advances it (sub_1E8056); sub_1E810C turns 2 into 1 when the game starts |
 | `demo_number` | `$2C` | which of the 8 attract demos comes next: indexes the demo's area (data_1E824A) and p1_turtle (data_1E8252) in setup_demo |
 | `chr_bank_0000` | `$30` | MMC3 R0 (2 KB CHR at $0000), written by the NMI (set_chr_banks) |
 | `chr_bank_0800` | `$32` | MMC3 R1 (2 KB CHR at $0800), written by the NMI (set_chr_banks) |
@@ -66,12 +66,14 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |
 | `map_bank` | `$59` | bank pair of the area's map data, from its header (load_area_map); the far calls to the map routines push it (far_get_bg_collision ...) |
 | `tamper_prg` | `$5C` | 1 when a checksum of data_0CA1A8 or the bytes of sub_1E810C do not match (sub_0CA177): the same effects as tamper_vram |
+| `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from data_08AE42 by area; bit 7: none (camera event type 5 sets $FF) |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |
 | `p2_turtle` | `$69` | turtle of player 2, $FF (negative) without one (sub_06A40F) |
 | `p1_lives` | `$6A` | player 1's lives (the R= counter, 3 at start; $9F for the absent player) |
 | `p2_lives` | `$6B` | player 2's lives |
 | `p1_score` | `$006C` | player 1's score in BCD, high byte first, in hundreds: $00 $40 is 4000 on the HUD (emulator); add_score adds to it |
 | `p2_score` | `$006E` | player 2's score (as p1_score) |
+| `scroll_mode` | `$78` | directions the camera follows the players in (sub_1E8A7F): 0 right, 1 right and down together (diagonally), 2 right and up together, 3 left and up together, 4 and up each direction freely; set by the camera events (next_camera_event, type 0). Bit 7 locks the scroll: set by a spawn-list entry with the lock flag (bit 3), cleared by update_enemies when no enemy with bit 5 of ram_05E1 and no wave is left (and stops the self-scrolling of areas 1 and 10, update_stage_objects); bits 0-6 are also read by the player movement (bank 6, loc_06BA2D) |
 | `scroll_dx` | `$79` | how far the camera moved right this frame: the player pushing the screen sets 1 (bank 6, loc_06BBDB); subtracted from the X of the objects (sub_1FFDD0, the enemy code) |
 | `scroll_dy` | `$7A` | the same vertically |
 | `camera_x` | `$007B` | X of the camera in the area's map (16 bits): scroll_x is its low byte, aligned to 8 by load_area_map; get_bg_collision adds it to screen points; stage_pos_x is copied from it |
@@ -81,9 +83,12 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `map_block_attrs` | `$008A` | attribute-table byte of each block, queued for the PPU at $23C0+ (sub_1E894F) |
 | `map_tile_collision` | `$008C` | collision code of each tile number, a nibble per tile (even tile: high nibble); get_bg_collision maps it through bg_collision_flags |
 | `map_width_m1` | `$8E` | number of screens per row of the map, minus 1 (sub_1E8DA9 multiplies the screen row by it + 1) |
+| `hud_draw_step` | `$91` | HUD row that irq_status_bar draws this frame: location x 8 + row (rows 0-3, then 4 the attribute row, which ends it); bit 7: nothing to draw (update_hud_location starts it) |
+| `hud_vram_addr` | `$0092` | VRAM address of the HUD (2 bytes), set by set_hud_location from hud_location_vram: irq_status_bar points the PPU there for the bottom of the screen |
 | `map_flags` | `$95` | from the map header (load_area_map). Bit 7: no collision map; get_bg_collision then answers solid above Y $70 and free below |
 | `bg_collision` | `$97` | result of get_bg_collision (bg_collision_flags): bit 7 the point is an obstacle (players: blocked unless they are high enough, sub_06A88D) |
 | `bg_height` | `$98` | result of get_bg_collision: signed height of the obstacle at the point ($10, $20 ...; negative: a drop). The players add it to their ground height (obj_z+16) to step up or fall (sub_06A88D) |
+| `camera_event_x` | `$0099` | camera X (2 bytes, low first) at which the next camera event of the area happens (check_camera_event, next_camera_event) |
 | `draw_order` | `$00B0` | slots 0-15 to draw this frame, sorted by obj_y (sort_draw_order); draw_order-1 is read as the previous entry while sorting |
 | `sound_stream` | `$00D0` | stream pointer of the channel being read. Tournament Fighters: sndStream |
 | `sound_temp` | `$00D2` | scratch of the sound driver. Tournament Fighters: sndTemp |
@@ -97,7 +102,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `irq_first_line` | `$E2` | MMC3 IRQ latch for the first split (from irq_first_lines) |
 | `irq_trampoline` | `$00E3` | the IRQ vector points here: $4C (JMP) and the handler's address, from tbl_irq_handlers (install_irq_handler) |
 | `irq_count` | `$E6` | IRQ splits taken this frame: cleared by start_irq_splits, incremented by the handlers |
-| `irq_handler_chain` | `$E8` | 2 x handler that irq_status_bar installs after its last split (0: none), for modes that run their own split before the HUD (irq_animated_tiles sets $22, sub_1FF288 $1A) |
+| `irq_handler_chain` | `$E8` | 2 x handler that irq_status_bar installs after its last split (0: none), for modes that run their own split before the HUD (irq_animated_tiles sets $22, irq_fix_scroll_below $1A) |
 | `bank_select_copy` | `$E9` | last value written to MMC3_BANK_SELECT, written back by the interrupt handlers that select other registers |
 | `mirroring_copy` | `$EA` | last value written to MMC3_MIRRORING (0 vertical, 1 horizontal), rewritten by the NMI |
 | `irq_handler_pending` | `$EE` | 2 x handler number to install at the next NMI (0: none); start_irq_splits installs it |
@@ -227,7 +232,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `hit_spark_timer` | `$0757` | frames left of the hit spark of player x (slot 28 + x, metasprite $4E): set to 6 by hit_enemy_by_player, counted down by update_hit_sparks |
 | `stage_pos_x` | `$0761` | how far the stage has scrolled horizontally (16 bits), compared with the spawn list by spawn_stage_objects; copied from zp_7B/zp_7C, or +1 per frame in area 1 (the surfing stage scrolls by itself) |
 | `stage_pos_y` | `$0763` | the same vertically (16 bits; area $0A scrolls it by itself); copied from zp_7D/zp_7E |
-| `spawn_wave_active` | `$0765` | 1 from a spawn-list entry with bit 5 (a wave or a boss) until the wave's $FF (update_spawn_wave); while set, update_enemies keeps bit 7 of zp_78 |
+| `spawn_wave_active` | `$0765` | 1 from a spawn-list entry with bit 5 (a wave or a boss) until the wave's $FF (update_spawn_wave); while set, update_enemies keeps bit 7 of scroll_mode |
 | `spawn_index` | `$0766` | index of the next entry of the area's spawn list (spawn_stage_objects): grows as the stage advances |
 | `spawn_pos` | `$0767` | X, Y, Z where the group's enemies appear (update_spawn_wave), read by start_enemy_entrance |
 | `spawn_wave_index` | `$076A` | offset of the next group in the wave (update_spawn_wave) |

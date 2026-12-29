@@ -150,7 +150,7 @@ delay_y:
 ; handler 1, the split of most stages (irq_split_mode 1 in areas 0, 3, 4, 5, 6,
 ; 7, 8; emulator): at the top of the HUD, CHR banks $FE and the VRAM address of
 ; the HUD (zp_92/zp_93) with scroll 0; a second split switches to banks
-; $F0/$F2, a third back to $FE and redraws parts of the HUD when zp_91 asks;
+; $F0/$F2, a third back to $FE and redraws parts of the HUD when hud_draw_step asks;
 ; then installs irq_handler_chain if set
 irq_status_bar:
     pha
@@ -168,7 +168,7 @@ irq_status_bar:
     sta MMC3_MIRRORING
     inc irq_count
     lda PPUSTATUS
-    lda zp_93
+    lda hud_vram_addr+1
     ldx #$40
     stx MMC3_BANK_SELECT
     inx
@@ -179,7 +179,7 @@ irq_status_bar:
     stx MMC3_BANK_SELECT
     sty MMC3_BANK_DATA
     sta PPUADDR
-    lda zp_92
+    lda hud_vram_addr
     sta PPUADDR
     inx
     stx MMC3_BANK_SELECT
@@ -233,7 +233,7 @@ loc_1FE895:
     sta MMC3_BANK_DATA
     stx MMC3_BANK_SELECT
     sta MMC3_BANK_DATA
-    lda zp_91
+    lda hud_draw_step
     bpl loc_1FE8BF
 loc_1FE8B2:
     ldy irq_handler_chain
@@ -250,7 +250,7 @@ loc_1FE8BF:
     sta zp_EB
     lda #$00
     sta PPUMASK
-    lda zp_91
+    lda hud_draw_step
     asl a
     tay
     asl a
@@ -261,13 +261,13 @@ loc_1FE8BF:
     ora zp_EB
     tax
     lda PPUSTATUS
-    lda data_1FF64E+1,y
+    lda hud_row_vram+1,y
     sta PPUADDR
-    lda data_1FF64E,y
+    lda hud_row_vram,y
     sta PPUADDR
     lda #$A8
     sta PPUCTRL
-    lda zp_91
+    lda hud_draw_step
     and #$07
     cmp #$04
     bcc loc_1FE925
@@ -280,13 +280,13 @@ loc_1FE8BF:
     sta PPUDATA
     sta PPUDATA
     sta PPUDATA
-    lda zp_91
+    lda hud_draw_step
     lsr a
     lsr a
     lsr a
     sta zp_96
     lda #$FF
-    sta zp_91
+    sta hud_draw_step
     lda #$87
     sta zp_76
     ldy game_type
@@ -294,72 +294,72 @@ loc_1FE8BF:
     sta zp_77
     bne loc_1FE8B2
 loc_1FE925:
-    lda data_1FF67E,x
+    lda hud_tiles,x
     sta PPUDATA
-    lda data_1FF67E+1,x
+    lda hud_tiles+1,x
     sta PPUDATA
-    lda data_1FF680,x
+    lda hud_tiles+2,x
     sta PPUDATA
-    lda data_1FF680+1,x
+    lda hud_tiles+3,x
     sta PPUDATA
-    lda data_1FF682,x
+    lda hud_tiles+4,x
     sta PPUDATA
-    lda data_1FF682+1,x
+    lda hud_tiles+5,x
     sta PPUDATA
-    lda data_1FF684,x
+    lda hud_tiles+6,x
     sta PPUDATA
-    lda data_1FF684+1,x
+    lda hud_tiles+7,x
     sta PPUDATA
-    lda data_1FF686,x
+    lda hud_tiles+8,x
     sta PPUDATA
-    lda data_1FF686+1,x
+    lda hud_tiles+9,x
     sta PPUDATA
-    lda data_1FF688,x
+    lda hud_tiles+10,x
     sta PPUDATA
-    lda data_1FF688+1,x
+    lda hud_tiles+11,x
     sta PPUDATA
-    lda data_1FF68A,x
+    lda hud_tiles+12,x
     sta PPUDATA
-    lda data_1FF68A+1,x
+    lda hud_tiles+13,x
     sta PPUDATA
-    lda data_1FF68C,x
+    lda hud_tiles+14,x
     sta PPUDATA
-    lda data_1FF68C+1,x
+    lda hud_tiles+15,x
     sta PPUDATA
-    lda data_1FF68E,x
+    lda hud_tiles+16,x
     sta PPUDATA
-    lda data_1FF68E+1,x
+    lda hud_tiles+17,x
     sta PPUDATA
-    lda data_1FF690,x
+    lda hud_tiles+18,x
     sta PPUDATA
-    lda data_1FF690+1,x
+    lda hud_tiles+19,x
     sta PPUDATA
-    lda data_1FF692,x
+    lda hud_tiles+20,x
     sta PPUDATA
-    lda data_1FF692+1,x
+    lda hud_tiles+21,x
     sta PPUDATA
-    lda data_1FF694,x
+    lda hud_tiles+22,x
     sta PPUDATA
-    lda data_1FF694+1,x
+    lda hud_tiles+23,x
     sta PPUDATA
-    lda data_1FF696,x
+    lda hud_tiles+24,x
     sta PPUDATA
-    lda data_1FF696+1,x
+    lda hud_tiles+25,x
     sta PPUDATA
-    lda data_1FF698,x
+    lda hud_tiles+26,x
     sta PPUDATA
-    lda data_1FF698+1,x
+    lda hud_tiles+27,x
     sta PPUDATA
-    lda data_1FF69A,x
+    lda hud_tiles+28,x
     sta PPUDATA
-    lda data_1FF69A+1,x
+    lda hud_tiles+29,x
     sta PPUDATA
-    lda data_1FF69C,x
+    lda hud_tiles+30,x
     sta PPUDATA
 loc_1FE9DF:
-    lda data_1FF69C+1,x
+    lda hud_tiles+31,x
     sta PPUDATA
-    inc zp_91
+    inc hud_draw_step
     jmp loc_1FE8B2
 ; irq_split_mode = A; the first scanline from irq_first_lines;
 ; irq_handler_pending
@@ -393,35 +393,40 @@ irq_first_lines:
 ; MMC3 scanline IRQ handlers, installed by install_irq_handler (2 x index in
 ; Y).
 tbl_irq_handlers:
-    .addr sub_1FEA4E
+    .addr irq_off
     .addr irq_status_bar
-    .addr sub_1FEA52
+    .addr irq_top_band_scroll
     .addr irq_scroll_bands
-    .addr sub_1FEB87
-    .addr sub_1FEBD3
+    .addr irq_line_wave
+    .addr irq_parallax_bands
     .addr sub_1FEEF1
-    .addr sub_1FEA4E
+    .addr irq_off
     .addr sub_1FEE89
-    .addr sub_1FF0B7
+    .addr irq_nametable_bands
     .addr sub_1FF151
     .addr sub_1FF181
-    .addr sub_1FF1F4
-    .addr sub_1FF288
+    .addr irq_story_chr
+    .addr irq_fix_scroll_below
     .addr sub_1FF2BA
     .addr sub_1FF300
-    .addr sub_1FF376
+    .addr irq_chr_bands
     .addr irq_animated_tiles
     .addr sub_1FF466
     .addr sub_1FF4A7
     .addr sub_1FF4C6
-    .addr sub_1FF525
-    .addr sub_1FF525
-sub_1FEA4E:
+    .addr irq_font_below
+    .addr irq_font_below
+; handlers 0 and 7: acknowledge and disable the MMC3 IRQ (no split)
+irq_off:
 ; (not executed in the CDL traces)
     sta MMC3_IRQ_DISABLE
 ; (not executed in the CDL traces)
     rti
-sub_1FEA52:
+; handler 2 (irq_split_mode 2: area 3, the road with the truck; emulator): from the first split (line $3F) a band with its own X scroll and
+; nametable (ram_0390, ram_03A2), which moves by ram_0394/ram_0395 per frame;
+; the second split (line $1D lower) goes back to scroll_x and hands over to
+; irq_status_bar, which reinstalls this one (irq_handler_chain = 4)
+irq_top_band_scroll:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -544,7 +549,7 @@ loc_1FEA91:
     jmp loc_1FEA8D
 ; handler 3 (area 1, the surfing stage; emulator): a split per band of the
 ; screen, each with its own PPUCTRL and X scroll (ram_03AC, ram_039E) and the
-; next line from data_1FF77E
+; next line from scroll_band_lines
 irq_scroll_bands:
     pha
     tya
@@ -553,7 +558,7 @@ irq_scroll_bands:
     sta MMC3_IRQ_ENABLE
     ldy irq_count
     beq loc_1FEB22
-    lda data_1FF77E,y
+    lda scroll_band_lines,y
     sta MMC3_IRQ_LATCH
     inc irq_count
     cpy #$0D
@@ -581,7 +586,7 @@ loc_1FEB12:
     jmp loc_1FEB0E
 loc_1FEB22:
     sty MMC3_MIRRORING
-    lda data_1FF77E
+    lda scroll_band_lines
     sta MMC3_IRQ_LATCH
     lda game_paused
     bne loc_1FEB4E
@@ -591,10 +596,10 @@ loc_1FEB22:
 loc_1FEB36:
     lda ram_0390,y
     clc
-    adc data_1FF79A,y
+    adc scroll_band_speed_lo,y
     sta ram_0390,y
     lda ram_039E,y
-    adc data_1FF78C,y
+    adc scroll_band_speed_hi,y
     sta ram_039E,y
     bcs loc_1FEB62
 loc_1FEB4B:
@@ -627,7 +632,12 @@ loc_1FEB6C:
     sta ram_03BA
     ldy #$01
     bne loc_1FEB36
-sub_1FEB87:
+; handler 4 (irq_split_mode 4: the title logo as it appears, and 30-60 frames
+; before each attract demo and at the start of area 8; emulator): an IRQ every scanline (latch 1) that
+; writes PPUSCROLL X from ram_0390 + (line & $0F), a wave across the picture;
+; after $59 lines either hands over to the handler in ram_03A2 or sets the X
+; scroll ram_0399 for the rest of the screen
+irq_line_wave:
     pha
     tya
     pha
@@ -666,7 +676,13 @@ loc_1FEBC8:
     lda ram_0399
     sta PPUSCROLL
     bcs loc_1FEBAE
-sub_1FEBD3:
+; handler 5 (irq_split_mode 5: area 2, the ship on the sea; emulator): up to
+; seven splits; the upper bands scroll at their own speeds (ram_0396,x +=
+; ram_039C,x / ram_039F,x, plus scroll_dx), the lower ones are drawn from the
+; nametable at $2800 ($2800, $2820, $2840) with CHR $FE; the band heights bob
+; (ram_0398, ram_0399) and set sprite_wave_y; then irq_status_bar with
+; irq_handler_chain = $0A
+irq_parallax_bands:
     pha
     tya
     pha
@@ -1008,7 +1024,7 @@ loc_1FEE69:
     sta ram_0397
     jmp loc_1FEC7F
     .byte $00,$80,$00,$01,$01,$02
-; CDL: read by sub_1FEBD3
+; CDL: read by irq_parallax_bands
 data_1FEE7F:
     .byte $05,$05,$04,$04,$03,$03,$02,$02,$02,$02
 sub_1FEE89:
@@ -1500,7 +1516,12 @@ loc_1FF0A3:
 loc_1FF0B4:
 ; (not executed in the CDL traces)
     jmp loc_1FEF1E
-sub_1FF0B7:
+; handler 9 (irq_split_mode 9: area 7; emulator): at line ram_0395 the VRAM
+; address $2800 (the rest of the screen from the lower nametable), at
+; ram_0396 $2140, at ram_0397 $2800 again with CHR R2/R3 = $FE; the next
+; frame's lines are taken from ram_0390-ram_0393; then irq_status_bar with
+; irq_handler_chain = $12
+irq_nametable_bands:
     pha
     tya
     pha
@@ -1701,7 +1722,10 @@ loc_1FF1E4:
     jsr install_irq_handler
 ; (not executed in the CDL traces)
     jmp loc_1FF1B3
-sub_1FF1F4:
+; handler $0C (irq_split_mode $0C: the story scenes between the title and the
+; demos; emulator): at the first split the picture's CHR banks (R0-R5 from
+; ram_0388-ram_038D), at line $AB below them CHR $FE everywhere for the text
+irq_story_chr:
     pha
     tya
     pha
@@ -1767,7 +1791,11 @@ loc_1FF255:
     sta MMC3_BANK_DATA
     iny
     bne loc_1FF246
-sub_1FF288:
+; handler $0D (irq_split_mode $0D: area 5, the subway station, where the train
+; runs along the top; emulator): from line $1F (irq_first_lines) the scroll is
+; 0 and the nametable bit clear, so only the band above moves with scroll_x;
+; then irq_status_bar with irq_handler_chain = $1A
+irq_fix_scroll_below:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -1953,7 +1981,10 @@ loc_1FF33D:
     jsr install_irq_handler
 ; (not executed in the CDL traces)
     jmp loc_1FF339
-sub_1FF376:
+; handler $10 (irq_split_mode $10: area 8; emulator): R2-R5 = $FE
+; from line $3E, back to chr_banks_1000 $60 lines lower, then R1 = $F2 and
+; R2/R5 = $FE (no HUD split of its own)
+irq_chr_bands:
 ; (not executed in the CDL traces)
     pha
 ; (not executed in the CDL traces)
@@ -2259,7 +2290,9 @@ loc_1FF511:
     sta PPUADDR
     sty PPUADDR
     beq loc_1FF4ED
-sub_1FF525:
+; handlers $15 and $16 (irq_split_mode $16: the title screen, emulator): one
+; split that switches R1 (CHR $0800) to $F2, the bank of the menu's letters
+irq_font_below:
     pha
     tya
     pha
@@ -2385,7 +2418,9 @@ set_chr_banks_lag:
     lda chr_banks_1000_lag+3
     sta MMC3_BANK_DATA
     rts
-sub_1FF622:
+; from reset_handler: select R0, disable the IRQ, then 16 PPUADDR writes that
+; toggle A12 ($1010 / $0000) to clock the MMC3 scanline counter
+clock_mmc3_a12:
     lda #$40
     sta MMC3_BANK_SELECT
     sta MMC3_IRQ_DISABLE
@@ -2412,80 +2447,45 @@ loc_1FF642:
     rts
     .byte $A5,$EA,$8D,$00,$A0,$60
 ; CDL: read by irq_status_bar
-data_1FF64E:
+; VRAM address of each row that irq_status_bar redraws, by location (16
+; bytes each): rows 0-3, then the attribute row (8 bytes written as 0)
+hud_row_vram:
     .byte $00,$22,$20,$22,$40,$22,$60,$22,$E0,$23,$00,$00,$00,$00,$00,$00
     .byte $80,$28,$A0,$28,$C0,$28,$E0,$28,$C8,$2B,$00,$00,$00,$00,$00,$00
     .byte $00,$2B,$20,$2B,$40,$2B,$60,$2B,$F0,$2B,$00,$00,$00,$00,$00,$00
 ; CDL: read by irq_status_bar
-data_1FF67E:
-    .byte $00,$00
-; CDL: read by irq_status_bar
-data_1FF680:
-    .byte $00,$00
-; CDL: read by irq_status_bar
-data_1FF682:
-    .byte $00,$00
-; CDL: read by irq_status_bar
-data_1FF684:
-    .byte $8A,$00
-; CDL: read by irq_status_bar
-data_1FF686:
-    .byte $00,$00
-; CDL: read by irq_status_bar
-data_1FF688:
-    .byte $35,$3F
-; CDL: read by irq_status_bar
-data_1FF68A:
-    .byte $3F,$3F
-; CDL: read by irq_status_bar
-data_1FF68C:
-    .byte $3F,$8C
-; CDL: read by irq_status_bar
-data_1FF68E:
-    .byte $00,$01
-; CDL: read by irq_status_bar
-data_1FF690:
-    .byte $02,$03
-; CDL: read by irq_status_bar
-data_1FF692:
-    .byte $04,$05
-; CDL: read by irq_status_bar
-data_1FF694:
-    .byte $06,$07
-; CDL: read by irq_status_bar
-data_1FF696:
-    .byte $08,$09
-; CDL: read by irq_status_bar
-data_1FF698:
-    .byte $0A,$0B
-; CDL: read by irq_status_bar
-data_1FF69A:
-    .byte $0C,$0D
-; CDL: read by irq_status_bar
-data_1FF69C:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00
-    .byte $80,$2F,$00,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$2F,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$2A,$2B,$2C,$2D
-    .byte $2E,$00,$00,$00,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F
-    .byte $3F,$10,$30,$31,$32,$33,$34,$00,$36,$37,$38,$39,$3A,$3B,$3C,$3D
-    .byte $3E,$00,$00,$00,$00,$00,$00,$00,$8A,$00,$00,$00,$35,$3F,$3F,$3F
-    .byte $3F,$8C,$00,$00,$00,$00,$8A,$00,$00,$00,$35,$3F,$3F,$3F,$3F,$8C
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00
-    .byte $80,$2F,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$80,$2F
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$2F,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$00,$2F
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F
-    .byte $3F,$10,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F,$3F,$10
-    .byte $00,$00
+; tiles of the HUD rows that irq_status_bar redraws (hud_draw_step), 32 per row:
+; rows 0-3 of the one-player HUD (a turtle's box, the TURTLES logo), then rows
+; 0-3 of the two-player HUD (two boxes) at offset $80 (game_type 1)
+hud_tiles:
+    .byte $00,$00,$00,$00,$00,$00,$8A,$00,$00,$00,$35,$3F,$3F,$3F,$3F,$8C
+    .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$80,$2F
+    .byte $00,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$00,$2F
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$2A,$2B,$2C,$2D,$2E,$00
+    .byte $00,$00,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F,$3F,$10
+    .byte $30,$31,$32,$33,$34,$00,$36,$37,$38,$39,$3A,$3B,$3C,$3D,$3E,$00
+    .byte $00,$00,$00,$00,$00,$00,$8A,$00,$00,$00,$35,$3F,$3F,$3F,$3F,$8C
+    .byte $00,$00,$00,$00,$8A,$00,$00,$00,$35,$3F,$3F,$3F,$3F,$8C,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$80,$2F
+    .byte $00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$80,$2F,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$00,$2F
+    .byte $00,$00,$00,$00,$2F,$00,$00,$00,$00,$00,$00,$00,$00,$2F,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F,$3F,$10
+    .byte $00,$00,$00,$00,$8B,$A1,$B0,$00,$35,$3F,$3F,$3F,$3F,$10,$00,$00
 ; CDL: read by irq_scroll_bands
-data_1FF77E:
+; line count of each band of irq_scroll_bands (the MMC3 latch per split)
+scroll_band_lines:
     .byte $23,$18,$03,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$11
 ; CDL: read by irq_scroll_bands
-data_1FF78C:
+; X scroll speed of each band of irq_scroll_bands, pixels per frame (with
+; scroll_band_speed_lo, 1/256 pixel)
+scroll_band_speed_hi:
     .byte $00,$00,$03,$03,$04,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C
 ; CDL: read by irq_scroll_bands
-data_1FF79A:
+; fraction of each band's speed (irq_scroll_bands)
+scroll_band_speed_lo:
     .byte $40,$10,$33,$A0,$26,$C0,$73,$40,$20,$13,$20,$40,$79,$CC
 ; RESET vector
 ; RESET vector: waits two frames, clears RAM, sets up the PPU, then loops
@@ -2522,7 +2522,7 @@ reset_handler:
     sta ram_0700,x
     inx
     bne @loop3
-    jsr sub_1FF622
+    jsr clock_mmc3_a12
     jsr set_mirroring_vertical
     jsr init_ppu
     cli
@@ -2629,7 +2629,8 @@ loc_1FF8A3:
     sta PPUCTRL
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_1FF8A9:
+; clear the NMI bit of PPUCTRL (ppu_ctrl_copy is not changed)
+disable_nmi:
 ; (not executed in the CDL traces)
     lda ppu_ctrl_copy
 ; (not executed in the CDL traces)
@@ -2656,7 +2657,9 @@ init_ppu:
     sta PPUCTRL
     lda #$18
     sta ppu_mask_copy
-sub_1FF8CC:
+; render_off_frames = 3: nmi_handler then keeps the background and sprites off
+; for two frames (used when a screen is rebuilt)
+blank_next_frames:
     lda #$03
     sta render_off_frames
     rts
@@ -2733,7 +2736,13 @@ loc_1FF92A:
     dey
     bne loc_1FF92A
     rts
-sub_1FF944:
+; the HUD is drawn in a row of the nametables that is off screen; when the
+; camera's 32-pixel row (camera_y / 32, kept in zp_5A) enters another zone
+; (hud_zone_by_row; zp_90 the current zone, $7F after load_area_map), take that
+; zone's location (hud_zone_locations): bit 7 switches at once
+; (set_hud_location), otherwise the HUD is redrawn there row by row first
+; (hud_draw_step = location x 8; skipped when it is the location in zp_94)
+update_hud_location:
     lda zp_90
     bmi loc_1FF97C
     lda camera_y
@@ -2748,12 +2757,12 @@ sub_1FF944:
     and #$0F
     sta zp_5A
     tay
-    ldx data_1FF993,y
+    ldx hud_zone_by_row,y
     cpx zp_90
     beq loc_1FF97C
     stx zp_90
-    lda data_1FF9A3,x
-    bmi sub_1FF97E
+    lda hud_zone_locations,x
+    bmi set_hud_location
     cmp zp_94
     bne loc_1FF977
     clc
@@ -2766,33 +2775,40 @@ loc_1FF977:
     asl a
     asl a
     asl a
-    sta zp_91
+    sta hud_draw_step
 loc_1FF97C:
     rts
-loc_1FF97D:
+set_hud_location_x:
     txa
-sub_1FF97E:
+; A & 3 = zp_94; hud_vram_addr = hud_location_vram[A]; zp_96 = $FF
+set_hud_location:
     and #$03
     sta zp_94
     asl a
     tay
-    lda data_1FF9AA,y
-    sta zp_92
-    lda data_1FF9AA+1,y
-    sta zp_93
+    lda hud_location_vram,y
+    sta hud_vram_addr
+    lda hud_location_vram+1,y
+    sta hud_vram_addr+1
     lda #$FF
     sta zp_96
     rts
-; CDL: read by sub_1FF944
-data_1FF993:
+; CDL: read by update_hud_location
+; zone (0-5) of each 32-pixel row of the map (update_hud_location)
+hud_zone_by_row:
     .byte $05,$00,$00,$00,$00,$01,$02,$02,$02,$02,$03,$03,$04,$04,$04,$05
-; CDL: read by sub_1FF944
-data_1FF9A3:
+; CDL: read by update_hud_location
+; location of each zone; bit 7: switch at once (set_hud_location)
+hud_zone_locations:
     .byte $82,$02,$80,$00,$81,$01,$82
-; CDL: read by sub_1FF97E
-data_1FF9AA:
+; CDL: read by set_hud_location
+; VRAM address of the HUD's first row in each of the three locations
+; ($21E0, $2860, $2AE0; irq_status_bar points the PPU there)
+hud_location_vram:
     .byte $E0,$21,$60,$28,$E0,$2A
-sub_1FF9B0:
+; attract demo frame (update_demo_mode): the demo's input (sub_0BD7F6, banks
+; $0A/$0B), then update_game; ends the demo when zp_47 is set
+update_demo_game:
     jsr map_bank_pair_0A
     jsr sub_0BD7F6
     lda zp_47
@@ -2952,8 +2968,8 @@ update_stage:
     dec zp_53
 loc_1FFAC0:
     jsr far_update_players
-    jsr sub_1FFB4E
-    jsr sub_1FF944
+    jsr update_camera_events
+    jsr update_hud_location
     jsr sub_1E8BD9
     jsr update_stage_objects
     jsr update_hit_sparks
@@ -2962,7 +2978,7 @@ loc_1FFAC0:
     lda #$2C
     jsr map_bank_pair
     jsr sub_0CADA7
-    jsr sub_1FFD9D
+    jsr animate_bg_chr
     rts
 loc_1FFAE4:
     ldy #$01
@@ -2975,7 +2991,7 @@ loc_1FFAE4:
     sty game_mode
 loc_1FFAEF:
     sty game_submode
-    jmp sub_1FF8CC
+    jmp blank_next_frames
 sub_1FFAF4:
 ; (not executed in the CDL traces)
     jsr update_stage
@@ -3033,7 +3049,9 @@ sub_1FFB30:
     jsr map_bank_pair_14
 ; (not executed in the CDL traces)
     jmp loc_15DAB2
-sub_1FFB36:
+; scroll_dx = scroll_dy = 0; zp_80-zp_85 = $FF (no row or column of the map to
+; draw), as update_stage does at the start of each frame
+reset_scroll_requests:
 ; (not executed in the CDL traces)
     ldx #$00
 ; (not executed in the CDL traces)
@@ -3057,33 +3075,42 @@ sub_1FFB36:
 ; (not executed in the CDL traces)
     rts
     .byte $A2,$FF,$D0,$EF
-sub_1FFB4E:
+; when the camera moved right this frame: check_camera_event
+update_camera_events:
     lda scroll_dx
     beq loc_1FFB8D
-sub_1FFB52:
+; when the camera (camera_x) has reached camera_event_x: next_camera_event
+check_camera_event:
     lda camera_x+1
-    cmp zp_9A
+    cmp camera_event_x+1
     bcc loc_1FFB8D
     lda camera_x
-    cmp zp_99
+    cmp camera_event_x
     bcc loc_1FFB8D
-sub_1FFB5E:
+; the next entry of the area's camera events (ptrs_camera_events, index zp_9B):
+; 4 bytes, X high, X low (the next event's camera_event_x), type, argument.
+; Type 0: scroll_mode = argument (zp_A0 = 0); 1: chr_bank_0000/chr_bank_0800
+; from camera_event_chr; 2: ram_03D9-ram_03DB from data_1FFD51 (then
+; sub_0EA321); 3: zp_65 = argument; 4: map_tile_collision from
+; camera_event_collision; 5: bg_chr_anim = $FF (stops animate_bg_chr); 6: in
+; a one-player game, zp_A8-zp_AA from data_1FFD94 and zp_AB = scroll_mode
+next_camera_event:
     lda area
     asl a
     tay
-    lda data_1FFC02,y
+    lda ptrs_camera_events,y
     sta zp_00
-    lda data_1FFC02+1,y
+    lda ptrs_camera_events+1,y
     sta zp_01
     lda zp_9B
     asl a
     asl a
     tay
     lda (zp_00),y
-    sta zp_9A
+    sta camera_event_x+1
     iny
     lda (zp_00),y
-    sta zp_99
+    sta camera_event_x
     iny
     lda (zp_00),y
     tax
@@ -3093,7 +3120,7 @@ sub_1FFB5E:
     inc zp_9B
     plp
     bne loc_1FFB8E
-    sta zp_78
+    sta scroll_mode
     lda #$00
     sta zp_A0
 loc_1FFB8D:
@@ -3106,11 +3133,11 @@ loc_1FFB8E:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_1FFD44,y
+    lda camera_event_chr,y
 ; (not executed in the CDL traces)
     sta chr_bank_0000
 ; (not executed in the CDL traces)
-    lda data_1FFD44+1,y
+    lda camera_event_chr+1,y
 ; (not executed in the CDL traces)
     sta chr_bank_0800
 ; (not executed in the CDL traces)
@@ -3164,11 +3191,11 @@ loc_1FFBC9:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_1FFD88,y
+    lda camera_event_collision,y
 ; (not executed in the CDL traces)
     sta map_tile_collision
 ; (not executed in the CDL traces)
-    lda data_1FFD88+1,y
+    lda camera_event_collision+1,y
 ; (not executed in the CDL traces)
     sta map_tile_collision+1
 ; (not executed in the CDL traces)
@@ -3181,7 +3208,7 @@ loc_1FFBD9:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
-    sta zp_62
+    sta bg_chr_anim
 ; (not executed in the CDL traces)
     rts
 loc_1FFBE1:
@@ -3212,7 +3239,7 @@ loc_1FFBE1:
 ; (not executed in the CDL traces)
     sta zp_AA
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
@@ -3220,31 +3247,130 @@ loc_1FFBE1:
 @return:
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_1FFB5E
-data_1FFC02:
-    .byte $20,$FC,$48,$FC,$4C,$FC,$54,$FC,$68,$FC,$98,$FC,$9C,$FC,$C4,$FC
-    .byte $CC,$FC,$04,$FD,$0C,$FD,$10,$FD,$24,$FD,$30,$FD,$3C,$FD,$04,$00
-    .byte $00,$00,$04,$02,$04,$00,$04,$04,$05,$00,$04,$06,$01,$00,$06,$00
-    .byte $02,$00,$07,$40,$02,$01,$07,$60,$06,$00,$08,$00,$00,$01,$08,$50
-    .byte $06,$01,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$04,$10,$00,$00,$FF,$FF
-    .byte $02,$0D,$0C,$60,$00,$00,$0C,$62,$01,$01,$0C,$64,$02,$02,$0C,$90
-    .byte $04,$01,$FF,$FF,$06,$00,$01,$B0,$00,$00,$02,$50,$02,$06,$02,$80
-    .byte $06,$00,$04,$40,$00,$01,$04,$60,$06,$01,$06,$20,$00,$00,$06,$22
-    .byte $02,$07,$06,$24,$01,$02,$09,$E0,$04,$02,$09,$E2,$02,$08,$09,$E4
-    .byte $01,$03,$FF,$FF,$04,$03,$FF,$FF,$00,$00,$00,$00,$00,$00,$01,$10
-    .byte $03,$02,$01,$30,$06,$00,$01,$E0,$00,$02,$02,$22,$06,$02,$03,$50
-    .byte $00,$00,$03,$70,$06,$00,$04,$18,$00,$02,$04,$58,$06,$02,$FF,$FF
-    .byte $00,$00,$00,$00,$00,$00,$FF,$FF,$03,$02,$00,$00,$00,$00,$02,$80
-    .byte $03,$01,$02,$82,$03,$00,$04,$E0,$02,$09,$07,$80,$03,$04,$07,$A0
-    .byte $03,$00,$08,$00,$02,$0A,$08,$00,$01,$04,$0A,$A0,$04,$04,$0D,$00
-    .byte $02,$0B,$0D,$00,$02,$0C,$0D,$A0,$03,$01,$0D,$A0,$01,$05,$FF,$FF
-    .byte $04,$05,$00,$00,$00,$00,$FF,$FF,$03,$09,$FF,$FF,$00,$00,$05,$20
-    .byte $00,$00,$05,$30,$02,$03,$05,$40,$02,$04,$07,$C0,$03,$03,$FF,$FF
-    .byte $03,$04,$00,$00,$00,$00,$04,$A0,$03,$05,$FF,$FF,$03,$08,$00,$00
-    .byte $00,$00,$05,$80,$03,$05,$FF,$FF,$03,$0A,$00,$00,$00,$00,$00,$00
-    .byte $03,$07
+; CDL: read by next_camera_event
+; camera events of each area (next_camera_event), then the entries
+ptrs_camera_events:
+    .addr camera_events_area0
+    .addr camera_events_area1
+    .addr camera_events_area2
+    .addr camera_events_area3
+    .addr camera_events_area4
+    .addr camera_events_area5
+    .addr camera_events_area6
+    .addr camera_events_area7
+    .addr camera_events_area8
+    .addr camera_events_area9
+    .addr camera_events_area10
+    .addr camera_events_area11
+    .addr camera_events_area12
+    .addr camera_events_area13
+    .addr camera_events_area14
+; area 0
+camera_events_area0:
+    .byte $04,$00,$00,$00
+    .byte $04,$02,$04,$00
+    .byte $04,$04,$05,$00
+    .byte $04,$06,$01,$00
+    .byte $06,$00,$02,$00
+    .byte $07,$40,$02,$01
+    .byte $07,$60,$06,$00
+    .byte $08,$00,$00,$01
+    .byte $08,$50,$06,$01
+    .byte $FF,$FF,$00,$00
+; area 1
+camera_events_area1:
+    .byte $FF,$FF,$00,$00
+; area 2
+camera_events_area2:
+    .byte $04,$10,$00,$00
+    .byte $FF,$FF,$02,$0D
+; area 3
+camera_events_area3:
+    .byte $0C,$60,$00,$00
+    .byte $0C,$62,$01,$01
+    .byte $0C,$64,$02,$02
+    .byte $0C,$90,$04,$01
+    .byte $FF,$FF,$06,$00
+; area 4
+camera_events_area4:
+    .byte $01,$B0,$00,$00
+    .byte $02,$50,$02,$06
+    .byte $02,$80,$06,$00
+    .byte $04,$40,$00,$01
+    .byte $04,$60,$06,$01
+    .byte $06,$20,$00,$00
+    .byte $06,$22,$02,$07
+    .byte $06,$24,$01,$02
+    .byte $09,$E0,$04,$02
+    .byte $09,$E2,$02,$08
+    .byte $09,$E4,$01,$03
+    .byte $FF,$FF,$04,$03
+; area 5
+camera_events_area5:
+    .byte $FF,$FF,$00,$00
+; area 6
+camera_events_area6:
+    .byte $00,$00,$00,$00
+    .byte $01,$10,$03,$02
+    .byte $01,$30,$06,$00
+    .byte $01,$E0,$00,$02
+    .byte $02,$22,$06,$02
+    .byte $03,$50,$00,$00
+    .byte $03,$70,$06,$00
+    .byte $04,$18,$00,$02
+    .byte $04,$58,$06,$02
+    .byte $FF,$FF,$00,$00
+; area 7
+camera_events_area7:
+    .byte $00,$00,$00,$00
+    .byte $FF,$FF,$03,$02
+; area 8
+camera_events_area8:
+    .byte $00,$00,$00,$00
+    .byte $02,$80,$03,$01
+    .byte $02,$82,$03,$00
+    .byte $04,$E0,$02,$09
+    .byte $07,$80,$03,$04
+    .byte $07,$A0,$03,$00
+    .byte $08,$00,$02,$0A
+    .byte $08,$00,$01,$04
+    .byte $0A,$A0,$04,$04
+    .byte $0D,$00,$02,$0B
+    .byte $0D,$00,$02,$0C
+    .byte $0D,$A0,$03,$01
+    .byte $0D,$A0,$01,$05
+    .byte $FF,$FF,$04,$05
+; area 9
+camera_events_area9:
+    .byte $00,$00,$00,$00
+    .byte $FF,$FF,$03,$09
+; area 10
+camera_events_area10:
+    .byte $FF,$FF,$00,$00
+; area 11
+camera_events_area11:
+    .byte $05,$20,$00,$00
+    .byte $05,$30,$02,$03
+    .byte $05,$40,$02,$04
+    .byte $07,$C0,$03,$03
+    .byte $FF,$FF,$03,$04
+; area 12
+camera_events_area12:
+    .byte $00,$00,$00,$00
+    .byte $04,$A0,$03,$05
+    .byte $FF,$FF,$03,$08
+; area 13
+camera_events_area13:
+    .byte $00,$00,$00,$00
+    .byte $05,$80,$03,$05
+    .byte $FF,$FF,$03,$0A
+; area 14
+camera_events_area14:
+    .byte $00,$00,$00,$00
+    .byte $00,$00,$03,$07
 ; CDL: not read in the traces
-data_1FFD44:
+; R0/R1 pairs for camera event type 1
+camera_event_chr:
     .byte $B4,$B6,$A8,$AE,$A0,$A2,$A4,$A6,$90,$94,$90,$92,$00
 ; CDL: not read in the traces
 data_1FFD51:
@@ -3256,7 +3382,8 @@ data_1FFD53:
     .byte $6B,$00,$00,$00,$4A,$00,$00,$00,$06,$00,$00,$00,$23,$00,$00,$00
     .byte $9B,$00,$00,$00,$C3
 ; CDL: not read in the traces
-data_1FFD88:
+; map_tile_collision pointers for camera event type 4
+camera_event_collision:
     .byte $81,$B3,$61,$AF,$D1,$C9,$51,$CA,$63,$D9,$E3,$D8
 ; CDL: not read in the traces
 data_1FFD94:
@@ -3264,15 +3391,19 @@ data_1FFD94:
 ; CDL: not read in the traces
 data_1FFD96:
     .byte $00,$7F,$01,$01,$7F,$01,$FF
-sub_1FFD9D:
-    ldy zp_62
+; cycles chr_bank_0800 through a background animation: set bg_chr_anim
+; (bit 7: none), every bg_chr_anim_delays[set] frames the next of
+; bg_chr_anim_last[set] + 1 banks (bg_chr_anim_banks, 4 per set; zp_63
+; frame, zp_64 timer); called by update_stage
+animate_bg_chr:
+    ldy bg_chr_anim
     bmi loc_1FFDBE
 ; (not executed in the CDL traces)
     dec zp_64
 ; (not executed in the CDL traces)
     bpl loc_1FFDBE
 ; (not executed in the CDL traces)
-    lda data_1FFDBF,y
+    lda bg_chr_anim_delays,y
 ; (not executed in the CDL traces)
     sta zp_64
 ; (not executed in the CDL traces)
@@ -3280,7 +3411,7 @@ sub_1FFD9D:
 ; (not executed in the CDL traces)
     bpl loc_1FFDB3
 ; (not executed in the CDL traces)
-    lda data_1FFDC3,y
+    lda bg_chr_anim_last,y
 ; (not executed in the CDL traces)
     sta zp_63
 loc_1FFDB3:
@@ -3295,19 +3426,23 @@ loc_1FFDB3:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_1FFDC7,y
+    lda bg_chr_anim_banks,y
 ; (not executed in the CDL traces)
     sta chr_bank_0800
 loc_1FFDBE:
     rts
 ; CDL: not read in the traces
-data_1FFDBF:
+; frames per step of each background animation (animate_bg_chr)
+bg_chr_anim_delays:
     .byte $20,$15,$20,$20
 ; CDL: not read in the traces
-data_1FFDC3:
+; last frame of each background animation (animate_bg_chr)
+bg_chr_anim_last:
     .byte $04,$03,$03,$03
 ; CDL: not read in the traces
-data_1FFDC7:
+; CHR banks of each background animation, 4 per set (animate_bg_chr); set 0
+; has the same five banks as animated_chr_banks
+bg_chr_anim_banks:
     .byte $AC,$CC,$CE,$CA,$C8,$CE,$CC,$CA,$C8
 ; slots 28-29: the hit sparks, scrolled with the camera (scroll_dx, scroll_dy)
 ; until hit_spark_timer runs out
@@ -3373,7 +3508,7 @@ loc_1FFE35:
 ; (not executed in the CDL traces)
     lda ram_03CF
 ; (not executed in the CDL traces)
-    sta zp_78
+    sta scroll_mode
 ; (not executed in the CDL traces)
     rts
 loc_1FFE3B:
@@ -3387,7 +3522,7 @@ update_stage_objects:
     lda area
     cmp #$01
     bne loc_1FFE5F
-    lda zp_78
+    lda scroll_mode
     bmi loc_1FFE8F
     lda stage_pos_x
     clc
@@ -3401,7 +3536,7 @@ loc_1FFE5F:
     cmp #$0A
     bne loc_1FFE7B
 ; (not executed in the CDL traces)
-    lda zp_78
+    lda scroll_mode
 ; (not executed in the CDL traces)
     bmi loc_1FFE8F
 ; (not executed in the CDL traces)

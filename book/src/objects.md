@@ -130,7 +130,7 @@ byte is set; `$FF` ends the list.
 | bit 7 | the position is vertical (`stage_pos_y`) |
 | bit 6 | one enemy (`spawn_enemy`), at the position in the entry |
 | bit 5 | with bit 2: the area's boss (`boss_number`, in enemy slot 7, bit 5 of `ram_05D9` set: `update_boss` runs it); without: start a wave (`spawn_wave`) |
-| bit 3 | lock: sets bit 7 of `zp_78`, which `update_enemies` clears once no enemy with bit 5 of `ram_05E1` is left (an enemy entry with this bit gets it) and no wave runs; the player code reads `zp_78` (bank 6) |
+| bit 3 | lock: sets bit 7 of `scroll_mode`, which `update_enemies` clears once no enemy with bit 5 of `ram_05E1` is left (an enemy entry with this bit gets it) and no wave runs; the player code reads `scroll_mode` (bank 6) |
 | bit 1 | only with two players (skipped if either player's lives have bit 7) |
 | bit 0 | only with one player |
 

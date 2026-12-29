@@ -210,7 +210,7 @@ loc_1E8129:
 @return:
 ; (not executed in the CDL traces)
     rts
-; game_mode 3, the attract demo: setup_demo, then the game (sub_1FF9B0)
+; game_mode 3, the attract demo: setup_demo, then the game (update_demo_game)
 ; until it ends or Start/Select is pressed.
 update_demo_mode:
     ldx game_submode
@@ -223,10 +223,10 @@ loc_1E813C:
     ora p2_buttons_new
     and #$30
     bne loc_1E8159
-    jsr sub_1FF9B0
+    jsr update_demo_game
     lda zp_47
     beq loc_1E8184
-    jsr sub_1FF8CC
+    jsr blank_next_frames
     lda #$00
     sta zp_4A
     sta zp_4B
@@ -234,7 +234,7 @@ loc_1E813C:
     jmp sub_1E8185
 loc_1E8159:
 ; (not executed in the CDL traces)
-    jsr sub_1FF8CC
+    jsr blank_next_frames
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -1834,12 +1834,12 @@ load_area_map:
     beq @return
     cmp #$07
     beq @return
-    jsr sub_1FFB5E
-    jsr sub_1FFB52
+    jsr next_camera_event
+    jsr check_camera_event
     lda #$7F
     sta zp_90
     sta zp_94
-    jsr sub_1FF944
+    jsr update_hud_location
     lda zp_94
     cmp #$7F
     beq loc_1E8A76
@@ -1850,18 +1850,18 @@ load_area_map:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
-    sta zp_91
+    sta hud_draw_step
 @return:
     rts
 loc_1E8A76:
-    lda zp_91
+    lda hud_draw_step
     lsr a
     lsr a
     lsr a
     tax
-    jmp loc_1FF97D
+    jmp set_hud_location_x
 sub_1E8A7F:
-    ldy zp_78
+    ldy scroll_mode
     bmi loc_1E8AE2
     bne loc_1E8A8E
     lda scroll_dx
