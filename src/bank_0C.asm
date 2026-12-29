@@ -2115,6 +2115,10 @@ loc_0CAF4C:
     inc zp_0D
     bne @loop
 @done:
+.ifdef SNES
+    jsl rt_hide_to_end          ; (the SNES build: snes/runtime/oam.asm)
+    rts
+.else
     ldx zp_0C
     lda #$F4
 @loop2:
@@ -2125,6 +2129,10 @@ loc_0CAF4C:
     inx
     bne @loop2
     rts
+.endif
+.ifdef SNES
+    .res 53 - (* - loc_0CAF4C), $FF    ; (the NES size: the data after stays where it is)
+.endif
 draw_metasprite_oam:
     asl a
     tay
@@ -2136,6 +2144,10 @@ draw_metasprite_oam:
     lda (zp_10),y
     beq loc_0CAFCA
     sta zp_0B
+.ifdef SNES
+    jsl rt_draw_oam_pieces      ; (the SNES build: snes/runtime/oam.asm)
+    rts
+.else
     ldx zp_0C
 @loop:
     iny
@@ -2167,6 +2179,10 @@ draw_metasprite_oam:
     inx
     dec zp_0B
     bne @loop
+.endif
+.ifdef SNES
+    .res 71 - (* - draw_metasprite_oam), $FF    ; (the NES size: the data after stays where it is)
+.endif
 loc_0CAFC8:
     stx zp_0C
 loc_0CAFCA:

@@ -3584,6 +3584,10 @@ draw_linked_slots_even:
     bpl @loop
     rts
 loc_1E94A2:
+.ifdef SNES
+    jsl rt_hide_rest            ; (the SNES build: snes/runtime/oam.asm)
+    rts
+.else
     ldx zp_1B
     lda #$F4
 @loop:
@@ -3595,6 +3599,10 @@ loc_1E94A2:
     dec zp_0C
     bpl @loop
     rts
+.endif
+.ifdef SNES
+    .res 16 - (* - loc_1E94A2), $FF    ; (the NES size: the data after stays where it is)
+.endif
 ; draw_metasprite for slot 1, player 2's turtle (draw_objects calls it when
 ; the slot is 1): always set 0 (ptrs_metasprites_0), and the attribute's
 ; palette bit 0 is set where bit 1 is clear, so the second turtle is drawn
@@ -3618,6 +3626,16 @@ draw_player2_metasprite:
     lda ptrs_metasprites_0_80+1,x
     sta zp_11
 @draw:
+.ifdef SNES
+    lda #1                      ; (the SNES build: the pieces as SNES objects, snes/runtime/oam.asm)
+    jsl rt_draw_pieces
+    bcs @oam_full_snes
+    rts
+@oam_full_snes:
+    pla
+    pla
+    rts
+.else
     bit zp_1F
     bmi @clipped
     lda zp_09
@@ -3840,6 +3858,10 @@ draw_player2_metasprite:
     iny
 ; (not executed in the CDL traces)
     bne @next_sprite2
+.endif
+.ifdef SNES
+    .res 263 - (* - draw_player2_metasprite), $FF    ; (the NES size: the data after stays where it is)
+.endif
 ; draw metasprite A for one slot (copied to zp_08-zp_1F by draw_objects):
 ; obj_sprite_set picks the pointer tables (banks $10-$12), entries are a count
 ; and 4 bytes per sprite (Y offset, tile, attributes, X offset), mirrored when
@@ -3936,6 +3958,7 @@ draw_metasprite:
     sta zp_11
 ; (not executed in the CDL traces)
     jmp @draw
+.ifndef SNES
 @clipped:
     lda zp_09
     sec
@@ -4009,7 +4032,18 @@ draw_metasprite:
     iny
     iny
     bne @next_sprite2
+.endif
 @draw:
+.ifdef SNES
+    lda #0                      ; (the SNES build: the pieces as SNES objects, snes/runtime/oam.asm)
+    jsl rt_draw_pieces
+    bcs @oam_full_snes
+    rts
+@oam_full_snes:
+    pla
+    pla
+    rts
+.else
     bit zp_1F
     bmi @clipped
     lda zp_09
@@ -4074,6 +4108,10 @@ draw_metasprite:
     iny
     iny
     bne @next_sprite
+.endif
+.ifdef SNES
+    .res 376 - (* - draw_metasprite), $FF    ; (the NES size: the data after stays where it is)
+.endif
 ; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
 ; (bubble sort); count in zp_18.
 sort_draw_order:
