@@ -1,0 +1,150 @@
+# Curiosities
+
+Oddities found while naming the code: protections, switches left from
+development, code and data nothing uses. Each item says how it was found
+(the code, the emulator, the code/data log `cdl/tmnt3.cdl`).
+
+## Two tamper checks
+
+The game checks twice that nobody has changed the copyright notice, and
+punishes a change quietly instead of refusing to run.
+
+- **`tamper_vram`**, set by `sub_0CB35D` when Start is pressed on the title
+  screen (title step 5, `sub_1E810C`). It reads back from the PPU the 8 tiles
+  at nametable address `$226A` — the "© KONAMI" of the title screen — and the
+  8 bytes of CHR at `$0B70`, the first bit plane of the "©" glyph, and
+  compares them with `data_0CB39D` and `data_0CB3A5` (both stored backwards).
+  Any difference sets the flag.
+- **`tamper_prg`**, set by `check_tamper_prg` at `play_state` 13, before
+  each area is played. It adds up the 32 bytes of the two copyright strings
+  `text_konami_1992` and `text_konami_1991` ("© KONAMI 1992" and
+  "© KONAMI 1991" at `$226A`) and wants `$DF`; then it checks that the code
+  of title step 5 is still `jsr map_bank_pair_0C` / `jsr sub_0CB35D`: the
+  opcodes (`$20`) and both operands. So patching out the VRAM check is
+  caught by the second one.
+
+What a set flag does (either one): the players take double damage and deal
+half (`hit_player_by_enemy`, `hit_enemy_by_player`, see
+[Collisions and damage](collisions.md)), the title code of the
+[OPTION menu](game-flow.md#the-option-menu) is ignored
+(`check_title_codes`), and so is the hidden pause menu below. Nothing is
+shown.
+
+## A version byte, "MSTR" and a date
+
+The last bytes before the CPU vectors are not padding:
+
+| address | bytes | read by |
+|---|---|---|
+| `$FFEF` (`data_1FFFEF`) | `$00` | about twenty places in banks 5-21 and the title code |
+| `$FFF0` (`data_1FFFEF+1`) | "MSTR" | the title code compares the first letter with `M` |
+| `$FFF4` (`data_1FFFF4`) | "911008" | the pause menu compares the first digit with `9` |
+
+The byte at `$FFEF` is a **version switch**: `$00` in this ROM. With another
+value the licence screen is compressed screen `$36` instead of `6`
+(`run_licence_screen`), the title shows a second sprite (object slot 1, metasprite `$26`), the other
+three title codes of `ptrs_title_codes` work instead of the first (each
+code has a version byte, `data_0CA67E`), and a number of game routines take
+other branches. It looks like the switch between this version and another
+release of the same code.
+
+"MSTR" probably stands for master, a release ROM. Without the `M`, any
+button skips the licence screen, which otherwise waits for its timer
+(`loc_0CA03B`), the title ignores the codes (`check_title_codes` returns at
+once), and holding any direction while pressing Start sets
+`option_code_entered` and opens the OPTION menu (the branch at
+`loc_1E80B4`): a shortcut for testing.
+"911008" reads as a date, 8 October 1991; its first digit switches off a
+debug menu (next section).
+
+## A debug menu in the pause screen
+
+`sub_0CA329` (pause step 0, `tbl_pause_steps`) contains a menu that a
+release ROM never shows: it runs only when the byte at `$FFF4` is not the
+character `9` and neither tamper flag is set. In a copy of the ROM with that
+byte changed (emulator; the copy is not part of the project), pausing a
+stage and pressing Up or Down shows a letter at the left of the HUD (`F`,
+`P`, `S`, blank; `ram_03CC`), and A picks it:
+
+- **F** (`sub_0CA3C1`, then pause step 4 `sub_0CA405`): a CHR viewer. The
+  screen is replaced by a grid of all 256 tiles (`draw_vram_screen` 4 or 5);
+  Up/Down step through the CHR ROM 4 KB at a time, B jumps between its two
+  halves, A shows the other pattern table; unpausing restores the screen
+  (`loc_0CA4A7`).
+- **P** (`sub_0CA512`): a sprite viewer: Up/Down change player 1's
+  metasprite (`obj_sprite`; with A held, by 16) and print its number in the
+  HUD; B resets it.
+- **S** (`sub_0CA58B`): a free camera: the pad scrolls the map in any
+  direction (`scroll_dx`, `scroll_dy`; with B, `scroll_mode` 4), drawing it
+  as it goes (`update_map_drawing`) and running the camera events.
+
+![The pause menu's F, the S choice, and the CHR viewer](img/curiosities/debug_menu.png)
+
+## Title codes
+
+`ptrs_title_codes` holds four codes (`title_code_0` …) but six button
+sequences follow it; the last two (Up Right Right Down Down Down Left Left
+Left Left B A, and Down Down Down B A Down Down Down B A) are not in the
+pointer table, so nothing reads them. Of the four listed, the three for the
+other version (`data_0CA67E` = 1) are the first code reversed or permuted
+(Down Down Up Up Right Left Right Left A B …) and set `option_menu` to 2, 3
+and 4.
+
+## Friendly fire and the two-player modes
+
+The title menu has 1 TURTLE, 2 TURTLES A and 2 TURTLES B, but the game
+keeps only two values in `game_type` (0 or 1, the number of players − 1):
+title step 5 turns `title_cursor` 2 into 1 (emulator: `game_type` is 1 for
+both A and B). The only difference is `friendly_fire`, 1 in A: there a
+turtle's attack can hit the other player (`check_player_attack_vs_player`,
+see [Collisions and damage](collisions.md)). The HUD has a layout for one
+player and one for two (`hud_tiles`, by `game_type`).
+
+## Special attacks
+
+A and B together is the turtle's special attack (`player_state_special`,
+[Players](players.md)). It costs the turtle 8 health and its damage differs
+per turtle (`player_attack_damage`): Leonardo 8, Raphael 7, Michelangelo
+11, Donatello 9, against 3 for an ordinary attack. Michelangelo's special is
+the strongest and Raphael's the weakest, for the same cost.
+
+## Unused code and data
+
+In the fixed banks (`src/bank_1E.asm`, `src/bank_1F.asm`), code that
+nothing calls (each marked "unreferenced" where it is):
+
+- two far-call veneers after `sub_1E8505` and `far_update_players`, to
+  `sub_03D475` and `loc_06B86C`;
+- `disable_nmi` (clear PPUCTRL's NMI bit) and a three-instruction routine
+  after `set_mirroring_horizontal` that writes `mirroring_copy` back to the
+  MMC3;
+- a second entry into `reset_scroll_requests` that sets only the map draw
+  requests;
+- `sub_1E9C81` (a search of `enemy_anim`), found by the scan after a
+  routine's end.
+
+Code that is called but never ran in the traces (the plays do not reach the
+later areas or the ending): `run_ending`, the IRQ handlers 6, 8, `$0B`,
+`$0F` and `$13` (`sub_1FEEF1`, `sub_1FEE89`, `sub_1FF181`, `sub_1FF300`,
+`sub_1FF4A7`, installed by code for areas the traces did not play), and
+`irq_off` (handlers 0 and 7: `tbl_irq_handlers` lists it twice, and
+`irq_font_below` twice as handlers `$15` and `$16`).
+
+Data:
+
+- `sfx_unreferenced`, a complete sound effect for the square channel in
+  bank 27 that no effect header points to ([Sound driver](sound.md)).
+- Two songs save a byte each: the triangle of song `$A0` and the drums of
+  song `$A8` are the single `$FF` that ends the previous channel's loop
+  command (`$FE $FF` address), so those channels are empty.
+- The areas' screens overlap: a screen's block grid is 64 bytes, but in
+  areas 2, 8, 11, 12 and 13 some screens start 16 to 56 bytes after the
+  previous one, the last rows of one being the first rows of the next
+  (`map_screens_area8` …); and the screen tables have more entries than
+  the areas have screens (the extra ones repeat a screen).
+- Area 14's camera events (`camera_events_area14`) have no end marker: the
+  table that follows would be read as events if the camera ever moved
+  there, which it does not (the area is one screen wide).
+- Free space: 32 to 81 bytes at the end of each sound bank; the 4 KB DPCM
+  sample in bank 15 ([The cartridge](cartridge.md)) is the one the title
+  plays when a game starts.

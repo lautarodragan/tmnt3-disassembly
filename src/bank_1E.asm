@@ -946,7 +946,10 @@ sub_1E8505:
     jsr push_bank_pair_02
     jsr sub_03D43E
     jmp pop_bank_pair
-    .byte $20,$A9,$86,$20,$75,$D4,$4C,$1C,$87
+; unreferenced (nothing calls it; never executed): a veneer to sub_03D475
+    jsr push_bank_pair_02
+    jsr sub_03D475
+    jmp pop_bank_pair
 ; update_boss with banks 4/5 mapped
 far_update_boss:
     jsr push_bank_pair_04
@@ -986,7 +989,10 @@ far_update_players:
     jsr update_players
     jsr sub_07C12F
     jmp pop_bank_pair
-    .byte $20,$B1,$86,$20,$6C,$B8,$4C,$1C,$87
+; unreferenced (nothing calls it; never executed): a veneer to loc_06B86C
+    jsr push_bank_pair_06
+    jsr loc_06B86C
+    jmp pop_bank_pair
 ; set_player_anim with banks $06/$07 mapped
 far_set_player_anim:
 ; (not executed in the CDL traces)

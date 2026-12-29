@@ -19,6 +19,7 @@
 - [Enemies](enemies.md)
 - [Game flow](game-flow.md)
 - [Sound driver](sound.md)
+- [Curiosities](curiosities.md)
 - [RAM map](ram-map.md)
 - [Performance](performance.md)
 - [SNES port (design)](snes-port.md)

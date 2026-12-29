@@ -2445,7 +2445,10 @@ loc_1FF642:
     sta mirroring_copy
     sta MMC3_MIRRORING
     rts
-    .byte $A5,$EA,$8D,$00,$A0,$60
+; unreferenced (never executed): write mirroring_copy back to the MMC3
+    lda mirroring_copy
+    sta MMC3_MIRRORING
+    rts
 ; CDL: read by irq_status_bar
 ; VRAM address of each row that irq_status_bar redraws, by location (16
 ; bytes each): rows 0-3, then the attribute row (8 bytes written as 0)
@@ -3074,7 +3077,11 @@ reset_scroll_requests:
     stx zp_83
 ; (not executed in the CDL traces)
     rts
-    .byte $A2,$FF,$D0,$EF
+; unreferenced (never executed): X = $FF, then into reset_scroll_requests
+; at its stx zp_84 (zp_80-zp_85 = $FF, leaving scroll_dx and scroll_dy
+; alone)
+    ldx #$FF
+    bne reset_scroll_requests+7
 ; when the camera moved right this frame: check_camera_event
 update_camera_events:
     lda scroll_dx
