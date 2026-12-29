@@ -77,26 +77,18 @@
     .byte $1C,$11,$0C,$0A,$6D,$69,$1D,$13,$6D,$18,$19,$1A,$6D,$1E,$1F,$20
     .byte $70,$1C,$1C,$3C,$3D,$1D,$1D,$6E,$6F,$1D,$1D,$6E,$05,$71,$1D,$1D
     .byte $3C,$1D,$1D,$1E,$1F,$1C,$1D,$1D
-sub_15C498:
-; (not executed in the CDL traces)
-    bit zp_1D
-; (not executed in the CDL traces)
-    ora $1D1D,x
-; (not executed in the CDL traces)
-    ora $1C1D,x
-; (not executed in the CDL traces)
-    ora $2120,x
+    .byte $24,$1D
+    .byte $1D,$1D,$1D
+    .byte $1D,$1D,$1C
+    .byte $1D,$20,$21
     .byte $22,$1D,$25,$26,$27,$1C,$1C,$1C,$1D,$1D,$1D,$1D,$50,$51,$23,$24
     .byte $25,$45,$1D,$1D,$1D,$49,$1D,$1C,$1D,$49,$1D,$1D,$1C,$49,$27,$1D
     .byte $1D,$1D,$1D,$1C,$1D,$1D,$1D,$1D,$1C,$1D,$1D,$1D,$1D,$1D,$A3,$A3
     .byte $A3,$A3,$C4,$A3,$A3,$A3,$C3,$C4,$A3,$A3,$C8,$C3,$C4,$A3,$02,$02
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$11,$0F,$0D,$10,$69,$07,$03
     .byte $04,$68,$07
-loc_15C4F6:
-; (not executed in the CDL traces)
-    php
-; (not executed in the CDL traces)
-    ora #$3B
+    .byte $08
+    .byte $09,$3B
     .byte $0C,$0A,$14,$1C,$1D,$13,$14,$1D,$19,$1A,$1B,$1D,$1F,$20,$21,$22
     .byte $24,$25,$26,$27,$1D,$1D,$1C,$1C,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0
     .byte $E0,$E0,$E0,$E0,$E0,$E0,$E0,$E0,$28,$1D,$1D,$1D,$2B,$2A,$2A,$2A
