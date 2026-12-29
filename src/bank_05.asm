@@ -267,7 +267,8 @@ shredder_leap:
 ; state 17 (decoded by hand: it was bytes)
 shredder_hurt:
     jsr shredder_animate_blocks
-sub_05C126:
+; state 22 of boss 12 and the end of shredder_hurt (boss 9): 16 frames unhittable; when the animation ends, resume_enemy
+boss_shredder_hurt:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -408,32 +409,33 @@ loc_05C1AF:
 ; CDL: not read in the traces
 ; boss 12: Super Shredder (the ending's cast roll; book: Enemies)
 tbl_boss_12_states:
-    .addr sub_05C1EC
-    .addr sub_05C210
-    .addr sub_05C22D
-    .addr sub_05C2C5
-    .addr sub_05C2F7
-    .addr sub_05C311
-    .addr sub_05C471
-    .addr sub_05C493
-    .addr sub_05C4A8
-    .addr sub_05C4F7
-    .addr sub_05C524
-    .addr sub_05C532
-    .addr sub_05C549
-    .addr sub_05C55B
-    .addr sub_05C58A
-    .addr sub_05C59D
-    .addr sub_05C5B5
-    .addr sub_05C602
-    .addr sub_05C63F
-    .addr sub_05C66F
-    .addr sub_05C691
-    .addr sub_05C6AC
-    .addr sub_05C126
-    .addr sub_05C6C4
+    .addr super_shredder_start
+    .addr super_shredder_wait
+    .addr super_shredder_change_start
+    .addr super_shredder_change
+    .addr super_shredder_ready
+    .addr super_shredder_main
+    .addr super_shredder_attack
+    .addr super_shredder_attack_2
+    .addr super_shredder_jump
+    .addr super_shredder_trail
+    .addr super_shredder_trail_2
+    .addr super_shredder_trail_wait
+    .addr super_shredder_land
+    .addr super_shredder_shoot_8E
+    .addr super_shredder_wait_8E
+    .addr super_shredder_spray_start
+    .addr super_shredder_spray
+    .addr super_shredder_vanish_start
+    .addr super_shredder_vanish
+    .addr super_shredder_reappear
+    .addr super_shredder_vanish_again
+    .addr super_shredder_feint
+    .addr boss_shredder_hurt
+    .addr super_shredder_fall
     .addr boss_state_defeated
-sub_05C1EC:
+; boss 12 (Super Shredder), state 0: palette $57, CHR $0D, animation $5C, attack depth $18; state 1
+super_shredder_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -462,7 +464,8 @@ sub_05C1EC:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_05C210:
+; state 1: after enemy_timer animation $5D, music $53; state 2
+super_shredder_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -485,7 +488,8 @@ sub_05C210:
     lda #$53
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_05C22D:
+; state 2: when the animation ends, the change starts: animations $5E / $5F alternate (enemy_var_1 = $F0 steps), sound $A4; state 3
+super_shredder_change_start:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -509,16 +513,17 @@ sub_05C22D:
 ; (not executed in the CDL traces)
     sta enemy_var_1,x
 ; (not executed in the CDL traces)
-    jsr sub_05C257
+    jsr set_super_shredder_change_delay
 ; (not executed in the CDL traces)
     lda enemy_var_1,x
 ; (not executed in the CDL traces)
-    jsr sub_05C273
+    jsr super_shredder_change_frame
 ; (not executed in the CDL traces)
     lda #$A4
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_05C257:
+; enemy_timer from super_shredder_change_delays by A / 16
+set_super_shredder_change_delay:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -530,16 +535,17 @@ sub_05C257:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_05C263,y
+    lda super_shredder_change_delays,y
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 loc_05C262:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_05C263:
+super_shredder_change_delays:
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$03,$04,$05,$06
-sub_05C273:
+; the next frame of the change: animation $5E or $5F (CHR $0D, or $0E with sound $58), timed by super_shredder_change_frames (by step / 16)
+super_shredder_change_frame:
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -569,7 +575,7 @@ sub_05C273:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_05C2A5,y
+    lda super_shredder_change_frames,y
 ; (not executed in the CDL traces)
     beq loc_05C262
 ; (not executed in the CDL traces)
@@ -596,12 +602,13 @@ sub_05C273:
 ; (not executed in the CDL traces)
     jmp set_boss_chr
 ; CDL: not read in the traces
-data_05C2A5:
+super_shredder_change_frames:
     .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$01,$07,$02,$06,$03,$05
     .byte $04,$04,$05,$03,$06,$02,$07,$01,$0D,$00,$09,$00,$0A,$00,$0B,$00
-sub_05C2C5:
+; state 3: the change, with palette flashes (super_shredder_flash), until enemy_var_1 runs out: CHR $0E, animation $5F, palette $71; state 4
+super_shredder_change:
 ; (not executed in the CDL traces)
-    jsr sub_05C73E
+    jsr super_shredder_flash
 ; (not executed in the CDL traces)
     bcc @call_check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -611,7 +618,7 @@ sub_05C2C5:
 ; (not executed in the CDL traces)
     beq @next_state
 ; (not executed in the CDL traces)
-    jsr sub_05C257
+    jsr set_super_shredder_change_delay
 @call_check_enemy_anim_ended:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
@@ -620,7 +627,7 @@ sub_05C2C5:
 ; (not executed in the CDL traces)
     lda enemy_var_1,x
 ; (not executed in the CDL traces)
-    bne sub_05C273
+    bne super_shredder_change_frame
 @next_state:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -643,7 +650,8 @@ sub_05C2C5:
 loc_05C2F6:
 ; (not executed in the CDL traces)
     rts
-sub_05C2F7:
+; state 4: after enemy_timer body box, CHR $0F, resume entry $0F
+super_shredder_ready:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -664,7 +672,12 @@ sub_05C2F7:
     jsr resume_enemy
 ; (not executed in the CDL traces)
     jmp release_face_lock
-sub_05C311:
+; state 5: walks at the target (target distance 6). At the edges or by
+; enemy_timer2, the jump (state 8, sound $68); close up an attack (state 6,
+; animation $61, or 7, $62); at a distance on the target's line a shot (state
+; 13); every 256 frames the spray (state 15, sound $66); now and then a feint
+; (state 21)
+super_shredder_main:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -697,7 +710,7 @@ sub_05C311:
     inc enemy_anim_timer,x
 loc_05C338:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     bcc @check_obj_x
 ; (not executed in the CDL traces)
@@ -969,9 +982,10 @@ loc_05C3D7:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_05C471:
+; state 6: attack box $19, CHR by frame (super_shredder_attack_chr), until the animation ends
+super_shredder_attack:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     bcs loc_05C48E
 ; (not executed in the CDL traces)
@@ -981,7 +995,7 @@ sub_05C471:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
-    lda data_05C48F,y
+    lda super_shredder_attack_chr,y
 ; (not executed in the CDL traces)
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
@@ -996,11 +1010,12 @@ loc_05C48E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_05C48F:
+super_shredder_attack_chr:
     .byte $80,$80,$82,$81
-sub_05C493:
+; state 7: attack box $1A until the animation ends
+super_shredder_attack_2:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     bcs loc_05C48E
 ; (not executed in the CDL traces)
@@ -1015,9 +1030,10 @@ sub_05C493:
     jsr boss_attack_off
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05C4A8:
+; state 8: when the animation ends moves at the target diagonally (Y velocity 3, up when low on screen) for $18 frames; state 9
+super_shredder_jump:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1065,7 +1081,8 @@ sub_05C4A8:
     lda #$18
 ; (not executed in the CDL traces)
     sta enemy_timer,x
-sub_05C4E5:
+; enemy_x_vel = -enemy_x_vel (16 bits)
+negate_enemy_x_vel:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1083,9 +1100,10 @@ sub_05C4E5:
 loc_05C4F6:
 ; (not executed in the CDL traces)
     rts
-sub_05C4F7:
+; state 9: every other frame spawns enemy type $8D at it, until enemy_timer $10; then turns back; state 10
+super_shredder_trail:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1101,7 +1119,7 @@ sub_05C4F7:
 ; (not executed in the CDL traces)
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
-    jsr sub_05C4E5
+    jsr negate_enemy_x_vel
 loc_05C50F:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -1123,9 +1141,10 @@ loc_05C50F:
     lda #$8D
 ; (not executed in the CDL traces)
     jmp far_spawn_enemy_from_enemy
-sub_05C524:
+; state 10: spawning on until enemy_timer; state 11
+super_shredder_trail_2:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     bcs loc_05C531
 ; (not executed in the CDL traces)
@@ -1137,9 +1156,10 @@ sub_05C524:
 loc_05C531:
 ; (not executed in the CDL traces)
     rts
-sub_05C532:
+; state 11: until no enemy of type $8D is left; a jump; state 12
+super_shredder_trail_wait:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda #$8D
 ; (not executed in the CDL traces)
@@ -1156,9 +1176,10 @@ sub_05C532:
     ldy #$11
 ; (not executed in the CDL traces)
     jmp set_enemy_jump_facing
-sub_05C549:
+; state 12: until it lands; then resume_enemy
+super_shredder_land:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -1172,9 +1193,10 @@ loc_05C551:
     sta chr_banks_1000+2
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05C55B:
+; state 13: at animation frame 5 spawns enemy type $8E in front of it (sound $65), moving (velocity 4); state 14
+super_shredder_shoot_8E:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -1213,9 +1235,10 @@ sub_05C55B:
     lda #$65
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_05C58A:
+; state 14: until no enemy of type $8E is left, then resume_enemy
+super_shredder_wait_8E:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1232,11 +1255,12 @@ loc_05C595:
 loc_05C59C:
 ; (not executed in the CDL traces)
     rts
-sub_05C59D:
+; state 15: palette flashes; when the animation ends, animation $66, enemy_var_1 = $38; state 16
+super_shredder_spray_start:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
-    jsr sub_05C73E
+    jsr super_shredder_flash
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -1251,11 +1275,12 @@ sub_05C59D:
     lda #$66
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_05C5B5:
+; state 16: from animation frame 4, every 4 frames enemy type $8F (sound $67), $38 frames; palette $71; state 17
+super_shredder_spray:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
-    jsr sub_05C73E
+    jsr super_shredder_flash
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -1322,9 +1347,10 @@ loc_05C5EF:
 loc_05C601:
 ; (not executed in the CDL traces)
     rts
-sub_05C602:
+; state 17: spawns enemy type $90 at height $BE; animation $69, flickering (ram_0669), no body box, palette $7F; state 18
+super_shredder_vanish_start:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1374,7 +1400,8 @@ loc_05C626:
     lda #$7F
 ; (not executed in the CDL traces)
     jmp set_sprite_palette_3
-sub_05C63F:
+; state 18: flickering; after enemy_timer hidden (obj_flags $80) and put at a random place (Y $78-$BE); state 19
+super_shredder_vanish:
 ; (not executed in the CDL traces)
     lda ram_0669,x
 ; (not executed in the CDL traces)
@@ -1419,7 +1446,8 @@ sub_05C63F:
 loc_05C66E:
 ; (not executed in the CDL traces)
     rts
-sub_05C66F:
+; state 19: flickering; after enemy_timer visible, body box, palette $71; state 20
+super_shredder_reappear:
 ; (not executed in the CDL traces)
     lda ram_0669,x
 ; (not executed in the CDL traces)
@@ -1446,9 +1474,10 @@ sub_05C66F:
     lda #$71
 ; (not executed in the CDL traces)
     jmp set_sprite_palette_3
-sub_05C691:
+; state 20: while an enemy of type $90 is left, again (state 18); then resume_enemy
+super_shredder_vanish_again:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1468,9 +1497,10 @@ sub_05C691:
 loc_05C6A9:
 ; (not executed in the CDL traces)
     jmp loc_05C551
-sub_05C6AC:
+; state 21: close up an attack (state 7), else after enemy_timer resume_enemy
+super_shredder_feint:
 ; (not executed in the CDL traces)
-    jsr sub_05C6D3
+    jsr check_super_shredder_hit
 ; (not executed in the CDL traces)
     jsr get_target_dx
 ; (not executed in the CDL traces)
@@ -1488,7 +1518,8 @@ sub_05C6AC:
     jsr release_face_lock
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_05C6C4:
+; state 23: from animation frame 3, CHR $80; state 24 (boss_state_defeated)
+super_shredder_fall:
 ; (not executed in the CDL traces)
     ldy enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -1504,7 +1535,8 @@ sub_05C6C4:
 loc_05C6D2:
 ; (not executed in the CDL traces)
     rts
-sub_05C6D3:
+; as check_boss_hit for boss 12 (sound $62): a strong hit in states 0-7 puts it in state $16 (animation $67)
+check_super_shredder_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
@@ -1606,7 +1638,8 @@ sub_05C73A:
     jsr sub_05D166
 ; (not executed in the CDL traces)
     rts
-sub_05C73E:
+; after enemy_timer, the next palette of super_shredder_flash_palettes (enemy_var_2 up to enemy_var_3). Carry set when it changed
+super_shredder_flash:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1614,7 +1647,7 @@ sub_05C73E:
 ; (not executed in the CDL traces)
     ldy enemy_var_2,x
 ; (not executed in the CDL traces)
-    lda data_05C761,y
+    lda super_shredder_flash_palettes,y
 ; (not executed in the CDL traces)
     jsr set_sprite_palette_3
 ; (not executed in the CDL traces)
@@ -1642,7 +1675,7 @@ sub_05C73E:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_05C761:
+super_shredder_flash_palettes:
     .byte $57,$6E,$6E,$2C,$72,$73
 ; CDL: not read in the traces
 ; boss 11: Krang (the ending's cast roll; book: Enemies)
