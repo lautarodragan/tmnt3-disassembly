@@ -21,6 +21,8 @@ Machines (`machine(name)`):
                   overruns: the lag-free NES reference
     snes          the SNES port (build/tmnt3-snes.sfc) in snes9x
     snes-bsnes    the same in bsnes
+    snes-lagfree  the SNES build in snes9x with its CPU overclocked ("max"):
+                  no lagged frame where the NES lag-free machine has none
 """
 import os
 
@@ -31,7 +33,8 @@ from .rom import rom_path
 # 250 extra scanlines, "After NMI" puts them after the vblank NMI.
 LAG_FREE = {"mesen_overclock": "Medium", "mesen_overclock_type": "After NMI"}
 
-MACHINES = ("nes", "nes-lagfree", "snes", "snes-bsnes")
+MACHINES = ("nes", "nes-lagfree", "snes", "snes-bsnes", "snes-lagfree")
+SNES_LAG_FREE = {"snes9x_overclock_cycles": "max"}
 
 # VERIFY builds (docs/snes-port.md 5.2, snes/runtime/verify.asm): the RNG
 # comes from a mailbox the harness writes before each logic frame. NES
@@ -73,6 +76,8 @@ def machine(name, rom=None):
         return retro.Console(rom or rom_path(), options=LAG_FREE)
     if name == "snes":
         return snes.Console(rom)
+    if name == "snes-lagfree":
+        return snes.Console(rom, options=SNES_LAG_FREE)
     if name == "snes-bsnes":
         return snes.Console(rom, core=snes.BSNES)
     raise ValueError("unknown machine %s (%s)" % (name, ", ".join(MACHINES)))
@@ -153,6 +158,10 @@ class Record:
     def __init__(self, name):
         self.name = name
         self.ram = []
+        self.index = []         # each RAM's logic frame (counted from power-on): a
+                                # logic frame that ends in the same emulated frame
+                                # as the next begins (back-to-back lagging ones)
+                                # is not sampled, so the lists can have gaps
         self.rng = []           # VERIFY: the mailbox values fed
         self.emulated = 0
 
@@ -191,14 +200,20 @@ def record(c, play, frames=None, name="", verify=False):
 
         feed()
 
+    seen = [c.peek(game.GAME_FRAME), 0]     # the counter's last value, logic frames since
+
     def sample(c):
         # a logic frame is complete when its work is done (nmi_busy clear):
         # at the end of the emulated frame it started in, or of a later one
         # if it lagged (the emulated frame ends before the next NMI)
         now = c.peek(game.GAME_FRAME)
+        step = (now - seen[0]) & 0xFF
+        seen[1] += step if step <= 4 else 1     # (a jump: the RAM cleared, one frame)
+        seen[0] = now
         if now != last[0] and not c.peek(game.NMI_BUSY):
             last[0] = now
             rec.ram.append(c.ram(0, 0x800))
+            rec.index.append(seen[1])
         if feed:
             feed()
 
