@@ -51,7 +51,7 @@ Leatherhead, Rahzer, Shredder, Tokka, Krang, Super Shredder):
 |---|---|---|---|---|
 | 1 | 0 | `tbl_boss_01_states` | Rocksteady: a grey rhinoceros mutant (cast roll: on the pier) | ![1](img/bosses/boss01.png) |
 | 2 | 2 | `tbl_boss_02_states` | Groundchuck: a pink bull mutant on the battleship | ![2](img/bosses/boss02.png) |
-| 3 | 3 | `tbl_boss_03_states` | Slash: a cyan turtle with a spiked shell that rolls (a truck shows up with it) | ![3](img/bosses/boss03.png) |
+| 3 | 3 | `tbl_boss_03_states` | Slash: a cyan turtle with a spiked shell that rolls; rides in on a truck (enemy type `$D3`, `slash_start`) | ![3](img/bosses/boss03.png) |
 | 4 | 3 | `tbl_boss_04_states` | probably Bebop (after Slash in the cast roll, with the truck, on the same bridge); not seen with this method (it stays in state 1, off screen) | |
 | 5 | 5 | `tbl_boss_05_states` | Dirtbag: a green mole mutant with a pickaxe, riding a mine cart | ![5](img/bosses/boss05.png) |
 | 6 | 6, 12 | `tbl_boss_06_states` | Mother Mouser: a white robot | ![6](img/bosses/boss06.png) |
@@ -248,7 +248,7 @@ later).
 | `$CE` | 3 | `tbl_enemy_types_80` | 49 | wave |  |  |
 | `$CF` | 3 | `tbl_enemy_types_80` | 197 | wave |  |  |
 | `$D1` | 3 | `tbl_enemy_types_80` | 1291 | list, wave |  |  |
-| `$D3` | 4 | `tbl_enemy_types_80` | 896 | list, wave |  | ![D3](img/enemies/eD3.png) |
+| `$D3` | 4 | `tbl_enemy_types_80` | 896 | list, wave | the truck Slash rides in on (`slash_start`) | ![D3](img/enemies/eD3.png) |
 | `$D6` | 3 | `tbl_enemy_types_80` | 126 | list |  |  |
 | `$DA` | 4 | `tbl_enemy_types_80` | 102 | wave |  |  |
 | `$DB` | 7 | `tbl_enemy_types_80` | 339 | list, wave |  |  |
