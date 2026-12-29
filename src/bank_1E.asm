@@ -2803,27 +2803,81 @@ loc_1E8F90:
 ; (not executed in the CDL traces)
     rts
 ; CDL: read by load_area_map
-; one map header per area (load_area_map): 12 bytes: 4 pointers (map_screens,
-; map_blocks, map_block_attrs, map_tile_collision), map_width_m1, zp_8F,
-; map_bank, map_flags
+; map header of each area (load_area_map); areas 15 and 16 are not stages
+; (15 repeats area 0's; 16 has its data in banks $0C/$0D)
 ptrs_area_maps:
-    .byte $BB,$8F,$C7,$8F,$D3,$8F,$DF,$8F,$EB,$8F,$F7,$8F,$03,$90,$0F,$90
-    .byte $1B,$90,$27,$90,$33,$90,$3F,$90,$4B,$90,$57,$90,$63,$90,$BB,$8F
-    .byte $6F,$90,$01,$A0,$61,$A4,$21,$B2,$01,$B3,$0B,$02,$38,$00,$01,$B4
-    .byte $79,$B4,$09,$B8,$49,$B8,$01,$01,$38,$81,$C9,$B8,$37,$BA,$37,$C1
-    .byte $A7,$C1,$05,$00,$38,$01,$01,$A0,$E1,$A3,$31,$AE,$E1,$AE,$0E,$00
-    .byte $36,$01,$21,$B3,$61,$B8,$51,$C8,$51,$C9,$0C,$03,$34,$01,$D1,$CA
-    .byte $71,$CB,$11,$CE,$41,$CE,$02,$00,$34,$01,$E1,$AF,$BD,$B4,$8D,$BE
-    .byte $2D,$BF,$09,$02,$36,$00,$1D,$B4,$BD,$B4,$8D,$BE,$2D,$BF,$01,$00
-    .byte $36,$01,$B7,$C5,$C3,$C8,$E3,$D7,$E3,$D8,$0E,$00,$38,$00,$AD,$BF
-    .byte $DF,$BF,$3F,$C4,$8F,$C4,$00,$00,$36,$00,$27,$C2,$67,$C2,$07,$C5
-    .byte $37,$C5,$00,$00,$38,$01,$0F,$C5,$45,$C8,$F5,$D0,$85,$D1,$09,$02
-    .byte $36,$01,$01,$A0,$CD,$A2,$7D,$B0,$5D,$B1,$06,$01,$34,$00,$01
-; CDL: read by load_area_map
+    .addr map_header_area0
+    .addr map_header_area1
+    .addr map_header_area2
+    .addr map_header_area3
+    .addr map_header_area4
+    .addr map_header_area5
+    .addr map_header_area6
+    .addr map_header_area7
+    .addr map_header_area8
+    .addr map_header_area9
+    .addr map_header_area10
+    .addr map_header_area11
+    .addr map_header_area12
+    .addr map_header_area13
+    .addr map_header_area14
+    .addr map_header_area0
+    .addr map_header_area16
+; 12 bytes: map_screens, map_blocks, map_block_attrs, map_tile_collision,
+; map_width_m1, zp_8F, map_bank, map_flags
+; areas 0, 15
+map_header_area0:
+    .addr map_screens_area0, map_blocks_area0, map_block_attrs_area0, map_tile_collision_area0
+    .byte $0B,$02,$38,$00
+map_header_area1:
+    .addr map_screens_area1, map_blocks_area1, map_block_attrs_area1, map_tile_collision_area1
+    .byte $01,$01,$38,$81
+map_header_area2:
+    .addr map_screens_area2, map_blocks_area2, map_block_attrs_area2, map_tile_collision_area2
+    .byte $05,$00,$38,$01
+map_header_area3:
+    .addr map_screens_area3, map_blocks_area3, map_block_attrs_area3, map_tile_collision_area3
+    .byte $0E,$00,$36,$01
+map_header_area4:
+    .addr map_screens_area4, map_blocks_area4, $C851, $C951
+    .byte $0C,$03,$34,$01
+map_header_area5:
+    .addr $CAD1, $CB71, $CE11, $CE41
+    .byte $02,$00,$34,$01
+map_header_area6:
+    .addr map_screens_area6, map_blocks_area6, map_block_attrs_area6, map_tile_collision_area6
+    .byte $09,$02,$36,$00
+map_header_area7:
+    .addr map_screens_area7, map_blocks_area6, map_block_attrs_area6, map_tile_collision_area6
+    .byte $01,$00,$36,$01
+map_header_area8:
+    .addr map_screens_area8, map_blocks_area8, map_block_attrs_area8, map_tile_collision_area8
+    .byte $0E,$00,$38,$00
+map_header_area9:
+    .addr map_screens_area9, map_blocks_area9, map_block_attrs_area9, map_tile_collision_area9
+    .byte $00,$00,$36,$00
+map_header_area10:
+    .addr map_screens_area10, map_blocks_area10, map_block_attrs_area10, map_tile_collision_area10
+    .byte $00,$00,$38,$01
+map_header_area11:
+    .addr map_screens_area11, map_blocks_area11, map_block_attrs_area11, map_tile_collision_area11
+    .byte $09,$02,$36,$01
+map_header_area12:
+    .addr map_screens_area12, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area12
+    .byte $06,$01,$34,$00
+map_header_area13:
+    .byte <map_screens_area12
+; (bank 05 loads #<data_1E9058 / #>data_1E9058: probably a number, not this pointer)
 data_1E9058:
-    .byte $A0,$CD,$A2,$7D,$B0,$DD,$B1,$06,$01,$34,$00,$5D,$B2,$CD,$A2,$7D
-    .byte $B0,$A1,$B2,$00,$00,$34,$00,$93,$BC,$EB,$BD,$CB,$C7,$A1,$B2,$00
-    .byte $0F,$2C,$00
+    .byte >map_screens_area12
+    .addr map_blocks_area12, map_block_attrs_area12, map_tile_collision_area13
+    .byte $06,$01,$34,$00
+map_header_area14:
+    .addr map_screens_area14, map_blocks_area12, map_block_attrs_area12, map_tile_collision_area14
+    .byte $00,$00,$34,$00
+map_header_area16:
+    .addr $BC93, $BDEB, $C7CB, $B2A1
+    .byte $00,$0F,$2C,$00
 sub_1E907B:
     asl a
     asl a

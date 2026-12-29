@@ -70,12 +70,18 @@
     .byte $60,$01,$01,$60,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$65,$15,$01,$01,$01,$65,$01,$01,$01,$01,$01,$01,$01,$01,$2C
     .byte $2F,$58,$59,$87,$88,$89,$89,$8D,$CE,$00,$00,$CE,$00,$00,$00,$5A
-    .byte $58,$2C,$2F,$89,$89,$B0,$B1,$00,$00,$E6,$B6,$00,$00,$00,$E6,$00
+    .byte $58,$2C,$2F,$89,$89,$B0,$B1,$00,$00,$E6,$B6,$00,$00,$00,$E6
+; area 9: attribute byte of each block (map_block_attrs)
+map_block_attrs_area9:
+    .byte $00
     .byte $99,$AA,$AA,$55,$99,$AA,$AA,$55,$99,$AA,$AA,$55,$55,$55,$55,$AA
     .byte $AA,$66,$55,$AA,$AA,$66,$55,$AA,$AA,$66,$55,$55,$55,$55,$55,$55
     .byte $55,$55,$55,$55,$C0,$FF,$DF,$7F,$C0,$FF,$DF,$7F,$DF,$7F,$C0,$30
     .byte $AA,$AA,$90,$00,$AA,$AA,$60,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA
-    .byte $AA,$55,$55,$AA,$AA,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$10
+    .byte $AA,$55,$55,$AA,$AA,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; area 9: collision code of each tile, two 4-bit codes per byte (map_tile_collision)
+map_tile_collision_area9:
+    .byte $10
     .byte $11,$11,$11,$11,$11,$11,$11,$55,$55,$55,$11,$11,$11,$11,$11,$12
     .byte $21,$11,$11,$11,$11,$11,$11,$12,$22,$11,$11,$11,$11,$11,$11,$12
     .byte $11,$51,$11,$11,$11,$11,$11,$11,$11,$51,$11,$11,$11,$11,$11,$31
@@ -83,11 +89,14 @@
     .byte $21,$22,$21,$11,$22,$11,$11,$22,$21,$21,$11,$11,$22,$51,$22,$51
     .byte $11,$25,$11,$22,$30,$15,$55,$11,$55,$51,$11,$55,$15,$55,$51,$15
     .byte $55,$51,$10,$61,$05,$11,$11,$11,$11,$21,$11,$11,$11,$11,$11,$11
-    .byte $11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$22,$21,$4D
-    .byte $C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D
-    .byte $C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D,$C5,$4D
-    .byte $C5,$8D,$C5,$C5,$C5,$05,$C6,$3D,$C6,$6D,$C6,$9D,$C6,$CD,$C6,$FD
-    .byte $C6,$2D,$C7,$65,$C7,$A5,$C7,$DD,$C7,$0D,$C8,$4D,$C5,$8A,$76,$77
+    .byte $11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$22,$21
+; area 11: block grid of each screen: one pointer per screen (load_area_map, map_screens)
+map_screens_area11:
+    .addr map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E
+    .addr map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$3E, map_screens_area11+$7E, map_screens_area11+$B6, map_screens_area11+$F6
+    .addr map_screens_area11+$12E, map_screens_area11+$15E, map_screens_area11+$18E, map_screens_area11+$1BE, map_screens_area11+$1EE, map_screens_area11+$21E, map_screens_area11+$256, map_screens_area11+$296, map_screens_area11+$2CE, map_screens_area11+$2FE
+    .addr map_screens_area11+$3E
+    .byte $8A,$76,$77
     .byte $78,$81,$89,$8A,$8A,$8A,$79,$7A,$7B,$82,$83,$8A,$8A,$8A,$7C,$7D
     .byte $7E,$84,$85,$86,$8A,$8A,$8A,$7F,$80,$87,$88,$8A,$8A,$8A,$8A,$8A
     .byte $8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A,$8A
@@ -135,7 +144,10 @@
     .byte $02,$00,$00,$00,$00,$03,$03,$0E,$03,$00,$00,$00,$00,$03,$03,$03
     .byte $0E,$00,$00,$00,$00,$03,$03,$03,$03,$00,$00,$00,$00,$03,$03,$03
     .byte $03,$00,$00,$00,$00,$0E,$03,$03,$03,$00,$00,$00,$00,$06,$06,$06
-    .byte $06,$06,$06,$06,$06,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $06,$06,$06,$06,$06
+; area 11: 16 tile numbers per 32x32 block (4x4, rows of 4; map_blocks)
+map_blocks_area11:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$05,$05,$05,$05,$07,$07,$07,$07,$08,$09,$08
     .byte $D7,$0A,$0A,$26,$26,$05,$05,$05,$05,$07,$07,$07,$07,$08,$09,$08
     .byte $09,$26,$5E,$26,$26,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A,$0A
@@ -274,7 +286,10 @@
     .byte $E9,$C6,$C6,$C6,$D0,$10,$0F,$39,$00,$D1,$E8,$00,$00,$00,$00,$00
     .byte $EA,$C6,$C6,$C6,$EB,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$D3,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$55,$55,$55,$55,$66,$55,$55,$55,$55,$55,$55
+    .byte $00,$00,$00,$00,$00
+; area 11: attribute byte of each block (map_block_attrs)
+map_block_attrs_area11:
+    .byte $55,$55,$55,$55,$66,$55,$55,$55,$55,$55,$55
     .byte $55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$FF,$FF,$AA,$55,$FF
     .byte $FF,$FF,$FF,$AA,$FF,$FF,$FF,$55,$55,$AA,$55,$55,$FF,$FF,$FF,$55
     .byte $55,$AA,$AA,$55,$55,$FF,$FF,$AA,$55,$55,$55,$55,$AA,$AA,$AA,$55
@@ -283,7 +298,10 @@
     .byte $FF,$55,$FF,$DD,$FF,$FF,$FF,$FF,$55,$55,$FF,$FF,$FF,$FF,$55,$55
     .byte $FF,$FF,$AA,$AA,$AA,$AA,$AA,$00,$55,$55,$55,$AA,$AA,$FF,$AA,$AA
     .byte $AF,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$55,$AA,$AA,$AA,$AA
-    .byte $00,$00,$00,$00,$00,$11,$11,$11,$51,$11,$01,$11,$11,$11,$11,$11
+    .byte $00,$00,$00,$00,$00
+; area 11: collision code of each tile, two 4-bit codes per byte (map_tile_collision)
+map_tile_collision_area11:
+    .byte $11,$11,$11,$51,$11,$01,$11,$11,$11,$11,$11
     .byte $11,$61,$51,$11,$11,$11,$10,$00,$11,$51,$11,$11,$15,$51,$51,$11
     .byte $11,$11,$12,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11
     .byte $11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11,$11
