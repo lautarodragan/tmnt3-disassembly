@@ -1,7 +1,7 @@
 # The disassembler
 
 `tools/disasm.py` reads the ROM (with or without its iNES header) and writes
-the bank files `src/bank_00.asm` … `src/bank_1F.asm`, `src/ram.inc`, `src/tmnt3.cfg` and `assets/chr/`; the
+(since milestone 2 only into `build/disasm/`, see below) the bank files `src/bank_00.asm` … `src/bank_1F.asm`, `src/ram.inc`, `src/tmnt3.cfg` and `assets/chr/`; the
 hand-written files (`src/main.asm`, `src/header.asm`, `src/nes.inc`,
 `src/chr.asm`) are not generated. Everything it knows that it doesn't work
 out by itself is in `tools/disasm_hints.json`; `tools/opcodes6502.py` is the
@@ -143,3 +143,18 @@ already reached all the executed code (the CDL seeds nothing new in the
 last pass). About 58,000 bytes of the decoded code were never executed by
 these short traces, so the comments `; (not executed in the CDL traces)`
 will thin out as the traces get longer.
+
+## After milestone 1: `src/` is source
+
+The generator wrote `src/` up to milestone 1. Since then `src/` is
+maintained by hand: names, comments and later the data formats live only
+there, so the generator is never run in place again (`make disasm` writes
+`build/disasm/`). The alternative, a names file the generator would apply
+on every run, was rejected: it would have to carry comments, cheap locals,
+data reformatted into tables and split files too, which is a second source
+format to keep in step. The Contra III disassembly made the same choice.
+
+What the generator is still for: rerun on a longer CDL trace or with a new
+hint, it shows what would change (`diff -r src build/disasm/src`, with the
+milestone-1 names); carry the change over by hand. Renames go through
+`tools/rename.py` (see [Contributing](contributing.md)).

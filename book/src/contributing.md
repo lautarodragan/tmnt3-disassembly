@@ -11,6 +11,40 @@ conventions as the Contra III disassembly.
 you know in a comment next to the definition. If you only have a guess, keep
 the generated name and add a comment saying "probably ...".
 
+## `src/` is source now
+
+Up to milestone 1 `src/` was the output of `tools/disasm.py`. Since
+milestone 2 it is maintained by hand and never regenerated in place (see
+[The disassembler](disassembler.md#after-milestone-1-src-is-source)): edit
+it directly, and rename with the tool below so that every use changes at
+once.
+
+## Renaming: `tools/rename.py`
+
+```sh
+python3 tools/rename.py sub_1E8283 NEW_NAME                # one symbol
+python3 tools/rename.py OLD1 NEW1 OLD2 NEW2                 # several
+python3 tools/rename.py --map names.txt                     # a batch: "OLD NEW" per line, # comments
+python3 tools/rename.py -n --map names.txt                  # dry run: show the files it would change
+python3 tools/rename.py --scope ROUTINE @old @new           # a cheap local label, inside one scope
+```
+
+It replaces whole words (a name inside a path such as `src/bank_1F.asm` is
+left alone) in every file of `src/`, comments included, and in the code
+spans and code blocks of the book, `docs/` and `README.md` (not their
+prose). Names that could be English words (no `_`, no digit) are not
+renamed in comments. It refuses, writing nothing, when the old name isn't
+defined in `src/`, when the new name is already used somewhere (a
+collision), is not a valid ca65 identifier, or is a mnemonic or a register
+name. A batch is checked as a whole and applied all at once. The files the
+tools write (`tools/disasm_hints.json`, `docs/disasm_report.md`,
+`docs/lag-report.md`) are not changed.
+
+Rename a placeholder rather than defining a second name for the same thing,
+so that every use changes with it. After a rename: `make` (the ROM must
+still match) and `make book-check`. When you rebase over someone else's
+renames, rerun both: a line you added may still use an old name.
+
 ## Conventions
 
 ca65 symbols are case-sensitive; use these forms consistently.

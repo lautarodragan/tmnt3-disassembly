@@ -59,8 +59,9 @@ clean:
 
 # Rerun the generator (tools/disasm.py) into build/disasm/{src,assets} and
 # its report into build/disasm/disasm_report.md.  Compare with
-# `diff -r src build/disasm/src`.  To regenerate the repository itself:
-#   python3 tools/disasm.py ROM --out . --report docs/disasm_report.md [--cdl ...]
+# `diff -r src build/disasm/src`.  src/ itself is hand-maintained since
+# milestone 2 (names): never regenerate it in place; rename with
+# tools/rename.py.
 BASEROM ?=
 CDL     ?= $(wildcard cdl/tmnt3.cdl)
 

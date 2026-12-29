@@ -43,13 +43,12 @@ diff -r src build/disasm/src
 ```
 
 writes the generator's output into `build/disasm/` without touching
-`src/`. While `src/` is still the generator's output (milestone 1), the
-repository can be regenerated in place:
+`src/`. The generator reads `tools/disasm_hints.json`, so the same ROM (and
+CDL) always gives the same files.
 
-```sh
-python3 tools/disasm.py path/to/tmnt3.nes --cdl cdl/tmnt3.cdl --out . --report docs/disasm_report.md
-make
-```
-
-The generator reads `tools/disasm_hints.json`, so the same ROM (and CDL)
-always gives the same files.
+`src/` is no longer regenerated in place: it was the generator's output
+up to milestone 1, and since milestone 2 it is hand-maintained source
+(names, comments; see [Contributing](contributing.md)). The generated
+tree is still useful to see what a new CDL trace or a better hint would
+change: the diff is against the milestone-1 names, so carry such a change
+over by hand.

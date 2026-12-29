@@ -9,6 +9,10 @@ It has been checked against the emulator's code/data log
 (`cdl/tmnt3.cdl`): every byte the game executed in the traces is decoded as
 code, and nothing decoded as code was only read as data.
 
+**Milestone 2 (names) has started.** `src/` is now hand-maintained
+source (see [The disassembler](disassembler.md#after-milestone-1-src-is-source)),
+renamed with `tools/rename.py`.
+
 What is left:
 
 - longer traces (whole stages, every boss, the ending) to confirm the code
