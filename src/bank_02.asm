@@ -421,12 +421,12 @@ tbl_enemy_84_states:
     .addr sub_02B471
 ; CDL: not read in the traces
 tbl_enemy_85_states:
-    .addr sub_02B5EC
-    .addr sub_02B6A0
+    .addr leap_in
+    .addr land_from_leap
     .addr sub_02B6B3
 ; CDL: not read in the traces
 tbl_enemy_86_states:
-    .addr sub_02B5EC
+    .addr leap_in
     .addr sub_02B7D1
     .addr sub_02B7DF
 ; CDL: read by jump_through_zp08_y
@@ -437,7 +437,7 @@ tbl_enemy_87_states:
 tbl_enemy_88_states:
     .addr sub_02B5B7
     .addr sub_02B5C5
-    .addr sub_02B6A0
+    .addr land_from_leap
     .addr sub_02B5DF
 ; CDL: not read in the traces
 tbl_enemy_89_states:
@@ -446,17 +446,17 @@ tbl_enemy_89_states:
 ; CDL: not read in the traces
 tbl_enemy_8A_states:
     .addr sub_02B543
-    .addr sub_02B6A0
+    .addr land_from_leap
     .addr sub_02B5A9
 ; CDL: not read in the traces
 tbl_enemy_8B_states:
     .addr sub_02B4DE
-    .addr sub_02B6A0
+    .addr land_from_leap
     .addr sub_02B5A9
 ; CDL: not read in the traces
 tbl_enemy_8C_states:
     .addr sub_02B47C
-    .addr sub_02B6A0
+    .addr land_from_leap
     .addr sub_02B5A9
 ; CDL: not read in the traces
 tbl_enemy_8D_states:
@@ -3858,7 +3858,7 @@ sub_02B5CE:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
-    jsr sub_02B5EC
+    jsr leap_in
 ; (not executed in the CDL traces)
     jmp sub_1E9BD0
 sub_02B5DF:
@@ -3872,7 +3872,10 @@ sub_02B5DF:
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B5EC:
+; state 1 of types $85, $86 and $88: leaps in (animation $2E) with the
+; velocities of the area and of bits 0-1 of enemy_flags (ptrs_leap_in_params,
+; ptrs_leap_in_y_vel); resume entry 6
+leap_in:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3896,11 +3899,11 @@ sub_02B5EC:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02B672,y
+    lda ptrs_leap_in_params,y
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda data_02B672+1,y
+    lda ptrs_leap_in_params+1,y
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
@@ -3924,11 +3927,11 @@ sub_02B5EC:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_02B644,y
+    lda ptrs_leap_in_y_vel,y
 ; (not executed in the CDL traces)
     sta zp_12
 ; (not executed in the CDL traces)
-    lda data_02B644+1,y
+    lda ptrs_leap_in_y_vel+1,y
 ; (not executed in the CDL traces)
     sta zp_13
 ; (not executed in the CDL traces)
@@ -3954,16 +3957,58 @@ sub_02B5EC:
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
 ; CDL: not read in the traces
-data_02B644:
-    .byte $60,$B6,$66,$B6,$66,$B6,$6C,$B6,$6C,$B6,$72,$B6,$72,$B6,$72,$B6
-    .byte $72,$B6,$72,$B6,$72,$B6,$72,$B6,$72,$B6,$72,$B6,$00,$01,$00,$02
-    .byte $00,$01,$00,$01,$00,$01,$00,$01,$20,$00,$E0,$00,$80,$01
+; per area 0-13 (leap_in): a table of Y velocities (2 bytes) by bits 0-1 of
+; enemy_flags. The entries of areas 5-13 point at ptrs_leap_in_params and read
+; its bytes (those areas have no type $85, $86 or $88)
+ptrs_leap_in_y_vel:
+    .addr leap_in_y_vel_0
+    .addr leap_in_y_vel_1
+    .addr leap_in_y_vel_1
+    .addr leap_in_y_vel_2
+    .addr leap_in_y_vel_2
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+    .addr ptrs_leap_in_params
+leap_in_y_vel_0:
+    .byte $00,$01,$00,$02
+    .byte $00,$01
+leap_in_y_vel_1:
+    .byte $00,$01,$00,$01,$00,$01
+leap_in_y_vel_2:
+    .byte $20,$00,$E0,$00,$80,$01
 ; CDL: not read in the traces
-data_02B672:
-    .byte $8E,$B6,$94,$B6,$94,$B6,$9A,$B6,$9A,$B6,$9A,$B6,$A0,$B6,$A0,$B6
-    .byte $A0,$B6,$A0,$B6,$A0,$B6,$A0,$B6,$A0,$B6,$A0,$B6,$12,$00,$12,$00
-    .byte $12,$00,$12,$21,$12,$00,$12,$22,$39,$2D,$39,$00,$39,$2D
-sub_02B6A0:
+; per area: X velocity and jump entries (set_enemy_leap: A, Y) by bits 0-1 of
+; enemy_flags; the entries of areas 6-13 point at the code of land_from_leap
+ptrs_leap_in_params:
+    .addr leap_in_params_0
+    .addr leap_in_params_1
+    .addr leap_in_params_1
+    .addr leap_in_params_2
+    .addr leap_in_params_2
+    .addr leap_in_params_2
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+    .addr land_from_leap
+leap_in_params_0:
+    .byte $12,$00,$12,$00
+    .byte $12,$00
+leap_in_params_1:
+    .byte $12,$21,$12,$00,$12,$22
+leap_in_params_2:
+    .byte $39,$2D,$39,$00,$39,$2D
+; until it lands; then sound $0C, animation $2F, next state
+land_from_leap:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4239,7 +4284,7 @@ data_02B7CD:
     .byte $06,$00,$FA,$FF
 sub_02B7D1:
 ; (not executed in the CDL traces)
-    jsr sub_02B6A0
+    jsr land_from_leap
 ; (not executed in the CDL traces)
     lda enemy_z_vel,x
 ; (not executed in the CDL traces)
