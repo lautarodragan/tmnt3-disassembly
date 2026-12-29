@@ -29,6 +29,27 @@ the health cheat):
 | 17 | `update_scene_clear` | SCENE n CLEAR and the TIME; then `play_state` 5 for the next area |
 | 18 | `update_game_over` | GAME OVER and the HIGH-SCORE; then `play_state` 1 |
 
+## Scenes and areas
+
+The game calls its stages SCENEs (the title card, SCENE n CLEAR); the code
+works with 15 areas (`area`). `scene_number_tiles` (the digit of the SCENE
+CLEAR screen per area, 0 where the scene goes on) and `area_time_limits`
+(0 for an area that keeps the scene's `area_time`) group them:
+
+| scene | areas | bosses (`boss_number`) |
+|---|---|---|
+| 1 | 0 | 1 |
+| 2 | 1, 2 | 2 |
+| 3 | 3 | 3, 4 |
+| 4 | 4, 5 | 5 |
+| 5 | 6, 7 | 6, 7 |
+| 6 | 8, 9 | 8, 9 |
+| 7 | 10, 11 | 10 |
+| 8 | 12, 13, 14 | 6, 11, 12 |
+
+(The scripted plays' "stage N" is area N − 1.) The OPTION menu's SCENE
+names the first areas: BEACH (0), OCEAN (1), BATTLESHIP (2) …
+
 ## The OPTION menu
 
 On the title screen, `check_title_codes` follows four button sequences

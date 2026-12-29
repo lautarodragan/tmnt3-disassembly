@@ -280,7 +280,7 @@ tbl_15CEC6:
     .addr sub_15CF48
     .addr sub_15CF56
     .addr sub_15CF6D
-    .addr sub_15CF7C
+    .addr set_area_time
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 sub_15CEE2:
     lda ram_07B2
@@ -353,27 +353,32 @@ sub_15CF6D:
     sta ppu_ctrl_copy
     inc play_substate
     rts
-sub_15CF7C:
+; end of update_scene_title: area_time from area_time_limits (added to what is
+; left when ram_07B2 is set: the scene goes on in this area), then the next
+; play_state
+set_area_time:
     ldy area
-    lda data_15CF96,y
+    lda area_time_limits,y
     ldy ram_07B2
     beq loc_15CF8D
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc zp_53
+    adc area_time
 ; (not executed in the CDL traces)
     bcc loc_15CF8D
 ; (not executed in the CDL traces)
     lda #$FF
 loc_15CF8D:
-    sta zp_53
+    sta area_time
     lda #$00
     sta play_substate
     inc play_state
     rts
-; CDL: read by sub_15CF7C
-data_15CF96:
+; CDL: read by set_area_time
+; per area: its time (area_time); 0 for the areas that continue a scene (2, 5,
+; 7, 9, 11, 13, 14)
+area_time_limits:
     .byte $96,$C8,$00,$C8,$C8,$00,$C8,$00,$C8,$00,$C8,$00,$C8,$00,$00,$00
 loc_15CFA6:
     dec scene_vars+$2B
@@ -786,7 +791,7 @@ loc_15D65A:
 ; (not executed in the CDL traces)
     ldy area
 ; (not executed in the CDL traces)
-    lda data_15D68B,y
+    lda scene_number_tiles,y
 ; (not executed in the CDL traces)
     sta ppu_queue+3,x
 ; (not executed in the CDL traces)
@@ -814,7 +819,10 @@ loc_15D65A:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_15D68B:
+; per area: the tile of the scene number on the SCENE CLEAR screen ($81 = 1 …
+; $88 = 8); 0 for the areas after which the scene goes on. So the scenes are
+; areas 0 | 1-2 | 3 | 4-5 | 6-7 | 8-9 | 10-11 | 12-14
+scene_number_tiles:
     .byte $81,$00,$82,$83,$00,$84,$00,$85,$00,$86,$00,$87,$00,$00,$88
 ; CDL: not read in the traces
 data_15D69A:
@@ -822,10 +830,12 @@ data_15D69A:
 sub_15D69E:
 ; (not executed in the CDL traces)
     inc play_substate
-sub_15D6A0:
+; get_area_time_digits, then queue_time_digits
+draw_area_time:
 ; (not executed in the CDL traces)
-    jsr sub_15D6D5
-sub_15D6A3:
+    jsr get_area_time_digits
+; queues the digits zp_00-zp_02 (tiles $80 + digit) at $2171, after TIME
+queue_time_digits:
 ; (not executed in the CDL traces)
     ldx ppu_queue_end
 ; (not executed in the CDL traces)
@@ -872,9 +882,10 @@ sub_15D6A3:
     sta ppu_queue_end
 ; (not executed in the CDL traces)
     rts
-sub_15D6D5:
+; area_time (even with two players) as three digits (convert_to_decimal)
+get_area_time_digits:
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -884,7 +895,8 @@ sub_15D6D5:
 loc_15D6DD:
 ; (not executed in the CDL traces)
     sta zp_02
-sub_15D6DF:
+; zp_02 (0-255) into three decimal digits: zp_00 hundreds, zp_01 tens, zp_02 ones
+convert_to_decimal:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1204,7 +1216,7 @@ sub_15D7F8:
 ; (not executed in the CDL traces)
     bne loc_15D832
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     beq loc_15D832
 ; (not executed in the CDL traces)
@@ -1369,7 +1381,7 @@ loc_15D8C8:
 ; (not executed in the CDL traces)
     sta ram_07B3
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     sta scene_vars+$07
 ; (not executed in the CDL traces)
@@ -1387,13 +1399,13 @@ sub_15D8D5:
 ; (not executed in the CDL traces)
     beq loc_15D946
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     cmp #$01
 ; (not executed in the CDL traces)
     beq loc_15D946
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     ldy game_type
 ; (not executed in the CDL traces)
@@ -1408,7 +1420,7 @@ loc_15D8EF:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    jsr sub_15D6DF
+    jsr convert_to_decimal
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
@@ -1476,7 +1488,7 @@ loc_15D936:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta zp_53
+    sta area_time
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -1484,18 +1496,18 @@ loc_15D936:
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    jsr sub_15D6A3
+    jsr queue_time_digits
 ; (not executed in the CDL traces)
     jmp loc_15D985
 loc_15D946:
 ; (not executed in the CDL traces)
-    lda zp_53
+    lda area_time
 ; (not executed in the CDL traces)
     beq loc_15D985
 ; (not executed in the CDL traces)
-    dec zp_53
+    dec area_time
 ; (not executed in the CDL traces)
-    jsr sub_15D6A0
+    jsr draw_area_time
 ; (not executed in the CDL traces)
     dec ram_07B3
 ; (not executed in the CDL traces)

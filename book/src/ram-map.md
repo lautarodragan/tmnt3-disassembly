@@ -67,6 +67,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `game_paused` | `$45` | 1 while the game is paused: Start in a stage toggles it (check_pause); update_game then runs the pause routine of pause_step |
 | `pause_step` | `$48` | routine of tbl_pause_steps run while paused (update_game); 0 when the pause starts |
 | `mode_timer` | `$004A` | 16-bit countdown of the screens outside the stages (title, demo, story; tick_mode_timer, set_mode_timer) |
+| `area_time` | `$53` | TIME of the SCENE CLEAR screen: set when an area starts (set_area_time, area_time_limits: 150 or 200, 0 for the areas that go on with the scene's time), -1 every 256 frames in update_stage, counted into the score on the SCENE CLEAR screen (update_scene_clear; emulator: TIME 018 after area 0) |
 | `player_input_new` | `$0054` | 2 bytes, per player: the game's copy of p1_buttons_new / p2_buttons_new (update_pad_buttons), which the player code reads and update_players clears while zp_A4 is set; bit 7 (A) climbs up from a ledge (update_player_hanging), A on pad 2 makes player 2 join (check_player2_join) |
 | `player_input` | `$0056` | 2 bytes, per player: the game's copy of p1_buttons / p2_buttons (update_pad_buttons); the movement code clears the Right/Left bits at the screen edges (sub_06B920) |
 | `area` | `$58` | section of the game, 0-14: incremented in bank 21 until $0F, which ends the game (game_mode + 1); selects the spawn list (spawn_stage_objects). Poking 0-7 during the story starts the stage the plays call 1-8 (tools/emu/game.py) |

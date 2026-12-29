@@ -2963,9 +2963,9 @@ update_stage:
     stx scroll_dy
     lda frame_counter
     bne loc_1FFAC0
-    lda zp_53
+    lda area_time
     beq loc_1FFAC0
-    dec zp_53
+    dec area_time
 loc_1FFAC0:
     jsr far_update_players
     jsr update_camera_events
