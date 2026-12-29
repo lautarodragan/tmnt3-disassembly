@@ -261,6 +261,25 @@ status_bar_batch:
     jsl rt_mmc3_irq_E001
     lda #$05                    ; split 1: mirroring, R0/R1 blank, the HUD's
     jsl rt_mmc3_irq_C000        ; address, R2-R5 blank, X scroll 0
+    lda hud_vram_addr+1
+    xba
+    lda hud_vram_addr
+    jsl rt_np_hud               ; the known picture (snes/runtime/split.inc): the
+    bcc @records                ; splits' PPU writes are the runtime's
+    inc irq_count
+    jsl rt_irq_skip
+    bcs @np_end
+    lda #$1F
+    jsl rt_mmc3_irq_C000
+    inc irq_count
+    jsl rt_np_split2
+    jsl rt_irq_skip
+    bcs @np_end
+    jsl rt_mmc3_irq_E000
+    jmp @hud
+@np_end:
+    jmp loc_1FE866
+@records:
     lda #2
     jsl rt_irq_mark
     lda #$01
@@ -321,6 +340,7 @@ status_bar_batch:
     inx
     stx a:rt_bank_select
     jsl rt_mmc3_data
+@hud:
     lda hud_draw_step
     bpl :+
     jmp loc_1FE8B2
