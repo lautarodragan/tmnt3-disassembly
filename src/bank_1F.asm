@@ -1027,6 +1027,9 @@ loc_1FEE69:
 ; CDL: read by irq_parallax_bands
 data_1FEE7F:
     .byte $05,$05,$04,$04,$03,$03,$02,$02,$02,$02
+; handler 8 (never ran in the traces): at line $5D the X scroll ram_0390; two
+; lines lower the X scroll scroll_x plus a shake by frame_counter & 7
+; (data_1FEEE9: +1, 0, -1 ...), then irq_status_bar (irq_handler_chain = $10)
 sub_1FEE89:
 ; (not executed in the CDL traces)
     pha
@@ -1119,6 +1122,11 @@ loc_1FEEB2:
 ; CDL: not read in the traces
 data_1FEEE9:
     .byte $01,$00,$FF,$00,$FF,$00,$01,$00
+; handler 6 (never ran in the traces): CHR $FE at line ram_0390, then the VRAM
+; address in ram_0392/ram_0393 with X scroll ram_0394 and R0/R1 = $1C/$F2,
+; CHR $FE again, then at line $65 the VRAM address $2160 with scroll_x and the
+; normal R0/R1; the band's position is worked out from ram_03A0-ram_03A3 each
+; frame; then irq_status_bar (irq_handler_chain = $0C)
 sub_1FEEF1:
 ; (not executed in the CDL traces)
     pha
@@ -1590,6 +1598,8 @@ loc_1FF106:
     ldy #$02
     jsr install_irq_handler
     jmp loc_1FF0DE
+; handler $0A: one split that sets R1 = $F2 and the VRAM address $22A2 with
+; scroll 0, no other split
 sub_1FF151:
     pha
     sta MMC3_IRQ_DISABLE
@@ -1611,6 +1621,10 @@ sub_1FF151:
     sta MMC3_BANK_SELECT
     pla
     rti
+; handler $0B (never ran in the traces): an IRQ every line for $2F lines that
+; alternates R2/R3 between $FE and chr_banks_1000+2/+3 on odd and even lines
+; (ram_0390 shifts the pattern each frame), then irq_status_bar
+; (irq_handler_chain = $16)
 sub_1FF181:
 ; (not executed in the CDL traces)
     pha
@@ -1844,6 +1858,9 @@ irq_fix_scroll_below:
     pla
 ; (not executed in the CDL traces)
     rti
+; handler $0E (the demo of area 4): the VRAM address $2800 with X scroll
+; ram_0390 for $40 - ram_0391 lines, the next frame's values from
+; ram_0392/ram_0393; then irq_status_bar (irq_handler_chain = $1C)
 sub_1FF2BA:
     pha
     tya
@@ -1876,6 +1893,9 @@ sub_1FF2BA:
     tay
     pla
     rti
+; handler $0F (never ran in the traces): at line $38 R1 = $AC with X scroll
+; ram_0390 and PPUCTRL $A9, at line $85 R1 = $AE with scroll_x; then
+; irq_status_bar (irq_handler_chain = $1E)
 sub_1FF300:
 ; (not executed in the CDL traces)
     pha
@@ -2177,6 +2197,7 @@ loc_1FF446:
 ; the five CHR banks irq_animated_tiles cycles through R1
 animated_chr_banks:
     .byte $AC,$CC,$CE,$CA,$C8
+; handler $12: R1 = $F6 at line $60, then $F2 at the next split
 sub_1FF466:
     pha
     tya
@@ -2210,6 +2231,7 @@ loc_1FF492:
     lda bank_select_copy
     sta MMC3_BANK_SELECT
     jmp loc_1FF48E
+; handler $13 (never ran in the traces): one split that sets R0 = $22
 sub_1FF4A7:
 ; (not executed in the CDL traces)
     pha
@@ -2243,6 +2265,8 @@ sub_1FF4A7:
     pla
 ; (not executed in the CDL traces)
     rti
+; handler $14: the VRAM address $2860 at line ram_0390, R0 = $FC $42 lines
+; lower, then the VRAM address $2200
 sub_1FF4C6:
     pha
     tya

@@ -93,17 +93,25 @@ the register it selected.
   Seen in the emulator (the plays and the attract mode, reading
   `irq_split_mode` every frame):
 
-  | mode | where | handler |
+  | mode | where | handler: what its splits do |
   |---|---|---|
-  | `$01` | most areas (0, 3-8) | `irq_status_bar`: the HUD at the bottom (CHR `$FE`, the HUD's VRAM address, scroll 0; more splits for the portraits and HUD updates) |
-  | `$11` | area 0 (the beach) | `irq_animated_tiles`: cycles R1 through `animated_chr_banks` every 32 frames (animated background), then the HUD |
-  | `$03` | area 1 (surfing) | `irq_scroll_bands`: one split per band, each with its own scroll |
-  | `$05` | area 2 | `irq_parallax_bands` (keeps its own state in `$0390-$03A7`, sets `sprite_wave_y`) |
-  | `$02` | area 3, briefly | `irq_top_band_scroll` |
-  | `$0D` | area 5 | `irq_fix_scroll_below`: scroll 0 from its line, then the HUD |
-  | `$09` | area 7 | `irq_nametable_bands`: the VRAM address `$2800` from line `ram_0395` (the lower part from the other nametable) |
-  | `$16` | title | `irq_font_below` |
-  | `$04`, `$0C`, `$0E` | story scenes of the attract mode | `irq_line_wave`, `irq_story_chr`, `sub_1FF2BA` |
+  | `$01` | most areas (0, 3-8, 10, 12 in the demos) | `irq_status_bar`: at the HUD's top line CHR `$FE` and the HUD's VRAM address (`hud_vram_addr`, one of three rows of the nametables, `update_hud_location`) with scroll 0; a second split switches R0/R1 to `$F0`/`$F2`; a third back to `$FE`, and with the screen off it redraws one row of the HUD (`hud_draw_step`, `hud_tiles`) when the HUD moves |
+  | `$11` | area 0 (the beach) | `irq_animated_tiles` at the top: R1 steps through `animated_chr_banks` every 32 frames (the water), then the HUD |
+  | `$03` | area 1 (surfing) | `irq_scroll_bands`: a dozen bands down the screen (`scroll_band_lines`), each with its own X scroll and nametable, moving at its own speed (`scroll_band_speed_hi`/`_lo`: the sea's parallax) |
+  | `$05` | area 2 (the ship) | `irq_parallax_bands`: bands with their own speeds above, the lower part from the nametable at `$2800`, the bands' heights bobbing (and `sprite_wave_y` with them) |
+  | `$02` | area 3, while the truck is there | `irq_top_band_scroll`: a band at the top with its own X scroll and speed, then back to `scroll_x` |
+  | `$0D` | area 5 (the subway) | `irq_fix_scroll_below`: only the top 32 lines (the train) move with `scroll_x`, the rest is fixed at scroll 0 |
+  | `$09` | area 7 | `irq_nametable_bands`: three splits that point the PPU at `$2800`, `$2140`, `$2800` (parts of the screen from the other nametable), with CHR `$FE` for the last |
+  | `$10` | area 8 | `irq_chr_bands`: R2-R5 = `$FE` for a band of `$60` lines from line `$3E` (no HUD split) |
+  | `$04` | the title logo appearing; 30-60 frames before each demo and in area 8's start | `irq_line_wave`: a split every scanline, PPUSCROLL X from a 16-entry table: a wave across the picture |
+  | `$0C` | the intro story | `irq_story_chr`: the picture's own CHR banks (`ram_0388`-`ram_038D`) above line `$AB`, the font (`$FE`) below |
+  | `$0E` | the demo of area 4 | `sub_1FF2BA`: a band from the nametable at `$2800` with its own X scroll |
+  | `$16` | title | `irq_font_below`: R1 = `$F2` (the menu's letters) below the logo |
+
+  Modes 6, 8, `$0B`, `$0F` and `$13` are set by the code of areas the traces
+  never reached; their handlers (`sub_1FEEF1`, `sub_1FEE89`, `sub_1FF181`,
+  `sub_1FF300`, `sub_1FF4A7`) never ran and are described only in their
+  comments. Each handler's comment in `src/bank_1F.asm` has the details.
 
   A handler that runs its own split above the HUD hands over to
   `irq_status_bar` and gets reinstalled through `irq_handler_chain`.
