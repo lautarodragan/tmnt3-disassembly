@@ -270,7 +270,7 @@ run_ending:
 ; (not executed in the CDL traces)
     jsr map_bank_pair_0A
 ; (not executed in the CDL traces)
-    jmp loc_0BCF62
+    jmp update_ending
 next_game_mode:
     inc game_mode
 loc_1E8180:

@@ -2783,7 +2783,11 @@ loc_0BCF5C:
     jsr far_award_enemy_points
 ; (not executed in the CDL traces)
     jmp sub_0BCF29
-loc_0BCF62:
+; game_mode 7 (run_ending): the cast roll and the staff credits, steps by
+; game_submode after each mode timer (emulator: CAST, the 18 characters each
+; in its stage with its name, STAFF ..., THANK YOU FOR YOUR PLAYING, PRESENTED
+; BY KONAMI; then game_mode 1)
+update_ending:
 ; (not executed in the CDL traces)
     jsr tick_mode_timer
 ; (not executed in the CDL traces)
@@ -2793,23 +2797,24 @@ loc_0BCF62:
 ; (not executed in the CDL traces)
     jsr dispatch_jump_table
 ; CDL: not read in the traces
-tbl_0BCF6C:
-    .addr sub_0BCF85
+tbl_ending_steps:
+    .addr ending_start_cast
     .addr sub_0BCFB6
     .addr sub_0BCFC5
     .addr sub_0BCFD2
-    .addr sub_0BCFDA
+    .addr ending_setup_cast_member
     .addr sub_0BD0EF
     .addr sub_0BD113
     .addr sub_0BD176
     .addr sub_0BD1D1
-    .addr sub_0BD233
+    .addr ending_start_staff
     .addr sub_0BD24C
     .addr sub_0BD318
 loc_0BCF84:
 ; (not executed in the CDL traces)
     rts
-sub_0BCF85:
+; step 0: clears the screen and the stage RAM, draws CAST (draw_text $0A), music $B1
+ending_start_cast:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -2881,10 +2886,13 @@ sub_0BCFD2:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0380
+    sta ending_index
 ; (not executed in the CDL traces)
     jmp loc_0BCFB3
-sub_0BCFDA:
+; step 4, once per cast member (ending_index): the member's area and camera
+; (setup_area), CHR banks, palettes and the sprites of the character and a
+; turtle (data_0BD32A ..., 8 bytes per member)
+ending_setup_cast_member:
 ; (not executed in the CDL traces)
     jsr stop_irq_splits
 ; (not executed in the CDL traces)
@@ -2892,7 +2900,7 @@ sub_0BCFDA:
 ; (not executed in the CDL traces)
     jsr set_mirroring_horizontal
 ; (not executed in the CDL traces)
-    lda ram_0380
+    lda ending_index
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3135,7 +3143,7 @@ loc_0BD0F5:
     jmp loc_0BCFAE
 sub_0BD113:
 ; (not executed in the CDL traces)
-    lda ram_0380
+    lda ending_index
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -3209,7 +3217,7 @@ loc_0BD159:
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
-    ldy ram_0380
+    ldy ending_index
 ; (not executed in the CDL traces)
     cpy #$04
 ; (not executed in the CDL traces)
@@ -3288,9 +3296,9 @@ sub_0BD176:
     rts
 loc_0BD1BC:
 ; (not executed in the CDL traces)
-    inc ram_0380
+    inc ending_index
 ; (not executed in the CDL traces)
-    lda ram_0380
+    lda ending_index
 ; (not executed in the CDL traces)
     cmp #$12
 ; (not executed in the CDL traces)
@@ -3387,11 +3395,12 @@ loc_0BD219:
     ldy #$01
 ; (not executed in the CDL traces)
     jmp set_mode_timer
-sub_0BD233:
+; step 9: the staff credits from line 0 (ending_index)
+ending_start_staff:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    sta ram_0380
+    sta ending_index
 ; (not executed in the CDL traces)
     sta ram_0384
 ; (not executed in the CDL traces)
@@ -3487,7 +3496,7 @@ loc_0BD260:
 ; (not executed in the CDL traces)
     stx ppu_queue_end
 ; (not executed in the CDL traces)
-    lda ram_0380
+    lda ending_index
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -3498,11 +3507,11 @@ loc_0BD260:
     tay
 loc_0BD2A3:
 ; (not executed in the CDL traces)
-    lda data_0BD5D6,y
+    lda ptrs_staff_texts,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_0BD5D6+1,y
+    lda ptrs_staff_texts+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -3536,9 +3545,9 @@ loc_0BD2A3:
     bne @loop
 @done:
 ; (not executed in the CDL traces)
-    inc ram_0380
+    inc ending_index
 ; (not executed in the CDL traces)
-    lda ram_0380
+    lda ending_index
 ; (not executed in the CDL traces)
     cmp #$7C
 ; (not executed in the CDL traces)
@@ -3721,7 +3730,7 @@ data_0BD4E7:
     .byte $00,$A3,$9E,$9A,$9A,$90,$20,$00,$00,$00,$9A,$A1,$90,$9D,$96,$20
     .byte $A2,$A4,$9F,$94,$A1,$00,$A2,$97,$A1,$94,$93,$93,$94,$A1,$20
 ; CDL: not read in the traces
-data_0BD5D6:
+ptrs_staff_texts:
     .byte $57,$D6,$56,$D6,$56,$D6,$56,$D6,$56,$D6,$5E,$D6,$56,$D6,$6C,$D6
     .byte $7F,$D6,$8E,$D6,$56,$D6,$56,$D6,$A1,$D6,$56,$D6,$B6,$D6,$C5,$D6
     .byte $D6,$D6,$18,$D7,$2B,$D7,$56,$D6,$56,$D6,$E5,$D6,$56,$D6,$F8,$D6

@@ -29,6 +29,13 @@ the health cheat):
 | 17 | `update_scene_clear` | SCENE n CLEAR and the TIME; then `play_state` 5 for the next area |
 | 18 | `update_game_over` | GAME OVER and the HIGH-SCORE; then `play_state` 1 |
 
+After the last area (`area` reaches `$0F`) the game goes to `game_mode` 7,
+`update_ending`: CAST and the eighteen characters, each in its stage with
+its name (the turtles, Foot Soldier, Stone Warrior and the bosses; see
+[Enemies](enemies.md#bosses)), then the staff credits (`ptrs_staff_texts`),
+THANK YOU FOR YOUR PLAYING and PRESENTED BY KONAMI, then the title's intro
+(`game_mode` 1). Seen by setting `game_mode` to 7 during a stage.
+
 ## Scenes and areas
 
 The game calls its stages SCENEs (the title card, SCENE n CLEAR); the code
