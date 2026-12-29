@@ -81,7 +81,7 @@ tbl_stage_object_types:
     .addr tbl_enemy_F1_states
     .addr tbl_enemy_F2_states
     .addr tbl_enemy_F3_states
-    .addr sub_0BCDAF
+    .addr set_stage_object_attack_box     ; type $F4: points at code, not a table (no such object is placed)
     .addr tbl_enemy_F5_states
     .addr tbl_enemy_F6_states
     .addr tbl_enemy_F7_states
@@ -194,7 +194,7 @@ sub_0AA0EA:
 ; (not executed in the CDL traces)
     ldy #$00
 ; (not executed in the CDL traces)
-    jsr sub_0BCE54
+    jsr set_stage_object_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -261,7 +261,7 @@ sub_0AA159:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_0BCDAF
+    jsr set_stage_object_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -295,7 +295,7 @@ sub_0AA159:
 ; (not executed in the CDL traces)
     sta map_screens+1
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 data_0AA18C:
     .byte $F0,$10,$00,$00
@@ -373,7 +373,7 @@ sub_0AA1F2:
     sta zp_08
     jmp far_draw_map_block
 sub_0AA213:
-    jsr sub_0AAE2C
+    jsr check_stage_object_hit
     lda obj_x+2,x
     cmp #$20
     bcc loc_0AA28A
@@ -428,7 +428,7 @@ loc_0AA22D:
 loc_0AA289:
     rts
 loc_0AA28A:
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; (decoded by hand: it was bytes; tbl_enemy_C1_C4_states points here)
 sub_0AA28D:
     jsr sub_0AA1F2
@@ -465,7 +465,7 @@ sub_0AA2BF:
 ; (not executed in the CDL traces)
     sta enemy_resume_type,x
 ; (not executed in the CDL traces)
-    jmp loc_0BCF5C
+    jmp remove_defeated_stage_object
 ; CDL: read by sub_0AA1F2
 data_0AA2D3:
     .byte $F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10
@@ -537,7 +537,7 @@ loc_0AA360:
 sub_0AA361:
     inc enemy_invuln_timer,x
     lda #$00
-    jsr sub_0BCDAF
+    jsr set_stage_object_attack_box
     lda enemy_timer,x
     bpl loc_0AA360
     jsr sub_0AA38E
@@ -583,9 +583,9 @@ sub_0AA3AB:
     sta zp_08
     jmp far_draw_map_block
 sub_0AA3C4:
-    jsr sub_0AAE2C
+    jsr check_stage_object_hit
     lda #$00
-    jsr sub_0BCDAF
+    jsr set_stage_object_attack_box
     lda obj_x+2,x
     cmp #$60
     bcc loc_0AA406
@@ -624,7 +624,7 @@ loc_0AA413:
 sub_0AA414:
     inc enemy_invuln_timer,x
     lda #$00
-    jsr sub_0BCDAF
+    jsr set_stage_object_attack_box
     lda enemy_timer,x
     bpl loc_0AA459
     jsr sub_0AA38E
@@ -654,7 +654,7 @@ sub_0AA414:
 loc_0AA459:
     rts
 loc_0AA45A:
-    jmp sub_0BCF29
+    jmp remove_stage_object
 sub_0AA45D:
 ; (not executed in the CDL traces)
     lda #$0A
@@ -775,7 +775,7 @@ loc_0AA4E6:
     rts
 loc_0AA4E7:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_C9_states:
     .addr sub_0AA4EE
@@ -835,7 +835,7 @@ sub_0AA501:
     rts
 loc_0AA526:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CA_states:
     .addr sub_0AA52D
@@ -936,7 +936,7 @@ sub_0AA540:
     rts
 loc_0AA58C:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CD_states:
     .addr sub_0AA595
@@ -1019,7 +1019,7 @@ sub_0AA5BD:
     rts
 loc_0AA5E6:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D0_states:
     .addr sub_0AA5F5
@@ -1167,7 +1167,7 @@ sub_0AA68E:
     jmp loc_0AA61E
 sub_0AA698:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D2_states:
     .addr sub_0AA6A9
@@ -1739,7 +1739,7 @@ sub_0AA8DB:
 ; (not executed in the CDL traces)
     sta zp_A4
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D4_states:
     .addr sub_0AA8FD
@@ -1999,7 +1999,7 @@ loc_0AAA0C:
 ; (not executed in the CDL traces)
     ldx zp_00
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 sub_0AAA18:
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
@@ -2237,7 +2237,7 @@ loc_0AAB0C:
     rts
 loc_0AAB0D:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 data_0AAB10:
     .byte $45,$84,$85,$00,$86,$85,$84
@@ -2350,7 +2350,7 @@ sub_0AABA9:
     ora #$80
     sta enemy_flags,x
     lda #$02
-    jmp sub_0BCDAF
+    jmp set_stage_object_attack_box
 loc_0AABE2:
     lda #$F2
     clc
@@ -2603,7 +2603,7 @@ sub_0AACB9:
     rts
 loc_0AACF6:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 data_0AACF9:
     .byte $A0,$C0,$E0,$00
@@ -2766,7 +2766,7 @@ loc_0AAD9B:
     rts
 loc_0AAD9C:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: read by dispatch_stage_object
 tbl_enemy_E9_states:
     .addr sub_0AADA1
@@ -2792,7 +2792,7 @@ loc_0AADB9:
 ; (not executed in the CDL traces)
     ldx zp_00
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_F5_states:
     .addr sub_0AADC2
@@ -2862,7 +2862,7 @@ sub_0AADCF:
     jmp far_spawn_enemy_from_enemy
 loc_0AAE07:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 data_0AAE0A:
     .byte $01,$FF
@@ -2870,7 +2870,11 @@ data_0AAE0A:
 data_0AAE0C:
     .byte $94,$11,$FF,$82,$15,$FF,$A6,$21,$FF,$70,$25,$FF,$94,$29,$FF,$B8
     .byte $51,$00,$A6,$55,$00,$82,$5B,$FF,$70,$5F,$FF,$94,$63,$FF,$B8,$00
-sub_0AAE2C:
+; the hit check of the stage objects ($C0-$FF): on a hit, enemy_hp down by
+; the damage, 20 frames unhittable, sound $46; at zero health the defeated
+; state of its type (from the bytes at loc_0AADB9 + 1, indexed by type),
+; enemy_resume_state = the killing attack
+check_stage_object_hit:
     lda enemy_hit,x
     bne loc_0AAE32
     rts
@@ -3014,7 +3018,7 @@ sub_0AB1CF:
 ; (not executed in the CDL traces)
     jsr play_sound
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: read by dispatch_stage_object
 tbl_enemy_F6_states:
     .addr sub_0AB1DB
@@ -3157,7 +3161,7 @@ sub_0AB230:
 ; (not executed in the CDL traces)
     bpl loc_0AB22F
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_F1_states:
     .addr sub_0AB28C
@@ -3173,7 +3177,7 @@ sub_0AB28C:
 ; (not executed in the CDL traces)
     sta camera_x
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_F0_states:
     .addr sub_0AB2A4
@@ -3386,7 +3390,7 @@ sub_0AB36C:
     rts
 sub_0AB396:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_F2_states:
     .addr sub_0AB39F
@@ -3432,7 +3436,7 @@ sub_0AB3B5:
 ; (not executed in the CDL traces)
     jsr far_spawn_enemy_from_enemy
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_EF_states:
     .addr sub_0AB3D5
@@ -3533,7 +3537,7 @@ sub_0AB41E:
 ; (not executed in the CDL traces)
     bpl @next_state
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 @next_state:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -3766,7 +3770,7 @@ sub_0AB55E:
 ; (not executed in the CDL traces)
     bne sub_0AB51D
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_E1_states:
     .addr sub_0AB585
@@ -3865,7 +3869,7 @@ sub_0AB5E0:
 ; (not executed in the CDL traces)
     bne loc_0AB5C4
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 sub_0AB5F5:
 ; (not executed in the CDL traces)
     lda obj_x+2,x
@@ -4251,10 +4255,10 @@ sub_0AB7DB:
 ; (not executed in the CDL traces)
     bcs loc_0AB7DA
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; state 5 of stage object type $E0: spawns the next enemy of pair enemy_var_2
 ; (ptrs_enemy_pairs, entry enemy_var_3, counting down), flags_3 = 3; after the
-; last, sub_0BCF29
+; last, remove_stage_object
 spawn_enemy_pair:
 ; (not executed in the CDL traces)
     lda enemy_var_2,x
@@ -4321,7 +4325,7 @@ spawn_enemy_pair:
 ; (not executed in the CDL traces)
     bpl loc_0AB7DA
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 ; per pair number (enemy_var_2, spawn_enemy_pair): two enemies, 4 bytes each: X
 ; offset ($7F / $81: at both sides of the screen), Y offset, Z offset, type
@@ -4487,7 +4491,7 @@ loc_0AB911:
 ; (not executed in the CDL traces)
     bpl loc_0AB957
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 loc_0AB957:
 ; (not executed in the CDL traces)
     rts
@@ -4546,7 +4550,7 @@ sub_0AB9BD:
     bne loc_0ABA06
 loc_0AB9DD:
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
     .byte $58,$40
 ; CDL: not read in the traces
 data_0AB9E2:
@@ -4603,7 +4607,7 @@ sub_0ABA0F:
 loc_0ABA4D:
     rts
 loc_0ABA4E:
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: read by sub_0ABA0F
 data_0ABA51:
     .byte $05,$07
@@ -4678,7 +4682,7 @@ loc_0ABAB6:
     sta enemy_timer,x
     dec enemy_var_3,x
     bpl loc_0ABAEB
-    jsr sub_0BCF29
+    jsr remove_stage_object
 sub_0ABADE:
     ldy #$07
 @loop:
@@ -4831,7 +4835,7 @@ loc_0ABB50:
 ; (not executed in the CDL traces)
     bpl loc_0ABB43
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 data_0ABB8F:
     .byte $02,$00
@@ -5190,7 +5194,7 @@ sub_0ABD7B:
 ; (not executed in the CDL traces)
     ldx ram_0760
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 sub_0ABD89:
 ; (not executed in the CDL traces)
     lda enemy_z_vel_frac,x
@@ -5331,7 +5335,7 @@ loc_0ABE1A:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0BCE54
+    jsr set_stage_object_velocity
 ; (not executed in the CDL traces)
     lda enemy_resume_anim,x
 ; (not executed in the CDL traces)
@@ -5376,7 +5380,7 @@ sub_0ABE9E:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0BCE54
+    jsr set_stage_object_velocity
 ; (not executed in the CDL traces)
     lda #$10
 ; (not executed in the CDL traces)
@@ -5461,7 +5465,7 @@ sub_0ABF11:
 ; (not executed in the CDL traces)
     inc zp_A4
 ; (not executed in the CDL traces)
-    jmp sub_0BCF29
+    jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D3_states:
     .addr sub_0ABF22
