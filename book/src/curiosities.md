@@ -194,7 +194,8 @@ count starts at 4, or 9) shows "AUTO MODE" (`select_check_auto_mode`, text
 `$14`, sound `$3C`) and sets `auto_mode` (emulator: with one player, the text
 appears at the fifth press and `auto_mode` becomes 1). With it, each lost
 life comes back as a turtle picked at random (`pick_random_turtle`) instead
-of asking, and the waits before coming back are shorter (read from the
-code).
+of asking (emulator: losing lives on purpose, Leonardo came back as Raphael,
+with no turtle choice), and the waits before coming back are shorter (read
+from the code).
 
 ![AUTO MODE at the turtle select](img/curiosities/auto_mode.png)
