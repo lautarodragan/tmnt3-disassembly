@@ -133,7 +133,7 @@ emulator census of the plays) and screenshots of it at work:
 | `deck_gun_*` | `$C2` | 2 | waits for a player to its left, comes out of the deck, shoots (aux `$15`) |
 | `type_84_spawner_*` | `$C3` | 0 | five enemies of type `$84`, while there are fewer than four others |
 | `board_holes_*` | `$C6` | 0 | holes opening in the boardwalk (map blocks); spawns type `$86` |
-| `dizzy_trap*` | `$C7` | 0, 4 | invisible; its touch is hit kind `$10` (`hit_kind_dizzy`) and holds the player at it; opens the scroll lock when only these are left |
+| `hole_trap*` | `$C7` | 0, 4 | invisible; its touch is hit kind `$10` (`hit_kind_dizzy`) and holds the player at it; opens the scroll lock when only these are left |
 | `surfer_spawner_*` | `$C8` | 1 | four rounds of surfers (type `$70`) |
 | `creature_spawner_*` | `$C9` | 6 | eight water creatures (type `$71`) |
 | `pod_spawner_*` | `$CA` | 8 | four pods (type `$72`) near a player |

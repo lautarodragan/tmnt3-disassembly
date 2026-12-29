@@ -3,9 +3,9 @@
 
 .segment "BANK_0B"
 
-    .byte <sub_0ABFD4, >sub_0ABFD4 ; operand of the jsr at 0A:BFFF (bank 10)
+    .byte <truck_engine_sound, >truck_engine_sound ; operand of the jsr at 0A:BFFF (bank 10)
 ; (not executed in the CDL traces)
-    jsr sub_0BC085
+    jsr move_truck
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -28,9 +28,9 @@
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0BC020:
+truck_wait:
 ; (not executed in the CDL traces)
-    jsr sub_0ABFD4
+    jsr truck_engine_sound
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -41,11 +41,11 @@ sub_0BC020:
     inc enemy_flags,x
 ; (not executed in the CDL traces)
     jmp loc_0ABF73
-sub_0BC031:
+truck_leave:
 ; (not executed in the CDL traces)
-    jsr sub_0ABFD4
+    jsr truck_engine_sound
 ; (not executed in the CDL traces)
-    jsr sub_0BC085
+    jsr move_truck
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -81,10 +81,10 @@ loc_0BC05F:
     jsr sub_0BC0B3
 loc_0BC062:
 ; (not executed in the CDL traces)
-    jsr sub_0BC068
+    jsr truck_shoot
 ; (not executed in the CDL traces)
     jmp loc_0BC142
-sub_0BC068:
+truck_shoot:
 ; (not executed in the CDL traces)
     lda enemy_anim_frame,x
 ; (not executed in the CDL traces)
@@ -111,7 +111,7 @@ sub_0BC068:
     lda #$14
 ; (not executed in the CDL traces)
     jmp far_spawn_aux_from_enemy_on_screen
-sub_0BC085:
+move_truck:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -451,19 +451,19 @@ ship_door_start:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jsr sub_0BC2C1
+    jsr opening_set_chr
 ; (not executed in the CDL traces)
     lda #$37
 ; (not executed in the CDL traces)
     jmp play_sound
-; state 2: draws its blocks step by step (sub_0BC303); state 3
+; state 2: draws its blocks step by step (draw_block_set); state 3
 ship_door_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_0BC293
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -493,12 +493,12 @@ loc_0BC26B:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-; state 3: (sub_0BC2F3) for $27 frames; sound $14; state 4
+; state 3: (spawn_type_85) for $27 frames; sound $14; state 4
 ship_door_wait:
 ; (not executed in the CDL traces)
     ldy #$08
 ; (not executed in the CDL traces)
-    jsr sub_0BC2F3
+    jsr spawn_type_85
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -529,7 +529,7 @@ ship_door_close:
 ; (not executed in the CDL traces)
     bne loc_0BC293
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -555,15 +555,16 @@ loc_0BC2B3:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_C5_states:
-    .addr sub_0BC2BC
-    .addr sub_0BC2CE
-    .addr sub_0BC2E0
-sub_0BC2BC:
+    .addr opening_start
+    .addr opening_draw
+    .addr opening_spawn
+; type $C5 (area 0, emulator; invisible), state 1: palette 6, CHR $3B; state 2
+opening_start:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
-sub_0BC2C1:
+opening_set_chr:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -575,9 +576,10 @@ loc_0BC2C6:
     ldy #$3B
 ; (not executed in the CDL traces)
     jmp set_object_chr
-sub_0BC2CE:
+; state 2: its block set (draw_block_set), sound $4E; state 3
+opening_draw:
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     bcs loc_0BC293
 ; (not executed in the CDL traces)
@@ -590,7 +592,8 @@ sub_0BC2CE:
     lda #$4E
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BC2E0:
+; state 3: two enemies of type $85, 16 frames apart; then removed
+opening_spawn:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -600,14 +603,15 @@ sub_0BC2E0:
 ; (not executed in the CDL traces)
     ldy #$10
 ; (not executed in the CDL traces)
-    jsr sub_0BC2F3
+    jsr spawn_type_85
 ; (not executed in the CDL traces)
     dec enemy_var_3,x
 ; (not executed in the CDL traces)
     bpl loc_0BC293
 ; (not executed in the CDL traces)
     jmp remove_stage_object
-sub_0BC2F3:
+; an enemy of type $85 at the object (zp_17 = enemy_var_3)
+spawn_type_85:
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -622,7 +626,10 @@ sub_0BC2F3:
     lda #$85
 ; (not executed in the CDL traces)
     jmp far_spawn_enemy_from_enemy
-sub_0BC303:
+; draws the next map block of a set in block_sets (from enemy_var_3: X offset,
+; Y offset, block; $FF ends the set) at the object; carry set when the queue
+; is full, minus when the set ended
+draw_block_set:
 ; (not executed in the CDL traces)
     ldy enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -630,7 +637,7 @@ sub_0BC303:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0BC335,y
+    adc block_sets,y
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
@@ -640,13 +647,13 @@ sub_0BC303:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0BC335,y
+    adc block_sets,y
 ; (not executed in the CDL traces)
     iny
 ; (not executed in the CDL traces)
     sta zp_02
 ; (not executed in the CDL traces)
-    lda data_0BC335,y
+    lda block_sets,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
@@ -666,7 +673,7 @@ sub_0BC303:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0BC335,y
+    lda block_sets,y
 ; (not executed in the CDL traces)
     sbc #$FE
 ; (not executed in the CDL traces)
@@ -675,7 +682,7 @@ sub_0BC303:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0BC335:
+block_sets:
     .byte $F0,$C0,$5E,$F0,$E0,$5F,$FF,$F0,$C0,$59,$F0,$E0,$5D,$FF,$F0,$C0
     .byte $58,$F0,$E0,$5C,$FF,$F0,$C0,$0A,$F0,$E0,$7B,$FF,$F0,$C0,$0A,$F0
     .byte $E0,$32,$FF,$20,$C0,$31,$FF,$F0,$C0,$11,$F0,$E0,$12,$FF,$F0,$E0
@@ -817,7 +824,7 @@ loc_0BC43F:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0BCE2C
+    jsr set_resume_from_table
 ; (not executed in the CDL traces)
     jmp resume_enemy
 ; one map block (data_0BC477 by variant and step) at its X, Y - Z - $17
@@ -881,10 +888,11 @@ sub_0BC498:
     .byte $F9,$69
 ; CDL: read by dispatch_stage_object
 tbl_enemy_C7_states:
-    .addr dizzy_trap_start
-    .addr dizzy_trap
+    .addr hole_trap_start
+    .addr hole_trap
 ; type $C7 (areas 0 and 4, emulator; never visible), state 1: unhittable, hidden, contact hit kind $10 (hit_kind_dizzy); state 2
-dizzy_trap_start:
+; type $C7 (areas 0 and 4, emulator; never visible: an open hole, e.g. the manhole a type $ED cover leaves), state 1: unhittable, hidden, contact hit kind $10 (hit_kind_dizzy); state 2
+hole_trap_start:
     inc enemy_invuln_timer,x
     asl enemy_flags_4,x
     sec
@@ -896,7 +904,7 @@ dizzy_trap_start:
 ; state 2: attack box 1, no body box; a player it touches is held at its X
 ; and Y + 7; when only type $C7 objects are left the scroll lock opens; removed
 ; once scrolled past X $19
-dizzy_trap:
+hole_trap:
     inc enemy_invuln_timer,x
     lda enemy_x_hi,x
     bne loc_0BC4C6
@@ -942,16 +950,18 @@ loc_0BC4FC:
     jmp set_stage_object_attack_box
 ; CDL: read by dispatch_stage_object
 tbl_enemy_FC_states:
-    .addr sub_0BC50E
-    .addr sub_0BC529
+    .addr pizza_start
+    .addr pizza_wait
 ; CDL: not read in the traces
 tbl_enemy_FD_states:
-    .addr sub_0BC513
-    .addr sub_0BC529
-sub_0BC50E:
+    .addr pizza_start_2
+    .addr pizza_wait
+; type $FC (a pizza, areas 3 and 7, emulator: metasprite $9D), state 1:
+; CHR $40; (type $FD starts at pizza_start_2) visible, animation 1; state 2
+pizza_start:
     ldy #$40
     jsr sub_0BCED6
-sub_0BC513:
+pizza_start_2:
     inc enemy_state,x
     lda #$00
     sta enemy_body_box,x
@@ -960,7 +970,8 @@ sub_0BC513:
     lsr enemy_flags_3,x
     lda #$01
     jmp far_set_enemy_anim
-sub_0BC529:
+; state 2: when a player touches it, that player's health back to full ($7F) and the HUD redrawn; removed
+pizza_wait:
     lda #$00
     jsr set_stage_object_attack_box
     lda enemy_hit,x
@@ -985,8 +996,11 @@ loc_0BC539:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CB_states:
-    .addr sub_0BC558
-sub_0BC558:
+    .addr scroll_unlock
+; type $CB (not seen in the plays): clears bit 7 of scroll_mode,x and is
+; removed. With X the object's slot this clears a bit of the byte at
+; scroll_mode + slot, not of scroll_mode (a slip?)
+scroll_unlock:
 ; (not executed in the CDL traces)
     lda scroll_mode,x
 ; (not executed in the CDL traces)
@@ -997,16 +1011,18 @@ sub_0BC558:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CE_states:
-    .addr sub_0BC565
-    .addr sub_0BC56C
-sub_0BC565:
+    .addr type_CE_start
+    .addr type_CE_wait
+; type $CE (area 2, emulator; invisible), state 1: ram_078F + 1; state 2
+type_CE_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     inc ram_078F
 loc_0BC56B:
     rts
-sub_0BC56C:
+; state 2: removed once sprite_wave_y is 1
+type_CE_wait:
 ; (not executed in the CDL traces)
     lda sprite_wave_y
 ; (not executed in the CDL traces)
@@ -1017,9 +1033,10 @@ sub_0BC56C:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CF_states:
-    .addr sub_0BC57A
-    .addr sub_0BC583
-sub_0BC57A:
+    .addr split_scroller_start
+    .addr split_scroller_step
+; type $CF (area 2, emulator; invisible), state 1: four steps; state 2
+split_scroller_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1028,7 +1045,8 @@ sub_0BC57A:
     sta enemy_var_3,x
 loc_0BC582:
     rts
-sub_0BC583:
+; state 2: every 64 frames the three IRQ split scroll values ram_03A0-ram_03A2 (with ram_03A3-5) move by -$20 / -$30 / -$40; removed after the fourth
+split_scroller_step:
 ; (not executed in the CDL traces)
     lda frame_counter
 ; (not executed in the CDL traces)
@@ -1043,13 +1061,13 @@ sub_0BC583:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
-    adc data_0BC5A9,y
+    adc split_scroller_dx,y
 ; (not executed in the CDL traces)
     sta ram_03A0,y
 ; (not executed in the CDL traces)
     lda ram_03A3,y
 ; (not executed in the CDL traces)
-    adc data_0BC5AC,y
+    adc split_scroller_dx_hi,y
 ; (not executed in the CDL traces)
     sta ram_03A3,y
 ; (not executed in the CDL traces)
@@ -1064,10 +1082,10 @@ loc_0BC5A6:
 ; (not executed in the CDL traces)
     jmp remove_stage_object
 ; CDL: not read in the traces
-data_0BC5A9:
+split_scroller_dx:
     .byte $E0,$D0,$C0
 ; CDL: not read in the traces
-data_0BC5AC:
+split_scroller_dx_hi:
     .byte $FF,$FF,$FF
 ; CDL: read by dispatch_stage_object
 tbl_enemy_CC_states:
@@ -1226,15 +1244,16 @@ loc_0BC7C9:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_E3_states:
-    .addr sub_0BC7DC
-    .addr sub_0BC7F3
-    .addr sub_0BC805
-    .addr sub_0BC87D
-    .addr sub_0BC926
-    .addr sub_0BC942
-    .addr sub_0BC971
-    .addr sub_0BC97A
-sub_0BC7DC:
+    .addr train_start
+    .addr train_wait
+    .addr train_arrive
+    .addr train_brake
+    .addr train_stop
+    .addr train_open_doors
+    .addr train_wait_doors
+    .addr train_close_doors
+; type $E3 (the subway train of area 5, emulator), state 1: palette 6, sound $80; state 2
+train_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1253,7 +1272,8 @@ sub_0BC7DC:
     lda #$80
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BC7F3:
+; state 2: after enemy_timer sound $81; state 3
+train_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1268,7 +1288,10 @@ sub_0BC7F3:
     lda #$81
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BC805:
+; state 3: spawns the enemies riding it (four, from the table after
+; loc_0BC869), comes in from the right at -7.5 (X velocity), IRQ split mode $0D:
+; the train is background scrolled by set_train_scroll; state 4
+train_arrive:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1343,7 +1366,7 @@ sub_0BC805:
 ; (not executed in the CDL traces)
     sta mirroring_copy
 ; (not executed in the CDL traces)
-    jsr sub_0BC912
+    jsr set_train_scroll
 ; (not executed in the CDL traces)
     lda ram_0390
 ; (not executed in the CDL traces)
@@ -1371,7 +1394,8 @@ loc_0BC86C:
 ; CDL: not read in the traces
 data_0BC86D:
     .byte $9E,$BC,$00,$E7,$78,$D8,$20,$34,$1C,$D8,$20,$34,$F8,$D8,$20,$34
-sub_0BC87D:
+; state 4: slows down (+$12 a frame), drawing map blocks as it goes; at X $51 stops, bit 0 set in every enemy's enemy_flags_3, $60 frames; state 5
+train_brake:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
@@ -1470,7 +1494,7 @@ sub_0BC87D:
 ; (not executed in the CDL traces)
     bne @loop
 ; (not executed in the CDL traces)
-    jmp sub_0BC912
+    jmp set_train_scroll
 @next_state:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -1499,7 +1523,8 @@ data_0BC902:
 ; CDL: not read in the traces
 data_0BC904:
     .byte $13,$00,$20,$00,$0F,$00,$00,$20,$12,$00,$00,$00,$0E,$00
-sub_0BC912:
+; scroll_x (and the nametable bit) so that the train's background sits at its X
+set_train_scroll:
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -1521,7 +1546,8 @@ sub_0BC912:
 loc_0BC925:
 ; (not executed in the CDL traces)
     rts
-sub_0BC926:
+; state 5: after enemy_timer sound $82; state 6
+train_stop:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1544,9 +1570,10 @@ sub_0BC926:
     lda #$82
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BC942:
+; state 6: the doors open (draw_train_doors); bit 1 set in every enemy's enemy_flags_3 (they get off); $30 frames; state 7
+train_open_doors:
 ; (not executed in the CDL traces)
-    jsr sub_0BC98C
+    jsr draw_train_doors
 ; (not executed in the CDL traces)
     bcs loc_0BC970
 ; (not executed in the CDL traces)
@@ -1587,7 +1614,8 @@ sub_0BC942:
 loc_0BC970:
 ; (not executed in the CDL traces)
     rts
-sub_0BC971:
+; state 7: until enemy_timer; state 8
+train_wait_doors:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -1597,9 +1625,10 @@ sub_0BC971:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_0BC97A:
+; state 8: the doors close; then removed
+train_close_doors:
 ; (not executed in the CDL traces)
-    jsr sub_0BC98C
+    jsr draw_train_doors
 ; (not executed in the CDL traces)
     bcs loc_0BC970
 ; (not executed in the CDL traces)
@@ -1612,7 +1641,8 @@ sub_0BC97A:
     bne loc_0BC970
 ; (not executed in the CDL traces)
     jmp remove_stage_object
-sub_0BC98C:
+; one map block of the doors (data_0BCA18 / data_0BCA1A) with camera_x set for it, the door sprites flipped; carry set until a step is done
+draw_train_doors:
 ; (not executed in the CDL traces)
     lda enemy_var_2,x
 ; (not executed in the CDL traces)
@@ -1760,9 +1790,10 @@ data_0BCA5A:
     .byte $00,$A0
 ; CDL: not read in the traces
 tbl_enemy_E7_states:
-    .addr sub_0BCA60
-    .addr sub_0BCA77
-sub_0BCA60:
+    .addr train_front_start
+    .addr train_front_follow
+; type $E7 (area 5, emulator): a sprite of the train (CHR $3D, behind the background, animation 4); state 2
+train_front_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -1781,7 +1812,8 @@ sub_0BCA60:
     jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
-sub_0BCA77:
+; state 2: kept $62 left of object slot 9 (the train); removed when off screen
+train_front_follow:
 ; (not executed in the CDL traces)
     lda obj_x+9
 ; (not executed in the CDL traces)
@@ -2230,7 +2262,7 @@ shutter_wait:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_0ABADE
+    jmp set_all_enemy_flags_bit0
 ; state 4: the rows drawn back up; then removed
 shutter_close:
 ; (not executed in the CDL traces)
@@ -2342,11 +2374,12 @@ data_0BCCC9:
     .byte $00,$00,$00,$00,$00,$00,$00,$77,$AA,$AA,$AA,$AA,$AA,$AA
 ; CDL: not read in the traces
 tbl_enemy_EC_states:
-    .addr sub_0BCCDF
-    .addr sub_0BCCFB
-    .addr sub_0BCD27
-    .addr sub_0BCD30
-sub_0BCCDF:
+    .addr ec_spawner_start
+    .addr ec_spawner_spawn
+    .addr ec_spawner_wait
+    .addr ec_spawner_end
+; type $EC (area 4, emulator; invisible), state 1: sound $49; state 2
+ec_spawner_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
@@ -2368,7 +2401,8 @@ sub_0BCCDF:
 ; CDL: not read in the traces
 data_0BCCF8:
     .byte $15,$1C,$23
-sub_0BCCFB:
+; state 2: an enemy of type $3C (or $3F with bit 2 of the variant); state 3
+ec_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2410,7 +2444,7 @@ sub_0BCCFB:
 @to_far_spawn_enemy_from_e:
 ; (not executed in the CDL traces)
     jmp far_spawn_enemy_from_enemy
-sub_0BCD27:
+ec_spawner_wait:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2420,9 +2454,10 @@ sub_0BCD27:
 loc_0BCD2F:
 ; (not executed in the CDL traces)
     rts
-sub_0BCD30:
+; state 4: its block set, then an aux object of type $1E; removed
+ec_spawner_end:
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     bcs loc_0BCD2F
 ; (not executed in the CDL traces)
@@ -2456,9 +2491,12 @@ sub_0BCD30:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_ED_states:
-    .addr sub_0BCD56
-    .addr sub_0BCD9B
-sub_0BCD56:
+    .addr manhole_cover_start
+    .addr manhole_cover_fly
+; type $ED (a manhole cover of area 4, emulator), state 1: CHR $33, animation
+; $1A, flies up (set_stage_object_velocity_facing 0 / $0C); the open manhole
+; drawn (map block $41) and a type $C7 hole_trap left in it; sound $5B; state 2
+manhole_cover_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -2482,7 +2520,7 @@ sub_0BCD56:
 ; (not executed in the CDL traces)
     ldy #$0C
 ; (not executed in the CDL traces)
-    jsr sub_0BCE4B
+    jsr set_stage_object_velocity_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -2515,7 +2553,8 @@ sub_0BCD56:
     lda #$5B
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0BCD9B:
+; state 2: unhittable, attack box 1, until it comes down; removed
+manhole_cover_fly:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
@@ -2610,7 +2649,8 @@ data_0BCE20:
 ; CDL: read by set_stage_object_attack_box
 data_0BCE22:
     .byte $04,$09,$00,$04,$03,$00,$00,$01,$00,$00
-sub_0BCE2C:
+; enemy_resume_anim / _type / _state from data_0BCE48 (3 bytes per entry A)
+set_resume_from_table:
 ; (not executed in the CDL traces)
     sta ram_0776
 ; (not executed in the CDL traces)
@@ -2641,7 +2681,8 @@ data_0BCE48:
 ; CDL: not read in the traces
 data_0BCE4A:
     .byte $01
-sub_0BCE4B:
+; set_stage_object_velocity with bit 7 of A from the facing
+set_stage_object_velocity_facing:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -2743,7 +2784,8 @@ set_object_chr_a:
     sta chr_banks_1000+3
     sty chr_banks_1000+2
     rts
-sub_0BCEE1:
+; removed once the scroll has carried it off the screen (by scroll_dx / scroll_dy)
+remove_if_scrolled_off:
     lda enemy_y_hi,x
     ora enemy_x_hi,x
     beq loc_0BCF5B

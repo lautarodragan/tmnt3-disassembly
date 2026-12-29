@@ -1059,7 +1059,7 @@ far_dispatch_stage_object:
     jmp pop_bank_pair
 sub_1E858D:
     jsr push_bank_pair_0A
-    jsr sub_0BCEE1
+    jsr remove_if_scrolled_off
     jmp pop_bank_pair
 ; draw_text with bank $0C at $A000 mapped
 far_draw_text:

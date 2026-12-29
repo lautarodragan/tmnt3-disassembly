@@ -967,10 +967,11 @@ loc_0AA58C:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_CD_states:
-    .addr sub_0AA595
-    .addr sub_0AA5A8
-    .addr sub_0AA5BD
-sub_0AA595:
+    .addr flyer_spawner_start
+    .addr flyer_spawner_wait
+    .addr flyer_spawner_spawn
+; type $CD (the round pipes of area 6, emulator; invisible), state 1: CHR 6, palette 6, spawn_count 8; state 2
+flyer_spawner_start:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -988,7 +989,8 @@ sub_0AA595:
 loc_0AA5A7:
 ; (not executed in the CDL traces)
     rts
-sub_0AA5A8:
+; state 2: with fewer than 4 in the wave, two to come, $40 frames; state 3
+flyer_spawner_wait:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -1007,7 +1009,8 @@ sub_0AA5A8:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_0AA5BD:
+; state 3: a flyer (enemy type $75) at height $30 every $18 frames, two at a time; removed after the eighth pair
+flyer_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2274,14 +2277,15 @@ data_0AAB10:
     .byte $45,$84,$85,$00,$86,$85,$84
 ; CDL: read by dispatch_stage_object
 tbl_enemy_DF_states:
-    .addr sub_0AAB25
-    .addr sub_0AAB3C
-    .addr sub_0AAB6D
-    .addr sub_0AABA9
-    .addr sub_0AABF1
-    .addr sub_0AABFA
+    .addr wall_bomb_start
+    .addr wall_bomb_wait
+    .addr wall_bomb_arm
+    .addr wall_bomb_burst
+    .addr wall_bomb_wreck
+    .addr wall_bomb_defeated
     .addr stage_object_defeated
-sub_0AAB25:
+; type $DF (a bomb on a pipe of area 6, emulator), state 1: once on screen, CHR $28, attack depth $22; state 2
+wall_bomb_start:
     lda enemy_x_hi,x
     bne @return
     lda #$28
@@ -2293,7 +2297,8 @@ sub_0AAB25:
     inc enemy_state,x
 @return:
     rts
-sub_0AAB3C:
+; state 2: until a player is within $20 of it; state 3
+wall_bomb_wait:
     lda obj_x+2,x
     clc
     adc #$30
@@ -2324,8 +2329,9 @@ loc_0AAB64:
     inc enemy_state,x
 loc_0AAB6C:
     rts
-sub_0AAB6D:
-    jsr sub_0AAB80
+; state 3: its map blocks (draw_wall_bomb_blocks), sound $46, $60 frames; state 4
+wall_bomb_arm:
+    jsr draw_wall_bomb_blocks
     bcs loc_0AAB7F
     lda #$60
     sta enemy_timer,x
@@ -2334,7 +2340,8 @@ sub_0AAB6D:
     inc enemy_state,x
 loc_0AAB7F:
     rts
-sub_0AAB80:
+; two map blocks (data_0AABFF / data_0AAC07 by bit 0 of enemy_flags and enemy_var_1); carry set when the queue is full
+draw_wall_bomb_blocks:
     lda obj_x+2,x
     sta zp_00
     lda enemy_flags,x
@@ -2351,10 +2358,11 @@ sub_0AAB80:
     bcs loc_0AAB7F
     dec enemy_var_1,x
     dec enemy_var_2,x
-    bpl sub_0AAB80
+    bpl draw_wall_bomb_blocks
     clc
     rts
-sub_0AABA9:
+; state 4: at enemy_timer $30, $20, $10 an explosion (sound $19, attack box 2, its height stepped); then its blocks again (state 3)
+wall_bomb_burst:
     lda enemy_timer,x
     beq loc_0AABE2
     cmp #$31
@@ -2390,18 +2398,20 @@ loc_0AABE2:
 loc_0AABEB:
     jmp loc_0AAB64
     .byte $18,$F2,$00
-sub_0AABF1:
-    jsr sub_0AAB80
+; state 5 (defeated): its last blocks; state 6
+wall_bomb_wreck:
+    jsr draw_wall_bomb_blocks
     bcs loc_0AAB7F
     inc enemy_state,x
     rts
-sub_0AABFA:
+; state 6: the explosion (stage_object_explode_sound $19)
+wall_bomb_defeated:
     lda #$19
     jmp stage_object_explode_sound
-; CDL: read by sub_0AAB80
+; CDL: read by draw_wall_bomb_blocks
 data_0AABFF:
     .byte $30,$50,$30,$50,$30,$50,$30,$50
-; CDL: read by sub_0AAB80
+; CDL: read by draw_wall_bomb_blocks
 data_0AAC07:
     .byte $78,$79,$1F,$7A,$78,$57,$56,$77
 ; CDL: not read in the traces
@@ -3672,10 +3682,11 @@ data_0AB4A1:
     .byte $CD,$CE,$00,$00,$CB,$CC,$00,$00,$51,$52,$00,$00
 ; CDL: not read in the traces
 tbl_enemy_EE_states:
-    .addr sub_0AB4E3
-    .addr sub_0AB531
-    .addr sub_0AB55E
-sub_0AB4E3:
+    .addr tech_door_start
+    .addr tech_door_open
+    .addr tech_door_close
+; type $EE (a door of area 8, emulator), state 1: sound $38, three enemies of type $31 behind it; state 2
+tech_door_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3725,7 +3736,7 @@ sub_0AB4E3:
     lda #$04
 ; (not executed in the CDL traces)
     sta enemy_var_2,x
-sub_0AB51D:
+tech_door_next_frame:
 ; (not executed in the CDL traces)
     ldy enemy_var_2,x
 ; (not executed in the CDL traces)
@@ -3742,20 +3753,21 @@ loc_0AB52B:
 ; CDL: not read in the traces
 data_0AB52C:
     .byte $62,$55,$48,$3B,$2E
-sub_0AB531:
+; state 2: the door's block sets, five frames (tech_door_next_frame); then bit 0 set in every enemy's flags (they come out), $60 frames; state 3
+tech_door_open:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_0AB52B
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     inc enemy_timer,x
 ; (not executed in the CDL traces)
     bcs loc_0AB52B
 ; (not executed in the CDL traces)
-    lda data_0BC335,y
+    lda block_sets,y
 ; (not executed in the CDL traces)
     cmp #$FF
 ; (not executed in the CDL traces)
@@ -3763,7 +3775,7 @@ sub_0AB531:
 ; (not executed in the CDL traces)
     dec enemy_var_2,x
 ; (not executed in the CDL traces)
-    bpl sub_0AB51D
+    bpl tech_door_next_frame
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -3771,29 +3783,30 @@ sub_0AB531:
 ; (not executed in the CDL traces)
     sta enemy_var_2,x
 ; (not executed in the CDL traces)
-    jsr sub_0ABADE
+    jsr set_all_enemy_flags_bit0
 ; (not executed in the CDL traces)
-    jsr sub_0AB51D
+    jsr tech_door_next_frame
 ; (not executed in the CDL traces)
     lda #$60
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     rts
-sub_0AB55E:
+; state 3: the frames backwards; then removed
+tech_door_close:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_0AB52B
 @loop:
 ; (not executed in the CDL traces)
-    jsr sub_0BC303
+    jsr draw_block_set
 ; (not executed in the CDL traces)
     inc enemy_timer,x
 ; (not executed in the CDL traces)
     bcs loc_0AB52B
 ; (not executed in the CDL traces)
-    lda data_0BC335,y
+    lda block_sets,y
 ; (not executed in the CDL traces)
     cmp #$FF
 ; (not executed in the CDL traces)
@@ -3805,7 +3818,7 @@ sub_0AB55E:
 ; (not executed in the CDL traces)
     cmp #$05
 ; (not executed in the CDL traces)
-    bne sub_0AB51D
+    bne tech_door_next_frame
 ; (not executed in the CDL traces)
     jmp remove_stage_object
 ; CDL: not read in the traces
@@ -3889,7 +3902,7 @@ sub_0AB5C5:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_0ABADE
+    jmp set_all_enemy_flags_bit0
 sub_0AB5E0:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
@@ -4566,9 +4579,10 @@ squad_group_3:
     .byte $80,$03,$00,$00,$50,$2A
 ; CDL: not read in the traces
 tbl_enemy_DC_states:
-    .addr sub_0AB9B0
-    .addr sub_0AB9BD
-sub_0AB9B0:
+    .addr type_28_spawner_start
+    .addr type_28_spawner_spawn
+; type $DC (area 6, emulator; invisible), state 1: three enemies, CHR $38; state 2
+type_28_spawner_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -4577,7 +4591,8 @@ sub_0AB9B0:
     ldy #$38
 ; (not executed in the CDL traces)
     jmp set_object_chr
-sub_0AB9BD:
+; state 2: an enemy of type $28 at an offset (X from the bytes before data_0AB9E2, Y data_0AB9E2) a frame; removed after the third
+type_28_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_flags,x
 ; (not executed in the CDL traces)
@@ -4613,28 +4628,30 @@ data_0AB9E2:
     .byte $28,$E0,$00,$20
 ; CDL: read by dispatch_stage_object
 tbl_enemy_DB_states:
-    .addr sub_0AB9EC
-    .addr sub_0ABA0F
-    .addr sub_0ABA53
-sub_0AB9EC:
+    .addr arch_spawner_start
+    .addr arch_spawner_spawn
+    .addr arch_spawner_clear_bars
+; type $DB (the arches of area 6, emulator; invisible), state 1: three enemies, their type (arch_spawner_types) and delay by variant; state 2
+arch_spawner_start:
     inc enemy_state,x
     lda #$03
     sta enemy_var_3,x
     jsr get_enemy_variant
-    lda data_0ABA07,y
+    lda arch_spawner_delays,y
     sta enemy_var_1,x
     sta enemy_var_2,x
-    lda data_0ABA0B,y
+    lda arch_spawner_types,y
     sta enemy_resume_type,x
 loc_0ABA06:
     rts
-; CDL: read by sub_0AB9EC
-data_0ABA07:
+; CDL: read by arch_spawner_start
+arch_spawner_delays:
     .byte $20,$20,$20,$01
-; CDL: read by sub_0AB9EC
-data_0ABA0B:
+; CDL: read by arch_spawner_start
+arch_spawner_types:
     .byte $27,$2C,$2D,$2F
-sub_0ABA0F:
+; state 2: an enemy every delay frames; after the third, removed, or (variant 3) sound $3D and state 3
+arch_spawner_spawn:
     dec enemy_var_2,x
     bpl loc_0ABA06
     lda enemy_var_1,x
@@ -4664,10 +4681,11 @@ loc_0ABA4D:
     rts
 loc_0ABA4E:
     jmp remove_stage_object
-; CDL: read by sub_0ABA0F
+; CDL: read by arch_spawner_spawn
 data_0ABA51:
     .byte $05,$07
-sub_0ABA53:
+; state 3: the bars of the arch replaced column by column in the nametable (ppu_queue), every 4 frames; then removed, and bit 0 set in every enemy's flags
+arch_spawner_clear_bars:
     lda enemy_timer,x
     bne loc_0ABA4D
     lda obj_x+2,x
@@ -4739,7 +4757,8 @@ loc_0ABAB6:
     dec enemy_var_3,x
     bpl loc_0ABAEB
     jsr remove_stage_object
-sub_0ABADE:
+; sets bit 0 of enemy_flags in all eight enemy slots
+set_all_enemy_flags_bit0:
     ldy #$07
 @loop:
     lda enemy_flags,y
@@ -4752,15 +4771,15 @@ loc_0ABAEB:
 ; CDL: not read in the traces
 data_0ABAEC:
     .byte $01,$01,$01,$01,$01,$01,$01,$01
-; CDL: read by sub_0ABA53
+; CDL: read by arch_spawner_clear_bars
 data_0ABAF4:
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$9D,$62,$62,$62
 ; CDL: not read in the traces
 tbl_enemy_DA_states:
-    .addr sub_0ABB10
-    .addr sub_0ABB1A
-sub_0ABB10:
+    .addr formation_spawner_b_start
+    .addr formation_spawner_b_spawn
+formation_spawner_b_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
@@ -4773,7 +4792,7 @@ sub_0ABB10:
     adc #$10
 ; (not executed in the CDL traces)
     bne loc_0ABB34
-sub_0ABB1A:
+formation_spawner_b_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4794,9 +4813,9 @@ sub_0ABB1A:
     bne loc_0ABB50
 ; CDL: not read in the traces
 tbl_enemy_D9_states:
-    .addr sub_0ABB2F
-    .addr sub_0ABB44
-sub_0ABB2F:
+    .addr formation_spawner_start
+    .addr formation_spawner_spawn
+formation_spawner_start:
 ; (not executed in the CDL traces)
     jsr get_enemy_variant
 ; (not executed in the CDL traces)
@@ -4807,7 +4826,7 @@ loc_0ABB34:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0ABB8F,y
+    lda formation_counts,y
 ; (not executed in the CDL traces)
     sta enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -4819,7 +4838,7 @@ loc_0ABB34:
 loc_0ABB43:
 ; (not executed in the CDL traces)
     rts
-sub_0ABB44:
+formation_spawner_spawn:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4840,7 +4859,7 @@ loc_0ABB50:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda data_0ABB8F+1,y
+    lda formation_counts+1,y
 ; (not executed in the CDL traces)
     sta zp_17
 ; (not executed in the CDL traces)
@@ -4852,7 +4871,7 @@ loc_0ABB50:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0ABBAF,y
+    lda formation_x,y
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
@@ -4877,7 +4896,7 @@ loc_0ABB50:
 ; (not executed in the CDL traces)
     ldy zp_00
 ; (not executed in the CDL traces)
-    lda data_0ABB91,y
+    lda formation_flags,y
 ; (not executed in the CDL traces)
     ldy zp_10
 ; (not executed in the CDL traces)
@@ -4893,31 +4912,31 @@ loc_0ABB50:
 ; (not executed in the CDL traces)
     jmp remove_stage_object
 ; CDL: not read in the traces
-data_0ABB8F:
+formation_counts:
     .byte $02,$00
 ; CDL: not read in the traces
-data_0ABB91:
+formation_flags:
     .byte $00,$00,$02,$01,$01,$00,$02,$02,$02,$00,$02,$03,$03,$00,$02,$00
     .byte $00,$00,$02,$01,$01,$00,$02,$02,$02,$00,$02,$03,$03,$00
 ; CDL: not read in the traces
-data_0ABBAF:
+formation_x:
     .byte $C0,$00,$40,$00,$00,$E0,$20,$00,$60,$00,$A0,$00,$C0,$00,$40,$00
     .byte $C0,$00,$40,$00,$00,$E0,$20,$00,$28,$00,$D8,$00,$C0,$00,$40,$00
 ; CDL: not read in the traces
 tbl_enemy_D8_states:
-    .addr sub_0ABC0B
-    .addr sub_0ABC5C
-    .addr sub_0ABC87
-    .addr sub_0ABCE4
-    .addr sub_0ABCF6
-    .addr sub_0ABC5C
+    .addr carrier_start
+    .addr carrier_wait
+    .addr carrier_drop
+    .addr carrier_pause
+    .addr carrier_wave_end
+    .addr carrier_wait
     .addr sub_0ABD04
     .addr sub_0ABD0C
     .addr sub_0ABD1D
     .addr sub_0ABD38
-    .addr sub_0ABCE4
-    .addr sub_0ABCF6
-    .addr sub_0ABC5C
+    .addr carrier_pause
+    .addr carrier_wave_end
+    .addr carrier_wait
     .addr sub_0ABD40
     .addr sub_0ABD48
     .addr sub_0ABD63
@@ -4925,9 +4944,9 @@ tbl_enemy_D8_states:
     .addr sub_0ABD6B
     .addr sub_0ABD48
     .addr sub_0ABD73
-    .addr sub_0ABCE4
-    .addr sub_0ABD7B
-sub_0ABBFB:
+    .addr carrier_pause
+    .addr carrier_end
+carrier_engine_sound:
 ; (not executed in the CDL traces)
     dec ram_07A0
 ; (not executed in the CDL traces)
@@ -4943,13 +4962,13 @@ sub_0ABBFB:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_0ABC0B:
+carrier_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jsr sub_1E9BC7
 ; (not executed in the CDL traces)
-    jsr sub_0ABEE6
+    jsr set_carrier_split
 ; (not executed in the CDL traces)
     lda #$08
 ; (not executed in the CDL traces)
@@ -5001,10 +5020,10 @@ sub_0ABC0B:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
-    jmp sub_0ABDF6
-sub_0ABC5C:
+    jmp carrier_next_leg
+carrier_wait:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     dec ram_0679,x
 ; (not executed in the CDL traces)
@@ -5030,15 +5049,15 @@ sub_0ABC5C:
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    jmp sub_0ABDF6
+    jmp carrier_next_leg
 loc_0ABC81:
 ; (not executed in the CDL traces)
-    jsr sub_0ABD89
+    jsr move_carrier
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
-sub_0ABC87:
+    jmp set_carrier_split
+carrier_drop:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$00
 loc_0ABC8C:
@@ -5067,11 +5086,11 @@ loc_0ABC8C:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0ABCDE,y
+    lda carrier_drop_x_vel,y
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
-    lda data_0ABCDE+1,y
+    lda carrier_drop_x_vel+1,y
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
@@ -5099,7 +5118,7 @@ loc_0ABC8C:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jmp sub_0ABDF6
+    jmp carrier_next_leg
 loc_0ABCD0:
 ; (not executed in the CDL traces)
     lda #$10
@@ -5107,17 +5126,17 @@ loc_0ABCD0:
     sta ram_0679,x
 loc_0ABCD5:
 ; (not executed in the CDL traces)
-    jsr sub_0ABE9E
+    jsr carrier_bob
 ; (not executed in the CDL traces)
-    jsr sub_0ABD89
+    jsr move_carrier
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
+    jmp set_carrier_split
 ; CDL: not read in the traces
-data_0ABCDE:
+carrier_drop_x_vel:
     .byte $80,$FE,$00,$00,$80,$01
-sub_0ABCE4:
+carrier_pause:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     dec ram_0679,x
 ; (not executed in the CDL traces)
@@ -5129,10 +5148,10 @@ loc_0ABCEF:
     rts
 loc_0ABCF0:
 ; (not executed in the CDL traces)
-    jsr sub_0ABD89
+    jsr move_carrier
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
-sub_0ABCF6:
+    jmp set_carrier_split
+carrier_wave_end:
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -5140,19 +5159,19 @@ sub_0ABCF6:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_0ABDF6
+    jsr carrier_next_leg
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
+    jmp set_carrier_split
 sub_0ABD04:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
 sub_0ABD0C:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -5160,12 +5179,12 @@ sub_0ABD0C:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
-    jsr sub_0ABDF6
+    jsr carrier_next_leg
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
+    jmp set_carrier_split
 sub_0ABD1D:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     dec ram_0679,x
 ; (not executed in the CDL traces)
@@ -5181,26 +5200,26 @@ sub_0ABD1D:
 ; (not executed in the CDL traces)
     sta ram_0681,x
 ; (not executed in the CDL traces)
-    jsr sub_0ABDF6
+    jsr carrier_next_leg
 ; (not executed in the CDL traces)
-    jmp sub_0ABEE6
+    jmp set_carrier_split
 sub_0ABD38:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
 sub_0ABD40:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
 sub_0ABD48:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda wave_enemy_count
 ; (not executed in the CDL traces)
@@ -5221,26 +5240,26 @@ sub_0ABD48:
     jmp loc_0ABCD5
 sub_0ABD63:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
 sub_0ABD6B:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
 sub_0ABD73:
 ; (not executed in the CDL traces)
-    jsr sub_0ABBFB
+    jsr carrier_engine_sound
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     jmp loc_0ABC8C
-sub_0ABD7B:
+carrier_end:
 ; (not executed in the CDL traces)
     stx ram_0760
 ; (not executed in the CDL traces)
@@ -5251,7 +5270,7 @@ sub_0ABD7B:
     ldx ram_0760
 ; (not executed in the CDL traces)
     jmp remove_stage_object
-sub_0ABD89:
+move_carrier:
 ; (not executed in the CDL traces)
     lda enemy_z_vel_frac,x
 ; (not executed in the CDL traces)
@@ -5340,13 +5359,13 @@ sub_0ABD89:
     sta enemy_x_hi,x
 ; (not executed in the CDL traces)
     rts
-sub_0ABDF6:
+carrier_next_leg:
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
     ldy enemy_resume_anim,x
 ; (not executed in the CDL traces)
-    lda data_0ABE44,y
+    lda carrier_legs,y
 ; (not executed in the CDL traces)
     cmp #$FF
 ; (not executed in the CDL traces)
@@ -5355,7 +5374,7 @@ sub_0ABDF6:
     sta obj_x+2,x
 loc_0ABE06:
 ; (not executed in the CDL traces)
-    lda data_0ABE44+1,y
+    lda carrier_legs+1,y
 ; (not executed in the CDL traces)
     cmp #$FF
 ; (not executed in the CDL traces)
@@ -5379,7 +5398,7 @@ loc_0ABE1A:
 ; (not executed in the CDL traces)
     lda data_0ABE48,y
 ; (not executed in the CDL traces)
-    jsr sub_0ABEBA
+    jsr set_carrier_velocity
 ; (not executed in the CDL traces)
     ldy enemy_resume_anim,x
 ; (not executed in the CDL traces)
@@ -5407,7 +5426,7 @@ loc_0ABE1A:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0ABE44:
+carrier_legs:
     .byte $FF,$FF
 ; CDL: not read in the traces
 data_0ABE46:
@@ -5420,7 +5439,7 @@ data_0ABE48:
     .byte $00,$04,$80,$FF,$80,$B8,$00,$0A,$FF,$FF,$FF,$40,$00,$03,$FF,$FF
     .byte $FF,$80,$00,$02,$FF,$FF,$FF,$80,$00,$02,$FF,$FF,$FF,$80,$00,$02
     .byte $FF,$FF,$FF,$80,$00,$0B
-sub_0ABE9E:
+carrier_bob:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5445,7 +5464,7 @@ sub_0ABE9E:
 ; (not executed in the CDL traces)
     rts
     .byte $4C,$29,$CF
-sub_0ABEBA:
+set_carrier_velocity:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -5476,7 +5495,7 @@ data_0ABED6:
 ; CDL: not read in the traces
 data_0ABED8:
     .byte $00,$00,$00,$04,$20,$00,$80,$FF,$00,$00,$00,$03,$10,$00
-sub_0ABEE6:
+set_carrier_split:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -5514,8 +5533,8 @@ loc_0ABEFC:
     rts
 ; CDL: not read in the traces
 tbl_enemy_D7_states:
-    .addr sub_0ABF11
-sub_0ABF11:
+    .addr area_clear_trigger
+area_clear_trigger:
 ; (not executed in the CDL traces)
     inc play_state
 ; (not executed in the CDL traces)
@@ -5524,12 +5543,12 @@ sub_0ABF11:
     jmp remove_stage_object
 ; CDL: not read in the traces
 tbl_enemy_D3_states:
-    .addr sub_0ABF22
-    .addr sub_0ABFE4
-    .addr sub_0ABFFF
-    .addr sub_0BC020
-    .addr sub_0BC031
-sub_0ABF22:
+    .addr truck_start
+    .addr truck_drive
+    .addr truck_stop
+    .addr truck_wait
+    .addr truck_leave
+truck_start:
 ; (not executed in the CDL traces)
     inc enemy_state,x
 ; (not executed in the CDL traces)
@@ -5635,15 +5654,15 @@ loc_0ABF92:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0ABFC4,y
+    lda truck_moves,y
 ; (not executed in the CDL traces)
     sta enemy_timer,x
 ; (not executed in the CDL traces)
-    lda data_0ABFC4+1,y
+    lda truck_moves+1,y
 ; (not executed in the CDL traces)
     sta ram_0394
 ; (not executed in the CDL traces)
-    lda data_0ABFC6,y
+    lda truck_moves_vel,y
 ; (not executed in the CDL traces)
     sta ram_0395
 ; (not executed in the CDL traces)
@@ -5664,12 +5683,12 @@ loc_0ABFC3:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-data_0ABFC4:
+truck_moves:
     .byte $00,$00
 ; CDL: not read in the traces
-data_0ABFC6:
+truck_moves_vel:
     .byte $FE,$00,$80,$00,$02,$00,$80,$00,$FE,$00,$00,$00,$02,$00
-sub_0ABFD4:
+truck_engine_sound:
 ; (not executed in the CDL traces)
     lda ram_07AD
 ; (not executed in the CDL traces)
@@ -5684,11 +5703,11 @@ sub_0ABFD4:
     lda #$12
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_0ABFE4:
+truck_drive:
 ; (not executed in the CDL traces)
-    jsr sub_0ABFD4
+    jsr truck_engine_sound
 ; (not executed in the CDL traces)
-    jsr sub_0BC085
+    jsr move_truck
 ; (not executed in the CDL traces)
     lda enemy_timer,x
     .byte $D0, <(loc_0BC05F - * - 1) ; bne loc_0BC05F (into bank 11)
@@ -5704,5 +5723,5 @@ sub_0ABFE4:
     jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
     jmp loc_0ABF73
-sub_0ABFFF:
-    .byte $20 ; jsr sub_0ABFD4 (continues at the start of bank 11)
+truck_stop:
+    .byte $20 ; jsr truck_engine_sound (continues at the start of bank 11)
