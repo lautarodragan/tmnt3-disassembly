@@ -128,7 +128,7 @@ high_jumper_39_start:
 ; state 2: rising until its Z velocity turns; state 3
 high_jumper_39_rise:
     jsr apply_enemy_z_velocity
-    jsr sub_03DFD6
+    jsr move_enemy_xy
     lda enemy_z_vel,x
     bpl loc_03C0A2
     inc enemy_state,x
@@ -1574,10 +1574,10 @@ gold_soldier_fire:
     sta enemy_timer,x
 ; (not executed in the CDL traces)
     bne loc_03C73A
-; state 5: dashes (sub_03DFD6) until the screen edge or enemy_timer, then fires
+; state 5: dashes (move_enemy_xy) until the screen edge or enemy_timer, then fires
 gold_soldier_dash:
 ; (not executed in the CDL traces)
-    jsr sub_03DFD6
+    jsr move_enemy_xy
 ; (not executed in the CDL traces)
     lda obj_attr+2,x
 ; (not executed in the CDL traces)
@@ -1712,12 +1712,13 @@ black_ball_drop:
     jsr clear_enemy_velocity
     lda area
     cmp #$04
-    bne sub_03C842
+    bne black_ball_bounce_start
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta obj_attr+2,x
-sub_03C842:
+; next state, contact hit kind $0F (hit_kind_flattened), no body box, animation $2A, a bounce ($11 / $10, shadow kept)
+black_ball_bounce_start:
     inc enemy_state,x
     lda #$0F
     jsr set_enemy_hit_kind
@@ -1779,7 +1780,7 @@ ball_rider_42_start:
 ; (not executed in the CDL traces)
     jsr black_ball_start
 ; (not executed in the CDL traces)
-    jsr sub_03C842
+    jsr black_ball_bounce_start
 ; (not executed in the CDL traces)
     dec enemy_state,x
 ; (not executed in the CDL traces)
@@ -1877,7 +1878,7 @@ bouncing_ball_45_start:
 ; (not executed in the CDL traces)
     jsr black_ball_start
 ; (not executed in the CDL traces)
-    jsr sub_03C842
+    jsr black_ball_bounce_start
 ; (not executed in the CDL traces)
     dec enemy_state,x
 ; (not executed in the CDL traces)
@@ -3151,7 +3152,7 @@ sub_03CEFE:
 ; (not executed in the CDL traces)
     jsr sub_03D612
 ; (not executed in the CDL traces)
-    jsr sub_03DFC0
+    jsr face_enemy_x_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -3188,7 +3189,7 @@ sub_03CF38:
 ; (not executed in the CDL traces)
     jsr sub_03D612
 ; (not executed in the CDL traces)
-    jsr sub_03DFC0
+    jsr face_enemy_x_velocity
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3365,7 +3366,7 @@ loc_03D01D:
     tay
     lda data_03D04B,y
     bne @check_obj_flags
-    jsr sub_03DCB8
+    jsr check_dodge_jump_kick
 @check_obj_flags:
     lda obj_flags+2,x
     and #$20
@@ -3566,8 +3567,8 @@ loc_03D1E9:
     ora enemy_y_vel,x
     ora enemy_y_vel_frac,x
     beq loc_03D1D6
-    jsr sub_03D4AE
-    jsr sub_03D548
+    jsr compute_enemy_next_x
+    jsr compute_enemy_next_y
     lda ram_0777
     sec
     sbc obj_x+2,x
@@ -3583,7 +3584,7 @@ loc_03D1E9:
     bpl loc_03D21E
     jsr move_enemy_z
 loc_03D21E:
-    jsr sub_03D30F
+    jsr store_enemy_next_position
     jmp loc_03D333
 loc_03D224:
     lda enemy_target,x
@@ -3615,7 +3616,7 @@ loc_03D255:
     rol obj_flags+2,x
     lda bg_collision
     bmi @check_bg_height
-    jmp sub_03D30F
+    jmp store_enemy_next_position
 @load_bg_collision:
     lda bg_collision
     php
@@ -3624,7 +3625,7 @@ loc_03D255:
     rol obj_flags+2,x
     plp
     bmi @check_bg_height
-    jmp sub_03D30F
+    jmp store_enemy_next_position
 @check_bg_height:
     lda bg_height
     beq loc_03D2CE
@@ -3707,7 +3708,8 @@ loc_03D2CE:
     sta enemy_x_hi,x
 loc_03D30E:
     rts
-sub_03D30F:
+; the X and Y computed in ram_0776-ram_077B become the enemy's position
+store_enemy_next_position:
     lda ram_0776
     sta enemy_x_frac,x
     lda ram_0777
@@ -3868,7 +3870,7 @@ loc_03D415:
     lda ram_077D
     sta obj_z+18,x
 loc_03D43B:
-    jmp sub_03D30F
+    jmp store_enemy_next_position
 ; apply_enemy_z_velocity, then lands on the shadow's height: bit 6 of enemy_flags (check_enemy_landed)
 move_enemy_z:
     lda #$00
@@ -3922,7 +3924,8 @@ apply_enemy_z_velocity:
     adc zp_10
     sta enemy_z_hi,x
     rts
-sub_03D4AE:
+; X + X velocity into ram_0776-ram_0778 (checked against the background unless the scroll mode or CHR says otherwise)
+compute_enemy_next_x:
     lda #$00
     sta zp_10
     lda enemy_x_vel_frac,x
@@ -3971,7 +3974,7 @@ loc_03D4F9:
     sta ram_0778
     lda #$00
     beq loc_03D542
-; CDL: read by sub_03D4AE
+; CDL: read by compute_enemy_next_x
 data_03D509:
     .byte $0A,$00,$00,$00,$0B,$02,$08,$00,$00,$00,$00,$06,$05,$06,$00
 loc_03D518:
@@ -4004,7 +4007,7 @@ loc_03D542:
     sta zp_08
     sta ram_0783
     rts
-sub_03D548:
+compute_enemy_next_y:
     lda #$00
     sta zp_10
     lda enemy_y_vel_frac,x
@@ -4860,7 +4863,8 @@ loc_03DCA9:
 ; CDL: read by roll_enemy_chance
 data_03DCAA:
     .byte $1F,$02,$7F,$01,$3F,$01,$0F,$04,$1F,$01,$07,$00,$10,$00
-sub_03DCB8:
+; whether to dodge: the target player is doing a jump kick (player_attack $x2) toward it, it is on screen and free to act, by difficulty and enemy_timer2
+check_dodge_jump_kick:
     jsr get_target_player
     lda player_attack,y
     bmi loc_03DCA9
@@ -4973,7 +4977,7 @@ loc_03DD36:
 loc_03DD55:
 ; (not executed in the CDL traces)
     rts
-; CDL: read by sub_03DCB8
+; CDL: read by check_dodge_jump_kick
 data_03DD56:
     .byte $FC,$FE,$C0,$80
 ; CDL: not read in the traces
@@ -5298,7 +5302,8 @@ check_only_its_kind:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_03DFC0:
+; facing (obj_attr bit 6) by the sign of the X velocity
+face_enemy_x_velocity:
 ; (not executed in the CDL traces)
     lda enemy_x_vel,x
 ; (not executed in the CDL traces)
@@ -5319,10 +5324,11 @@ sub_03DFC0:
     sta obj_attr+2,x
 ; (not executed in the CDL traces)
     rts
-sub_03DFD6:
-    jsr sub_03D4AE
-    jsr sub_03D548
-    jmp sub_03D30F
+; compute_enemy_next_x, compute_enemy_next_y, store_enemy_next_position
+move_enemy_xy:
+    jsr compute_enemy_next_x
+    jsr compute_enemy_next_y
+    jmp store_enemy_next_position
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF

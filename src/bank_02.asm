@@ -406,7 +406,7 @@ tbl_enemy_80_states:
     .addr bat_ball_batted
 ; CDL: not read in the traces
 tbl_enemy_81_states:
-    .addr sub_03C842
+    .addr black_ball_bounce_start
     .addr black_ball_bounce
 ; CDL: not read in the traces
 tbl_enemy_82_states:
@@ -1371,7 +1371,8 @@ sub_02A810:
 brawler_main:
     lda #$01
     jsr set_enemy_resume
-sub_02A81C:
+; the brawler's walk and choices (brawler_main without the resume entry), shared by types $21, $22
+brawler_think:
     lda #$00
     sta enemy_body_box,x
     lda #$01
@@ -4526,14 +4527,14 @@ brawler_21_start:
     lda #$1B
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-; state 2: the brawler's walk (sub_02A81C); now and then (check_only_its_kind, every 128 frames) a long jump with CHR $38 (state 5)
+; state 2: the brawler's walk (brawler_think); now and then (check_only_its_kind, every 128 frames) a long jump with CHR $38 (state 5)
 brawler_21_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_02A81C
+    jsr brawler_think
 ; (not executed in the CDL traces)
     lda enemy_state,x
 ; (not executed in the CDL traces)
@@ -4644,7 +4645,7 @@ jumper_22_start:
 jumper_22_main:
     lda #$00
     sta enemy_body_box,x
-    jsr sub_02A81C
+    jsr brawler_think
     lda #$03
     jsr set_enemy_target_distance
     lda enemy_state,x

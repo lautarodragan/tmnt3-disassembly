@@ -724,7 +724,7 @@ tbl_hit_flinch_steps:
     .addr sub_06A9EF
     .addr sub_06A766
     .addr sub_06A839
-; hit kind 1: held from behind by a Foot soldier (animation $19; the enemy's grab, sub_02A81C)
+; hit kind 1: held from behind by a Foot soldier (animation $19; the enemy's grab, brawler_think)
 hit_kind_grabbed:
     lda player_substate,x
     jsr dispatch_jump_table
