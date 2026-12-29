@@ -1988,7 +1988,7 @@ sub_08AF5F:
 ; (not executed in the CDL traces)
     lda player_state
 ; (not executed in the CDL traces)
-    ora ram_04E9
+    ora player_action
 ; (not executed in the CDL traces)
     bne loc_08AF7B
 ; (not executed in the CDL traces)
@@ -2005,7 +2005,7 @@ loc_08AF7B:
 ; (not executed in the CDL traces)
     lda player_state+1
 ; (not executed in the CDL traces)
-    ora ram_04EA
+    ora player_action+1
 ; (not executed in the CDL traces)
     bne loc_08AF90
 ; (not executed in the CDL traces)
@@ -2054,7 +2054,7 @@ sub_08AFB8:
 ; (not executed in the CDL traces)
     lda player_state
 ; (not executed in the CDL traces)
-    ora ram_04E9
+    ora player_action
 ; (not executed in the CDL traces)
     bne loc_08AFCD
 ; (not executed in the CDL traces)
@@ -2067,7 +2067,7 @@ loc_08AFCD:
 ; (not executed in the CDL traces)
     lda player_state+1
 ; (not executed in the CDL traces)
-    ora ram_04EA
+    ora player_action+1
 ; (not executed in the CDL traces)
     bne loc_08AFDE
 ; (not executed in the CDL traces)
@@ -2094,7 +2094,7 @@ loc_08AFDE:
 ; (not executed in the CDL traces)
     beq loc_08B005
 ; (not executed in the CDL traces)
-    ora ram_04E9
+    ora player_action
 ; (not executed in the CDL traces)
     bne loc_08B00F
 ; (not executed in the CDL traces)
@@ -2178,7 +2178,7 @@ loc_08B03E:
     jmp loc_08B0BB
 loc_08B041:
 ; (not executed in the CDL traces)
-    ora ram_04E9,x
+    ora player_action,x
 ; (not executed in the CDL traces)
     bne loc_08B05B
 ; (not executed in the CDL traces)
@@ -2195,7 +2195,7 @@ loc_08B041:
     bcs loc_08B061
 loc_08B053:
 ; (not executed in the CDL traces)
-    ora ram_04E9,y
+    ora player_action,y
 ; (not executed in the CDL traces)
     bne loc_08B093
 ; (not executed in the CDL traces)
@@ -2229,7 +2229,7 @@ loc_08B064:
 ; (not executed in the CDL traces)
     ora player_anim,x
 ; (not executed in the CDL traces)
-    ora ram_04E9,y
+    ora player_action,y
 ; (not executed in the CDL traces)
     bne loc_08B093
 ; (not executed in the CDL traces)
@@ -2314,7 +2314,7 @@ loc_08B0BB:
 ; (not executed in the CDL traces)
     beq loc_08B0D7
 ; (not executed in the CDL traces)
-    ora ram_04E9,y
+    ora player_action,y
 ; (not executed in the CDL traces)
     bne loc_08B0E2
 ; (not executed in the CDL traces)
@@ -2350,7 +2350,7 @@ loc_08B0E3:
 ; (not executed in the CDL traces)
     bcs loc_08B0D2
 ; (not executed in the CDL traces)
-    ora ram_04E9,y
+    ora player_action,y
 ; (not executed in the CDL traces)
     bne loc_08B0E2
 ; (not executed in the CDL traces)
@@ -4364,7 +4364,7 @@ loc_08BBC7:
 ; (not executed in the CDL traces)
     lda game_type
 ; (not executed in the CDL traces)
-    sta ram_04EA
+    sta player_action+1
 ; (not executed in the CDL traces)
     beq loc_08BC04
 ; (not executed in the CDL traces)
@@ -4396,7 +4396,7 @@ loc_08BC00:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
-    sta ram_04E9,x
+    sta player_action,x
 loc_08BC04:
 ; (not executed in the CDL traces)
     rts
@@ -4498,7 +4498,7 @@ data_08BC6E:
     .byte $87,$AF
 sub_08BC70:
 ; (not executed in the CDL traces)
-    lda ram_04E9
+    lda player_action
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4518,12 +4518,12 @@ sub_08BC70:
 ; (not executed in the CDL traces)
     bcc loc_08BC8F
 ; (not executed in the CDL traces)
-    lsr ram_04E9
+    lsr player_action
 ; (not executed in the CDL traces)
-    asl ram_04E9
+    asl player_action
 loc_08BC8F:
 ; (not executed in the CDL traces)
-    lda ram_04EA
+    lda player_action+1
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4543,14 +4543,14 @@ loc_08BC8F:
 ; (not executed in the CDL traces)
     bcc loc_08BCAE
 ; (not executed in the CDL traces)
-    lsr ram_04EA
+    lsr player_action+1
 ; (not executed in the CDL traces)
-    asl ram_04EA
+    asl player_action+1
 loc_08BCAE:
 ; (not executed in the CDL traces)
-    lda ram_04E9
+    lda player_action
 ; (not executed in the CDL traces)
-    ora ram_04EA
+    ora player_action+1
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4602,7 +4602,7 @@ sub_08BCD6:
 ; (not executed in the CDL traces)
     jsr far_update_map_drawing
 ; (not executed in the CDL traces)
-    lda ram_04E9
+    lda player_action
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4627,14 +4627,14 @@ loc_08BCF2:
 ; (not executed in the CDL traces)
     bcc loc_08BD07
 ; (not executed in the CDL traces)
-    lda ram_04E9
+    lda player_action
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    sta ram_04E9
+    sta player_action
 loc_08BD07:
 ; (not executed in the CDL traces)
-    lda ram_04EA
+    lda player_action+1
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)
@@ -4659,11 +4659,11 @@ loc_08BD16:
 ; (not executed in the CDL traces)
     bcc loc_08BD2B
 ; (not executed in the CDL traces)
-    lda ram_04EA
+    lda player_action+1
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    sta ram_04EA
+    sta player_action+1
 loc_08BD2B:
 ; (not executed in the CDL traces)
     dec obj_x+2

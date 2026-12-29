@@ -109,11 +109,11 @@ loc_07C06F:
 ; (not executed in the CDL traces)
     sta player_return_z,x
 ; (not executed in the CDL traces)
-    lda ram_04E9,x
+    lda player_action,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta ram_04E9,x
+    sta player_action,x
 ; (not executed in the CDL traces)
     lda player_anim,x
 ; (not executed in the CDL traces)
@@ -147,10 +147,10 @@ loc_07C0C9:
     lda #$00
     sta ram_0515,x
 loc_07C0CE:
-    lda ram_04E9,x
+    lda player_action,x
     and #$02
     bne loc_07C0E7
-    lda ram_04E9,x
+    lda player_action,x
     and #$40
     bne loc_07C0E7
     lda scroll_mode
@@ -163,7 +163,7 @@ loc_07C0E7:
 loc_07C0EA:
 ; (not executed in the CDL traces)
     jmp loc_06BB99
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07C0ED:
     .byte $00,$00,$00,$20,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $BD,$D9,$04,$1D,$DB,$04,$F0,$24,$BD,$DD,$04,$1D,$DF,$04,$F0,$1C
@@ -851,7 +851,7 @@ check_player2_join:
     bcs loc_07C3C9
 loc_07C3BF:
 ; (not executed in the CDL traces)
-    lda ram_04E9
+    lda player_action
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
@@ -1416,7 +1416,7 @@ sub_07CB07:
     sta obj_flags+26,x
     lda #$00
     sta player_substate,x
-    sta ram_04E9,x
+    sta player_action,x
     sta player_anim_timer,x
     sta player_anim_frame,x
     sta player_invuln_timer,x
@@ -1429,7 +1429,7 @@ sub_07CB07:
     sta ram_0733,x
 loc_07CB3F:
     lda #$00
-    sta ram_04E9,x
+    sta player_action,x
     sta player_hit_kind,x
     sta player_damage,x
     sta ram_07BC,x
@@ -1599,7 +1599,7 @@ loc_07CC90:
     jsr animate_player
     jsr $B982                            ; bank depends on the caller
     jmp loc_07CE00
-; player_state 3: the special attack (A and B together: loc_07D223 takes 8
+; player_state 3: the special attack (A and B together: enter_special_state takes 8
 ; health and sets the turtle's animation $1C (set_player_anim $9C); emulator: state 3
 ; while A and B are held)
 player_state_special:
@@ -1645,7 +1645,7 @@ player_state_pit_fall:
     asl player_body_box,x
     sec
     ror player_body_box,x
-    jsr sub_07CE27
+    jsr update_player_control
     ldy zp_10
     jsr animate_player
     jsr sub_06B920
@@ -1699,7 +1699,7 @@ loc_07CD2F:
     sta player_substate,x
     sta player_body_box,x
     sta player_z_frac,x
-    sta ram_04E9,x
+    sta player_action,x
     sta ram_0519,x
     sta player_gravity,x
     lda #$FF
@@ -1787,7 +1787,7 @@ loc_07CDBA:
     lda #$00
 loc_07CDC9:
     sta player_damage,x
-    jsr sub_07CE27
+    jsr update_player_control
     jmp loc_07CDE1
 ; one player (X): player_state 0 is the normal state (walking, attacks, jumps:
 ; loc_07CDDE), with update_player_invuln while player_invuln_timer runs; other
@@ -1831,15 +1831,20 @@ loc_07CE12:
     rts
 sub_07CE1F:
     lda player_damage,x
-    beq sub_07CE27
+    beq update_player_control
     jmp $A4D9                            ; bank depends on the caller
-sub_07CE27:
-    lda ram_04E9,x
+; player_state 0 on the ground: the pad's directions walk (velocities by
+; data_07D05E, kept inside X $18-$E3 and below the floor line zp_AF) and turn
+; the turtle; B attacks (animation $88: Leonardo's $20, with Down $90: $24,
+; the low attack; emulator), A jumps (animation $98, crouching; z velocity 6,
+; player_hurt_timer 8 frames for the special); in a jump, update_player_jump
+update_player_control:
+    lda player_action,x
     lsr a
     bcc loc_07CE30
-    jmp loc_07D0C6
+    jmp update_player_jump
 loc_07CE30:
-    lda ram_04E9,x
+    lda player_action,x
     and #$02
     bne loc_07CE46
     lda player_input,x
@@ -1852,9 +1857,9 @@ loc_07CE30:
 loc_07CE46:
     lda player_anim,x
     bpl loc_07CE59
-    lda ram_04E9,x
+    lda player_action,x
     and #$F9
-    sta ram_04E9,x
+    sta player_action,x
     lda #$FF
     sta player_attack_box,x
     rts
@@ -1866,11 +1871,11 @@ loc_07CE59:
     cmp #$61
     bne loc_07CE86
 ; (not executed in the CDL traces)
-    lda ram_04E9,x
+    lda player_action,x
 ; (not executed in the CDL traces)
     ora #$01
 ; (not executed in the CDL traces)
-    sta ram_04E9,x
+    sta player_action,x
 ; (not executed in the CDL traces)
     lda obj_attr,x
 ; (not executed in the CDL traces)
@@ -1914,9 +1919,9 @@ loc_07CE9F:
     lda player_input_new,x
     and #$40
     beq loc_07CED7
-    lda ram_04E9,x
+    lda player_action,x
     ora #$02
-    sta ram_04E9,x
+    sta player_action,x
     lda #$12
     sta player_attack_depth,x
     jsr sub_07DDEC
@@ -1934,7 +1939,7 @@ loc_07CEC9:
     jsr set_player_anim
     lda #$0A
     jmp play_sound
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07CED3:
     .byte $09,$08,$07,$06
 loc_07CED7:
@@ -1950,9 +1955,9 @@ loc_07CEE0:
     bne loc_07CEDD
     and #$0F
     bne loc_07CEDD
-    lda ram_04E9,x
+    lda player_action,x
     ora #$01
-    sta ram_04E9,x
+    sta player_action,x
     lda #$08
     sta player_hurt_timer,x
     lda obj_x,x
@@ -2051,7 +2056,7 @@ loc_07CF99:
     lda #$80
     bne loc_07CFAA
 loc_07CFA1:
-    lda ram_04E9,x
+    lda player_action,x
     and #$02
     bne loc_07CFAD
     lda #$84
@@ -2150,7 +2155,7 @@ loc_07D04F:
     sta player_y_vel,x
 loc_07D05D:
     rts
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D05E:
     .byte $7E,$D0,$86,$D0,$8E,$D0,$7E,$D0,$96,$D0,$A6,$D0,$B6,$D0,$7E,$D0
     .byte $9E,$D0,$AE,$D0,$BE,$D0,$7E,$D0,$7E,$D0,$7E,$D0,$7E,$D0,$7E,$D0
@@ -2159,12 +2164,16 @@ data_07D05E:
     .byte $00,$00,$00,$00,$00,$00,$55,$FF,$CD,$00,$00,$00,$CD,$00,$00,$00
     .byte $CD,$00,$00,$00,$00,$00,$33,$FF,$00,$00,$33,$FF,$CD,$00,$00,$00
     .byte $00,$00,$33,$FF,$00,$00,$33,$FF
-loc_07D0C6:
+; in a jump (bit 0 of player_action): B within the 8 frames after A
+; (player_hurt_timer) is the special (start_special: A and B together), later
+; a jump kick (start_jump_kick; emulator: B at the top of the jump, animation
+; $22), unless the turtle is about to land
+update_player_jump:
     lda player_hurt_timer,x
     beq loc_07D0CE
     dec player_hurt_timer,x
 loc_07D0CE:
-    lda ram_04E9,x
+    lda player_action,x
     and #$02
     beq loc_07D0D8
     jmp loc_07D319
@@ -2196,7 +2205,7 @@ loc_07D0FE:
     asl obj_flags,x
     lsr obj_flags,x
     lda player_hurt_timer,x
-    bne loc_07D124
+    bne start_special
     lda player_z_vel,x
     bpl loc_07D121
     lda obj_z,x
@@ -2208,8 +2217,11 @@ loc_07D11E:
 ; (not executed in the CDL traces)
     jmp loc_07D419
 loc_07D121:
-    jmp loc_07D2AA
-loc_07D124:
+    jmp start_jump_kick
+; the turtle's special from a jump (p1_turtle): Donatello and Raphael get a
+; push forward, Michelangelo checks the wall ahead first; then
+; pay_special_health
+start_special:
     jsr sub_07DDF4
     lda p1_turtle,x
     cmp #$01
@@ -2218,7 +2230,7 @@ loc_07D124:
     beq loc_07D1AF
     cmp #$03
     beq loc_07D138
-    jmp loc_07D208
+    jmp pay_special_health
 loc_07D138:
     lda obj_attr,x
     asl a
@@ -2239,7 +2251,7 @@ loc_07D143:
     adc #$10
     sta obj_z,x
 loc_07D15E:
-    jmp loc_07D208
+    jmp pay_special_health
 loc_07D161:
     lda obj_attr,x
     asl a
@@ -2319,7 +2331,7 @@ loc_07D1D8:
     sta zp_09
     jsr far_get_bg_collision
     lda bg_collision
-    bpl loc_07D208
+    bpl pay_special_health
 loc_07D1F1:
     jmp loc_07D419
 loc_07D1F4:
@@ -2331,9 +2343,10 @@ loc_07D1F4:
     clc
     adc #$20
     sta obj_z,x
-loc_07D208:
+; the special costs 8 health (not below 0; nothing when health is 0)
+pay_special_health:
     lda player_hp,x
-    beq loc_07D223
+    beq enter_special_state
     sec
     sbc #$08
     bpl loc_07D214
@@ -2347,15 +2360,16 @@ loc_07D214:
     lda zp_76,x
     ora #$01
     sta zp_76,x
-loc_07D223:
+; player_state 3, bits 1-2 of player_action set
+enter_special_state:
     lda #$03
     sta player_state,x
     lda #$00
     sta player_substate,x
     sta player_hurt_timer,x
-    lda ram_04E9,x
+    lda player_action,x
     ora #$06
-    sta ram_04E9,x
+    sta player_action,x
     lda p1_turtle,x
     tay
     lda data_07D29E,y
@@ -2395,22 +2409,23 @@ loc_07D288:
     lda #$FF
     sta obj_flags+26,x
     rts
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D296:
     .byte $02,$00,$00,$00
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D29A:
     .byte $40,$00,$80,$00
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D29E:
     .byte $20,$1C,$1E,$1C
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D2A2:
     .byte $09,$02,$FF,$04
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D2A6:
     .byte $45,$44,$43,$41
-loc_07D2AA:
+; the jump kick: attack box 2, a push forward (data_07D8F1), player_action bit 1
+start_jump_kick:
     lda player_input,x
     and #$03
     bne loc_07D2C4
@@ -2426,9 +2441,9 @@ loc_07D2BF:
 loc_07D2C1:
     sta obj_attr,x
 loc_07D2C4:
-    lda ram_04E9,x
+    lda player_action,x
     ora #$02
-    sta ram_04E9,x
+    sta player_action,x
     sta ram_0515,x
     lda #$12
     sta player_attack_depth,x
@@ -2505,9 +2520,9 @@ loc_07D35C:
     sta player_state,x
     lda #$FF
     sta player_attack,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$FD
-    sta ram_04E9,x
+    sta player_action,x
     lda #$00
     sta zp_0A
     jmp loc_07D508
@@ -2987,7 +3002,7 @@ loc_07D652:
     lda bg_collision
     cmp #$80
     bne loc_07D6AB
-    lda ram_04E9,x
+    lda player_action,x
     and #$04
     bne loc_07D69B
     cpy #$80
@@ -3122,7 +3137,7 @@ loc_07D722:
     lda player_z_vel,x
     cmp #$04
     bcs loc_07D735
-    lda ram_04E9,x
+    lda player_action,x
     and #$04
     bne loc_07D735
     lda #$04
@@ -3146,7 +3161,7 @@ loc_07D735:
     lda data_07D75F,y
     bpl loc_07D76E
     jmp player_fell_off_screen
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D75F:
     .byte $00,$00,$80,$80,$80,$00,$00,$80,$00,$00,$80,$00,$00,$00,$00
 loc_07D76E:
@@ -3220,14 +3235,14 @@ loc_07D7D8:
     sta player_hurt_timer,x
     sta player_gravity,x
     sta ram_0519,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$04
     beq loc_07D7FD
 ; (not executed in the CDL traces)
     ora #$02
 loc_07D7FD:
     ora #$40
-    sta ram_04E9,x
+    sta player_action,x
     lda #$00
     sta player_body_box,x
     lda #$FF
@@ -3256,7 +3271,7 @@ loc_07D826:
 player_fell_off_screen:
     jsr sub_07DDEC
     sta player_substate,x
-    sta ram_04E9,x
+    sta player_action,x
     sta ram_0519,x
     asl obj_flags,x
     sec
@@ -3310,19 +3325,19 @@ loc_07D89D:
 loc_07D89E:
 ; (not executed in the CDL traces)
     jmp $A487                            ; bank depends on the caller
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D8A1:
     .byte $00,$00
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D8A3:
     .byte $00,$00,$00,$01,$00,$00,$00,$FF,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $AB,$00,$CD,$00,$CD,$00,$33,$FF,$78,$00,$00,$00,$00,$00,$00,$00
     .byte $55,$FF,$CD,$00,$33,$FF,$33,$FF,$88,$FF,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D8E1:
     .byte $00,$00,$00,$00,$80,$00,$00,$00,$80,$FF,$00,$00,$00,$00,$00,$00
-; CDL: read by sub_07CE27
+; CDL: read by update_player_control
 data_07D8F1:
     .byte $00,$04,$00,$FC
 ; the special attack of the player's turtle (p1_turtle,x): Leonardo here,
@@ -3437,9 +3452,9 @@ loc_07D9BB:
     lda #$00
     sta player_z_frac,x
     sta ram_0527,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$F9
-    sta ram_04E9,x
+    sta player_action,x
     jsr sub_07DDEC
     lda zp_A2
     bne loc_07D9D7
@@ -3546,9 +3561,9 @@ loc_07DA7F:
     ora #$80
     sta player_anim,x
 loc_07DA87:
-    lda ram_04E9,x
+    lda player_action,x
     and #$F9
-    sta ram_04E9,x
+    sta player_action,x
     lda #$40
     sta player_gravity,x
     jsr sub_07DDEC
@@ -3591,9 +3606,9 @@ loc_07DAD3:
     lda #$00
     sta player_z_frac,x
     sta ram_0527,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$F9
-    sta ram_04E9,x
+    sta player_action,x
     jsr sub_07DDEC
     lda zp_A2
     bne loc_07DAF5
@@ -3684,9 +3699,9 @@ loc_07DB80:
 loc_07DB81:
     dec player_invuln_timer,x
     bmi loc_07DBA9
-    lda ram_04E9,x
+    lda player_action,x
     ora #$01
-    sta ram_04E9,x
+    sta player_action,x
     lda obj_attr,x
     asl a
     asl a
@@ -3744,9 +3759,9 @@ loc_07DBF5:
     sta obj_z,x
     lda #$00
     sta player_z_frac,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$F9
-    sta ram_04E9,x
+    sta player_action,x
     jsr sub_07DDEC
     lda zp_A2
     bne loc_07DC14
@@ -3865,9 +3880,9 @@ loc_07DCDE:
     sta obj_z,x
     lda #$00
     sta player_z_frac,x
-    lda ram_04E9,x
+    lda player_action,x
     and #$F8
-    sta ram_04E9,x
+    sta player_action,x
     jsr sub_07DDEC
     lda zp_A2
     bne loc_07DCFD

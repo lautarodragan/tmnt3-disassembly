@@ -514,7 +514,7 @@ loc_0DCB66:
 ; (not executed in the CDL traces)
     bne loc_0DCB9D
 ; (not executed in the CDL traces)
-    lda ram_04E9,y
+    lda player_action,y
 ; (not executed in the CDL traces)
     lsr a
 ; (not executed in the CDL traces)

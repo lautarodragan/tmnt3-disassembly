@@ -205,6 +205,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `player_z_vel_frac` | `$04E3` | Z velocity, fraction |
 | `player_anim_timer` | `$04E5` | frames left of the animation frame (animate_player) |
 | `player_anim_frame` | `$04E7` | index of the animation frame (animate_player) |
+| `player_action` | `$04E9` | what the player is doing in player_state 0 (update_player_control; emulator, Leonardo in stage 3): bit 0 in a jump (A), bit 1 attacking (B: also with a jump kick, action 3), bit 2 the special (with bits 0-1: 7, enter_special_state) |
 | `player_anim` | `$04EB` | animation number (set_player_anim). The turtle's own are $20 + $10 x turtle + n (Leonardo: $20 attack, $23 special, $25 standing, $26 walking, $27 crouching to jump; Michelangelo $40-$47); shared ones below $20 ($04 in the air). Bit 7 set when it ends (emulator). Bits 4-6 and 0-1 index player_attack_damage |
 | `player_body_box` | `$04ED` | body box of the player for check_object_hits (bits 0-2 index the hitbox_ranges tables); bit 7: cannot be hit (set after a hit, cleared when player_invuln_timer runs out) |
 | `player_damage` | `$04EF` | damage taken this frame, subtracted from player_hp by sub_06A442 (set by hit_player_by_enemy, hit_player_by_aux ...) |

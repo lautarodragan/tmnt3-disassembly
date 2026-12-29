@@ -19,7 +19,7 @@ the damage of the attacks (`player_attack_damage`).
 
 `player_state` 0 is the normal state, handled by `update_player` itself:
 walking, attacking, jumping (in the emulator a plain jump and a plain
-attack both stay in state 0; `ram_04E9` says which action runs: 1 jump, 2
+attack both stay in state 0; `player_action` says which action runs: 1 jump, 2
 attack). While `player_invuln_timer` runs, `update_player_invuln` counts
 it down and makes the turtle blink. Other states go through
 `tbl_player_states`:
@@ -28,7 +28,7 @@ it down and makes the turtle blink. Other states go through
 |---|---|---|
 | 1 | `player_state_hurt` → `update_player_hurt` | hit: the reaction of `player_hit_kind` (`tbl_player_hit_kinds`, each a table of steps by `player_substate`); set after `apply_player_damage` |
 | 2 | `player_state_dying` → `update_player_dying` | health below 0 (`loc_06A487`, death sound `$93`); then state 11 with lives left, 12 without in a 2-player game, else the game over (`play_state` `$12`) |
-| 3 | `player_state_special` → `update_player_special` | the special attack: A and B together (emulator); it costs 8 health (`loc_07D208`) and runs the turtle's own routine (`special_raphael`, `special_michelangelo`, `special_donatello`; Leonardo's is inline) |
+| 3 | `player_state_special` → `update_player_special` | the special attack: A and B together, or B within 8 frames after A (`update_player_jump`; B later in a jump is the jump kick, `start_jump_kick`); it costs 8 health (`pay_special_health`) and runs the turtle's own routine (`special_raphael`, `special_michelangelo`, `special_donatello`; Leonardo's is inline) |
 | 4 | `player_state_respawn` → `update_player_respawn` | dropping back in after a lost life (`respawn_player`: health `$7F`, a life less, a jump from below); lands with `player_invuln_timer` `$20` |
 | 5 | `player_state_hanging` → `update_player_hanging` | hanging from the edge of the floor after stepping off it (`start_player_hanging`; the turtle's hands show at the ship's edge in stage 3); A climbs back up, otherwise after `$80` frames state 8 |
 | 6 | `player_state_pit_fall` | falling into a pit: the ground under the player is `bg_collision` `$80` (the point is kept in `player_pit_x` / `player_pit_y`) |
@@ -64,7 +64,7 @@ surfing stage.
 `player_anim` is the animation number: the turtle's own animations are
 `$20 + $10 × turtle + n` (Leonardo `$20-$27`, Michelangelo `$40-$47`, seen in
 the emulator), the shared ones are below `$20`. Seen for Leonardo: `$20`
-attack, `$23` special, `$24`, `$25` standing, `$26` walking, `$27` crouching
+attack, `$22` jump kick, `$23` special, `$24` low attack (Down and B), `$25` standing, `$26` walking, `$27` crouching
 before a jump; `$04` in the air. `set_player_anim` takes a number below
 `$80` (a shared animation, `data_07C5D5`) or `$80 + n` (the turtle's own,
 `data_07C5F3`), and resets `player_anim_timer` and `player_anim_frame`.
