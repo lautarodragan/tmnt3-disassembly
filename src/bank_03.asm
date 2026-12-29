@@ -5259,8 +5259,8 @@ loc_03DF88:
     ldx ram_0760
 ; (not executed in the CDL traces)
     jmp loc_03DEC7
-; Y = 0 when every other enemy of its type is in its state, not hit, and it is on screen; else Y = that slot + 1
-find_busy_same_type:
+; Y = 0 when every live enemy is of its type and in its state, none being hit, and it is on screen; else Y = 1 + the slot that differs
+check_only_its_kind:
 ; (not executed in the CDL traces)
     ldy #$07
 @loop:

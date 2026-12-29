@@ -2992,7 +2992,7 @@ soldier_0F_start:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-; state 2: walks; close up attacks (state 4, animation $1F) or leaps (state 3); now and then (find_busy_same_type) a long jump with CHR $38 (state 5)
+; state 2: walks; close up attacks (state 4, animation $1F) or leaps (state 3); now and then (check_only_its_kind) a long jump with CHR $38 (state 5)
 soldier_0F_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -3059,7 +3059,7 @@ soldier_0F_main:
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
-    jsr find_busy_same_type
+    jsr check_only_its_kind
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
@@ -3126,7 +3126,7 @@ loc_02B1C8:
     rts
 sub_02B1C9:
 ; (not executed in the CDL traces)
-    jsr find_busy_same_type
+    jsr check_only_its_kind
 ; (not executed in the CDL traces)
     bne loc_02B1C8
 ; (not executed in the CDL traces)
@@ -4526,7 +4526,7 @@ brawler_21_start:
     lda #$1B
 ; (not executed in the CDL traces)
     jmp set_enemy_resume
-; state 2: the brawler's walk (sub_02A81C); now and then (find_busy_same_type, every 128 frames) a long jump with CHR $38 (state 5)
+; state 2: the brawler's walk (sub_02A81C); now and then (check_only_its_kind, every 128 frames) a long jump with CHR $38 (state 5)
 brawler_21_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -4545,7 +4545,7 @@ brawler_21_main:
 ; (not executed in the CDL traces)
     jsr set_enemy_resume
 ; (not executed in the CDL traces)
-    jsr find_busy_same_type
+    jsr check_only_its_kind
 ; (not executed in the CDL traces)
     bne loc_02B99A
 ; (not executed in the CDL traces)
@@ -4610,12 +4610,12 @@ brawler_21_jump:
 loc_02B99A:
 ; (not executed in the CDL traces)
     rts
-; state 7: unhittable until find_busy_same_type allows; CHR $29, resume_enemy
+; state 7: unhittable until check_only_its_kind allows; CHR $29, resume_enemy
 brawler_21_land:
 ; (not executed in the CDL traces)
     inc enemy_invuln_timer,x
 ; (not executed in the CDL traces)
-    jsr find_busy_same_type
+    jsr check_only_its_kind
 ; (not executed in the CDL traces)
     bne loc_02B927
 ; (not executed in the CDL traces)
