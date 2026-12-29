@@ -4849,27 +4849,28 @@ loc_05D67E:
 ; CDL: not read in the traces
 ; boss 6: Mother Mouser (areas 6 and 12) (the ending's cast roll; book: Enemies)
 tbl_boss_06_states:
-    .addr sub_05D6AA
-    .addr sub_05D720
-    .addr sub_05D7CD
-    .addr sub_05D7F3
-    .addr sub_05D82B
-    .addr sub_05D83E
-    .addr sub_05D864
-    .addr sub_05D89D
-    .addr sub_05D98D
-    .addr sub_05D9E2
-    .addr sub_05DA01
-    .addr sub_05DA22
-    .addr sub_05DA3C
-    .addr sub_05DA52
+    .addr mouser_start
+    .addr mouser_break_wall
+    .addr mouser_appear
+    .addr mouser_walk_in
+    .addr mouser_ready
+    .addr mouser_wait
+    .addr mouser_align
+    .addr mouser_main
+    .addr mouser_attack
+    .addr mouser_shoot_start
+    .addr mouser_shoot
+    .addr mouser_jump
+    .addr mouser_land
+    .addr mouser_pause
     .addr $0000
     .addr $0000
-    .addr sub_05DA62
+    .addr mouser_hurt
     .addr boss_state_thrown_back
-    .addr sub_05DA72
-    .addr sub_05DAA9
-sub_05D6AA:
+    .addr mouser_explode
+    .addr mouser_destroyed
+; boss 6 (Mother Mouser), state 0: hidden, ram_0381 = $E8; its CHR and palette by bit 0 of enemy_flags_3; state 1
+mouser_start:
 ; (not executed in the CDL traces)
     lda #$29
 ; (not executed in the CDL traces)
@@ -4965,7 +4966,8 @@ sub_05D6AA:
     lda #$72
 ; (not executed in the CDL traces)
     jmp loc_05D37A
-sub_05D720:
+; state 1: while enemy_timer runs, redraws map blocks two at a time (far_draw_map_block from data_05D797 / data_05D7A9 / data_05D7BB): it breaks out of the wall
+mouser_break_wall:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5094,7 +5096,8 @@ data_05D7A9:
 data_05D7BB:
     .byte $9C,$8D,$9B,$98,$95,$92,$8F,$8C,$9A,$97,$94,$91,$8E,$8B,$99,$96
     .byte $93,$90
-sub_05D7CD:
+; state 2: visible, CHR 6, palette $E4, sound $9A; state 3
+mouser_appear:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5125,7 +5128,8 @@ sub_05D7CD:
     lda #$9A
 ; (not executed in the CDL traces)
     jmp loc_05D37A
-sub_05D7F3:
+; state 3: moves in (move_boss) until enemy_timer; state 4
+mouser_walk_in:
 ; (not executed in the CDL traces)
     ldy enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5178,7 +5182,8 @@ loc_05D81F:
 loc_05D82A:
 ; (not executed in the CDL traces)
     rts
-sub_05D82B:
+; state 4: animation $29, body box 4; state 5
+mouser_ready:
 ; (not executed in the CDL traces)
     lda #$6A
 ; (not executed in the CDL traces)
@@ -5195,9 +5200,10 @@ sub_05D82B:
     lda #$04
 ; (not executed in the CDL traces)
     jmp loc_05D45B
-sub_05D83E:
+; state 5: waits (shorter below $30 health); state 6
+mouser_wait:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5230,9 +5236,10 @@ loc_05D84C:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_05D864:
+; state 6: moves up or down to its target's ground height, then state 7
+mouser_align:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5280,9 +5287,10 @@ loc_05D883:
     sta enemy_y_vel_frac,x
 ; (not executed in the CDL traces)
     rts
-sub_05D89D:
+; state 7: on the target's line it attacks (state 8) or shoots (state 9), else moves
+mouser_main:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_var_3,x
 ; (not executed in the CDL traces)
@@ -5487,9 +5495,10 @@ sub_05D96A:
     jsr play_sound
 @to_lock_enemy_facing:
     jmp lock_enemy_facing
-sub_05D98D:
+; state 8: at enemy_timer $18 (and $08) an attack in front of it (offset $F0)
+mouser_attack:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     ldy enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5574,9 +5583,10 @@ loc_05D9DC:
     sta enemy_state,x
 ; (not executed in the CDL traces)
     rts
-sub_05D9E2:
+; state 9: animation $2A, state 10
+mouser_shoot_start:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda obj_flags+2,x
 ; (not executed in the CDL traces)
@@ -5602,9 +5612,10 @@ loc_05D9F1:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
-sub_05DA01:
+; state 10: at enemy_timer 6 fires aux type $19 (sound $2E)
+mouser_shoot:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5635,9 +5646,10 @@ loc_05DA0E:
     lda #$2E
 ; (not executed in the CDL traces)
     jmp play_sound
-sub_05DA22:
+; state 11: after enemy_timer jumps (animation $2D)
+mouser_jump:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5656,9 +5668,10 @@ sub_05DA22:
     jsr set_enemy_jump_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
-sub_05DA3C:
+; state 12: until it lands; again (enemy_var_3 jumps), then state 13
+mouser_land:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -5674,9 +5687,10 @@ sub_05DA3C:
     inc enemy_state,x
 ; (not executed in the CDL traces)
     jmp loc_05D95F
-sub_05DA52:
+; state 13: after enemy_timer back to the attacks (states 14 and 15 have no handler)
+mouser_pause:
 ; (not executed in the CDL traces)
-    jsr sub_05DAC8
+    jsr check_mouser_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5688,7 +5702,8 @@ sub_05DA52:
 ; (not executed in the CDL traces)
     jmp loc_05D9DC
 ; (unreferenced: found by the scan after a routine end)
-sub_05DA62:
+; state 16: boss_state_hurt, kept unhittable
+mouser_hurt:
 ; (not executed in the CDL traces)
     jsr boss_state_hurt
 ; (not executed in the CDL traces)
@@ -5705,7 +5720,8 @@ loc_05DA71:
 ; (not executed in the CDL traces)
     rts
 ; (unreferenced: found by the scan after a routine end)
-sub_05DA72:
+; state 18: when the animation ends hidden; every 8 frames a spark (aux type $1D) at random around it, sound $8B
+mouser_explode:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
 ; (not executed in the CDL traces)
@@ -5758,7 +5774,8 @@ sub_05DA72:
 ; (not executed in the CDL traces)
     jmp loc_05D37A
 ; (unreferenced: found by the scan after a routine end)
-sub_05DAA9:
+; state 19: after enemy_timer, points and remove_boss; in area 12 the area is clear (play_state + 1), in area 6 the scroll lock opens and music $9B starts
+mouser_destroyed:
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5789,7 +5806,8 @@ sub_05DAA9:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_05DAC8:
+; as check_boss_hit for boss 6
+check_mouser_hit:
 ; (not executed in the CDL traces)
     jsr sub_05D26A
 ; (not executed in the CDL traces)
