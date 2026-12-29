@@ -1919,7 +1919,7 @@ sub_0DD30D:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    jsr aim_at_player
+    jsr get_direction_to_player
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -2138,7 +2138,7 @@ sub_0DD402:
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
-    jsr aim_at_player
+    jsr get_direction_to_player
 ; (not executed in the CDL traces)
     sec
 ; (not executed in the CDL traces)
@@ -3391,8 +3391,9 @@ hover_at_height:
     lda #$00
     jsr set_type_70_velocity
     jmp enemy_leave_ground_keep_shadow_z
-; Y: a player; the direction to that player (sub_1E9D8F with the player's X and Y as the point)
-aim_at_player:
+; Y: a player. Returns A = the direction to that player, 0-15 (direction_16_table
+; by the quadrant from sub_1E9D8F, zp_08, and the slope, zp_09)
+get_direction_to_player:
 ; (not executed in the CDL traces)
     lda obj_x,y
 ; (not executed in the CDL traces)
@@ -3426,11 +3427,11 @@ aim_at_player:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda data_0DDBAD,y
+    lda direction_16_table,y
 loc_0DDBAC:
     rts
 ; CDL: not read in the traces
-data_0DDBAD:
+direction_16_table:
     .byte $00,$00,$01,$01,$02,$02,$03,$03,$04,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$0F,$0F,$0E,$0E,$0D,$0D,$0C,$0C,$00,$00,$00,$00,$00,$00,$00
     .byte $08,$07,$07,$06,$06,$05,$05,$04,$04,$00,$00,$00,$00,$00,$00,$00
