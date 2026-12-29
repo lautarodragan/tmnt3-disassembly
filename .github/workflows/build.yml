@@ -1,0 +1,43 @@
+# Build the ROM from src/ and assets/ and check its SHA-1 (make compare).
+# The original ROM is never needed (nor available) here.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # cc65 is built from this tag (ca65's output must not change under us).
+  CC65_TAG: V2.19
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache cc65
+        id: cache-cc65
+        uses: actions/cache@v4
+        with:
+          path: ~/cc65
+          key: cc65-${{ env.CC65_TAG }}-${{ runner.os }}
+
+      - name: Build cc65
+        if: steps.cache-cc65.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$CC65_TAG" https://github.com/cc65/cc65 /tmp/cc65-src
+          make -C /tmp/cc65-src -j"$(nproc)" bin
+          make -C /tmp/cc65-src install PREFIX="$HOME/cc65"
+
+      - name: Build and compare
+        run: |
+          export PATH="$HOME/cc65/bin:$PATH"
+          ca65 --version
+          make compare
+
+      - name: Disassembler smoke test
+        # the generator's own code must at least import (it needs the ROM to run)
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import disasm, cdl, opcodes6502"

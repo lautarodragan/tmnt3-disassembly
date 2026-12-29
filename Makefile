@@ -1,0 +1,69 @@
+# TMNT III: The Manhattan Project (NES, USA) disassembly -- build with ca65/ld65.
+#
+#   make            build build/tmnt3.nes and check it against tmnt3.sha1
+#   make compare    the same
+#   make disasm BASEROM=path/to/tmnt3.nes [CDL=cdl/tmnt3.cdl]
+#                   rerun the generator into build/disasm/ (src/ untouched)
+#   make clean
+#
+# The build doesn't need the original ROM: everything is in src/ and assets/.
+
+rom      := build/tmnt3.nes
+sha1file := tmnt3.sha1
+
+CA65   ?= ca65
+LD65   ?= ld65
+PYTHON ?= python3
+
+CA65FLAGS := -I src --bin-include-dir assets
+LD65FLAGS := -C src/tmnt3.cfg
+
+# src/main.asm includes every bank file: it is the only translation unit.
+src_files   := $(shell find src -name '*.asm' -o -name '*.inc')
+asset_files := $(shell find assets -type f)
+
+.DEFAULT_GOAL := all
+.DELETE_ON_ERROR:
+.PHONY: all compare clean disasm
+
+all: compare
+
+build:
+	mkdir -p build
+
+build/main.o: $(src_files) $(asset_files) | build
+	$(CA65) $(CA65FLAGS) -o $@ src/main.asm
+
+$(rom): build/main.o src/tmnt3.cfg
+	$(LD65) $(LD65FLAGS) -m build/tmnt3.map -Ln build/tmnt3.lbl -o $@ build/main.o
+
+# Check the built ROM against tmnt3.sha1: line 1 is the whole iNES file,
+# line 2 the same without its 16-byte header (PRG + CHR only).
+compare: $(rom)
+	@if command -v sha1sum >/dev/null; then sha="sha1sum"; else sha="shasum -a 1"; fi; \
+	 full=$$($$sha $(rom) | cut -d' ' -f1); \
+	 bare=$$(tail -c +17 $(rom) | $$sha | cut -d' ' -f1); \
+	 want_full=$$(sed -n 1p $(sha1file) | cut -d' ' -f1); \
+	 want_bare=$$(sed -n 2p $(sha1file) | cut -d' ' -f1); \
+	 ok=1; \
+	 if [ "$$full" = "$$want_full" ]; then echo "$(rom): OK ($$full)"; \
+	 else echo "$(rom): MISMATCH (got $$full, want $$want_full)"; ok=0; fi; \
+	 if [ "$$bare" = "$$want_bare" ]; then echo "$(rom) without header: OK ($$bare)"; \
+	 else echo "$(rom) without header: MISMATCH (got $$bare, want $$want_bare)"; ok=0; fi; \
+	 [ $$ok = 1 ]
+
+clean:
+	rm -f build/main.o $(rom) build/tmnt3.map build/tmnt3.lbl
+	rm -rf build/disasm
+
+# Rerun the generator (tools/disasm.py) into build/disasm/{src,assets} and
+# its report into build/disasm/disasm_report.md.  Compare with
+# `diff -r src build/disasm/src`.  To regenerate the repository itself:
+#   python3 tools/disasm.py ROM --out . --report docs/disasm_report.md [--cdl ...]
+BASEROM ?=
+CDL     ?= $(wildcard cdl/tmnt3.cdl)
+
+disasm:
+	@test -n "$(BASEROM)" || { echo 'usage: make disasm BASEROM=path/to/tmnt3.nes [CDL=...]'; exit 1; }
+	$(PYTHON) tools/disasm.py $(BASEROM) $(if $(CDL),--cdl $(CDL)) \
+	    --out build/disasm --report build/disasm/disasm_report.md

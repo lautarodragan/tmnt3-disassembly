@@ -1,0 +1,9 @@
+# Never commit the ROM (or any copy of it).
+*.nes
+*.NES
+rom/
+build/
+out/
+__pycache__/
+*.pyc
+book/book/
