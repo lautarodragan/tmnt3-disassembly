@@ -336,7 +336,7 @@ loc_0DC9EA:
 ; (not executed in the CDL traces)
     jsr sub_1E9BD0
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     bmi loc_0DCA03
 ; (not executed in the CDL traces)
@@ -486,7 +486,7 @@ loc_0DCB43:
     lda #$02
 sub_0DCB58:
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)

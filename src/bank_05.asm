@@ -334,7 +334,7 @@ loc_05C170:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     bpl loc_05C19B
 ; (not executed in the CDL traces)
@@ -650,7 +650,7 @@ sub_05C311:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
@@ -1568,9 +1568,9 @@ loc_05C717:
 ; (not executed in the CDL traces)
     sta obj_z+2,x
 ; (not executed in the CDL traces)
-    asl ram_05C1,x
+    asl enemy_target,x
 ; (not executed in the CDL traces)
-    lsr ram_05C1,x
+    lsr enemy_target,x
 ; (not executed in the CDL traces)
     jsr clear_enemy_velocity
 ; (not executed in the CDL traces)
@@ -1875,7 +1875,7 @@ sub_05C92E:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda ram_07AE
 ; (not executed in the CDL traces)
@@ -2122,11 +2122,11 @@ loc_05CA08:
 ; (not executed in the CDL traces)
     sta player_side_counts+1
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     and #$BF
 ; (not executed in the CDL traces)
-    sta ram_05C1,x
+    sta enemy_target,x
 ; (not executed in the CDL traces)
     lda #$11
 ; (not executed in the CDL traces)
@@ -2314,7 +2314,7 @@ sub_05CB2A:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr get_target_player
 ; (not executed in the CDL traces)
@@ -2652,7 +2652,7 @@ sub_05CCAB:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
@@ -2856,7 +2856,7 @@ sub_05CD8D:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_05CF56
 ; (not executed in the CDL traces)
@@ -3372,7 +3372,7 @@ sub_05D005:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jmp sub_1E9779
+    jmp set_enemy_target_distance
 ; (unreferenced: found by the scan after a routine end)
 sub_05D01D:
 ; (not executed in the CDL traces)
@@ -3759,7 +3759,7 @@ loc_05D168:
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     bpl loc_05D1C6
 ; (not executed in the CDL traces)
@@ -4055,7 +4055,7 @@ sub_05D32B:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$A0
 ; (not executed in the CDL traces)
@@ -4830,7 +4830,7 @@ sub_05D6AA:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -5869,7 +5869,7 @@ loc_05DB51:
     lda #$2F
     jsr sub_05D357
     lda #$01
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda ram_05E1,x
     ora #$80
     sta ram_05E1,x

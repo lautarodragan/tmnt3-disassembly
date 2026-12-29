@@ -1064,9 +1064,9 @@ tbl_0BC5AF:
     .addr sub_0BC5D2
 sub_0BC5B3:
     inc enemy_state,x
-    lda ram_05C1,x
+    lda enemy_target,x
     ora #$03
-    sta ram_05C1,x
+    sta enemy_target,x
     lda #$00
     sta ram_0601,x
     lda #$01
@@ -2767,7 +2767,7 @@ loc_0BCF38:
     lda #$00
     sta ram_0689,x
     sta obj_sprite+2,x
-    sta ram_05C1,x
+    sta enemy_target,x
     sta ram_05C9,x
     sta ram_05D1,x
     sta ram_05D9,x

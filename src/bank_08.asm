@@ -801,7 +801,7 @@ sub_08A763:
 ; (not executed in the CDL traces)
     lda data_08A799,y
 ; (not executed in the CDL traces)
-    sta ram_05C1,y
+    sta enemy_target,y
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
@@ -841,7 +841,7 @@ sub_08A7A8:
 ; (not executed in the CDL traces)
     bne loc_08A7F9
 ; (not executed in the CDL traces)
-    dec ram_05C1,x
+    dec enemy_target,x
 ; (not executed in the CDL traces)
     bne @return
 ; (not executed in the CDL traces)

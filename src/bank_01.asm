@@ -1257,7 +1257,7 @@ sub_01D39E:
     sta obj_x+18,x
     lda obj_y+2,y
     sta obj_y+18,x
-    lda ram_05C1,y
+    lda enemy_target,y
     bpl @own_z
     lda obj_z+18,y
     jmp @set_shadow_z
@@ -1485,7 +1485,7 @@ data_01D5AD:
 ; takes enemy X out of its target player's counts (target_counts,
 ; player_side_counts) and frees its slot (free_enemy_slot)
 remove_enemy:
-    lda ram_05C1,x
+    lda enemy_target,x
     lsr a
     lsr a
     and #$01
@@ -1499,7 +1499,7 @@ remove_enemy:
     sbc #$10
     sta target_counts
 @side_counts:
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     beq free_enemy_slot
     cmp #$03
@@ -1528,7 +1528,7 @@ free_enemy_slot:
     lda #$00
     sta ram_0689,x
     sta obj_sprite+2,x
-    sta ram_05C1,x
+    sta enemy_target,x
     sta ram_05C9,x
     sta ram_05D1,x
     sta ram_05D9,x
@@ -1557,7 +1557,7 @@ remove_defeated_enemy:
     ldy #$01
     jmp sub_1E9796
 @one_player:
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$04
     sta ram_0776
     jsr remove_enemy
@@ -1576,7 +1576,7 @@ loc_01D650:
 ; at 1 pixel per frame; it stops within 6 pixels of X and on the point's Y
 set_enemy_velocity_to_point:
     jsr sub_1E9D8F
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     cmp #$03
     beq loc_01D650
@@ -1827,9 +1827,9 @@ data_01D7B7:
     .byte $76,$00,$71,$00,$6A,$00,$63,$00,$5A,$00,$51,$00,$47,$00,$3C,$00
     .byte $31,$00,$25,$00,$19,$00,$0C,$00,$00,$00
 ; enemy X heads for its place beside its target player: the side by bit 0 of
-; ram_05C1 (set: left), the distance by bits 3-5 (approach_target_player_at)
+; enemy_target (set: left), the distance by bits 3-5 (approach_target_player_at)
 approach_target_player:
-    lda ram_05C1,x
+    lda enemy_target,x
     sta zp_1A
     lsr a
     lsr a
@@ -2498,7 +2498,7 @@ data_01DCCD:
 ; the enemy's linked slot 18+X: its shadow (metasprite $0A, or $5D low over the
 ; ground where zp_A3 is negative; emulator: a hurt enemy in the air has
 ; metasprite $0A in its linked slot at the ground's height), shown only while
-; bit 7 of ram_05D1 or of ram_05C1 is set and the enemy is on screen; bits 0-4 of its obj_flags run a short
+; bit 7 of ram_05D1 or of enemy_target is set and the enemy is on screen; bits 0-4 of its obj_flags run a short
 ; animation instead ($56/$57, $50/$51, ram_074D frames each)
 update_enemy_shadow:
     lda enemy_type,x
@@ -2520,7 +2520,7 @@ update_enemy_shadow:
 ; (not executed in the CDL traces)
     jmp @set_flags
 @check_flag_c1:
-    lda ram_05C1,x
+    lda enemy_target,x
     bmi @shown
 @hidden:
     lda #$80

@@ -130,7 +130,7 @@ bytes each):
 | `enemy_attack_box`, `enemy_attack_x`, `enemy_attack_depth`, `enemy_attack_z` | its attack |
 | `enemy_hit_kind` | the `player_hit_kind` its attack causes |
 
-Partly understood, kept as placeholders: `ram_05C1` (bit 2 the target
+Partly understood, kept as placeholders: `enemy_target` (bit 2 the target
 player, `get_target_player`; bit 7 tested by the hurt handlers),
 `ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a
 hit; bit 3 holding a player, whose index is in `ram_0601`; bits 2-4 stop

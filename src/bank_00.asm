@@ -729,7 +729,7 @@ loc_00A492:
     sta obj_attr+2,x
     sta enemy_body_z,x
     sta enemy_hit,x
-    sta ram_05C1,x
+    sta enemy_target,x
     sta ram_05D1,x
     sta enemy_invuln_timer,x
     sta ram_05F1,x

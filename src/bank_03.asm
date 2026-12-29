@@ -417,7 +417,7 @@ sub_03C257:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -590,7 +590,7 @@ sub_03C319:
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -749,7 +749,7 @@ sub_03C3CE:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1129,7 +1129,7 @@ sub_03C578:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1224,7 +1224,7 @@ sub_03C5E6:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -1412,7 +1412,7 @@ sub_03C6B5:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -1749,9 +1749,9 @@ sub_03C8AD:
 ; (not executed in the CDL traces)
     dec enemy_state,x
 ; (not executed in the CDL traces)
-    asl ram_05C1,x
+    asl enemy_target,x
 ; (not executed in the CDL traces)
-    lsr ram_05C1,x
+    lsr enemy_target,x
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -2215,7 +2215,7 @@ sub_03CAF7:
     rts
 sub_03CB02:
     jsr sub_1E9B52
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     bne sub_03CB3C
     lda ram_05D1,x
@@ -3504,7 +3504,7 @@ loc_03D1D6:
     and #$FD
     sta obj_flags+2,x
 loc_03D1DE:
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_03D1C6
     jsr sub_03D43E
     jmp loc_03D333
@@ -3527,14 +3527,14 @@ loc_03D1E9:
     beq loc_03D1C7
     lda ram_05E1,x
     bpl loc_03D224
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_03D21E
     jsr sub_03D43E
 loc_03D21E:
     jsr sub_03D30F
     jmp loc_03D333
 loc_03D224:
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_03D22C
     jmp loc_03D357
 loc_03D22C:
@@ -3971,7 +3971,7 @@ loc_03D567:
     sta ram_077B
     ror obj_flags+2,x
     ror obj_flags+2,x
-    lda ram_05C1,x
+    lda enemy_target,x
     bmi loc_03D5B0
     lda ram_077A
     sec
@@ -4031,7 +4031,7 @@ loc_03D5D8:
     sta ram_0784
     rts
 sub_03D5DE:
-    lda ram_05C1,x
+    lda enemy_target,x
     sta zp_1A
     and #$03
     cmp #$03
@@ -4059,7 +4059,7 @@ data_03D60E:
     .byte $07,$03,$1F,$7F
 sub_03D612:
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 loc_03D615:
 ; (not executed in the CDL traces)
     sta zp_1A
@@ -4365,7 +4365,7 @@ loc_03D7C4:
     rts
 sub_03D7D4:
     jsr sub_1E9D8F
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     cmp #$03
     beq loc_03D786
@@ -4811,7 +4811,7 @@ sub_03DCB8:
     ora enemy_y_hi,x
     ora enemy_z_hi,x
     bne loc_03DCA9
-    lda ram_05C1,x
+    lda enemy_target,x
     bmi loc_03DCA9
     and #$03
     beq loc_03DCA9
@@ -5164,19 +5164,19 @@ loc_03DF6B:
 ; (not executed in the CDL traces)
     sty zp_00
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     and #$80
 ; (not executed in the CDL traces)
     sta zp_01
 ; (not executed in the CDL traces)
-    lda ram_05C1,y
+    lda enemy_target,y
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
     ora zp_01
 ; (not executed in the CDL traces)
-    sta ram_05C1,y
+    sta enemy_target,y
 ; (not executed in the CDL traces)
     bpl loc_03DF88
 ; (not executed in the CDL traces)

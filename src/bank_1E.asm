@@ -4077,15 +4077,16 @@ data_1E9775:
 ; CDL: read by sub_1E9796
 data_1E9777:
     .byte $04,$00
-sub_1E9779:
+; bits 3-5 of enemy_target = A: the distance class approach_target_player uses
+set_enemy_target_distance:
     asl a
     asl a
     asl a
     sta zp_10
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$C7
     ora zp_10
-    sta ram_05C1,x
+    sta enemy_target,x
     rts
 sub_1E9789:
     sta zp_10
@@ -4109,13 +4110,13 @@ sub_1E9796:
     beq @next
     cmp #$C0
     bcs @next
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$04
     eor zp_11
     beq @next
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$B8
-    sta ram_05C1,x
+    sta enemy_target,x
     lda ram_05D1,x
     and #$30
     cmp #$10
@@ -4142,14 +4143,14 @@ sub_1E97DC:
 loc_1E97F5:
     lda enemy_type,x
     beq loc_1E9815
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$40
     bne loc_1E9822
     lda enemy_type,x
     cmp #$C0
     bcc loc_1E980F
     lda #$43
-    sta ram_05C1,x
+    sta enemy_target,x
     bne loc_1E9815
 loc_1E980F:
     jsr sub_1E98AE
@@ -4165,7 +4166,7 @@ loc_1E981E:
     ldx ram_0760
     rts
 loc_1E9822:
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     cmp #$03
     beq loc_1E9815
@@ -4174,7 +4175,7 @@ loc_1E9822:
     lda p1_lives
     ora p2_lives
     bmi loc_1E9815
-    lda ram_05C1,x
+    lda enemy_target,x
     lsr a
     lsr a
     and #$01
@@ -4182,7 +4183,7 @@ loc_1E9822:
     php
     lda #$01
     sta zp_08
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$03
     beq loc_1E986E
     cmp #$03
@@ -4225,10 +4226,10 @@ loc_1E9889:
     asl a
     asl a
     sta zp_09
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$FB
     ora zp_09
-    sta ram_05C1,x
+    sta enemy_target,x
     lda player_side_counts,y
     clc
     adc zp_08
@@ -4244,9 +4245,9 @@ data_1E98AA:
 data_1E98AC:
     .byte $01,$FF
 sub_1E98AE:
-    lda ram_05C1,x
+    lda enemy_target,x
     ora #$40
-    sta ram_05C1,x
+    sta enemy_target,x
     lda random_hi
     inc random_hi
     and #$80
@@ -4268,14 +4269,14 @@ sub_1E98BE:
     lda p1_lives
     bpl loc_1E9914
 loc_1E98DA:
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$04
     bne loc_1E98EE
     lda #$00
     sta ram_0671,x
-    lda ram_05C1,x
+    lda enemy_target,x
     ora #$04
-    sta ram_05C1,x
+    sta enemy_target,x
 loc_1E98EE:
     lda target_counts
     clc
@@ -4300,19 +4301,19 @@ loc_1E98FC:
     lda p2_lives
     bpl loc_1E98DA
 loc_1E9914:
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$04
     beq loc_1E9928
     lda #$00
     sta ram_0671,x
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$FB
-    sta ram_05C1,x
+    sta enemy_target,x
 loc_1E9928:
     inc target_counts
     rts
 sub_1E992C:
-    lda ram_05C1,x
+    lda enemy_target,x
     lsr a
     lsr a
     and #$01
@@ -4338,10 +4339,10 @@ sub_1E9952:
     lda player_side_counts,y
     adc #$10
     sta player_side_counts,y
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$FC
     ora #$01
-    sta ram_05C1,x
+    sta enemy_target,x
 loc_1E996D:
     rts
 sub_1E996E:
@@ -4352,10 +4353,10 @@ sub_1E996E:
     lda player_side_counts,y
     adc #$01
     sta player_side_counts,y
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$FC
     ora #$02
-    sta ram_05C1,x
+    sta enemy_target,x
     rts
 sub_1E998A:
     lda #$00
@@ -4369,9 +4370,9 @@ sub_1E9996:
 sub_1E999C:
     jsr sub_1E99B5
 loc_1E999F:
-    lda ram_05C1,x
+    lda enemy_target,x
     ora #$80
-    sta ram_05C1,x
+    sta enemy_target,x
     lda enemy_z_hi,x
     bpl @return
     lda #$00
@@ -4462,9 +4463,9 @@ loc_1E9A47:
     sta enemy_z_hi,x
     sta ram_05F1,x
     sta ram_05F9,x
-    lda ram_05C1,x
+    lda enemy_target,x
     and #$7F
-    sta ram_05C1,x
+    sta enemy_target,x
     sec
 loc_1E9A64:
     rts
@@ -4479,7 +4480,7 @@ face_target_player:
     cmp #$20
     beq loc_1E9AA1
 loc_1E9A75:
-    lda ram_05C1,x
+    lda enemy_target,x
     bmi loc_1E9AA1
     lsr a
     lsr a
@@ -4524,9 +4525,9 @@ sub_1E9AB1:
     lda enemy_resume_anim,x
     ldy #$08
     jmp far_set_enemy_anim_timed
-; Y = the enemy's target player (bit 2 of ram_05C1,x).
+; Y = the enemy's target player (bit 2 of enemy_target,x).
 get_target_player:
-    lda ram_05C1,x
+    lda enemy_target,x
     lsr a
     lsr a
     and #$01

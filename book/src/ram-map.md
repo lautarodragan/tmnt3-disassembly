@@ -251,6 +251,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_anim_timer` | `$05A9` | frames left of the current animation frame (animate_enemy counts it down, step_enemy_anim sets it) |
 | `enemy_timer` | `$05B1` | decremented every frame by update_enemies, whatever the state |
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
+| `enemy_target` | `$05C1` | where the enemy goes around its target player: bits 0-1 its side (1 left, 2 right; 0 or 3 none: counted in player_side_counts), bit 2 the target player (get_target_player, target_counts), bits 3-5 the distance class (set_enemy_target_distance, approach_target_player: data_01D91A), bit 6 placed by sub_1E97DC (re-targeting after ram_0671 frames), bit 7 set by sub_1E999C (tested by the hurt handlers, update_enemy_shadow) |
 | `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
 | `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
 | `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
@@ -304,8 +305,8 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `wave_enemy_count` | `$076F` | enemies alive that count for the waves: +1 for each enemy set up, -1 when one is removed (free_enemy_slot) or comes from a single spawn-list entry |
 | `spawn_wave` | `$0770` | wave number of the running wave (index into ptrs_spawn_waves, ptrs_spawn_waves_80 for $80 and up), from the spawn-list entry |
 | `spawn_group_flags` | `$0771` | last byte of the group: bits 0-1 go to ram_05D9, bit 2 to bit 3 of ram_05E1, bit 3: no entry delay (ram_0689) |
-| `target_counts` | `$0773` | enemies that have each player as their target (bit 2 of ram_05C1): low nibble player 1, high nibble player 2; sub_1E9796 clears a player's, remove_enemy takes one off |
-| `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of ram_05C1 (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
+| `target_counts` | `$0773` | enemies that have each player as their target (bit 2 of enemy_target): low nibble player 1, high nibble player 2; sub_1E9796 clears a player's, remove_enemy takes one off |
+| `player_side_counts` | `$0774` | 2 bytes, per player: the enemies placed at its sides by bits 0-1 of enemy_target (1: high nibble, 2: low nibble); approach_target_player sends an enemy to its side; remove_enemy takes one off |
 | `spawn_wave_next_now` | `$0781` | non-zero: update_spawn_wave reads the next group without waiting for the current one to be beaten (a $FE after the group; 1 when a wave starts) |
 | `boss_number` | `$0788` | boss of the area, from its spawn-list entry (1-12; area 0 has boss 1): the boss is enemy slot 7 with bit 5 of ram_05D9, run by update_boss; init_enemy_type then reads the boss health tables |
 | `sprite_wave_y` | `$078D` | subtracted from every object's obj_z when drawing; only set in area 1 (from data_01DDF3 by frame_counter): the surfing stage's waves |

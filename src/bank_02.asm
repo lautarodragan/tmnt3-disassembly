@@ -608,7 +608,7 @@ loc_02A312:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim
 ; (not executed in the CDL traces)
-    lda ram_05C1,x
+    lda enemy_target,x
 ; (not executed in the CDL traces)
     bmi loc_02A322
 ; (not executed in the CDL traces)
@@ -643,7 +643,7 @@ loc_02A346:
     ror a
 loc_02A34F:
     jsr sub_03DA55
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_02A35A
     jmp sub_1E9996
 loc_02A35A:
@@ -896,7 +896,7 @@ loc_02A4F4:
 loc_02A4F6:
     ldy #$08
     jsr far_set_enemy_anim_timed
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_02A503
     jmp sub_1E9996
 loc_02A503:
@@ -965,7 +965,7 @@ loc_02A579:
     jsr sub_03DA4C
     jmp sub_1E999C
 loc_02A581:
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_02A52F
     lda enemy_z_vel,x
     ora enemy_z_vel_frac,x
@@ -1215,7 +1215,7 @@ loc_02A733:
     lda #$00
     sta ram_0786
     jsr sub_1E9BD0
-    lda ram_05C1,x
+    lda enemy_target,x
     bpl loc_02A757
     jmp sub_1E9996
 loc_02A757:
@@ -1326,7 +1326,7 @@ loc_02A7E9:
     lda #$04
     jsr far_set_enemy_anim
     lda #$01
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda #$00
     jsr sub_1E9B90
     lda #$01
@@ -1354,7 +1354,7 @@ sub_02A81C:
     lda #$00
     sta enemy_body_box,x
     lda #$01
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda ram_05C9,x
     and #$03
     bne loc_02A877
@@ -1672,7 +1672,7 @@ loc_02AA51:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jmp sub_1E9779
+    jmp set_enemy_target_distance
 sub_02AA5C:
 ; (not executed in the CDL traces)
     jsr sub_1E9C0A
@@ -1778,7 +1778,7 @@ loc_02AAC7:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_1E9B35
 ; (not executed in the CDL traces)
@@ -1841,7 +1841,7 @@ sub_02AB4E:
     ldy #$08
     jsr far_set_enemy_anim_timed
     lda #$01
-    jmp sub_1E9779
+    jmp set_enemy_target_distance
 sub_02AB6F:
 ; (not executed in the CDL traces)
     jsr sub_02AB7A
@@ -1865,7 +1865,7 @@ sub_02AB93:
     lda #$00
     sta enemy_body_box,x
     lda #$03
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda enemy_attack_box,x
     bmi loc_02ABA7
 ; (not executed in the CDL traces)
@@ -2017,7 +2017,7 @@ sub_02AC86:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -2188,7 +2188,7 @@ sub_02AD55:
     lda #$00
     sta enemy_body_box,x
     lda #$03
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     jsr $CB02                            ; bank depends on the caller
     bcs loc_02ADA0
     jsr $CA9D                            ; bank depends on the caller
@@ -2273,7 +2273,7 @@ sub_02ADE7:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda enemy_hit,x
 ; (not executed in the CDL traces)
@@ -2386,7 +2386,7 @@ sub_02AE67:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda enemy_hit,x
 ; (not executed in the CDL traces)
@@ -2499,7 +2499,7 @@ sub_02AEE7:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda enemy_hit,x
 ; (not executed in the CDL traces)
@@ -2734,7 +2734,7 @@ sub_02B05A:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda enemy_attack_box,x
 ; (not executed in the CDL traces)
@@ -2918,7 +2918,7 @@ sub_02B12D:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -3139,7 +3139,7 @@ sub_02B234:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3215,7 +3215,7 @@ sub_02B285:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -3969,7 +3969,7 @@ sub_02B6E1:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
 ; (not executed in the CDL traces)
     jsr sub_03CB02
 ; (not executed in the CDL traces)
@@ -4248,7 +4248,7 @@ sub_02B811:
     jmp set_enemy_resume
 sub_02B838:
     lda #$04
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda #$00
     sta obj_attr+18,x
     jsr sub_1E9789
@@ -4490,7 +4490,7 @@ sub_02B9CC:
     sta enemy_body_box,x
     jsr sub_02A81C
     lda #$03
-    jsr sub_1E9779
+    jsr set_enemy_target_distance
     lda enemy_state,x
     cmp #$02
     bne loc_02BA0A
