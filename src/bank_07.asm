@@ -2876,7 +2876,7 @@ loc_07D543:
 ; (not executed in the CDL traces)
     sta player_y_vel,x
 ; (not executed in the CDL traces)
-    jmp loc_07D705
+    jmp @gravity
 @set_y:
     sta zp_02
     lda player_x_frac,x
@@ -2897,13 +2897,13 @@ loc_07D543:
     lda bg_collision
     bmi @ground_height
 @to_shadow:
-    jmp loc_07D705
+    jmp @gravity
 @ground_height:
     ldy bg_height
 @check_height:
     beq @to_shadow
     bpl @check_step
-    jmp loc_07D652
+    jmp @check_pit
 @check_step:
     cpy #$10
     beq @to_shadow
@@ -2956,7 +2956,7 @@ loc_07D543:
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
-    beq loc_07D649
+    beq @step
 @compare_ground:
     lda bg_height
     clc
@@ -2974,10 +2974,10 @@ loc_07D543:
 @check_step_up:
     lda zp_1D
     cmp zp_1C
-    bcs loc_07D649
+    bcs @step
     ldy zp_1C
     cpy #$F8
-    bcs loc_07D649
+    bcs @step
     sta obj_z+SLOT_SHADOWS,x
     ldy bg_collision
     cpy #$80
@@ -3000,26 +3000,26 @@ loc_07D543:
 @shadow_sprite:
     lda #$44
     sta obj_sprite+SLOT_SHADOWS,x
-loc_07D649:
+@step:
     jsr move_player_by_step
-    jmp loc_07D705
+    jmp @gravity
     .byte $4C,$05,$D7
-loc_07D652:
+@check_pit:
     lda bg_collision
     cmp #$80
-    bne loc_07D6AB
+    bne @not_pit
     lda player_action,x
     and #$04
-    bne loc_07D69B
+    bne @check_over_pit
     cpy #$80
-    bne loc_07D69B
+    bne @check_over_pit
     lda ram_0519,x
-    bne loc_07D6A5
+    bne @check_y_step
     lda obj_z+SLOT_SHADOWS,x
-    bne loc_07D6A5
+    bne @check_y_step
     lda obj_y,x
     cmp #$C0
-    bcs loc_07D6A5
+    bcs @check_y_step
     lda obj_x,x
     sta player_pit_x,x
     lda obj_y,x
@@ -3034,39 +3034,39 @@ loc_07D652:
     ror obj_flags+SLOT_SHADOWS,x
     lda #$06
     sta player_state,x
-    bne loc_07D6A0
-loc_07D69B:
+    bne @over_pit
+@check_over_pit:
     lda ram_0519,x
-    beq loc_07D6A5
-loc_07D6A0:
+    beq @check_y_step
+@over_pit:
     lda #$FF
     sta ram_0519,x
-loc_07D6A5:
+@check_y_step:
     lda zp_09
-    beq loc_07D6B3
-    bne loc_07D705
-loc_07D6AB:
+    beq @ground
+    bne @gravity
+@not_pit:
     lda zp_09
-    bne loc_07D6B3
+    bne @ground
     lda zp_08
-    beq loc_07D705
-loc_07D6B3:
+    beq @gravity
+@ground:
     lda bg_height
     clc
     adc obj_z+SLOT_SHADOWS,x
-    bpl loc_07D6C2
+    bpl @set_height
     tay
     lda obj_z+SLOT_SHADOWS,x
-    bpl loc_07D705
+    bpl @gravity
 ; (not executed in the CDL traces)
     tya
-loc_07D6C2:
+@set_height:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
     and #$10
 ; (not executed in the CDL traces)
-    beq loc_07D6DC
+    beq @shadow_height
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3083,7 +3083,7 @@ loc_07D6C2:
     sta player_y_vel,x
 ; (not executed in the CDL traces)
     ldy obj_z+SLOT_SHADOWS,x
-loc_07D6DC:
+@shadow_height:
 ; (not executed in the CDL traces)
     tya
 ; (not executed in the CDL traces)
@@ -3095,38 +3095,38 @@ loc_07D6DC:
 ; (not executed in the CDL traces)
     cpy #$80
 ; (not executed in the CDL traces)
-    beq loc_07D6F6
+    beq @move
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
     cpy #$E2
 ; (not executed in the CDL traces)
-    bne loc_07D6EF
+    bne @slope_x
 ; (not executed in the CDL traces)
     lda #$FF
-loc_07D6EF:
+@slope_x:
 ; (not executed in the CDL traces)
     clc
 ; (not executed in the CDL traces)
     adc obj_x,x
 ; (not executed in the CDL traces)
     sta obj_x,x
-loc_07D6F6:
+@move:
 ; (not executed in the CDL traces)
     jsr move_player_by_step
 ; (not executed in the CDL traces)
     pla
 ; (not executed in the CDL traces)
-    bne loc_07D705
+    bne @gravity
 ; (not executed in the CDL traces)
     ldy zp_A3
 ; (not executed in the CDL traces)
-    beq loc_07D705
+    beq @gravity
 ; (not executed in the CDL traces)
     lda #$54
 ; (not executed in the CDL traces)
     sta obj_sprite+SLOT_SHADOWS,x
-loc_07D705:
+@gravity:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -3134,21 +3134,21 @@ loc_07D705:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    bpl loc_07D722
+    bpl @check_fall_anim
     cmp #$FA
-    bcs loc_07D722
+    bcs @check_fall_anim
     lda #$FA
     sta player_z_vel,x
-loc_07D722:
+@check_fall_anim:
     lda player_z_vel,x
     cmp #$04
-    bcs loc_07D735
+    bcs @check_below
     lda player_action,x
     and #$04
-    bne loc_07D735
+    bne @check_below
     lda #$04
     jsr set_player_anim
-loc_07D735:
+@check_below:
     ldy area
     lda data_07C0ED,y
     cmp obj_z+SLOT_SHADOWS,x
@@ -3172,9 +3172,9 @@ data_07D75F:
     .byte $00,$00,$80,$80,$80,$00,$00,$80,$00,$00,$80,$00,$00,$00,$00
 loc_07D76E:
     lda ram_0519,x
-    bpl loc_07D78B
+    bpl @check_landing
     cmp #$FF
-    beq loc_07D788
+    beq @check_off_screen
     and #$0F
     sta zp_00
     lda #$FF
@@ -3182,21 +3182,21 @@ loc_07D76E:
     lda player_input,x
     and #$0F
     cmp zp_00
-    beq loc_07D78B
-loc_07D788:
-    jmp loc_07D826
-loc_07D78B:
+    beq @check_landing
+@check_off_screen:
+    jmp @check_fell_off
+@check_landing:
     lda player_z_vel,x
-    bpl loc_07D7D4
+    bpl @return
     lda obj_z,x
     cmp obj_z+SLOT_SHADOWS,x
-    beq loc_07D79A
-    bcs loc_07D7D4
-loc_07D79A:
+    beq @floor_height
+    bcs @return
+@floor_height:
     ldy area
     lda data_07C0ED,y
     cmp obj_z+SLOT_SHADOWS,x
-    bne loc_07D7D8
+    bne @land
     lda obj_x,x
     sta zp_00
     lda obj_y,x
@@ -3208,17 +3208,17 @@ loc_07D79A:
     sta zp_09
     jsr far_get_bg_collision
     lda bg_collision
-    beq loc_07D7D8
+    beq @land
 ; (not executed in the CDL traces)
     and #$01
 ; (not executed in the CDL traces)
-    bne loc_07D7D8
+    bne @land
 ; (not executed in the CDL traces)
     lda player_state,x
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
-    bne loc_07D7D8
+    bne @land
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -3227,10 +3227,10 @@ loc_07D79A:
     lda #$00
 ; (not executed in the CDL traces)
     sta player_substate,x
-loc_07D7D4:
+@return:
     rts
     .byte $DE,$96,$04
-loc_07D7D8:
+@land:
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     lda #$00
@@ -3243,10 +3243,10 @@ loc_07D7D8:
     sta ram_0519,x
     lda player_action,x
     and #$04
-    beq loc_07D7FD
+    beq @set_action
 ; (not executed in the CDL traces)
     ora #$02
-loc_07D7FD:
+@set_action:
     ora #$40
     sta player_action,x
     lda #$00
@@ -3255,17 +3255,17 @@ loc_07D7FD:
     sta player_attack_box,x
     sta obj_flags+26,x
     ldy zp_A2
-    bne loc_07D81F
+    bne @stop
     asl obj_flags+SLOT_SHADOWS,x
     sec
     ror obj_flags+SLOT_SHADOWS,x
     lda #$00
     sta ram_07BE,x
-loc_07D81F:
+@stop:
     jsr clear_player_velocity
     sta player_state,x
     rts
-loc_07D826:
+@check_fell_off:
     lda obj_y,x
     sec
     sbc obj_z,x
@@ -3300,25 +3300,25 @@ player_fell_off_screen:
     bmi loc_07D89E
     lda player_state,x
     cmp #$08
-    beq loc_07D88B
+    beq @fallen
     lda area
     cmp #$02
-    beq loc_07D87E
+    beq @water_sound
     cmp #$07
-    bne loc_07D886
+    bne @fall_sound
     lda ram_0393
     cmp #$04
-    bcc loc_07D886
-loc_07D87E:
+    bcc @fall_sound
+@water_sound:
     lda #$5E
     jsr play_sound
-    jmp loc_07D88B
-loc_07D886:
+    jmp @fallen
+@fall_sound:
 ; (not executed in the CDL traces)
     lda #$78
 ; (not executed in the CDL traces)
     jsr play_sound
-loc_07D88B:
+@fallen:
     lda #$07
     sta player_state,x
     sta ram_0517,x
@@ -3350,22 +3350,22 @@ data_07D8F1:
 ; special_raphael, special_michelangelo, special_donatello
 update_player_special:
     lda p1_turtle,x
-    beq loc_07D908
+    beq @leonardo
     cmp #$02
-    beq loc_07D905
-    bcc loc_07D902
+    beq @michelangelo
+    bcc @raphael
     jmp special_donatello
-loc_07D902:
+@raphael:
     jmp special_raphael
-loc_07D905:
+@michelangelo:
     jmp special_michelangelo
-loc_07D908:
+@leonardo:
     lda player_substate,x
     cmp #$01
-    beq loc_07D969
-    bcc loc_07D914
-    jmp loc_07D995
-loc_07D914:
+    beq @leo_spin
+    bcc @leo_rise
+    jmp @leo_fall
+@leo_rise:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -3373,16 +3373,16 @@ loc_07D914:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    bpl loc_07D956
+    bpl @leo_count
     lda obj_sprite+SLOT_SHADOWS,x
     cmp #$54
-    bne loc_07D940
+    bne @leo_check_height
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
     cmp #$10
 ; (not executed in the CDL traces)
-    bcs loc_07D940
+    bcs @leo_check_height
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3391,17 +3391,17 @@ loc_07D914:
     lda #$FF
 ; (not executed in the CDL traces)
     sta obj_flags+SLOT_SHADOWS,x
-loc_07D940:
+@leo_check_height:
     lda obj_z,x
     sec
     sbc obj_z+SLOT_SHADOWS,x
     cmp #$06
-    bcs loc_07D956
+    bcs @leo_count
     inc player_substate,x
     lda #$00
     sta player_gravity,x
     jsr clear_player_velocity
-loc_07D956:
+@leo_count:
     dec ram_0527,x
     lda ram_0527,x
     bne @return
@@ -3411,14 +3411,14 @@ loc_07D956:
     jmp play_sound
 @return:
     rts
-loc_07D969:
+@leo_spin:
     lda player_anim,x
-    bpl loc_07D992
+    bpl @leo_spin_count
     lda #$40
     sta player_gravity,x
     inc player_substate,x
     lda ram_0519,x
-    beq loc_07D992
+    beq @leo_spin_count
 ; (not executed in the CDL traces)
     lda player_pit_x,x
 ; (not executed in the CDL traces)
@@ -3435,9 +3435,9 @@ loc_07D969:
     sta player_y_frac,x
 ; (not executed in the CDL traces)
     sta ram_0519,x
-loc_07D992:
-    jmp loc_07D956
-loc_07D995:
+@leo_spin_count:
+    jmp @leo_count
+@leo_fall:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -3445,16 +3445,16 @@ loc_07D995:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    bpl loc_07D9EC
+    bpl @leo_return
     lda obj_z,x
-    bmi loc_07D9B5
+    bmi @leo_land
     cmp obj_z+SLOT_SHADOWS,x
-    beq loc_07D9BB
-    bcs loc_07D9EC
-loc_07D9B5:
+    beq @leo_landed
+    bcs @leo_return
+@leo_land:
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
-loc_07D9BB:
+@leo_landed:
     lda #$00
     sta player_z_frac,x
     sta ram_0527,x
@@ -3463,69 +3463,69 @@ loc_07D9BB:
     sta player_action,x
     jsr clear_player_velocity
     lda zp_A2
-    bne loc_07D9D7
+    bne @leo_end
     lda #$80
     sta obj_flags+SLOT_SHADOWS,x
-loc_07D9D7:
+@leo_end:
     lda #$00
     sta player_substate,x
     sta player_invuln_timer,x
     sta player_body_box,x
     lda ram_0519,x
-    beq loc_07D9E9
+    beq @leo_set_state
 ; (not executed in the CDL traces)
     lda #$06
-loc_07D9E9:
+@leo_set_state:
     sta player_state,x
-loc_07D9EC:
+@leo_return:
     rts
 ; special attack of turtle 1 (Raphael, update_player_special)
 special_raphael:
     lda player_substate,x
-    beq loc_07D9F5
+    beq @rise
     jmp loc_07DAB0
-loc_07D9F5:
+@rise:
     dec player_invuln_timer,x
     lda player_invuln_timer,x
     cmp #$F8
-    bne loc_07DA08
+    bne @check_height
     lda obj_z,x
     clc
     adc #$F0
     sta obj_z,x
-loc_07DA08:
+@check_height:
     lda obj_z,x
     sec
     sbc ram_0501,x
     cmp #$22
-    bcc loc_07DA1D
+    bcc @hold_height
     lda frame_counter
     lsr a
-    bcc loc_07DA25
+    bcc @check_wall
     dec obj_z,x
-    bcs loc_07DA25
-loc_07DA1D:
+    bcs @check_wall
+@hold_height:
     lda #$22
     adc ram_0501,x
     sta obj_z,x
-loc_07DA25:
+@check_wall:
     lda player_x_vel,x
-    bmi loc_07DA38
+    bmi @left
     lda obj_x,x
     cmp #$E0
     bcs loc_07DA7F
     clc
     adc #$04
     sta zp_00
-    bne loc_07DA44
-loc_07DA38:
+    bne @wall_check
+@left:
     lda obj_x,x
     cmp #$1C
     bcc loc_07DA7F
     sec
     sbc #$04
     sta zp_00
-loc_07DA44:
+@wall_check:
     .byte $BD ; lda (overlapping code)
 sub_07DA45:
 ; (not executed in the CDL traces)
@@ -3543,24 +3543,24 @@ sub_07DA55:
 ; (not executed in the CDL traces)
     eor (map_screens,x)
     lda bg_collision
-    bpl loc_07DA65
+    bpl @sound
 ; (not executed in the CDL traces)
     lda obj_z,x
 ; (not executed in the CDL traces)
     cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
     bcc loc_07DA7F
-loc_07DA65:
+@sound:
     lda player_anim,x
     bmi loc_07DA87
     dec ram_0527,x
     lda ram_0527,x
-    bne loc_07DA7C
+    bne @move
     lda #$02
     sta ram_0527,x
     lda #$44
     jsr play_sound
-loc_07DA7C:
+@move:
     jmp loc_07D543
 loc_07DA7F:
     lda player_anim,x
@@ -3596,17 +3596,17 @@ loc_07DAB0:
     sbc #$00
     sta player_z_vel,x
     lda obj_z,x
-    bmi loc_07DAD3
+    bmi @land
     sec
     sbc #$22
-    bmi loc_07DAD3
+    bmi @land
 ; (not executed in the CDL traces)
     cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    beq loc_07DAD3
+    beq @land
 ; (not executed in the CDL traces)
     bcs loc_07DB32
-loc_07DAD3:
+@land:
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     lda #$00
@@ -3617,12 +3617,12 @@ loc_07DAD3:
     sta player_action,x
     jsr clear_player_velocity
     lda zp_A2
-    bne loc_07DAF5
+    bne @end
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
     sta obj_flags+SLOT_SHADOWS,x
-loc_07DAF5:
+@end:
     lda #$00
     sta player_substate,x
     sta player_invuln_timer,x
@@ -3669,12 +3669,12 @@ loc_07DB32:
 ; special attack of turtle 2 (Michelangelo)
 special_michelangelo:
     lda player_substate,x
-    beq loc_07DB41
+    beq @fall
     cmp #$02
-    beq loc_07DBAA
-    bcc loc_07DB81
-    jmp loc_07DBC9
-loc_07DB41:
+    beq @spin
+    bcc @wind_up
+    jmp @spin_fall
+@fall:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -3684,11 +3684,11 @@ loc_07DB41:
     sta player_z_vel,x
     lda obj_z,x
     cmp obj_z+SLOT_SHADOWS,x
-    beq loc_07DB63
-    bcs loc_07DB80
+    beq @landed
+    bcs @return
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
-loc_07DB63:
+@landed:
     lda #$00
     sta player_z_frac,x
     sta player_z_vel,x
@@ -3700,11 +3700,11 @@ loc_07DB63:
     lda #$01
     sta player_anim_frame,x
     inc player_substate,x
-loc_07DB80:
+@return:
     rts
-loc_07DB81:
+@wind_up:
     dec player_invuln_timer,x
-    bmi loc_07DBA9
+    bmi @return_2
     lda player_action,x
     ora #$01
     sta player_action,x
@@ -3712,35 +3712,35 @@ loc_07DB81:
     asl a
     asl a
     lda #$03
-    bcc loc_07DB99
+    bcc @set_x_vel
     lda #$FD
-loc_07DB99:
+@set_x_vel:
     sta player_x_vel,x
     lda #$40
     sta player_gravity,x
     lda #$05
     sta player_z_vel,x
     inc player_substate,x
-loc_07DBA9:
+@return_2:
     rts
-loc_07DBAA:
+@spin:
     lda player_z_vel,x
-    bpl loc_07DBC6
+    bpl @move
     lda player_x_vel,x
-    beq loc_07DBBE
+    beq @spin_gravity
     asl a
     lda #$02
-    bcc loc_07DBBB
+    bcc @set_spin_x_vel
     lda #$FE
-loc_07DBBB:
+@set_spin_x_vel:
     sta player_x_vel,x
-loc_07DBBE:
+@spin_gravity:
     lda #$40
     sta player_gravity,x
     inc player_substate,x
-loc_07DBC6:
+@move:
     jmp loc_07D543
-loc_07DBC9:
+@spin_fall:
     lda player_z_vel_frac,x
     sec
     sbc player_gravity,x
@@ -3748,19 +3748,19 @@ loc_07DBC9:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    bpl loc_07DC2C
+    bpl @move_2
     lda obj_z,x
-    bmi loc_07DBE9
+    bmi @spin_landed
     cmp obj_z+SLOT_SHADOWS,x
-    beq loc_07DBE9
-    bcs loc_07DC2C
-loc_07DBE9:
+    beq @spin_landed
+    bcs @move_2
+@spin_landed:
     lda ram_0519,x
-    beq loc_07DBF5
+    beq @land
     lda #$06
     sta player_state,x
-    bne loc_07DC2C
-loc_07DBF5:
+    bne @move_2
+@land:
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     lda #$00
@@ -3770,10 +3770,10 @@ loc_07DBF5:
     sta player_action,x
     jsr clear_player_velocity
     lda zp_A2
-    bne loc_07DC14
+    bne @end
     lda #$80
     sta obj_flags+SLOT_SHADOWS,x
-loc_07DC14:
+@end:
     lda #$00
     sta player_substate,x
     sta player_invuln_timer,x
@@ -3783,33 +3783,33 @@ loc_07DC14:
     sta obj_attr,x
     lda #$80
     jsr set_player_anim
-loc_07DC2C:
+@move_2:
     jmp loc_07D543
 ; special attack of turtle 3 (Donatello)
 special_donatello:
     lda player_substate,x
     cmp #$01
     beq loc_07DC8B
-    bcc loc_07DC3B
+    bcc @spin
     jmp loc_07DD09
-loc_07DC3B:
+@spin:
     lda player_anim,x
-    bmi loc_07DC64
+    bmi @spin_end
     dec ram_0527,x
     lda ram_0527,x
-    bne loc_07DC5A
+    bne @count
     inc ram_0503,x
     ldy ram_0503,x
     lda data_07DC81,y
     sta ram_0527,x
     lda data_07DC86,y
     jsr play_sound
-loc_07DC5A:
+@count:
     dec player_invuln_timer,x
     lda player_invuln_timer,x
     cmp #$E7
-    bcs loc_07DC80
-loc_07DC64:
+    bcs @return
+@spin_end:
     lda #$FF
     sta player_invuln_timer,x
     lda #$00
@@ -3821,7 +3821,7 @@ loc_07DC64:
     inc player_substate,x
     lda #$42
     jmp play_sound
-loc_07DC80:
+@return:
     rts
 ; CDL: read by sub_07DB1C
 data_07DC81:
@@ -3837,22 +3837,22 @@ loc_07DC8B:
     lda player_z_vel,x
     sbc #$00
     sta player_z_vel,x
-    bpl loc_07DD06
+    bpl @move
     lda player_z_frac,x
     clc
     adc player_z_vel_frac,x
     lda obj_z,x
     adc player_z_vel,x
-    bmi loc_07DCB5
+    bmi @check_pit
 ; (not executed in the CDL traces)
     cmp obj_z+SLOT_SHADOWS,x
 ; (not executed in the CDL traces)
-    beq loc_07DCB5
+    beq @check_pit
 ; (not executed in the CDL traces)
-    bcs loc_07DD06
-loc_07DCB5:
+    bcs @move
+@check_pit:
     lda ram_0519,x
-    beq loc_07DCDE
+    beq @land
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -3881,7 +3881,7 @@ loc_07DCB5:
     lda #$04
 ; (not executed in the CDL traces)
     jmp set_player_anim
-loc_07DCDE:
+@land:
     lda obj_z+SLOT_SHADOWS,x
     sta obj_z,x
     lda #$00
@@ -3891,15 +3891,15 @@ loc_07DCDE:
     sta player_action,x
     jsr clear_player_velocity
     lda zp_A2
-    bne loc_07DCFD
+    bne @next
     lda #$80
     sta obj_flags+SLOT_SHADOWS,x
-loc_07DCFD:
+@next:
     lda #$10
     sta player_invuln_timer,x
     inc player_substate,x
     rts
-loc_07DD06:
+@move:
 ; (not executed in the CDL traces)
     jmp loc_07D543
 loc_07DD09:
@@ -3922,53 +3922,53 @@ loc_07DD09:
 loc_07DD2E:
     lda play_state
     cmp #$0E
-    bne loc_07DD55
+    bne @stand
     lda scroll_mode
     and #$80
     ora zp_A8
-    bne loc_07DD55
+    bne @stand
     lda game_type
-    beq loc_07DD49
+    beq @check_scroll_mode
     lda scroll_dx
     ora scroll_dy
-    bne loc_07DD55
-    jmp loc_07DDE7
-loc_07DD49:
+    bne @stand
+    jmp @standing
+@check_scroll_mode:
     lda scroll_mode
     cmp #$01
-    beq loc_07DD78
-    bcc loc_07DD58
+    beq @mode_1
+    bcc @push_screen
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    bcc loc_07DDAF
-loc_07DD55:
-    jmp loc_07DDE7
-loc_07DD58:
+    bcc @mode_y
+@stand:
+    jmp @standing
+@push_screen:
     lda zp_A2
-    bne loc_07DD55
+    bne @stand
     lda obj_x,x
     cmp #$A0
-    bcc loc_07DD55
+    bcc @stand
     lda #$01
     sta scroll_dx
     txa
     pha
-loc_07DD69:
+@scroll:
     jsr scroll_camera
     pla
     tax
     lda zp_84
-    bne loc_07DDE1
+    bne @no_scroll
     dec obj_x,x
-    jmp loc_07DDE7
-loc_07DD78:
+    jmp @standing
+@mode_1:
 ; (not executed in the CDL traces)
     lda obj_x,x
 ; (not executed in the CDL traces)
     cmp #$18
 ; (not executed in the CDL traces)
-    bcc loc_07DDE7
+    bcc @standing
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
@@ -3978,7 +3978,7 @@ loc_07DD78:
 ; (not executed in the CDL traces)
     cmp #$B0
 ; (not executed in the CDL traces)
-    bcc loc_07DDE7
+    bcc @standing
 ; (not executed in the CDL traces)
     lda zp_A0
 ; (not executed in the CDL traces)
@@ -3988,7 +3988,7 @@ loc_07DD78:
 ; (not executed in the CDL traces)
     sta zp_A0
 ; (not executed in the CDL traces)
-    bcc loc_07DDE7
+    bcc @standing
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -4010,14 +4010,14 @@ loc_07DD78:
 ; (not executed in the CDL traces)
     ora zp_85
 ; (not executed in the CDL traces)
-    bne loc_07DDE1
+    bne @no_scroll
 ; (not executed in the CDL traces)
     dec obj_x,x
 ; (not executed in the CDL traces)
     dec obj_y,x
 ; (not executed in the CDL traces)
-    jmp loc_07DDE7
-loc_07DDAF:
+    jmp @standing
+@mode_y:
 ; (not executed in the CDL traces)
     lda obj_y,x
 ; (not executed in the CDL traces)
@@ -4027,7 +4027,7 @@ loc_07DDAF:
 ; (not executed in the CDL traces)
     cmp #$50
 ; (not executed in the CDL traces)
-    bcs loc_07DDE7
+    bcs @standing
 ; (not executed in the CDL traces)
     lda zp_A0
 ; (not executed in the CDL traces)
@@ -4037,7 +4037,7 @@ loc_07DDAF:
 ; (not executed in the CDL traces)
     sta zp_A0
 ; (not executed in the CDL traces)
-    bcs loc_07DDE7
+    bcs @standing
 ; (not executed in the CDL traces)
     lda #<data_1FFF01
 ; (not executed in the CDL traces)
@@ -4061,21 +4061,21 @@ loc_07DDAF:
 ; (not executed in the CDL traces)
     ora zp_85
 ; (not executed in the CDL traces)
-    bne loc_07DDE1
+    bne @no_scroll
 ; (not executed in the CDL traces)
     dec obj_x,x
 ; (not executed in the CDL traces)
     inc obj_y,x
 ; (not executed in the CDL traces)
-    jmp loc_07DDE7
-loc_07DDE1:
+    jmp @standing
+@no_scroll:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta scroll_dx
 ; (not executed in the CDL traces)
     sta scroll_dy
-loc_07DDE7:
+@standing:
     lda #$80
     jsr set_player_anim
 ; the player's X, Y and Z velocities = 0
@@ -4096,19 +4096,19 @@ clear_player_xy_velocity:
 ; while the screen scrolls
 animate_player_splash:
     lda ram_0759,x
-    beq loc_07DE48
+    beq @return
 ; (not executed in the CDL traces)
     lda chr_banks_1000,x
 ; (not executed in the CDL traces)
     cmp #$0E
 ; (not executed in the CDL traces)
-    bne loc_07DE3E
+    bne @end
 ; (not executed in the CDL traces)
     dec ram_0755,x
 ; (not executed in the CDL traces)
     lda ram_0755,x
 ; (not executed in the CDL traces)
-    bne loc_07DE2B
+    bne @follow_scroll
 ; (not executed in the CDL traces)
     lda ram_0759,x
 ; (not executed in the CDL traces)
@@ -4120,12 +4120,12 @@ animate_player_splash:
 ; (not executed in the CDL traces)
     sta obj_sprite+26,x
 ; (not executed in the CDL traces)
-    beq loc_07DE43
+    beq @hide
 ; (not executed in the CDL traces)
     lda data_07CBF8,y
 ; (not executed in the CDL traces)
     sta ram_0755,x
-loc_07DE2B:
+@follow_scroll:
 ; (not executed in the CDL traces)
     lda obj_y+26,x
 ; (not executed in the CDL traces)
@@ -4144,44 +4144,44 @@ loc_07DE2B:
     sta obj_x+26,x
 ; (not executed in the CDL traces)
     rts
-loc_07DE3E:
+@end:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
     sta ram_0759,x
-loc_07DE43:
+@hide:
 ; (not executed in the CDL traces)
     lda #$FF
 ; (not executed in the CDL traces)
     sta obj_flags+26,x
-loc_07DE48:
+@return:
     rts
 ; adds this frame's step (zp_08 X, zp_09 Y) to the player's position, the Y kept below the floor line zp_AF
 move_player_by_step:
     lda bg_collision
-    beq loc_07DE66
+    beq @return
     asl a
-    beq loc_07DE67
-loc_07DE50:
+    beq @check_height
+@move_y:
     lda obj_y,x
     clc
     adc zp_09
     cmp zp_AF
-    bcc loc_07DE5D
+    bcc @move_x
     sta obj_y,x
-loc_07DE5D:
+@move_x:
     lda obj_x,x
     clc
     adc zp_08
     sta obj_x,x
-loc_07DE66:
+@return:
     rts
-loc_07DE67:
+@check_height:
     lda bg_height
-    bmi loc_07DE50
+    bmi @move_y
     lda zp_08
-    beq loc_07DE50
-    bne loc_07DE5D
+    beq @move_y
+    bne @move_x
 ; (not executed in the CDL traces)
     and loc_1FE9DF,x
 ; (not executed in the CDL traces)
