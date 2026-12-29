@@ -251,7 +251,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_anim_timer` | `$05A9` | frames left of the current animation frame (animate_enemy counts it down, step_enemy_anim sets it) |
 | `enemy_timer` | `$05B1` | decremented every frame by update_enemies, whatever the state |
 | `enemy_timer2` | `$05B9` | decremented every frame by update_enemies, whatever the state |
-| `enemy_target` | `$05C1` | where the enemy goes around its target player: bits 0-1 its side (1 left, 2 right; 0 or 3 none: counted in player_side_counts), bit 2 the target player (get_target_player, target_counts), bits 3-5 the distance class (set_enemy_target_distance, approach_target_player: data_01D91A), bit 6 placed by sub_1E97DC (re-targeting after ram_0671 frames), bit 7 set by sub_1E999C (tested by the hurt handlers, update_enemy_shadow) |
+| `enemy_target` | `$05C1` | where the enemy goes around its target player: bits 0-1 its side (1 left, 2 right; 0 or 3 none: counted in player_side_counts), bit 2 the target player (get_target_player, target_counts), bits 3-5 the distance class (set_enemy_target_distance, approach_target_player: data_01D91A), bit 6 placed by sub_1E97DC (re-targeting after ram_0671 frames), bit 7 set by enemy_leave_ground (tested by the hurt handlers, update_enemy_shadow) |
 | `enemy_hit_kind` | `$05E9` | the player_hit_kind the enemy's attack causes (hit_player_by_enemy) |
 | `enemy_body_box` | `$0609` | body box of the enemy for check_object_hits (index bits of the hitbox_ranges tables); bit 7: cannot be hit ($FF when the slot is set up, bank 0) |
 | `enemy_body_z` | `$0611` | height of the enemy's body box above obj_z |
@@ -262,9 +262,9 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `enemy_attack_x` | `$0639` | X of the enemy's attack box |
 | `enemy_attack_depth` | `$0641` | extent in Y of the enemy's attack box (centred on obj_y) |
 | `enemy_attack_z` | `$0649` | Z of the enemy's attack box |
-| `enemy_resume_type` | `$0651` | the type sub_1E9AB1 gives the enemy back (with enemy_resume_state and enemy_resume_anim), e.g. after its hurt reaction (tbl_enemy_hurt); set from a table by set_enemy_resume. award_enemy_points finds the points by its range |
-| `enemy_resume_state` | `$0659` | the state sub_1E9AB1 gives back with enemy_resume_type. When the enemy is defeated, take_enemy_damage puts the killing attack here (player_attack, 5 for a thrown enemy) for award_enemy_points |
-| `enemy_resume_anim` | `$0661` | the animation sub_1E9AB1 starts with enemy_resume_type (set_enemy_anim_timed, 8 frames) |
+| `enemy_resume_type` | `$0651` | the type resume_enemy gives the enemy back (with enemy_resume_state and enemy_resume_anim), e.g. after its hurt reaction (tbl_enemy_hurt); set from a table by set_enemy_resume. award_enemy_points finds the points by its range |
+| `enemy_resume_state` | `$0659` | the state resume_enemy gives back with enemy_resume_type. When the enemy is defeated, take_enemy_damage puts the killing attack here (player_attack, 5 for a thrown enemy) for award_enemy_points |
+| `enemy_resume_anim` | `$0661` | the animation resume_enemy starts with enemy_resume_type (set_enemy_anim_timed, 8 frames) |
 | `aux_type` | `$0691` | type of the object in slot 10+x, 0: free; handlers per type and aux_state from ptrs_aux_types (dispatch_aux). Seen: enemies' shots and thrown or rolling hazards |
 | `aux_state` | `$0697` | state, index into the type's handler table |
 | `aux_owner` | `$069D` | the enemy that made the aux object (spawn_aux_from_enemy); set_aux_ground_from_owner takes its obj_z |

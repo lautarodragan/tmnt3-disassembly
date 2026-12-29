@@ -131,7 +131,7 @@ bytes each):
 | `enemy_hit_kind` | the `player_hit_kind` its attack causes |
 | `enemy_target` | its place around the target player: side (bits 0-1), target player (bit 2, `get_target_player`), distance class (bits 3-5); `approach_target_player` heads there, `target_counts` / `player_side_counts` count the enemies per player and side |
 | `enemy_anim`, `enemy_anim_frame`, `enemy_anim_timer` | animation (`set_enemy_anim`, `step_enemy_anim`) |
-| `enemy_resume_type`, `enemy_resume_state`, `enemy_resume_anim` | what it goes back to after a hurt reaction (`sub_1E9AB1`); the killing attack is kept in `enemy_resume_state` for `award_enemy_points` |
+| `enemy_resume_type`, `enemy_resume_state`, `enemy_resume_anim` | what it goes back to after a hurt reaction (`resume_enemy`); the killing attack is kept in `enemy_resume_state` for `award_enemy_points` |
 
 Partly understood, kept as placeholders:
 `ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a

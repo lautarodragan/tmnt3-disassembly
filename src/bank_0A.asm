@@ -193,7 +193,7 @@ sub_0AA0EA:
 ; (not executed in the CDL traces)
     jsr sub_0BCE54
 ; (not executed in the CDL traces)
-    jsr sub_1E9996
+    jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -260,7 +260,7 @@ sub_0AA159:
 ; (not executed in the CDL traces)
     jsr sub_0BCDAF
 ; (not executed in the CDL traces)
-    jsr sub_1E9A35
+    jsr check_enemy_landed
 ; (not executed in the CDL traces)
     bcc loc_0AA129
 ; (not executed in the CDL traces)
@@ -372,7 +372,7 @@ sub_0AA213:
     bcc loc_0AA28A
     lda enemy_timer,x
     beq loc_0AA22D
-    jsr sub_1E9AA2
+    jsr check_enemy_anim_ended
     beq loc_0AA289
     lda #$00
     sta obj_sprite+2,x

@@ -970,11 +970,11 @@ loc_1E84E7:
     jmp loc_1E84CE
 sub_1E8505:
     jsr push_bank_pair_02
-    jsr sub_03D43E
+    jsr move_enemy_z
     jmp pop_bank_pair
-; unreferenced (nothing calls it; never executed): a veneer to sub_03D475
+; unreferenced (nothing calls it; never executed): a veneer to apply_enemy_z_velocity
     jsr push_bank_pair_02
-    jsr sub_03D475
+    jsr apply_enemy_z_velocity
     jmp pop_bank_pair
 ; update_boss with banks 4/5 mapped
 far_update_boss:
@@ -4154,7 +4154,7 @@ loc_1E97F5:
     bne loc_1E9815
 loc_1E980F:
     jsr sub_1E98AE
-    jsr sub_1E992C
+    jsr pick_target_side
 loc_1E9815:
     txa
     clc
@@ -4312,7 +4312,8 @@ loc_1E9914:
 loc_1E9928:
     inc target_counts
     rts
-sub_1E992C:
+; puts the enemy on the side of its target player it is on (take_left_side / take_right_side), or the other side when that one is taken
+pick_target_side:
     lda enemy_target,x
     lsr a
     lsr a
@@ -4324,14 +4325,15 @@ sub_1E992C:
     lda #$00
     sbc enemy_x_hi,x
     bmi loc_1E994A
-    jsr sub_1E9952
+    jsr take_left_side
     bcc loc_1E996D
-    jmp sub_1E996E
+    jmp take_right_side
 loc_1E994A:
-    jsr sub_1E996E
+    jsr take_right_side
     bcc loc_1E996D
-    jmp sub_1E9952
-sub_1E9952:
+    jmp take_left_side
+; if no enemy holds the target player's left side (high nibble of player_side_counts), this one takes it: enemy_target side 1; carry clear when taken
+take_left_side:
     lda player_side_counts,y
     and #$F0
     cmp #$10
@@ -4345,7 +4347,8 @@ sub_1E9952:
     sta enemy_target,x
 loc_1E996D:
     rts
-sub_1E996E:
+; the same for the right side (low nibble): enemy_target side 2
+take_right_side:
     lda player_side_counts,y
     and #$0F
     cmp #$01
@@ -4358,17 +4361,22 @@ sub_1E996E:
     ora #$02
     sta enemy_target,x
     rts
-sub_1E998A:
+; the enemy's linked slot 18+X emptied
+clear_enemy_shadow:
     lda #$00
     sta obj_flags+18,x
     sta obj_sprite+18,x
     sta obj_attr+18,x
     rts
-sub_1E9996:
-    jsr sub_1E99BB
+; as enemy_leave_ground, the shadow keeping its height (set_enemy_shadow_x)
+enemy_leave_ground_keep_shadow_z:
+    jsr set_enemy_shadow_x
     jmp loc_1E999F
-sub_1E999C:
-    jsr sub_1E99B5
+; the enemy leaves the ground here: its shadow (set_enemy_shadow_here) stays
+; at this height, bit 7 of enemy_target set (in the air); a negative Z is
+; made 0
+enemy_leave_ground:
+    jsr set_enemy_shadow_here
 loc_1E999F:
     lda enemy_target,x
     ora #$80
@@ -4380,10 +4388,12 @@ loc_1E999F:
     sta enemy_z_hi,x
 @return:
     rts
-sub_1E99B5:
+; the shadow (slot 18+X) at the enemy's X and obj_z, then set_enemy_shadow_x
+set_enemy_shadow_here:
     lda obj_z+2,x
     sta obj_z+18,x
-sub_1E99BB:
+; the shadow at the enemy's X, with its flags and metasprite ($0A; $E2, $5E or $5D in some places)
+set_enemy_shadow_x:
     lda obj_x+2,x
     sta obj_x+18,x
     lda obj_flags+18,x
@@ -4446,7 +4456,10 @@ clear_enemy_velocity:
     sta enemy_z_vel,x
     sta enemy_z_vel_frac,x
     rts
-sub_1E9A35:
+; carry set when the enemy has landed (bit 6 of ram_05C9, move_enemy_z): its
+; velocity and gravity cleared, obj_z = the shadow's, bit 7 of enemy_target
+; cleared
+check_enemy_landed:
     clc
     lda ram_05C9,x
     and #$40
@@ -4454,7 +4467,7 @@ sub_1E9A35:
     lda obj_flags+18,x
     and #$10
     bne loc_1E9A47
-    jsr sub_1E998A
+    jsr clear_enemy_shadow
 loc_1E9A47:
     jsr clear_enemy_velocity
     lda obj_z+18,x
@@ -4507,7 +4520,8 @@ loc_1E9A99:
     sta obj_attr+2,x
 loc_1E9AA1:
     rts
-sub_1E9AA2:
+; A = bit 5 of ram_05C9: set when enemy_anim has run to its end (step_enemy_anim)
+check_enemy_anim_ended:
     lda ram_05C9,x
     and #$20
     rts
@@ -4517,7 +4531,8 @@ set_enemy_type:
     lda #$00
     sta enemy_state,x
     rts
-sub_1E9AB1:
+; back to enemy_resume_type / enemy_resume_state, animation enemy_resume_anim (8 frames)
+resume_enemy:
     lda enemy_resume_type,x
     sta enemy_type,x
     lda enemy_resume_state,x
@@ -4588,16 +4603,20 @@ sub_1E9B20:
     lda #$01
     sta ram_0782
     rts
-sub_1E9B29:
+; enemy_hit_kind = A, then lock_enemy_facing
+set_enemy_hit_kind:
     sta enemy_hit_kind,x
-sub_1E9B2C:
+; bit 2 of ram_05C9: face_target_player leaves the facing alone
+lock_enemy_facing:
     lda ram_05C9,x
     ora #$04
     sta ram_05C9,x
     rts
-sub_1E9B35:
-    jsr sub_1E9B52
-sub_1E9B38:
+; clear_enemy_attack_box, then unlock_enemy_facing
+end_enemy_attack:
+    jsr clear_enemy_attack_box
+; clears bits 2-4 of ram_05C9 (the facing follows the target again), and mode 2 of ram_05D1
+unlock_enemy_facing:
     lda ram_05C9,x
     and #$E3
     sta ram_05C9,x
@@ -4610,7 +4629,8 @@ sub_1E9B38:
     sta ram_05D1,x
 @return:
     rts
-sub_1E9B52:
+; bit 7 of enemy_attack_box: no attack
+clear_enemy_attack_box:
     lda enemy_attack_box,x
     ora #$80
     sta enemy_attack_box,x
@@ -4631,14 +4651,16 @@ loc_1E9B62:
 loc_1E9B72:
     sta obj_flags+2,x
     rts
-sub_1E9B76:
+; bit 7 of ram_05D1: update_enemy_shadow shows the shadow
+show_enemy_shadow:
 ; (not executed in the CDL traces)
     lda ram_05D1,x
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
     bne loc_1E9B82
-sub_1E9B7D:
+; clears bit 7 of ram_05D1
+hide_enemy_shadow:
 ; (not executed in the CDL traces)
     lda ram_05D1,x
 ; (not executed in the CDL traces)
@@ -4648,7 +4670,8 @@ loc_1E9B82:
     sta ram_05D1,x
 ; (not executed in the CDL traces)
     rts
-sub_1E9B86:
+; Z set when the animation is at frame A with Y frames left
+is_enemy_anim_at:
     cmp enemy_anim_frame,x
     bne @return
     tya
@@ -4663,7 +4686,7 @@ sub_1E9B90:
     sta ram_05D1,x
     rts
 sub_1E9B9D:
-    jsr sub_1E9BBB
+    jsr find_enemy_of_type
     bne @return
     ldy #$07
 @loop:
@@ -4680,7 +4703,8 @@ sub_1E9B9D:
     iny
 @return:
     rts
-sub_1E9BBB:
+; Y = 1 + the highest enemy slot of type A, 0 if none
+find_enemy_of_type:
     ldy #$07
 @loop:
     cmp enemy_type,y
@@ -4720,7 +4744,8 @@ sub_1E9BE9:
     lda #$09
     jmp far_spawn_aux_from_enemy_on_screen
     .byte $BD,$12,$04,$29,$04,$60
-sub_1E9BFB:
+; bits 2-4 of ram_05D9 = A: the speed class of set_enemy_velocity_to_point
+set_enemy_speed_class:
     asl a
     asl a
     sta zp_10
@@ -4886,7 +4911,8 @@ sub_1E9C9A:
     ror ram_05E1,x
 ; (not executed in the CDL traces)
     rts
-sub_1E9CA2:
+; set_enemy_jump with the X velocity negated when facing left
+set_enemy_jump_facing:
 ; (not executed in the CDL traces)
     asl a
 ; (not executed in the CDL traces)
@@ -4901,7 +4927,8 @@ sub_1E9CA2:
     pla
 ; (not executed in the CDL traces)
     ror a
-sub_1E9CAB:
+; X velocity entry A of data_1E9CEF, Z velocity and gravity (ram_05F1 / ram_05F9) entry Y of data_1E9D17
+set_enemy_jump:
     sty zp_10
     asl a
     and #$FE
@@ -4938,7 +4965,7 @@ loc_1E9CD1:
     lda data_1E9D19+1,y
     sta ram_05F9,x
     rts
-; CDL: read by sub_1E9CAB
+; CDL: read by set_enemy_jump
 data_1E9CEF:
     .byte $00,$00,$80,$FE,$00,$01,$80,$00,$00,$FF,$00,$FE,$80,$FF,$00,$FE
     .byte $C0,$FF,$80,$01,$00,$FC,$00,$F9,$00,$FC,$C0,$00,$00,$FE,$00,$01
@@ -4946,7 +4973,7 @@ data_1E9CEF:
 ; CDL: not read in the traces
 data_1E9D17:
     .byte $00,$06
-; CDL: read by sub_1E9CAB
+; CDL: read by set_enemy_jump
 data_1E9D19:
     .byte $50,$00,$00,$03,$20,$00,$00,$03,$30,$00,$00,$02,$30,$00,$00,$06
     .byte $40,$00,$00,$06,$40,$00,$80,$01,$40,$00,$80,$05,$40,$00,$00,$05

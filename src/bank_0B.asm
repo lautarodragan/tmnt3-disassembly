@@ -810,7 +810,7 @@ loc_0BC43F:
 ; (not executed in the CDL traces)
     jsr sub_0BCE2C
 ; (not executed in the CDL traces)
-    jmp sub_1E9AB1
+    jmp resume_enemy
 sub_0BC447:
 ; (not executed in the CDL traces)
     lda ram_0601,x
@@ -1749,7 +1749,7 @@ sub_0BCA60:
 ; (not executed in the CDL traces)
     jsr far_set_enemy_anim_timed
 ; (not executed in the CDL traces)
-    jmp sub_1E9B2C
+    jmp lock_enemy_facing
 sub_0BCA77:
 ; (not executed in the CDL traces)
     lda obj_x+9
@@ -1918,7 +1918,7 @@ loc_0BCB1B:
 ; (not executed in the CDL traces)
     lda #$D4
 ; (not executed in the CDL traces)
-    jsr sub_1E9BBB
+    jsr find_enemy_of_type
 ; (not executed in the CDL traces)
     bne loc_0BCAB3
 ; (not executed in the CDL traces)
@@ -2447,7 +2447,7 @@ sub_0BCD56:
 ; (not executed in the CDL traces)
     jsr sub_0BCE4B
 ; (not executed in the CDL traces)
-    jsr sub_1E999C
+    jsr enemy_leave_ground
 ; (not executed in the CDL traces)
     lda obj_x+2,x
 ; (not executed in the CDL traces)
