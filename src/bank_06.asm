@@ -2542,7 +2542,7 @@ hit_super_shredder_shot_step_1:
     iny
 @read_table:
 ; (not executed in the CDL traces)
-    lda super_shot_dx,y
+    lda super_shot_x_dir,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 ; (not executed in the CDL traces)
@@ -2583,11 +2583,11 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda super_shot_x_vel,y
+    lda super_shot_y_vel,y
 ; (not executed in the CDL traces)
     sta player_y_vel,x
 ; (not executed in the CDL traces)
-    lda super_shot_x_vel+1,y
+    lda super_shot_y_vel+1,y
 ; (not executed in the CDL traces)
     sta player_y_vel_frac,x
 ; (not executed in the CDL traces)
@@ -2599,7 +2599,7 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda super_shot_dx,y
+    lda super_shot_x_dir,y
 ; (not executed in the CDL traces)
     sta player_x_vel,x
 @blink:
@@ -2633,10 +2633,10 @@ hit_super_shredder_shot_step_2:
 ; (not executed in the CDL traces)
     rts
 ; CDL: not read in the traces
-super_shot_dx:
+super_shot_x_dir:
     .byte $00,$01,$FF
 ; CDL: not read in the traces
-super_shot_x_vel:
+super_shot_y_vel:
     .byte $00,$00,$00,$60,$FF,$A0
 hit_super_shredder_shot_step_3:
 ; (not executed in the CDL traces)
@@ -3466,11 +3466,11 @@ hit_shredder_dash_step_4:
     ldy #$04
 @read_table:
 ; (not executed in the CDL traces)
-    lda shredder_dash_hold_offsets,y
+    lda shredder_dash_x_limits,y
 ; (not executed in the CDL traces)
     sta zp_08
 ; (not executed in the CDL traces)
-    lda shredder_dash_hold_offsets+1,y
+    lda shredder_dash_x_limits+1,y
 ; (not executed in the CDL traces)
     sta zp_09
 ; (not executed in the CDL traces)
@@ -3521,7 +3521,7 @@ hit_shredder_dash_step_4:
 ; (not executed in the CDL traces)
     jmp play_sound
 ; CDL: not read in the traces
-shredder_dash_hold_offsets:
+shredder_dash_x_limits:
     .byte $E4,$18,$DC,$20,$D2,$2A
 hit_shredder_dash_step_5:
 ; (not executed in the CDL traces)
@@ -4039,7 +4039,7 @@ update_player_respawn:
 ; (not executed in the CDL traces)
     rts
 ; player_state 5 (player_state_hanging). Substate 0: sinks to the ledge's height
-; (hanging_anims + player_return_z), animation $12 (bottom edge) or $13 (a side),
+; (hanging_heights + player_return_z), animation $12 (bottom edge) or $13 (a side),
 ; player_hurt_timer $80. Substate 1: hangs; A (bit 7 of player_input_new)
 ; jumps back up (substate 2, velocity 7), the end of the timer or health below
 ; 0 lets go (start_player_ledge_fall). Substate 2: lands on player_return_z,
@@ -4060,7 +4060,7 @@ update_player_hanging:
     sta player_z_vel,x
     lda player_ledge_side,x
     tay
-    lda hanging_anims,y
+    lda hanging_heights,y
     clc
     adc player_return_z,x
     sta zp_00
@@ -4098,7 +4098,7 @@ update_player_hanging:
 @return:
     rts
 ; CDL: read by update_player_hanging
-hanging_anims:
+hanging_heights:
     .byte $D0,$CC,$CC
 loc_06B63B:
     lda play_state
