@@ -79,7 +79,7 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `hud_join_step` | `$5E` | the row of a joining player's HUD panel being drawn (draw_join_hud_row): 0-7, 8-15 at the copy, $10 done (update_player_joining waits for it); bit 7 idle |
 | `difficulty` | `$60` | 1 on EASY (bit 7 of game_options, apply_game_options), 0 otherwise: when bit 0 is set, init_enemy_type halves the enemies' health; award_enemy_points uses the second half of ptrs_enemy_points when non-zero |
 | `bg_chr_anim` | `$62` | background CHR animation of the area (animate_bg_chr: chr_bank_0800 cycles through bg_chr_anim_banks), from setup_area_bg_chr_anim_table by area; bit 7: none (camera event type 5 sets $FF) |
-| `bg_pal_anim` | `$65` | the background palette animation of the area part (animate_bg_palettes; 1-9, 0 none), set by a camera event of type 3 |
+| `bg_pal_anim` | `$65` | the background palette animation of the area part (animate_bg_palettes; 1-10, 0 none), set by a camera event of type 3 |
 | `bg_pal_anim_step` | `$66` | its step |
 | `bg_pal_anim_delay` | `$67` | frames to its next step |
 | `p1_turtle` | `$68` | turtle of player 1: 0 Leonardo, 2 Michelangelo (emulator, start_game's choices); indexes the per-turtle animations (set_player_anim) |

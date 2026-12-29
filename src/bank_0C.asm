@@ -26,24 +26,24 @@ update_license_screen:
     jsr set_chr_0000
     ldx #$06
     lda data_1FFFEF
-    beq @call_draw_vram_screen
+    beq @draw_screen
 ; (not executed in the CDL traces)
     ldx #$36
-@call_draw_vram_screen:
+@draw_screen:
     jsr draw_vram_screen
     jsr next_submode_256
     jmp loc_1FF8A3
 loc_0CA03B:
     lda data_1FFFEF+1
     cmp #$4D
-    beq @call_tick_mode_timer
+    beq @wait
 ; (not executed in the CDL traces)
     lda p1_buttons_new
 ; (not executed in the CDL traces)
     ora p2_buttons_new
 ; (not executed in the CDL traces)
     bne @set_option_code_entered
-@call_tick_mode_timer:
+@wait:
     jsr tick_mode_timer
     bne loc_0CA0A3
 @set_option_code_entered:
@@ -58,13 +58,13 @@ init_title_menu:
     lda #$A8
     sta ppu_ctrl_copy
     lda sequence_index
-    beq @call_stop_all_sounds
+    beq @reset
     lda #$85
     sta fade_mode
     lda #$0C
     sta fade_delay
     bne @set_demo_active
-@call_stop_all_sounds:
+@reset:
 ; (not executed in the CDL traces)
     jsr stop_all_sounds
 ; (not executed in the CDL traces)
@@ -299,25 +299,25 @@ check_tamper_prg:
     dex
     bpl @loop
     cmp #$DF
-    bne @store_tamper_prg
+    bne @set_result
     lda start_from_title
     ora loc_1E810F
     cmp #$20
-    bne @store_tamper_prg
+    bne @set_result
     lda start_from_title+1
     cmp tamper_expected_target_1
-    bne @store_tamper_prg
+    bne @set_result
     lda start_from_title+2
     cmp tamper_expected_target_1+1
-    bne @store_tamper_prg
+    bne @set_result
     lda loc_1E810F+1
     cmp tamper_expected_target_2
-    bne @store_tamper_prg
+    bne @set_result
     lda loc_1E810F+2
     cmp tamper_expected_target_2+1
-    bne @store_tamper_prg
+    bne @set_result
     dey
-@store_tamper_prg:
+@set_result:
     sty tamper_prg
     rts
 ; the targets the two jsr instructions at start_from_title and loc_1E810F
@@ -358,7 +358,7 @@ debug_pause_menu:
 ; (not executed in the CDL traces)
     and #$08
 ; (not executed in the CDL traces)
-    beq @load_debug_menu_choice
+    beq @choice_up
 ; (not executed in the CDL traces)
     lda debug_menu_choice
 ; (not executed in the CDL traces)
@@ -368,8 +368,8 @@ debug_pause_menu:
 ; (not executed in the CDL traces)
     and #$03
 ; (not executed in the CDL traces)
-    bpl @store_debug_menu_choice
-@load_debug_menu_choice:
+    bpl @set_choice
+@choice_up:
 ; (not executed in the CDL traces)
     lda debug_menu_choice
 ; (not executed in the CDL traces)
@@ -378,7 +378,7 @@ debug_pause_menu:
     sbc #$01
 ; (not executed in the CDL traces)
     and #$03
-@store_debug_menu_choice:
+@set_choice:
 ; (not executed in the CDL traces)
     sta debug_menu_choice
 ; (not executed in the CDL traces)
@@ -609,14 +609,14 @@ loc_0CA433:
 ; (not executed in the CDL traces)
     and #$7F
 ; (not executed in the CDL traces)
-    beq @load_debug_chr_bank
+    beq @toggle_bank
 ; (not executed in the CDL traces)
     lda debug_chr_bank
 ; (not executed in the CDL traces)
     and #$80
 ; (not executed in the CDL traces)
     jmp loc_0CA460
-@load_debug_chr_bank:
+@toggle_bank:
 ; (not executed in the CDL traces)
     lda debug_chr_bank
 ; (not executed in the CDL traces)
@@ -685,10 +685,10 @@ loc_0CA48B:
 ; (not executed in the CDL traces)
     ldy ram_03C4
 ; (not executed in the CDL traces)
-    bcc @store_debug_chr_bank
+    bcc @set_bank
 ; (not executed in the CDL traces)
     ldy ram_03C6
-@store_debug_chr_bank:
+@set_bank:
 ; (not executed in the CDL traces)
     sty debug_chr_bank
 ; (not executed in the CDL traces)
@@ -822,10 +822,10 @@ debug_sprite_viewer:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    bcc @store_zp_00
+    bcc @set_step
 ; (not executed in the CDL traces)
     lda #$10
-@store_zp_00:
+@set_step:
 ; (not executed in the CDL traces)
     sta zp_00
 ; (not executed in the CDL traces)
@@ -841,12 +841,12 @@ debug_sprite_viewer:
 ; (not executed in the CDL traces)
     and #$08
 ; (not executed in the CDL traces)
-    beq @load_zp_01
+    beq @step_down
 ; (not executed in the CDL traces)
     lda zp_00
 ; (not executed in the CDL traces)
     bne @add_obj_sprite
-@load_zp_01:
+@step_down:
 ; (not executed in the CDL traces)
     lda zp_01
 @add_obj_sprite:
@@ -855,11 +855,11 @@ debug_sprite_viewer:
 ; (not executed in the CDL traces)
     adc obj_sprite
 ; (not executed in the CDL traces)
-    jmp @store_obj_sprite
+    jmp @set_sprite
 @set_obj_sprite:
 ; (not executed in the CDL traces)
     lda #$00
-@store_obj_sprite:
+@set_sprite:
 ; (not executed in the CDL traces)
     sta obj_sprite
 ; (not executed in the CDL traces)
@@ -982,10 +982,10 @@ debug_free_scroll:
 ; (not executed in the CDL traces)
     lda zp_85
 ; (not executed in the CDL traces)
-    beq @load_scroll_dx
+    beq @check_moved
 ; (not executed in the CDL traces)
     sty scroll_dy
-@load_scroll_dx:
+@check_moved:
 ; (not executed in the CDL traces)
     lda scroll_dx
 ; (not executed in the CDL traces)
@@ -1121,23 +1121,23 @@ loc_0CA776:
     ldy #$00
     lda hud_redraw
     ora hud_redraw+1
-    bne @store_zp_00
+    bne @set_copy
     lda hud_copy_location
     bmi loc_0CA7EE
     lda hud_redraw_2
     ora hud_redraw_2+1
     beq loc_0CA7EE
     ldy #$02
-@store_zp_00:
+@set_copy:
     sty zp_00
     ldx ppu_queue_end
     lda a:hud_redraw,y
     sta zp_10
-    bpl @load_hud_redraw
+    bpl @player_2
     cpx #$40
-    bcs @load_hud_redraw
+    bcs @player_2
     jsr draw_hud_portrait_p1
-@load_hud_redraw:
+@player_2:
     lda a:hud_redraw+1,y
     sta zp_11
     bpl loc_0CA7AA
@@ -1176,11 +1176,11 @@ loc_0CA7D6:
     jsr draw_hud_lives_p1
 loc_0CA7E1:
     lsr zp_11
-    bcc @store_ppu_queue_end
+    bcc @done
     cpx #$58
-    bcs @store_ppu_queue_end
+    bcs @done
     jsr draw_hud_lives_p2
-@store_ppu_queue_end:
+@done:
     stx ppu_queue_end
 loc_0CA7EE:
     rts
@@ -1375,12 +1375,12 @@ loc_0CA905:
     lsr a
     lsr a
     lsr a
-    beq @store_ppu_queue
+    beq @first_digit
 ; (not executed in the CDL traces)
     ora #$80
 ; (not executed in the CDL traces)
     dec zp_03
-@store_ppu_queue:
+@first_digit:
     sta ppu_queue+3,x
     lda a:p1_score,y
     and #$0F
@@ -1418,9 +1418,9 @@ loc_0CA96D:
 loc_0CA971:
     sta ppu_queue+6,x
     lda zp_03
-    beq @store_ppu_queue
+    beq @last_digit
     lda #$80
-@store_ppu_queue:
+@last_digit:
     sta ppu_queue+7,x
     txa
     clc
@@ -1730,7 +1730,7 @@ data_0CABFF:
     .byte $04,$4A,$4A,$4A,$4A,$A8,$B9,$42,$AD,$9D,$05,$03,$A9,$FF,$9D,$06
     .byte $03,$8A,$18,$69,$07,$85,$26,$60
 ; once a frame (update_stage): the background palette animation bg_pal_anim
-; (set by a camera event of type 3; 0 none): every bg_pal_anim_delay frames
+; (1-10, set by a camera event of type 3; 0 none): every bg_pal_anim_delay frames
 ; the next step's colour into palette 1, 2 or 3 (bg_pal_anim_N_colors, waits
 ; from bg_pal_anim_N_delays)
 animate_bg_palettes:
@@ -1819,7 +1819,7 @@ loc_0CAE10:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bne @load_66
+    bne @mode_5
 ; (not executed in the CDL traces)
     lda bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1829,10 +1829,10 @@ loc_0CAE10:
 ; (not executed in the CDL traces)
     cmp #$03
 ; (not executed in the CDL traces)
-    bne @store_66
+    bne @set_step
 ; (not executed in the CDL traces)
     lda #$00
-@store_66:
+@set_step:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1847,7 +1847,7 @@ loc_0CAE10:
     sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
-@load_66:
+@mode_5:
 ; (not executed in the CDL traces)
     lda bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1857,10 +1857,10 @@ loc_0CAE10:
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
-    bne @store_66_2
+    bne @set_step_5
 ; (not executed in the CDL traces)
     lda #$00
-@store_66_2:
+@set_step_5:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1893,10 +1893,10 @@ loc_0CAE4B:
 ; (not executed in the CDL traces)
     cmp #$08
 ; (not executed in the CDL traces)
-    bne @store_66
+    bne @set_step
 ; (not executed in the CDL traces)
     lda #$00
-@store_66:
+@set_step:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1931,10 +1931,10 @@ loc_0CAE73:
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
-    bne @store_66
+    bne @set_step
 ; (not executed in the CDL traces)
     lda #$00
-@store_66:
+@set_step:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1963,10 +1963,10 @@ loc_0CAE93:
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
-    bne @store_66
+    bne @set_step
 ; (not executed in the CDL traces)
     lda #$00
-@store_66:
+@set_step:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1985,7 +1985,7 @@ loc_0CAEB2:
 ; (not executed in the CDL traces)
     dey
 ; (not executed in the CDL traces)
-    bne @load_66
+    bne @mode_10
 ; (not executed in the CDL traces)
     lda bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -1995,10 +1995,10 @@ loc_0CAEB2:
 ; (not executed in the CDL traces)
     cmp #$06
 ; (not executed in the CDL traces)
-    bne @store_66
+    bne @set_step
 ; (not executed in the CDL traces)
     lda #$00
-@store_66:
+@set_step:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -2013,7 +2013,7 @@ loc_0CAEB2:
     sta bg_pal_anim_delay
 ; (not executed in the CDL traces)
     jmp far_load_bg_palettes
-@load_66:
+@mode_10:
 ; (not executed in the CDL traces)
     lda bg_pal_anim_step
 ; (not executed in the CDL traces)
@@ -2023,16 +2023,16 @@ loc_0CAEB2:
 ; (not executed in the CDL traces)
     cmp #$04
 ; (not executed in the CDL traces)
-    bne @store_66_3
+    bne @set_step_10
 ; (not executed in the CDL traces)
     lda #$00
-@store_66_3:
+@set_step_10:
 ; (not executed in the CDL traces)
     sta bg_pal_anim_step
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    lda bg_pal_anim_9_colors_1,y
+    lda bg_pal_anim_10_colors,y
 ; (not executed in the CDL traces)
     sta palette_numbers+3
 ; (not executed in the CDL traces)
@@ -2091,7 +2091,7 @@ bg_pal_anim_8_colors:
 bg_pal_anim_4_delays:
     .byte $02,$02,$02,$02
 ; CDL: not read in the traces
-bg_pal_anim_9_colors_1:
+bg_pal_anim_10_colors:
     .byte $98,$99,$9A,$99
 ; CDL: not read in the traces
 bg_pal_anim_9_colors:
@@ -2253,7 +2253,7 @@ check_tamper_vram:
 @loop:
     ppu_lda PPUDATA
     cmp tamper_vram_tiles,x
-    bne @store_tamper_vram
+    bne @set_result
     dex
     bpl @loop
     ppu_lda PPUSTATUS
@@ -2266,11 +2266,11 @@ check_tamper_vram:
 @loop2:
     ppu_lda PPUDATA
     cmp tamper_vram_chr,x
-    bne @store_tamper_vram
+    bne @set_result
     dex
     bpl @loop2
     dey
-@store_tamper_vram:
+@set_result:
     sty tamper_vram
     rts
 ; CDL: read by check_tamper_vram
@@ -2776,17 +2776,17 @@ title_intro_step_14:
     clc
     adc ram_0382
     sta scroll_x
-    bne @load_scroll_y
+    bne @scroll
     lda #$A8
     sta ppu_ctrl_copy
-@load_scroll_y:
+@scroll:
     lda scroll_y
     clc
     adc ram_0383
     cmp #$F0
-    bcc @store_scroll_y
+    bcc @set_scroll
     lda #$00
-@store_scroll_y:
+@set_scroll:
     sta scroll_y
     lda ram_0382
     sta zp_00
@@ -2915,7 +2915,7 @@ draw_intro_tiles:
     lda #$07
     sta zp_04
     ldy #$00
-@load_ppu_queue_end:
+@row:
     ldx ppu_queue_end
     lda #$07
     sta zp_05
@@ -2943,7 +2943,7 @@ draw_intro_tiles:
     lda #$20
     jsr add_to_zp_word
     dec zp_04
-    bpl @load_ppu_queue_end
+    bpl @row
     ldx ppu_queue_end
     ldy zp_07
     lda #$03
@@ -2955,7 +2955,7 @@ draw_intro_tiles:
     sta ppu_queue+8,x
     lda #$23
     sta ppu_queue+3,x
-@store_ppu_queue:
+@attributes:
     sta ppu_queue+9,x
     lda #$02
     sta ppu_queue+4,x
