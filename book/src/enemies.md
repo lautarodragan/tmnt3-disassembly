@@ -1,0 +1,187 @@
+# Enemies
+
+The enemy slots (object slots 2-9, enemy index 0-7) hold enemies and also
+invisible stage objects. Each has an `enemy_type` and an `enemy_state`;
+`dispatch_enemy` runs the handler (see [Objects](objects.md#dispatch)),
+then `update_enemy_common` faces the target player, applies the frame's
+damage (`take_enemy_damage`) and moves it.
+
+## Life of an enemy
+
+1. A spawn-list entry or a wave (see [Objects](objects.md#spawning))
+   calls `spawn_enemy`: `init_enemy_type` sets `enemy_type` and
+   `enemy_hp` (from tables by type range; halved when bit 0 of `zp_60` is
+   set), the position and velocity are cleared.
+2. State 0: `start_enemy_entrance` brings it in (by
+   `spawn_group_entrance`).
+3. The type's handlers run, one per state; many types share handler
+   tables, and a table can run on into the next one (type 5's table has one
+   entry, and its first handler advances the state by 3, into the handlers
+   of types `$19` and `$1A`), so the types are better seen as entry points
+   into a few shared state machines than as separate enemies.
+4. A hit (`enemy_hit`, from `check_object_hits`) makes it type
+   `ENEMY_TYPE_HURT` (3, `tbl_enemy_hurt`: the hit sound `$36`, a knockback
+   by the attack) or, when `enemy_hp` runs out, `ENEMY_TYPE_DEFEATED` (4,
+   `tbl_enemy_defeated`); the killing attack is kept in `ram_0659` for
+   `award_enemy_points`.
+
+Bosses are different: the boss is enemy slot 7, its `enemy_type` is the
+`boss_number` (1-12), and bit 5 of `ram_05D9` sends it to `update_boss`
+(bank 4) instead of `dispatch_enemy`; `boss_intro_timer` counts down first
+and plays the boss's sound. Their health comes from per-boss tables that
+depend on the number of players and `zp_60`.
+
+## Fields
+
+Named so far (the rest are `ram_` placeholders in `$0529-$0690`, eight
+bytes each):
+
+| field | meaning |
+|---|---|
+| `enemy_type`, `enemy_state` | handler selection |
+| `enemy_x_hi` … `enemy_z_vel_frac` | position high bytes, fractions, 8.8 velocities |
+| `enemy_timer`, `enemy_timer2` | counted down every frame |
+| `enemy_hp` | health |
+| `enemy_hit` | damage taken this frame and the player who dealt it (bit 7) |
+| `enemy_invuln_timer` | cannot be hit while non-zero; counted down by `update_enemies` |
+| `enemy_body_box`, `enemy_body_z` | the body for `check_object_hits` |
+| `enemy_attack_box`, `enemy_attack_x`, `enemy_attack_depth`, `enemy_attack_z` | its attack |
+| `enemy_hit_kind` | the `player_hit_kind` its attack causes |
+
+Partly understood, kept as placeholders: `ram_05C1` (bit 2 the target
+player, `get_target_player`; bit 7 tested by the hurt handlers),
+`ram_05C9` (bit 7 flying after a throw, hits other enemies; bit 4 set by a
+hit; bit 3 holding a player, whose index is in `ram_0601`; bits 2-4 stop
+the facing), `ram_05D9` (bits 0-1 from the spawn entry; bit 5 a boss;
+bits 6-7 which player its attack hit), `ram_05E1` (bit 0 cleared by a
+player's hit, set by a thrown enemy's; bit 5 counts for the lock of the
+spawn list, bit 6 set for spawn-list enemies), `ram_0689` (delay before a
+spawned enemy acts).
+
+## Census
+
+From the eight scripted plays (40000 game frames each, 60000 for stage 8;
+`aim` plays where the stage waits for its enemies): every `enemy_type`
+seen during play, the plays it was seen in (a play starts at the area of
+its stage, 1-8 → area 0-7, and goes on into the next areas), the
+frames it was in a slot, whether the spawn lists or the waves name it
+(types missing there are made by other enemies' code, or are the
+hurt/defeated types and bosses), and a crop of the screen around it the
+first time it was drawn. The crops show whatever was near the enemy, so
+read them with the description; descriptions are only given where the
+picture is clear, by appearance (identifying the characters is left for
+later).
+
+| type | plays | table | frames | spawned by | what it looks like | crop |
+|---|---|---|---|---|---|---|
+| `$01` | 1 | `update_boss` | 4089 | — | boss 1 (`boss_number` 1, end of area 0): a grey winged creature flying over the pier | ![01](img/enemies/e01.png) |
+| `$02` | 1, 3, 4, 6, 7 | `tbl_enemy_types` | 7272 | — | purple Foot soldier leaping (not in the lists: other code turns enemies into it) | ![02](img/enemies/e02.png) |
+| `$03` | 1, 2, 3, 4, 5, 6, 7, 8 | `tbl_enemy_types` | 7127 | — | `ENEMY_TYPE_HURT`: any enemy while hurt | ![03](img/enemies/e03.png) |
+| `$04` | 1, 2, 3, 4, 5, 6, 7, 8 | `tbl_enemy_types` | 22405 | — | `ENEMY_TYPE_DEFEATED`: any enemy knocked out | ![04](img/enemies/e04.png) |
+| `$05` | 1, 2, 3, 4, 5, 6, 7, 8 | `tbl_enemy_types` | 84166 | wave | purple Foot soldier, the commonest enemy (every stage) | ![05](img/enemies/e05.png) |
+| `$06` | 1 | `tbl_enemy_types` | 2854 | wave | orange Foot soldier with a staff | ![06](img/enemies/e06.png) |
+| `$07` | 1, 4, 7, 8 | `tbl_enemy_types` | 33675 | wave | dark red Foot soldier | ![07](img/enemies/e07.png) |
+| `$08` | 4, 5, 7 | `tbl_enemy_types` | 8270 | wave | olive Foot soldier | ![08](img/enemies/e08.png) |
+| `$09` | 4, 5 | `tbl_enemy_types` | 6728 | wave | pink Foot soldier | ![09](img/enemies/e09.png) |
+| `$0A` | 4 | `tbl_enemy_types` | 304 | wave | blue Foot soldier | ![0A](img/enemies/e0A.png) |
+| `$0B` | 5, 8 | `tbl_enemy_types` | 763 | wave |  | ![0B](img/enemies/e0B.png) |
+| `$0D` | 5 | `tbl_enemy_types` | 562 | list, wave |  | ![0D](img/enemies/e0D.png) |
+| `$0E` | 3, 4, 7 | `tbl_enemy_types` | 6075 | wave | white Foot soldier | ![0E](img/enemies/e0E.png) |
+| `$0F` | 7 | `tbl_enemy_types` | 3213 | wave | white Foot soldier | ![0F](img/enemies/e0F.png) |
+| `$10` | 4, 7, 8 | `tbl_enemy_types` | 5593 | wave | pink-and-white Foot soldier with a long spear | ![10](img/enemies/e10.png) |
+| `$12` | 3, 5, 7 | `tbl_enemy_types` | 6238 | wave | cyan Foot soldier | ![12](img/enemies/e12.png) |
+| `$13` | 6, 7 | `tbl_enemy_types` | 287 | wave | cyan Foot soldier firing a gun | ![13](img/enemies/e13.png) |
+| `$14` | 6, 7 | `tbl_enemy_types` | 285 | — | cyan Foot soldier firing a gun | ![14](img/enemies/e14.png) |
+| `$15` | 2 | `tbl_enemy_types` | 4055 | — | purple Foot soldier jumping out of the water (surfing stage) | ![15](img/enemies/e15.png) |
+| `$16` | 7 | `tbl_enemy_types` | 277 | wave |  | ![16](img/enemies/e16.png) |
+| `$17` | 2 | `tbl_enemy_types` | 10455 | wave |  | ![17](img/enemies/e17.png) |
+| `$18` | 1 | `tbl_enemy_types` | 126 | wave |  | ![18](img/enemies/e18.png) |
+| `$19` | 7 | `tbl_enemy_types` | 73 | — |  | ![19](img/enemies/e19.png) |
+| `$1A` | 1, 3, 7 | `tbl_enemy_types` | 2437 | wave |  | ![1A](img/enemies/e1A.png) |
+| `$1D` | 2 | `tbl_enemy_types` | 441 | wave |  |  |
+| `$1F` | 2 | `tbl_enemy_types` | 13423 | wave | red Foot soldier on a surfboard | ![1F](img/enemies/e1F.png) |
+| `$20` | 4, 5 | `tbl_enemy_types` | 1294 | list, wave | black ball | ![20](img/enemies/e20.png) |
+| `$21` | 3 | `tbl_enemy_types` | 2693 | wave |  | ![21](img/enemies/e21.png) |
+| `$22` | 6 | `tbl_enemy_types` | 6723 | wave |  | ![22](img/enemies/e22.png) |
+| `$23` | 4, 7 | `tbl_enemy_types` | 6 | — |  |  |
+| `$24` | 4, 7 | `tbl_enemy_types` | 6 | — |  |  |
+| `$25` | 4 | `tbl_enemy_types` | 3 | — |  |  |
+| `$26` | 7 | `tbl_enemy_types` | 2 | — |  |  |
+| `$27` | 7 | `tbl_enemy_types` | 72 | — |  | ![27](img/enemies/e27.png) |
+| `$28` | 7 | `tbl_enemy_types` | 1107 | — |  | ![28](img/enemies/e28.png) |
+| `$29` | 7 | `tbl_enemy_types` | 590 | wave |  | ![29](img/enemies/e29.png) |
+| `$2A` | 5, 7 | `tbl_enemy_types` | 228 | — |  | ![2A](img/enemies/e2A.png) |
+| `$2B` | 7 | `tbl_enemy_types` | 32 | — |  | ![2B](img/enemies/e2B.png) |
+| `$2C` | 7 | `tbl_enemy_types` | 84 | — |  | ![2C](img/enemies/e2C.png) |
+| `$2D` | 7 | `tbl_enemy_types` | 162 | — |  | ![2D](img/enemies/e2D.png) |
+| `$2E` | 5 | `tbl_enemy_types` | 158 | wave |  |  |
+| `$2F` | 7 | `tbl_enemy_types` | 282 | — |  | ![2F](img/enemies/e2F.png) |
+| `$31` | 5, 8 | `tbl_enemy_types` | 618 | — |  | ![31](img/enemies/e31.png) |
+| `$34` | 6 | `tbl_enemy_types` | 729 | — |  | ![34](img/enemies/e34.png) |
+| `$37` | 8 | `tbl_enemy_types` | 19 | — |  |  |
+| `$38` | 8 | `tbl_enemy_types` | 2 | — |  |  |
+| `$39` | 5 | `tbl_enemy_types` | 147 | list |  | ![39](img/enemies/e39.png) |
+| `$3A` | 5 | `tbl_enemy_types` | 246 | wave |  | ![3A](img/enemies/e3A.png) |
+| `$3B` | 5 | `tbl_enemy_types` | 664 | wave |  | ![3B](img/enemies/e3B.png) |
+| `$3C` | 5 | `tbl_enemy_types` | 140 | — |  | ![3C](img/enemies/e3C.png) |
+| `$3F` | 5 | `tbl_enemy_types` | 70 | — |  | ![3F](img/enemies/e3F.png) |
+| `$40` | 8 | `tbl_enemy_types` | 23448 | wave | gold armoured soldier (last stages) | ![40](img/enemies/e40.png) |
+| `$43` | 4 | `tbl_enemy_types` | 522 | list, wave | Foot soldier balancing on a black ball | ![43](img/enemies/e43.png) |
+| `$44` | 4 | `tbl_enemy_types` | 499 | — | Foot soldier balancing on a black ball | ![44](img/enemies/e44.png) |
+| `$46` | 5 | `tbl_enemy_types` | 158 | wave |  |  |
+| `$50` | 4 | `tbl_enemy_types_50` | 7215 | wave |  | ![50](img/enemies/e50.png) |
+| `$54` | 4 | `tbl_enemy_types_50` | 4588 | wave |  | ![54](img/enemies/e54.png) |
+| `$70` | 2 | `ptrs_enemy_types_70` | 7105 | — | purple Foot soldiers on surfboards (surfing stage, handlers in banks $2C/$2D) | ![70](img/enemies/e70.png) |
+| `$71` | 7 | `ptrs_enemy_types_70` | 1663 | — |  | ![71](img/enemies/e71.png) |
+| `$72` | 8 | `ptrs_enemy_types_70` | 15034 | — |  | ![72](img/enemies/e72.png) |
+| `$75` | 7 | `ptrs_enemy_types_70` | 4743 | — |  | ![75](img/enemies/e75.png) |
+| `$79` | 6 | `ptrs_enemy_types_70` | 43 | — |  | ![79](img/enemies/e79.png) |
+| `$7C` | 8 | `ptrs_enemy_types_70` | 988 | wave |  | ![7C](img/enemies/e7C.png) |
+| `$7D` | 2 | `ptrs_enemy_types_70` | 4813 | wave | large enemy of the surfing stage (handlers in banks $2C/$2D) | ![7D](img/enemies/e7D.png) |
+| `$80` | 5 | `tbl_enemy_types_80` | 137 | — |  | ![80](img/enemies/e80.png) |
+| `$81` | 4 | `tbl_enemy_types_80` | 171 | — |  | ![81](img/enemies/e81.png) |
+| `$83` | 5, 8 | `tbl_enemy_types_80` | 200 | — |  | ![83](img/enemies/e83.png) |
+| `$84` | 1 | `tbl_enemy_types_80` | 320 | — |  | ![84](img/enemies/e84.png) |
+| `$85` | 1, 3 | `tbl_enemy_types_80` | 344 | — |  | ![85](img/enemies/e85.png) |
+| `$86` | 1 | `tbl_enemy_types_80` | 147 | — |  | ![86](img/enemies/e86.png) |
+| `$87` | 3 | `tbl_enemy_types_80` | 706 | — |  | ![87](img/enemies/e87.png) |
+| `$88` | 1 | `tbl_enemy_types_80` | 296 | — |  | ![88](img/enemies/e88.png) |
+| `$8B` | 4 | `tbl_enemy_types_80` | 615 | — |  | ![8B](img/enemies/e8B.png) |
+| `$95` | 1 | `tbl_enemy_types_80` | 64 | — |  | ![95](img/enemies/e95.png) |
+| `$C0` | 1 | `tbl_enemy_types_80` | 258 | wave |  | ![C0](img/enemies/eC0.png) |
+| `$C1` | 3 | `tbl_enemy_types_80` | 22263 | list | stage object, partly visible (metasprites $E3-$E5) | ![C1](img/enemies/eC1.png) |
+| `$C2` | 3 | `tbl_enemy_types_80` | 16213 | list, wave |  |  |
+| `$C3` | 1 | `tbl_enemy_types_80` | 782 | wave |  |  |
+| `$C5` | 1 | `tbl_enemy_types_80` | 27 | wave |  |  |
+| `$C6` | 1 | `tbl_enemy_types_80` | 375 | list, wave |  |  |
+| `$C7` | 1, 5 | `tbl_enemy_types_80` | 25175 | — |  |  |
+| `$C8` | 2 | `tbl_enemy_types_80` | 4896 | list, wave |  |  |
+| `$C9` | 7 | `tbl_enemy_types_80` | 485 | wave |  |  |
+| `$CA` | 8 | `tbl_enemy_types_80` | 2139 | list, wave |  |  |
+| `$CC` | 2 | `tbl_enemy_types_80` | 1139 | list |  |  |
+| `$CD` | 7 | `tbl_enemy_types_80` | 1740 | wave |  |  |
+| `$CE` | 3 | `tbl_enemy_types_80` | 49 | wave |  |  |
+| `$CF` | 3 | `tbl_enemy_types_80` | 197 | wave |  |  |
+| `$D1` | 3 | `tbl_enemy_types_80` | 1291 | list, wave |  |  |
+| `$D3` | 4 | `tbl_enemy_types_80` | 896 | list, wave |  | ![D3](img/enemies/eD3.png) |
+| `$D6` | 3 | `tbl_enemy_types_80` | 126 | list |  |  |
+| `$DA` | 4 | `tbl_enemy_types_80` | 102 | wave |  |  |
+| `$DB` | 7 | `tbl_enemy_types_80` | 339 | list, wave |  |  |
+| `$DC` | 7 | `tbl_enemy_types_80` | 9 | list |  |  |
+| `$DD` | 5, 7 | `tbl_enemy_types_80` | 64 | list, wave |  |  |
+| `$DF` | 7 | `tbl_enemy_types_80` | 3417 | list |  | ![DF](img/enemies/eDF.png) |
+| `$E3` | 6 | `tbl_enemy_types_80` | 541 | wave |  |  |
+| `$E7` | 6 | `tbl_enemy_types_80` | 76 | — |  | ![E7](img/enemies/eE7.png) |
+| `$E9` | 1 | `tbl_enemy_types_80` | 11052 | list | invisible stage object, in a slot all through area 0 (the first entry of its spawn list) |  |
+| `$EB` | 5 | `tbl_enemy_types_80` | 248 | list |  |  |
+| `$EC` | 5 | `tbl_enemy_types_80` | 58 | list, wave |  |  |
+| `$ED` | 5 | `tbl_enemy_types_80` | 55 | wave |  | ![ED](img/enemies/eED.png) |
+| `$EE` | 8 | `tbl_enemy_types_80` | 146 | list |  |  |
+| `$F1` | 6 | `tbl_enemy_types_80` | 1451 | wave |  |  |
+| `$F6` | 8 | `tbl_enemy_types_80` | 886 | list |  |  |
+| `$FC` | 4, 8 | `tbl_enemy_types_80` | 628 | list, wave | stage object drawn as metasprite $9D (areas 3 and 7) | ![FC](img/enemies/eFC.png) |
+
+How it was made: `python3 -m tools.census --images book/src/img/enemies`
+(every play of `tools/emu/plays.py`, the slots read every frame with the
+addresses of `src/ram.inc`; deterministic); the spawn sources come from the
+decoded lists in `src/bank_00.asm`.

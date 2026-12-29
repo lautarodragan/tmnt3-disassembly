@@ -14,6 +14,9 @@
 
 - [The cartridge](cartridge.md)
 - [Objects](objects.md)
+- [Collisions and damage](collisions.md)
+- [Players](players.md)
+- [Enemies](enemies.md)
 - [RAM map](ram-map.md)
 - [Performance](performance.md)
 - [SNES port (design)](snes-port.md)

@@ -107,13 +107,57 @@ the table of tables at `$B7D7` (bank 0; the code reads it as
 ## Spawning
 
 `spawn_stage_objects` (bank 0) reads the spawn list of the current `area`
-(`ptrs_spawn_lists`): entries keyed by a stage position, compared with
-`stage_pos_x` (or `stage_pos_y`, when bit 7 of the entry's first byte is
-set). While the position is reached, the entry is applied and
-`spawn_index` grows; it never goes back, which makes it a good measure of
-how far a stage has advanced (the scripted plays use it). An enemy starts
-in state 0, where `start_enemy_entrance` places it (at the position the
-spawner left in `spawn_pos`-`spawn_pos+2`, or at a screen edge).
+(`ptrs_spawn_lists` → `spawn_list_area_00` … `spawn_list_area_14`), from
+`spawn_index` on, while the entries' positions are reached; `spawn_index`
+never goes back, which makes it a good measure of how far a stage has
+advanced (the scripted plays use it). In `src/bank_00.asm` every entry is
+one line with its meaning in a comment (they were decoded from the code
+below and checked against the plays: the waves and bosses appear where
+the lists say).
+
+**Spawn-list entries** are 4 bytes, or 12 when bit 6 or bit 2 of the first
+byte is set; `$FF` ends the list.
+
+| byte | meaning |
+|---|---|
+| 0 | flags (below) |
+| 1-2 | position, high byte first, compared with `stage_pos_x` (or `stage_pos_y` with bit 7) |
+| 3 | enemy type, wave number or boss number |
+| 4-11 | (12-byte entries) X and Y (high, low: relative to the screen, plus `scroll_dx`/`scroll_dy`), Z (high, low), then for an enemy a byte for `ram_05D9` (bits 0-1), `ram_05E1` (bit 2 → bit 3) and the entry delay `ram_0689` (bit 3), and the initial `ram_05C9`; for a boss a byte for `ram_05D9` |
+
+| flag | meaning |
+|---|---|
+| bit 7 | the position is vertical (`stage_pos_y`) |
+| bit 6 | one enemy (`spawn_enemy`), at the position in the entry |
+| bit 5 | with bit 2: the area's boss (`boss_number`, in enemy slot 7, bit 5 of `ram_05D9` set: `update_boss` runs it); without: start a wave (`spawn_wave`) |
+| bit 3 | lock: sets bit 7 of `zp_78`, which `update_enemies` clears once no enemy with bit 5 of `ram_05E1` is left (an enemy entry with this bit gets it) and no wave runs; the player code reads `zp_78` (bank 6) |
+| bit 1 | only with two players (skipped if either player's lives have bit 7) |
+| bit 0 | only with one player |
+
+A flag byte with neither bit 6 nor bit 5 (`$08`) only locks.
+
+**Waves** (`ptrs_spawn_waves`, `ptrs_spawn_waves_80` for numbers `$80`
+and up; `spawn_wave_00` …) are run by `update_spawn_wave` while
+`spawn_wave_active` is set: groups of 6 bytes, `$FF` at the end.
+
+| byte | meaning |
+|---|---|
+| 0 | enemy type (`spawn_group_type`) |
+| 1 | bits 0-2: how many (`spawn_group_count`); bits 3-7: the entrance (`spawn_group_entrance`) |
+| 2-4 | X, Y, Z where they appear (`spawn_pos`) |
+| 5 | `spawn_group_flags`: bits 0-1 → `ram_05D9`, bit 2 → bit 3 of `ram_05E1`, bit 3: no entry delay |
+| (6) | optional `$FE`: start the next group at once (`spawn_wave_next_now`) instead of waiting for this one to be beaten |
+
+A group's enemies appear one per frame while a slot is free
+(`find_free_enemy_slot`) and fewer than `get_wave_max_enemies` (3, or 8
+for some type ranges: `wave_max_enemies`) are alive (`wave_enemy_count`).
+An enemy starts in state 0, where `start_enemy_entrance` places it (by
+`spawn_group_entrance`, at `spawn_pos`-`spawn_pos+2` or at a screen
+edge).
+
+There are 15 areas and 12 bosses: boss 1 ends area 0, 2 area 2, 3 and 4
+area 3, 5 area 5, 6 areas 6 and 12, 7 area 7, 8 area 8, 9 area 9, 10 area
+11, 11 area 13, 12 area 14 (the last); areas 1, 4 and 10 have none.
 
 ## Drawing
 
@@ -136,11 +180,15 @@ through a variant (`sub_1E94B2`) with fixed tables.
 
 ## Open questions
 
-- What the linked slots are. Slot 16 holds player 1's position with
-  metasprite `$44` but stays hidden (`obj_flags` bit 7) in the frames
-  looked at; the enemies' linked slots get metasprites `$0A`, `$56`,
-  `$57`, `$5D` from the code after `update_enemies`' handlers. Shadows,
-  weapons or hit boxes are all possible; check before naming.
+- The linked slots. Slots 16-17 are the players' shadows
+  (`set_player_shadow`: metasprite `$44`, the player's X and Y, `obj_z`
+  the height of the ground under the player, which the movement code
+  compares with the player's `obj_z` to land and to climb: see
+  [Players](players.md)); shadows show under jumping turtles in the
+  screenshots. Slots 28-29 are the hit sparks of the players' attacks
+  (`update_hit_sparks`). The enemies' linked slots get metasprites `$0A`,
+  `$56`, `$57`, `$5D` from `sub_01DCD1`: probably their shadows (the
+  screenshots show one under each enemy), not checked.
 - Why slot 1 is drawn with `sub_1E94B2`.
-- The meaning of the remaining fields, and which enemy types are which
-  enemies (a table of types per stage from the plays would help).
+- The meaning of the remaining fields; see [Enemies](enemies.md) for the
+  types seen in the plays.
