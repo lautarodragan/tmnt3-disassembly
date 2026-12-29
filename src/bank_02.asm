@@ -29,17 +29,17 @@ tbl_enemy_defeated:
     .addr sub_02A78F
 ; CDL: read by jump_through_zp08_y
 tbl_02A01D:
-    .addr sub_02A7D6
+    .addr brawler_start_05
 ; CDL: read by jump_through_zp08_y
 tbl_02A01F:
-    .addr sub_02A7FD
+    .addr brawler_start_19
 ; CDL: read by jump_through_zp08_y
 tbl_02A021:
-    .addr sub_02A80B
-    .addr sub_02A817
-    .addr sub_02A940
-    .addr sub_02A9CC
-    .addr sub_02A9D1
+    .addr brawler_start_1A
+    .addr brawler_main
+    .addr brawler_leap
+    .addr brawler_attack
+    .addr brawler_holding
 ; CDL: read by jump_through_zp08_y
 tbl_02A02B:
     .addr sub_02AA0F
@@ -48,14 +48,14 @@ tbl_02A02B:
     .addr sub_02AAB4
     .addr sub_02AAD7
     .addr sub_02AB1D
-    .addr sub_02A940
+    .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_02A039:
     .addr sub_02AB75
     .addr sub_02AB93
     .addr sub_02AC0E
     .addr sub_02AC29
-    .addr sub_02A9CC
+    .addr brawler_attack
     .addr sub_02AC55
 ; CDL: not read in the traces
 tbl_02A045:
@@ -64,14 +64,14 @@ tbl_02A045:
     .addr sub_02ACE2
     .addr sub_02AD0D
     .addr sub_02AD25
-    .addr sub_02A9CC
+    .addr brawler_attack
 ; CDL: read by jump_through_zp08_y
 tbl_02A051:
     .addr sub_02AD37
     .addr sub_02AD55
     .addr sub_02ADA1
     .addr sub_02ADBD
-    .addr sub_02A9CC
+    .addr brawler_attack
 ; CDL: not read in the traces
 tbl_02A05B:
     .addr sub_02ADC9
@@ -97,12 +97,12 @@ tbl_02A073:
     .addr sub_02AFD9
     .addr sub_02B001
     .addr sub_02B00D
-    .addr sub_02A940
+    .addr brawler_leap
 ; CDL: not read in the traces
 tbl_02A07F:
     .addr sub_02B03C
     .addr sub_02B05A
-    .addr sub_02A940
+    .addr brawler_leap
     .addr sub_02B0CC
     .addr sub_02B0F5
     .addr sub_02B107
@@ -110,7 +110,7 @@ tbl_02A07F:
 tbl_02A08B:
     .addr sub_02B114
     .addr sub_02B12D
-    .addr sub_02A940
+    .addr brawler_leap
     .addr sub_02B1A8
     .addr sub_02B1AD
     .addr sub_02B1BA
@@ -125,7 +125,7 @@ tbl_02A09F:
     .addr sub_02B267
     .addr sub_02B285
     .addr sub_02B2CB
-    .addr sub_02A940
+    .addr brawler_leap
 ; CDL: read by jump_through_zp08_y
 tbl_02A0A7:
     .addr sub_02B306
@@ -144,16 +144,16 @@ tbl_02A0B1:
 tbl_02A0B7:
     .addr sub_02B6C5
     .addr sub_02B6E1
-    .addr sub_02A9CC
-    .addr sub_02A940
+    .addr brawler_attack
+    .addr brawler_leap
     .addr sub_02B755
     .addr sub_02B781
 ; CDL: read by jump_through_zp08_y
 tbl_02A0C3:
     .addr sub_02B7ED
-    .addr sub_02A817
-    .addr sub_02A940
-    .addr sub_02A9CC
+    .addr brawler_main
+    .addr brawler_leap
+    .addr brawler_attack
 ; CDL: not read in the traces
 tbl_02A0CB:
     .addr sub_02B7F1
@@ -164,14 +164,14 @@ tbl_02A0CD:
 tbl_02A0CF:
     .addr sub_02B811
     .addr sub_02B838
-    .addr sub_02A9CC
+    .addr brawler_attack
     .addr sub_02B8B1
 ; CDL: read by jump_through_zp08_y
 tbl_02A0D7:
     .addr sub_02AB4E
     .addr sub_02AAD7
     .addr sub_02AB1D
-    .addr sub_02A940
+    .addr brawler_leap
 ; CDL: not read in the traces
 tbl_02A0DF:
     .addr sub_02A810
@@ -184,8 +184,8 @@ tbl_02A0E1:
 tbl_02A0E7:
     .addr sub_02B928
     .addr sub_02B938
-    .addr sub_02A940
-    .addr sub_02A9CC
+    .addr brawler_leap
+    .addr brawler_attack
     .addr sub_02B982
     .addr sub_02B98F
     .addr sub_02B99B
@@ -193,8 +193,8 @@ tbl_02A0E7:
 tbl_02A0F5:
     .addr sub_02B9B1
     .addr sub_02B9CC
-    .addr sub_02A940
-    .addr sub_02A9CC
+    .addr brawler_leap
+    .addr brawler_attack
     .addr sub_02BA0B
     .addr sub_02BA24
 ; CDL: not read in the traces
@@ -544,7 +544,7 @@ loc_02A2A0:
     iny
 loc_02A2B2:
     lda #$00
-    jsr sub_03DA55
+    jsr set_enemy_leap
 loc_02A2B7:
     lda #$0B
     jsr far_set_enemy_anim_timed
@@ -567,7 +567,7 @@ loc_02A2C6:
 ; (not executed in the CDL traces)
     ldy #$15
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp loc_02A2B7
 sub_02A2D9:
@@ -642,7 +642,7 @@ loc_02A346:
     lda #$04
     ror a
 loc_02A34F:
-    jsr sub_03DA55
+    jsr set_enemy_leap
     lda enemy_target,x
     bpl loc_02A35A
     jmp enemy_leave_ground_keep_shadow_z
@@ -762,7 +762,7 @@ loc_02A404:
 ; (not executed in the CDL traces)
     ldy #$22
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     lda #$35
 ; (not executed in the CDL traces)
@@ -851,7 +851,7 @@ loc_02A4A4:
     tay
 loc_02A4BF:
     lda ram_0777
-    jsr sub_03DA55
+    jsr set_enemy_leap
     lda chr_banks_1000+3
     cmp #$40
     bcs loc_02A4D7
@@ -962,7 +962,7 @@ loc_02A577:
     lda #$1C
 loc_02A579:
     ldy #$20
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     jmp enemy_leave_ground
 loc_02A581:
     lda enemy_target,x
@@ -1208,7 +1208,7 @@ loc_02A733:
     jsr far_set_enemy_anim_timed
     lda #$1B
     ldy #$1F
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     lda ram_05C9,x
     ora #$80
     sta ram_05C9,x
@@ -1287,7 +1287,7 @@ sub_02A7AE:
 ; (not executed in the CDL traces)
     ror ram_05E1,x
 ; (not executed in the CDL traces)
-    jsr sub_02A80B
+    jsr brawler_start_1A
 ; (not executed in the CDL traces)
     jmp lock_enemy_facing
 sub_02A7BE:
@@ -1312,9 +1312,14 @@ sub_02A7BE:
 loc_02A7D5:
 ; (not executed in the CDL traces)
     rts
-sub_02A7D6:
+; the state machine of enemy types 5 (the purple Foot soldier, the commonest
+; enemy), $19 and $1A: their tables run on into each other (type 5's state 1
+; here, $19's state 1 = this machine's state 2, $1A's = state 3), all reaching
+; state 4, brawler_main. State 1 of type 5: sprite palette 6, walking
+; animation, distance class 1, resume entry 1; then state 4
+brawler_start_05:
     ldy #$29
-    jsr sub_03DA45
+    jsr set_enemy_chr
 loc_02A7DB:
     inc enemy_state,x
     inc enemy_state,x
@@ -1331,13 +1336,15 @@ loc_02A7E9:
     jsr sub_1E9B90
     lda #$01
     jmp set_enemy_resume
-sub_02A7FD:
+; state 1 of type $19 (state 2 of the machine): CHR $29, then state 4
+brawler_start_19:
     inc enemy_state,x
     inc enemy_state,x
     ldy #$29
-    jsr sub_03DA45
+    jsr set_enemy_chr
     jmp loc_02A7E9
-sub_02A80B:
+; state 1 of type $1A (state 3): then state 4
+brawler_start_1A:
     inc enemy_state,x
     bne loc_02A7E9
 sub_02A810:
@@ -1347,7 +1354,11 @@ sub_02A810:
     sta enemy_type,x
 ; (not executed in the CDL traces)
     bne loc_02A7DB
-sub_02A817:
+; state 4: walks to its place by the target player; at a jump kick coming
+; (is_jump_kick_coming) or by chance it leaps (state 6), close in front it
+; attacks (state 5); when its attack connects it may grab the player
+; (brawler_grab)
+brawler_main:
     lda #$01
     jsr set_enemy_resume
 sub_02A81C:
@@ -1362,15 +1373,15 @@ sub_02A81C:
     bmi loc_02A83A
     lda ram_05D9,x
     bpl loc_02A869
-    jmp loc_02A8C4
+    jmp brawler_grab
 loc_02A83A:
     jsr clear_enemy_attack_box
     jsr sub_03CB02
     bcs loc_02A893
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
     bcs loc_02A860
     lda #$06
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02A869
     jsr get_target_dx
     cmp #$24
@@ -1389,7 +1400,7 @@ loc_02A869:
     cmp #$08
     bcs loc_02A893
     lda #$01
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02A893
 loc_02A877:
     lda chr_banks_1000+2
@@ -1425,8 +1436,12 @@ loc_02A893:
     lda #$01
     sta enemy_hit_kind,x
     lda #$16
-    jmp sub_03DDF5
-loc_02A8C4:
+    jmp set_enemy_attack_box
+; grabs the player its attack hit (bit 7 of ram_05D9): ram_0601 = the player,
+; moved in front of the enemy and turned, bit 3 of ram_05C9 (holding),
+; animation $5D, state 7 (5), 6 ($19) or 5 ($1A) (emulator: hit kind 1, the
+; turtle held from behind)
+brawler_grab:
     ldy #$07
     lda enemy_type,x
     cmp #$05
@@ -1495,7 +1510,8 @@ loc_02A8FE:
     jmp clear_enemy_velocity
 loc_02A93F:
     rts
-sub_02A940:
+; leaps (animation 9) at the target player, landing back to resume_enemy
+brawler_leap:
     lda enemy_anim,x
     cmp #$09
     beq loc_02A96F
@@ -1513,9 +1529,9 @@ loc_02A952:
     lda data_02A96B,y
     tay
     lda #$20
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     jmp enemy_leave_ground
-; CDL: read by sub_02A940
+; CDL: read by brawler_leap
 data_02A96B:
     .byte $04,$04,$05,$05
 loc_02A96F:
@@ -1546,10 +1562,10 @@ loc_02A998:
     tay
     pla
 loc_02A9A3:
-    jmp sub_03DA4C
+    jmp set_enemy_leap_facing
 loc_02A9A6:
     lda #$00
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 loc_02A9AB:
     jsr check_enemy_landed
     bcc @return
@@ -1559,22 +1575,24 @@ loc_02A9AB:
     jmp resume_enemy
 @return:
     rts
-; CDL: read by sub_02A940
+; CDL: read by brawler_leap
 data_02A9BC:
     .byte $04,$06,$08,$0A
-; CDL: read by sub_02A940
+; CDL: read by brawler_leap
 data_02A9C0:
     .byte $17,$18,$19,$1A
-; CDL: read by sub_02A940
+; CDL: read by brawler_leap
 data_02A9C4:
     .byte $05,$07,$09,$0B
-; CDL: read by sub_02A940
+; CDL: read by brawler_leap
 data_02A9C8:
     .byte $17,$18,$19,$1A
-sub_02A9CC:
+; the attack: box 1 at frame 2 (run_enemy_attack)
+brawler_attack:
     lda #$01
-    jmp sub_03CB61
-sub_02A9D1:
+    jmp run_enemy_attack
+; holding the player (ram_0601) until sub_02A9DE lets go: then resume entry 1
+brawler_holding:
     jsr sub_02A9DE
     bcc loc_02AA07
     lda #$01
@@ -1635,7 +1653,7 @@ loc_02AA1E:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -1740,7 +1758,7 @@ sub_02AA75:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -1769,12 +1787,12 @@ loc_02AAC2:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jmp sub_03DDF5
+    jmp set_enemy_attack_box
 loc_02AAC7:
 ; (not executed in the CDL traces)
     ldy #$35
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -1833,7 +1851,7 @@ sub_02AB4E:
     lda #$11
     jsr set_sprite_palette_3
     ldy #$35
-    jsr sub_03DA45
+    jsr set_enemy_chr
     lda #$00
     sta enemy_body_box,x
     jsr set_enemy_resume
@@ -1853,7 +1871,7 @@ sub_02AB75:
 sub_02AB7A:
     inc enemy_state,x
     ldy #$2F
-    jsr sub_03DA45
+    jsr set_enemy_chr
     lda #$00
     sta enemy_body_box,x
     lda #$02
@@ -1876,10 +1894,10 @@ loc_02ABA7:
     jsr clear_enemy_attack_box
     jsr sub_03CB02
     bcs loc_02AC05
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
     bcs loc_02ABF9
     lda #$00
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02ABE4
     inc enemy_state,x
     jsr clear_enemy_velocity
@@ -1902,7 +1920,7 @@ loc_02ABD9:
     jmp lock_enemy_facing
 loc_02ABE4:
     lda #$02
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02AC05
     jsr get_target_dy
     cmp #$02
@@ -1991,7 +2009,7 @@ sub_02AC6D:
 ; (not executed in the CDL traces)
     ldy #$2E
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 sub_02AC72:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2023,13 +2041,13 @@ sub_02AC86:
 ; (not executed in the CDL traces)
     bcs loc_02ACE1
 ; (not executed in the CDL traces)
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
 ; (not executed in the CDL traces)
     bcs loc_02ACD2
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02ACBD
 ; (not executed in the CDL traces)
@@ -2060,7 +2078,7 @@ loc_02ACBD:
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02ACE1
 ; (not executed in the CDL traces)
@@ -2176,7 +2194,7 @@ sub_02AD37:
 sub_02AD3C:
     inc enemy_state,x
     ldy #$30
-    jsr sub_03DA45
+    jsr set_enemy_chr
     lda #$00
     sta enemy_body_box,x
     lda #$04
@@ -2191,10 +2209,10 @@ sub_02AD55:
     jsr set_enemy_target_distance
     jsr sub_03CB02
     bcs loc_02ADA0
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
     bcs loc_02AD97
     lda #$00
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02AD82
     inc enemy_state,x
     lda #$0F
@@ -2206,7 +2224,7 @@ sub_02AD55:
     rts
 loc_02AD82:
     lda #$02
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02ADA0
     jsr get_target_dy
     cmp #$02
@@ -2250,7 +2268,7 @@ sub_02ADC9:
 ; (not executed in the CDL traces)
     ldy #$31
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2297,7 +2315,7 @@ sub_02ADE7:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02AE34
 ; (not executed in the CDL traces)
@@ -2363,7 +2381,7 @@ sub_02AE49:
 ; (not executed in the CDL traces)
     ldy #$32
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2410,7 +2428,7 @@ sub_02AE67:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02AEB4
 ; (not executed in the CDL traces)
@@ -2476,7 +2494,7 @@ sub_02AEC9:
 ; (not executed in the CDL traces)
     ldy #$34
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -2523,7 +2541,7 @@ sub_02AEE7:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02AF39
 ; (not executed in the CDL traces)
@@ -2602,7 +2620,7 @@ loc_02AF62:
     lda #$06
     jsr set_sprite_palette_3
     ldy #$33
-    jsr sub_03DA45
+    jsr set_enemy_chr
     lda #$06
     jsr set_enemy_hit_kind
     lda #$00
@@ -2615,7 +2633,7 @@ loc_02AF62:
     jsr face_target_player
     ldy #$0B
     lda #$0C
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     jsr enemy_leave_ground
     ldy #$00
     sty zp_17
@@ -2627,7 +2645,7 @@ loc_02AF62:
     jmp play_sound
 sub_02AFAB:
     lda #$03
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
     lda enemy_hit,x
     beq loc_02AFBB
 ; (not executed in the CDL traces)
@@ -2687,7 +2705,7 @@ loc_02B01C:
     jsr sub_03CB02
     bcs loc_02B00C
     lda #$00
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     beq loc_02B00C
     jsr get_target_dy
     cmp #$08
@@ -2695,7 +2713,7 @@ loc_02B01C:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B00C
 ; (not executed in the CDL traces)
@@ -2710,7 +2728,7 @@ sub_02B03C:
 ; (not executed in the CDL traces)
     ldy #$2A
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 sub_02B046:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -2757,13 +2775,13 @@ loc_02B06C:
 ; (not executed in the CDL traces)
     bcs loc_02B0C3
 ; (not executed in the CDL traces)
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
 ; (not executed in the CDL traces)
     bcs loc_02B095
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B0A2
 ; (not executed in the CDL traces)
@@ -2799,7 +2817,7 @@ loc_02B0A2:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B0C3
 loc_02B0B0:
@@ -2832,7 +2850,7 @@ sub_02B0CC:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_03CB61
+    jsr run_enemy_attack
 ; (not executed in the CDL traces)
     lda enemy_state,x
 ; (not executed in the CDL traces)
@@ -2858,7 +2876,7 @@ sub_02B0CC:
 ; (not executed in the CDL traces)
     ldy #$1B
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -2899,7 +2917,7 @@ sub_02B114:
 ; (not executed in the CDL traces)
     ldy #$2B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$0B
 ; (not executed in the CDL traces)
@@ -2926,7 +2944,7 @@ sub_02B12D:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B15E
 ; (not executed in the CDL traces)
@@ -2961,7 +2979,7 @@ loc_02B15E:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B172
 ; (not executed in the CDL traces)
@@ -2988,7 +3006,7 @@ loc_02B172:
 ; (not executed in the CDL traces)
     ldy #$38
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -3004,7 +3022,7 @@ loc_02B172:
 ; (not executed in the CDL traces)
     ldy #$2B
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -3015,7 +3033,7 @@ sub_02B1A8:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jmp sub_03CB61
+    jmp run_enemy_attack
 sub_02B1AD:
 ; (not executed in the CDL traces)
     jsr check_enemy_anim_ended
@@ -3049,7 +3067,7 @@ sub_02B1C9:
 ; (not executed in the CDL traces)
     ldy #$2B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
@@ -3115,7 +3133,7 @@ sub_02B216:
 ; (not executed in the CDL traces)
     ldy #$2C
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 sub_02B21E:
 ; (not executed in the CDL traces)
     lda #$0C
@@ -3175,7 +3193,7 @@ sub_02B25C:
 ; (not executed in the CDL traces)
     lda #$07
 ; (not executed in the CDL traces)
-    jmp sub_03CB61
+    jmp run_enemy_attack
 sub_02B261:
 ; (not executed in the CDL traces)
     jsr sub_02B26F
@@ -3192,7 +3210,7 @@ sub_02B26F:
 ; (not executed in the CDL traces)
     ldy #$36
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -3223,7 +3241,7 @@ sub_02B285:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B2AC
 ; (not executed in the CDL traces)
@@ -3256,7 +3274,7 @@ loc_02B2AC:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B2CA
 ; (not executed in the CDL traces)
@@ -3346,7 +3364,7 @@ sub_02B306:
     lda #$E2
     jsr set_sprite_palette_3
     ldy #$37
-    jsr sub_03DA45
+    jsr set_enemy_chr
 sub_02B337:
     inc enemy_state,x
     lda #$00
@@ -3463,7 +3481,7 @@ sub_02B3DD:
     lda difficulty
     clc
     adc #$0D
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     jsr enemy_leave_ground
     lda #$5E
     sta obj_sprite+18,x
@@ -3475,7 +3493,7 @@ data_02B427:
     .byte $10,$10,$10,$10
 sub_02B42B:
     lda #$08
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
     jsr check_enemy_anim_ended
     beq loc_02B454
     inc enemy_state,x
@@ -3486,7 +3504,7 @@ sub_02B42B:
     jmp far_set_enemy_anim_timed
 sub_02B444:
     lda #$09
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
     jsr check_enemy_landed
     bcc loc_02B454
     jsr sub_1E9BE9
@@ -3511,7 +3529,7 @@ sub_02B455:
 ; (not executed in the CDL traces)
     ldy #$11
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -3551,7 +3569,7 @@ sub_02B47C:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     lda ram_05C9,x
 ; (not executed in the CDL traces)
@@ -3631,7 +3649,7 @@ sub_02B4DE:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     lda ram_05C9,x
 ; (not executed in the CDL traces)
@@ -3707,7 +3725,7 @@ sub_02B543:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     lda ram_05C9,x
 ; (not executed in the CDL traces)
@@ -3791,7 +3809,7 @@ sub_02B5C5:
     ldy #$3B
 sub_02B5CE:
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -3857,7 +3875,7 @@ sub_02B5EC:
 ; (not executed in the CDL traces)
     ldy zp_15
 ; (not executed in the CDL traces)
-    jsr sub_03DA55
+    jsr set_enemy_leap
 ; (not executed in the CDL traces)
     lda area
 ; (not executed in the CDL traces)
@@ -3934,7 +3952,7 @@ sub_02B6B3:
 ; (not executed in the CDL traces)
     ldy #$29
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
 sub_02B6C5:
@@ -3945,7 +3963,7 @@ sub_02B6C5:
 ; (not executed in the CDL traces)
     ldy #$39
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 sub_02B6CF:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -3975,13 +3993,13 @@ sub_02B6E1:
 ; (not executed in the CDL traces)
     bcs loc_02B754
 ; (not executed in the CDL traces)
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
 ; (not executed in the CDL traces)
     bcs loc_02B70E
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     beq loc_02B72B
 loc_02B6FC:
@@ -4016,7 +4034,7 @@ loc_02B714:
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
-    jsr sub_03DC92
+    jsr roll_enemy_chance
 ; (not executed in the CDL traces)
     bne loc_02B754
 ; (not executed in the CDL traces)
@@ -4054,7 +4072,7 @@ sub_02B745:
 ; (not executed in the CDL traces)
     ldy #$14
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -4166,7 +4184,7 @@ loc_02B7A2:
 ; (not executed in the CDL traces)
     lda #$0D
 ; (not executed in the CDL traces)
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -4188,7 +4206,7 @@ sub_02B7D1:
 ; (not executed in the CDL traces)
     lda #$0E
 ; (not executed in the CDL traces)
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 @return:
 ; (not executed in the CDL traces)
     rts
@@ -4254,10 +4272,10 @@ sub_02B838:
     jsr sub_1E9789
     jsr sub_03CB02
     bcs loc_02B8B0
-    jsr sub_03CA9D
+    jsr is_jump_kick_coming
     bcs loc_02B868
     lda #$00
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02B86E
     jsr get_target_dx
     cmp #$24
@@ -4272,7 +4290,7 @@ loc_02B868:
     jmp sub_03CA54
 loc_02B86E:
     lda #$01
-    jsr sub_03DC92
+    jsr roll_enemy_chance
     bne loc_02B8B0
     inc enemy_state,x
     inc enemy_state,x
@@ -4311,7 +4329,7 @@ sub_02B8B1:
     lda #$00
     sta enemy_anim_timer,x
     lda #$01
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 loc_02B8C5:
     lda obj_attr+2,x
     asl a
@@ -4322,7 +4340,7 @@ loc_02B8C5:
 loc_02B8D3:
     sta obj_attr+2,x
     lda #$01
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
     jsr sub_02B88D
     dec ram_05F1,x
     bpl loc_02B8A9
@@ -4342,7 +4360,7 @@ sub_02B8F3:
     jsr face_target_player
     lda #$27
     ldy #$29
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
     jsr enemy_leave_ground
     lda #$06
     jsr set_enemy_hit_kind
@@ -4350,7 +4368,7 @@ sub_02B8F3:
     jmp play_sound
 sub_02B917:
     lda #$02
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
     jsr check_enemy_landed
     .byte $90 ; bcc (overlapping code)
 sub_02B920:
@@ -4364,7 +4382,7 @@ loc_02B927:
     rts
 sub_02B928:
 ; (not executed in the CDL traces)
-    jsr sub_02A7FD
+    jsr brawler_start_19
 ; (not executed in the CDL traces)
     dec enemy_state,x
 ; (not executed in the CDL traces)
@@ -4411,7 +4429,7 @@ sub_02B938:
 ; (not executed in the CDL traces)
     ldy #$38
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$80
 ; (not executed in the CDL traces)
@@ -4427,7 +4445,7 @@ sub_02B938:
 ; (not executed in the CDL traces)
     ldy #$2B
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -4467,7 +4485,7 @@ sub_02B99B:
 ; (not executed in the CDL traces)
     ldy #$29
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jsr end_enemy_attack
 ; (not executed in the CDL traces)
@@ -4475,7 +4493,7 @@ sub_02B99B:
 ; (not executed in the CDL traces)
     jmp loc_03DEBA
 sub_02B9B1:
-    jsr sub_02A7D6
+    jsr brawler_start_05
     lda #$E6
     jsr set_sprite_palette_3
     dec enemy_state,x
@@ -4542,7 +4560,7 @@ sub_02BA0B:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
 sub_02BA24:
@@ -4553,7 +4571,7 @@ sub_02BA24:
 ; (not executed in the CDL traces)
     lda #$0F
 ; (not executed in the CDL traces)
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 loc_02BA2E:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
@@ -4564,7 +4582,7 @@ loc_02BA2E:
 ; (not executed in the CDL traces)
     jmp resume_enemy
 sub_02BA39:
-    jsr sub_02A7D6
+    jsr brawler_start_05
     dec enemy_state,x
     dec enemy_state,x
     asl ram_05E1,x
@@ -4682,7 +4700,7 @@ sub_02BAD0:
 ; (not executed in the CDL traces)
     ldy #$2A
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -4701,7 +4719,7 @@ sub_02BAFD:
 ; (not executed in the CDL traces)
     lda #$09
 ; (not executed in the CDL traces)
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4743,7 +4761,7 @@ sub_02BB43:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -4767,7 +4785,7 @@ sub_02BB43:
 ; (not executed in the CDL traces)
     ldy #$2C
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     lda #$01
 ; (not executed in the CDL traces)
@@ -4865,7 +4883,7 @@ sub_02BBE3:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -4877,7 +4895,7 @@ sub_02BBE3:
 ; (not executed in the CDL traces)
     ldy #$2D
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground_keep_shadow_z
 ; (not executed in the CDL traces)
@@ -4912,7 +4930,7 @@ loc_02BC1B:
 ; (not executed in the CDL traces)
     bne loc_02BBB2
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jsr unlock_enemy_facing
 ; (not executed in the CDL traces)
@@ -4937,7 +4955,7 @@ sub_02BC29:
 ; (not executed in the CDL traces)
     ldy #$2E
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     lda obj_z+2,x
 ; (not executed in the CDL traces)
@@ -4964,7 +4982,7 @@ sub_02BC58:
 ; (not executed in the CDL traces)
     sta enemy_body_box,x
 ; (not executed in the CDL traces)
-    jsr sub_03DDF5
+    jsr set_enemy_attack_box
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -5040,7 +5058,7 @@ loc_02BCB6:
     jmp sub_02B781
 sub_02BCB9:
 ; (not executed in the CDL traces)
-    jsr sub_02A80B
+    jsr brawler_start_1A
 ; (not executed in the CDL traces)
     jmp sub_1E9BC7
 sub_02BCBF:
@@ -5105,7 +5123,7 @@ loc_02BD15:
     jmp far_set_enemy_anim
 loc_02BD1E:
     ldy #$3D
-    jsr sub_03DA45
+    jsr set_enemy_chr
     lda #$5E
     jmp far_set_enemy_anim
 ; CDL: read by sub_02BCCB
@@ -5147,7 +5165,7 @@ loc_02BD6D:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     ldy ram_0601,x
 ; (not executed in the CDL traces)
@@ -5460,7 +5478,7 @@ sub_02BECD:
 ; (not executed in the CDL traces)
     ldy #$3B
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$2E
 ; (not executed in the CDL traces)
@@ -5470,7 +5488,7 @@ sub_02BECD:
 ; (not executed in the CDL traces)
     ldy #$31
 ; (not executed in the CDL traces)
-    jsr sub_03DA4C
+    jsr set_enemy_leap_facing
 ; (not executed in the CDL traces)
     lda #$02
 ; (not executed in the CDL traces)
@@ -5497,7 +5515,7 @@ sub_02BEF3:
 ; (not executed in the CDL traces)
     tay
 ; (not executed in the CDL traces)
-    jmp sub_03DA45
+    jmp set_enemy_chr
 sub_02BF07:
 ; (not executed in the CDL traces)
     inc enemy_state,x
@@ -5634,7 +5652,7 @@ sub_02BF82:
 ; (not executed in the CDL traces)
     ldy #$29
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
@@ -5662,7 +5680,7 @@ sub_02BFBE:
 ; (not executed in the CDL traces)
     ldy #$29
 ; (not executed in the CDL traces)
-    jsr sub_03DA45
+    jsr set_enemy_chr
 ; (not executed in the CDL traces)
     lda #$04
 ; (not executed in the CDL traces)
