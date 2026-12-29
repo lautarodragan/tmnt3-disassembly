@@ -61,7 +61,6 @@ enemy nearest to the player):
 | `$0F` | `hit_kind_flattened` | flattened (animation `$1D`, ~151 frames), the rolling black balls |
 | `$10` | `hit_kind_dizzy` | dizzy, stars over the turtle (animation `$07`) |
 | `$11` | `hit_kind_by_partner` | hit by the other player (2 TURTLES A) |
-
 | 2 | `hit_kind_swarmed` | white creatures circle the turtle in the sewer water (type `$71`) |
 | 7 | `hit_kind_pinned` | pinned under a small grey robot (type `$83`) |
 | 9 | `hit_kind_knocked_back` | knocked back by the burrower's throw |
