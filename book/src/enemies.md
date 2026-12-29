@@ -41,23 +41,33 @@ the boss's value in `boss_intro_sound_times`.
 
 Seen in the emulator by starting the area (as the plays do), then setting
 `spawn_index` to the boss's entry and `camera_x` / `stage_pos_x` to its
-position (the background is the area's start, not the boss's place; names
-of the characters are left for later, only what they look like):
+position (the background is the area's start, not the boss's place). The
+names are the ones the ending's cast roll (`run_ending`, game_mode 7) gives
+to the same sprites, each shown in its stage; the cast follows the game's
+order (Rocksteady, Groundchuck, Slash, Bebop, Dirtbag, Mother Mouser,
+Leatherhead, Rahzar, Shredder, Tokka, Krang, Super Shredder):
 
-| boss | area | handlers | what it looks like | screen |
+| boss | area | handlers | who (cast roll) and what it looks like | screen |
 |---|---|---|---|---|
-| 1 | 0 | `tbl_boss_01_states` | grey winged creature that swoops over the beach | ![1](img/bosses/boss01.png) |
-| 2 | 2 | `tbl_boss_02_states` | pink rhinoceros mutant on the battleship | ![2](img/bosses/boss02.png) |
-| 3 | 3 | `tbl_boss_03_states` | arrives in a monster truck; a cyan turtle-like mutant with a spiked shell that rolls | ![3](img/bosses/boss03.png) |
-| 4 | 3 | `tbl_boss_04_states` | not seen (stays in state 1, off screen, with this method) | |
-| 5 | 5 | `tbl_boss_05_states` | green crocodile mutant riding a mine cart | ![5](img/bosses/boss05.png) |
-| 6 | 6, 12 | `tbl_boss_06_states` | white figure with a large white round shield | ![6](img/bosses/boss06.png) |
-| 7 | 7 | `tbl_boss_07_states` | purple lizard-headed mutant | ![7](img/bosses/boss07.png) |
-| 8 | 8 | `tbl_boss_08_states` | brown hairy beast and a blue whirlwind | ![8](img/bosses/boss08.png) |
-| 9 | 9 | `tbl_boss_09_states` | fighter in red in front of a doorway with a golden statue | ![9](img/bosses/boss09.png) |
-| 10 | 11 | `tbl_boss_10_states` | large green mutant | ![10](img/bosses/boss10.png) |
-| 11 | 13 | `tbl_boss_11_states` | red-and-white armoured fighter among white soldiers | ![11](img/bosses/boss11.png) |
-| 12 | 14 | `tbl_boss_12_states` | in front of a large blue machine (the last area) | ![12](img/bosses/boss12.png) |
+| 1 | 0 | `tbl_boss_01_states` | Rocksteady: a grey rhinoceros mutant (cast roll: on the pier) | ![1](img/bosses/boss01.png) |
+| 2 | 2 | `tbl_boss_02_states` | Groundchuck: a pink bull mutant on the battleship | ![2](img/bosses/boss02.png) |
+| 3 | 3 | `tbl_boss_03_states` | Slash: a cyan turtle with a spiked shell that rolls (a truck shows up with it) | ![3](img/bosses/boss03.png) |
+| 4 | 3 | `tbl_boss_04_states` | probably Bebop (after Slash in the cast roll, with the truck, on the same bridge); not seen with this method (it stays in state 1, off screen) | |
+| 5 | 5 | `tbl_boss_05_states` | Dirtbag: a green mole mutant with a pickaxe, riding a mine cart | ![5](img/bosses/boss05.png) |
+| 6 | 6, 12 | `tbl_boss_06_states` | Mother Mouser: a white robot | ![6](img/bosses/boss06.png) |
+| 7 | 7 | `tbl_boss_07_states` | Leatherhead: an alligator mutant in purple (sewer) | ![7](img/bosses/boss07.png) |
+| 8 | 8 | `tbl_boss_08_states` | Rahzar: a brown wolf mutant (and a blue whirlwind) | ![8](img/bosses/boss08.png) |
+| 9 | 9 | `tbl_boss_09_states` | Shredder | ![9](img/bosses/boss09.png) |
+| 10 | 11 | `tbl_boss_10_states` | Tokka: a large green snapping-turtle mutant | ![10](img/bosses/boss10.png) |
+| 11 | 13 | `tbl_boss_11_states` | Krang in his android body | ![11](img/bosses/boss11.png) |
+| 12 | 14 | `tbl_boss_12_states` | Super Shredder, in front of a large machine (the last area) | ![12](img/bosses/boss12.png) |
+
+Most tables end with the same three states: `boss_state_hurt` (back to
+`enemy_resume_type` when its animation ends), `boss_state_thrown_back`
+and `boss_state_defeated` (when its animation ends, `play_state` + 1: the
+area is clear; `award_boss_points`, `remove_boss`).
+
+![The cast roll of the ending](img/flow/cast.png)
 
 ## Aux objects
 
@@ -146,7 +156,7 @@ later).
 
 | type | plays | table | frames | spawned by | what it looks like | crop |
 |---|---|---|---|---|---|---|
-| `$01` | 1 | `update_boss` | 4089 | — | boss 1 (`boss_number` 1, end of area 0): a grey winged creature flying over the pier | ![01](img/enemies/e01.png) |
+| `$01` | 1 | `update_boss` | 4089 | — | boss 1 (`boss_number` 1, end of area 0): Rocksteady (see Bosses) | ![01](img/enemies/e01.png) |
 | `$02` | 1, 3, 4, 6, 7 | `tbl_enemy_types` | 7272 | — | purple Foot soldier leaping (not in the lists: other code turns enemies into it) | ![02](img/enemies/e02.png) |
 | `$03` | 1, 2, 3, 4, 5, 6, 7, 8 | `tbl_enemy_types` | 7127 | — | `ENEMY_TYPE_HURT`: any enemy while hurt | ![03](img/enemies/e03.png) |
 | `$04` | 1, 2, 3, 4, 5, 6, 7, 8 | `tbl_enemy_types` | 22405 | — | `ENEMY_TYPE_DEFEATED`: any enemy knocked out | ![04](img/enemies/e04.png) |
