@@ -142,18 +142,22 @@ map_block_attrs_area16:
     .byte $3F,$00,$30,$0F,$00,$00,$50,$0F,$FF
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_70_states:
-    .addr sub_0DC87F
-    .addr sub_0DC8F6
-    .addr sub_0DC911
-    .addr sub_0DC939
-    .addr sub_0DC963
-    .addr sub_0DC978
+    .addr surfer_start
+    .addr surfer_jump_in
+    .addr surfer_ready
+    .addr surfer_ride
+    .addr surfer_jump_off
+    .addr surfer_land
     .addr $0000
     .addr $0000
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
-sub_0DC87F:
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
+; type $70 (Foot soldier on a surfboard, surfing stage), state 0: hit kind
+; $0A (hit_kind_shocked), body box 3, animation $46. Jumps in at the right
+; edge (X $E8) near the target's row (sound $10); state 1. With bit 0 of
+; enemy_flags: state 4
+surfer_start:
     jsr lock_enemy_facing
     lda enemy_flags_4,x
     ora #$80
@@ -186,7 +190,7 @@ loc_0DC8BD:
     sta obj_y+2,x
     lda #$00
     tay
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jsr enemy_leave_ground
     jsr sub_1E9BE9
     inc enemy_state,x
@@ -202,13 +206,14 @@ loc_0DC8D4:
     sta obj_y+2,x
     lda #$FF
     sta obj_x+2,x
-    jsr sub_0DC925
+    jsr set_x_vel_by_row
     jsr enemy_leave_ground
     lda #$1A
     sta obj_z+2,x
     jmp show_enemy_shadow
-sub_0DC8F6:
-    jsr sub_0DDBED
+; state 1: in the air until it starts to fall; state 2
+surfer_jump_in:
+    jsr check_type_70_hit
     lda enemy_z_vel,x
     bpl loc_0DC938
     lda #$11
@@ -218,36 +223,40 @@ sub_0DC8F6:
     sta enemy_var_1,x
     sta enemy_var_2,x
     jmp clear_enemy_velocity
-sub_0DC911:
-    jsr sub_0DDBED
+; state 2: waits enemy_timer ($11); from 8 on, attack box 0; then moves with the water; state 3
+surfer_ready:
+    jsr check_type_70_hit
     ldy enemy_timer,x
     beq loc_0DC922
     cpy #$08
     bcs loc_0DC938
     lda #$00
-    jmp sub_0DDDF4
+    jmp set_type_70_attack_box
 loc_0DC922:
     inc enemy_state,x
-sub_0DC925:
+; moving left with the water of the surfing stage: the X velocity by the row
+; (obj_y / 8, rows 14-23: -3.2 at the top to -5.8 at the bottom)
+set_x_vel_by_row:
     lda obj_y+2,x
     lsr a
     lsr a
     lsr a
     tay
-    lda data_0DDD1F,y
+    lda x_vel_by_row,y
     sta enemy_x_vel,x
-    lda data_0DDD29,y
+    lda x_vel_frac_by_row,y
     sta enemy_x_vel_frac,x
 loc_0DC938:
     rts
-sub_0DC939:
-    jsr sub_0DDBED
+; state 3: rides left with attack box 0 until off screen (removed); when the attack connects, state 4
+surfer_ride:
+    jsr check_type_70_hit
     lda enemy_x_hi,x
     bne loc_0DC98B
     lda enemy_flags_3,x
     bmi loc_0DC94B
     lda #$00
-    jmp sub_0DDDF4
+    jmp set_type_70_attack_box
 loc_0DC94B:
     lda #$FF
     sta enemy_body_box,x
@@ -258,16 +267,18 @@ loc_0DC94B:
     sta enemy_invuln_timer,x
     lda #$47
     jmp far_set_enemy_anim
-sub_0DC963:
+; state 4: (unhittable, animation $47) after enemy_invuln_timer jumps away; state 5
+surfer_jump_off:
     lda enemy_invuln_timer,x
     bne loc_0DC938
     inc enemy_state,x
     jsr clear_enemy_velocity
     lda #$00
     ldy #$01
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jmp sub_1E9BD0
-sub_0DC978:
+; state 5: when it lands, removed
+surfer_land:
     jsr check_enemy_landed
     bcc loc_0DC938
     lda #$FF
@@ -277,7 +288,8 @@ sub_0DC978:
     jsr sub_1E9BE9
 loc_0DC98B:
     jmp far_remove_enemy
-sub_0DC98E:
+; blinks while enemy_invuln_timer is above 8, then back to enemy_resume_state
+type_70_blink:
     lda enemy_invuln_timer,x
     cmp #$08
     bcc loc_0DC9A2
@@ -295,7 +307,9 @@ loc_0DC9A2:
     lda enemy_resume_state,x
     sta enemy_state,x
     jmp sub_1E9BD0
-sub_0DC9B3:
+; the hurt state of most types $70-$7E: knocked away by the attack that hit
+; (by the player's animation; or a fixed knockback), into the air; next state
+type_70_hurt_start:
     lda enemy_flags_4,x
     lsr a
     bcs loc_0DCA0E
@@ -330,7 +344,7 @@ loc_0DC9EA:
     lsr a
     ror zp_00
     lda zp_00
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     inc enemy_state,x
     jsr sub_1E9BD0
 sub_0DC9FB:
@@ -351,7 +365,11 @@ loc_0DCA0E:
     bne loc_0DC9EA
     .byte $01,$03,$00,$00,$0A,$13,$01,$03,$09,$12,$00,$00,$0A,$13,$00,$04
     .byte $01,$03,$00,$00,$0A,$13,$01,$04,$01,$03,$00,$00,$0A,$13,$01,$03
-sub_0DCA36:
+; blinking until it lands (or, with bit 6 of enemy_flags_2, until it is back
+; at Z 0: in the water), sound $3A ($39 in the water, $4B for type $7D),
+; animation 8; type $70 (and $7D in area 1) moves on with the water
+; (set_x_vel_by_row)
+type_70_hurt_fall:
     lda frame_counter
     and #$03
     bne loc_0DCA44
@@ -380,7 +398,7 @@ sub_0DCA5A:
     beq sub_0DCA88
     cmp #$70
     bne loc_0DCA6B
-    jsr sub_0DC925
+    jsr set_x_vel_by_row
 loc_0DCA6B:
     lda #$3A
 loc_0DCA6D:
@@ -403,19 +421,21 @@ sub_0DCA88:
     lda area
     cmp #$01
     bne loc_0DCA91
-    jsr sub_0DC925
+    jsr set_x_vel_by_row
 loc_0DCA91:
     lda #$4B
     bne loc_0DCA6D
 loc_0DCA95:
     rts
-sub_0DCA96:
+; when the animation ends, removed as defeated (enemy_resume_type = the type: the points)
+type_70_defeated:
     jsr check_enemy_anim_ended
     beq loc_0DCAE5
     lda enemy_type,x
     sta enemy_resume_type,x
     jmp far_remove_defeated_enemy
-sub_0DCAA4:
+; when the animation ends, removed (no points)
+type_70_vanish:
     jsr check_enemy_anim_ended
     beq loc_0DCAE5
     jmp far_remove_enemy
@@ -429,9 +449,9 @@ tbl_enemy_71_states:
     .addr sub_0DCC84
     .addr sub_0DCC93
     .addr sub_0DCCB1
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DCAC2:
     jsr lock_enemy_facing
     lda #$02
@@ -483,7 +503,7 @@ sub_0DCB10:
 loc_0DCB18:
     lda #$00
     ldy #$05
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jsr enemy_leave_ground_keep_shadow_z
     lda #$02
     sta enemy_y_vel,x
@@ -494,11 +514,11 @@ loc_0DCB18:
     ldy #$00
     jmp far_set_enemy_anim_timed
 sub_0DCB36:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_flags_3,x
     bmi loc_0DCB66
     lda #$01
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 loc_0DCB43:
     jsr check_enemy_landed
     bcc loc_0DCAE5
@@ -550,7 +570,7 @@ loc_0DCB9D:
 ; (not executed in the CDL traces)
     jmp loc_0DCB43
 sub_0DCBA8:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$41
     ldy area
     cpy #$06
@@ -569,7 +589,7 @@ loc_0DCBC5:
 loc_0DCBCB:
     rts
 sub_0DCBCC:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     beq loc_0DCBE1
 sub_0DCBD4:
@@ -638,7 +658,7 @@ loc_0DCC10:
     lda #$03
 loc_0DCC3C:
     ldy #$06
-    jsr sub_0DDD41
+    jsr set_type_70_velocity_facing
     jsr enemy_leave_ground_keep_shadow_z
     lda #$43
     jsr far_set_enemy_anim
@@ -686,7 +706,7 @@ data_0DCC7F:
     .byte $6A,$96,$00,$00,$B5
 sub_0DCC84:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -754,10 +774,10 @@ tbl_enemy_72_states:
     .addr sub_0DCE49
     .addr sub_0DCE5A
     .addr sub_0DCE9F
-    .addr sub_0DC98E
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_blink
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DCD0E:
     jsr lock_enemy_facing
     lda #$48
@@ -770,7 +790,7 @@ sub_0DCD0E:
     bcs loc_0DCD3B
     lda #$00
     ldy #$01
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jsr enemy_leave_ground
     lda #$00
     sta obj_z+18,x
@@ -791,7 +811,7 @@ loc_0DCD3B:
     bne loc_0DCD6B
 sub_0DCD50:
     lda #$00
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     lda enemy_hit,x
     bne loc_0DCD73
     jsr check_enemy_landed
@@ -803,7 +823,7 @@ sub_0DCD50:
     lda #$00
 loc_0DCD6B:
     ldy #$06
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jmp enemy_leave_ground
 loc_0DCD73:
 ; (not executed in the CDL traces)
@@ -856,7 +876,7 @@ loc_0DCD9A:
 ; (not executed in the CDL traces)
     ldy #$06
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jsr sub_0DC9FB
 ; (not executed in the CDL traces)
@@ -878,7 +898,7 @@ loc_0DCDC0:
     jsr far_set_enemy_anim_timed
     lda #$04
     ldy #$06
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jsr enemy_leave_ground
     inc enemy_state,x
     lda #$3E
@@ -925,7 +945,7 @@ sub_0DCE34:
     inc enemy_state,x
     jmp sub_0DCC74
 sub_0DCE49:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     bne loc_0DCE9E
     lda #$10
@@ -933,7 +953,7 @@ sub_0DCE49:
     inc enemy_state,x
     rts
 sub_0DCE5A:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     beq loc_0DCE98
     lda #$40
@@ -970,7 +990,7 @@ loc_0DCE98:
 loc_0DCE9E:
     rts
 sub_0DCE9F:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DCED5
     cmp #$10
@@ -1033,7 +1053,7 @@ sub_0DCEE5:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -1054,7 +1074,7 @@ sub_0DCF19:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -1072,7 +1092,7 @@ sub_0DCF19:
 ; (not executed in the CDL traces)
     ldy #$06
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
 loc_0DCF3A:
@@ -1256,9 +1276,9 @@ tbl_enemy_74_states:
     .addr $0000
     .addr $0000
     .addr $0000
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD00E:
 ; (not executed in the CDL traces)
     jsr lock_enemy_facing
@@ -1300,7 +1320,7 @@ sub_0DD038:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -1335,7 +1355,7 @@ sub_0DD04B:
     jmp sub_0DD069
 sub_0DD066:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 sub_0DD069:
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
@@ -1399,14 +1419,14 @@ loc_0DD0A6:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
 sub_0DD0AE:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_0DDD41
+    jsr set_type_70_velocity_facing
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -1464,7 +1484,7 @@ loc_0DD0F5:
     rts
 sub_0DD0F6:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -1539,15 +1559,15 @@ tbl_enemy_75_states:
     .addr $0000
     .addr $0000
     .addr $0000
-    .addr sub_0DCAA4
+    .addr type_70_vanish
     .addr sub_0DD248
-    .addr sub_0DCA96
+    .addr type_70_defeated
 sub_0DD155:
     lda #$50
     jsr far_set_enemy_anim
     lda #$00
     ldy #$0A
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jsr enemy_leave_ground_keep_shadow_z
     lda #$00
     sta enemy_resume_type,x
@@ -1557,7 +1577,7 @@ sub_0DD155:
     inc enemy_state,x
     jmp lock_enemy_facing
 sub_0DD177:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     jsr get_target_player
     jsr sub_1E9A7F
     lda obj_y+2,x
@@ -1623,7 +1643,7 @@ loc_0DD1E8:
     inc enemy_state,x
     rts
 sub_0DD1FF:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     bne loc_0DD225
     lda #$51
@@ -1645,9 +1665,9 @@ loc_0DD225:
 sub_0DD226:
     lda enemy_flags_3,x
     bmi loc_0DD238
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$02
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     jsr check_enemy_landed
     bcc loc_0DD225
 loc_0DD238:
@@ -1670,10 +1690,10 @@ tbl_enemy_76_states:
     .addr sub_0DD30D
     .addr sub_0DD3C1
     .addr sub_0DD402
-    .addr sub_0DC98E
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_blink
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD266:
 ; (not executed in the CDL traces)
     lda #$55
@@ -1742,7 +1762,7 @@ loc_0DD29F:
 ; (not executed in the CDL traces)
     ldy #$0A
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground_keep_shadow_z
 sub_0DD2B6:
@@ -1825,7 +1845,7 @@ loc_0DD2F8:
     rts
 sub_0DD30D:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda #$38
 ; (not executed in the CDL traces)
@@ -2058,7 +2078,7 @@ loc_0DD3F9:
     jmp sub_1E9BD0
 sub_0DD402:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda #$38
 ; (not executed in the CDL traces)
@@ -2145,9 +2165,9 @@ tbl_enemy_77_states:
     .addr $0000
     .addr $0000
     .addr sub_0DD55B
-    .addr sub_0DC9B3
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_start
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD4AB:
 ; (not executed in the CDL traces)
     lda #$22
@@ -2170,7 +2190,7 @@ sub_0DD4AB:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -2207,7 +2227,7 @@ sub_0DD4EC:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -2228,7 +2248,7 @@ sub_0DD4F9:
 ; (not executed in the CDL traces)
     ldy #$03
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jmp enemy_leave_ground
 loc_0DD510:
@@ -2288,11 +2308,11 @@ sub_0DD539:
     jmp far_set_enemy_anim
 sub_0DD54B:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -2383,7 +2403,7 @@ sub_0DD5BD:
 ; (not executed in the CDL traces)
     lda #$03
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     lda enemy_x_hi,x
 ; (not executed in the CDL traces)
@@ -2462,7 +2482,7 @@ sub_0DD60B:
 sub_0DD623:
     inc enemy_invuln_timer,x
     lda #$04
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     lda enemy_x_hi,x
     beq loc_0DD601
     jmp far_remove_enemy
@@ -2480,8 +2500,8 @@ tbl_enemy_7A_states:
     .addr sub_0DD7DB
     .addr sub_0DD82B
     .addr sub_0DD83D
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD64F:
 ; (not executed in the CDL traces)
     lda #$6D
@@ -2524,7 +2544,7 @@ loc_0DD677:
     bne loc_0DD6D7
 sub_0DD695:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     inc obj_z+2,x
 ; (not executed in the CDL traces)
@@ -2565,7 +2585,7 @@ loc_0DD6C1:
     rts
 sub_0DD6C2:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda obj_y+2,x
 ; (not executed in the CDL traces)
@@ -2613,7 +2633,7 @@ loc_0DD704:
     rts
 sub_0DD708:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     jsr sub_0DD749
 ; (not executed in the CDL traces)
@@ -2678,7 +2698,7 @@ data_0DD75A:
     .byte $01,$00,$00,$00,$FF,$00,$00,$00,$FF,$00,$00,$00,$01,$00,$00,$00
 sub_0DD76A:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2699,17 +2719,17 @@ sub_0DD780:
 ; (not executed in the CDL traces)
     ldy #$0E
 ; (not executed in the CDL traces)
-    jmp sub_0DDD41
+    jmp set_type_70_velocity_facing
 ; CDL: read by sub_0DD772
 data_0DD78A:
     .byte $01,$01,$FF,$FF
 sub_0DD78E:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -2732,7 +2752,7 @@ sub_0DD78E:
     jmp play_sound
 sub_0DD7B0:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda enemy_timer,x
 ; (not executed in the CDL traces)
@@ -2751,7 +2771,7 @@ sub_0DD7B0:
     jmp enemy_leave_ground
 sub_0DD7C8:
 ; (not executed in the CDL traces)
-    jsr sub_0DDBED
+    jsr check_type_70_hit
 ; (not executed in the CDL traces)
     lda obj_z+2,x
 ; (not executed in the CDL traces)
@@ -2869,7 +2889,7 @@ loc_0DD851:
     tay
     lda #$37
     jsr far_spawn_enemy_from_enemy
-    jmp sub_0DC9B3
+    jmp type_70_hurt_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_7C_states:
     .addr sub_0DD878
@@ -2884,8 +2904,8 @@ tbl_enemy_7C_states:
     .addr sub_0DD7DB
     .addr sub_0DD82B
     .addr sub_0DD8F5
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD878:
     lda #$04
     jsr set_enemy_target_distance
@@ -2893,7 +2913,7 @@ sub_0DD878:
     ldy #$14
     jmp sub_0DD653
 sub_0DD884:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     jsr sub_0DD749
     jsr get_target_player
     jsr sub_1E9A7F
@@ -2916,7 +2936,7 @@ sub_0DD884:
     jsr clear_enemy_velocity
     jmp lock_enemy_facing
 sub_0DD8BD:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DD8C6
 loc_0DD8C5:
@@ -2935,9 +2955,9 @@ loc_0DD8D1:
     inc enemy_state,x
     rts
 sub_0DD8DD:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$07
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     lda enemy_timer,x
     bne loc_0DD8C5
     jsr clear_enemy_attack_box
@@ -2990,7 +3010,7 @@ sub_0DD922:
 ; (not executed in the CDL traces)
     ldy #$02
 ; (not executed in the CDL traces)
-    jmp sub_0DDD4A
+    jmp set_type_70_velocity
 loc_0DD931:
 ; (not executed in the CDL traces)
     rts
@@ -3000,7 +3020,7 @@ sub_0DD932:
 ; (not executed in the CDL traces)
     lda #$05
 ; (not executed in the CDL traces)
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -3080,8 +3100,8 @@ tbl_enemy_7D_states:
     .addr sub_0DDAED
     .addr sub_0DDB00
     .addr sub_0DDB10
-    .addr sub_0DCA36
-    .addr sub_0DCA96
+    .addr type_70_hurt_fall
+    .addr type_70_defeated
 sub_0DD99F:
     lda #$10
     jsr set_chr_1800
@@ -3113,7 +3133,7 @@ loc_0DD9E0:
     inc enemy_state,x
     rts
 sub_0DD9E4:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     jsr sub_0DD749
     jsr get_target_player
     jsr sub_1E9A7F
@@ -3161,7 +3181,7 @@ loc_0DDA32:
     jsr lock_enemy_facing
     jmp clear_enemy_velocity
 sub_0DDA3E:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda enemy_timer,x
     bmi loc_0DDA4F
     jsr sub_0DD772
@@ -3171,11 +3191,11 @@ loc_0DDA4F:
     inc enemy_state,x
     lda #$07
     ldy #$0F
-    jmp sub_0DDD41
+    jmp set_type_70_velocity_facing
 sub_0DDA59:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$07
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     jsr sub_0DDA95
     lda enemy_z_vel,x
     bne loc_0DDA1D
@@ -3188,16 +3208,16 @@ sub_0DDA59:
 loc_0DDA7A:
     rts
 sub_0DDA7B:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$07
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     jsr sub_0DDA95
     lda enemy_timer,x
     bne loc_0DDA7A
     inc enemy_state,x
     lda #$07
     ldy #$10
-    jmp sub_0DDD41
+    jmp set_type_70_velocity_facing
 sub_0DDA95:
     lda frame_counter
     and #$07
@@ -3218,9 +3238,9 @@ loc_0DDAB1:
     lda #$6F
     jmp far_set_enemy_anim
 sub_0DDABA:
-    jsr sub_0DDBED
+    jsr check_type_70_hit
     lda #$07
-    jsr sub_0DDDF4
+    jsr set_type_70_attack_box
     jsr sub_0DDA95
     ldy obj_z+2,x
     cpy #$3E
@@ -3238,7 +3258,7 @@ sub_0DDABA:
     sta enemy_state,x
     jmp unlock_enemy_facing
 sub_0DDAED:
-    jsr sub_0DC98E
+    jsr type_70_blink
     lda enemy_invuln_timer,x
     cmp #$08
     bcs loc_0DDAFF
@@ -3275,7 +3295,7 @@ sub_0DDB10:
     lda #$4B
     jmp play_sound
 loc_0DDB38:
-    jsr sub_0DC9B3
+    jsr type_70_hurt_start
     lda #$00
     sta enemy_z_vel,x
     sta enemy_x_vel,x
@@ -3293,7 +3313,7 @@ sub_0DDB48:
 ; (not executed in the CDL traces)
     ldy #$01
 ; (not executed in the CDL traces)
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
 ; (not executed in the CDL traces)
     jsr enemy_leave_ground
 ; (not executed in the CDL traces)
@@ -3326,7 +3346,7 @@ sub_0DDB6A:
     adc zp_00
     tay
     lda #$00
-    jsr sub_0DDD4A
+    jsr set_type_70_velocity
     jmp enemy_leave_ground_keep_shadow_z
 sub_0DDB88:
 ; (not executed in the CDL traces)
@@ -3371,7 +3391,13 @@ data_0DDBAD:
     .byte $00,$0F,$0F,$0E,$0E,$0D,$0D,$0C,$0C,$00,$00,$00,$00,$00,$00,$00
     .byte $08,$07,$07,$06,$06,$05,$05,$04,$04,$00,$00,$00,$00,$00,$00,$00
     .byte $08,$08,$09,$09,$0A,$0A,$0B,$0B,$0C,$00,$00,$00,$00,$00,$00,$00
-sub_0DDBED:
+; the hit check of types $70-$7E (first thing in most of their states): on a
+; hit, enemy_hp down by the damage, sound $36 ($46 for type $7D), no boxes, 16
+; frames unhittable, and the hurt state of its type (bytes after the routine,
+; indexed by type: 0 none); at zero health sound $48 (not for type $75) and
+; the defeated state of its type, enemy_resume_state = the killing attack. On a
+; hit the caller is left (pla pla)
+check_type_70_hit:
     lda enemy_hit,x
     bne loc_0DDBF3
     rts
@@ -3481,13 +3507,15 @@ data_0DDD0B:
     .byte $00,$00,$4B,$FF,$00,$FF,$4B,$FF,$00,$00,$B5,$00,$00,$01,$B5,$00
     .byte $00,$00,$B5,$00
 ; CDL: read by sub_0DD177
-data_0DDD1F:
+; read by set_x_vel_by_row at + row (14-23)
+x_vel_by_row:
     .byte $00,$01,$B5,$00,$00,$00,$4B,$FF,$00,$FF
 ; CDL: read by sub_0DD177
-data_0DDD29:
+x_vel_frac_by_row:
     .byte $4B,$FF,$00,$00,$FC,$FC,$FC,$FB,$FB,$FB,$FB,$FA,$FA,$FA,$CF,$83
     .byte $3B,$EF,$A3,$5B,$0F,$C6,$7B,$2F
-sub_0DDD41:
+; set_type_70_velocity with bit 7 of A from the facing (obj_attr bit 6)
+set_type_70_velocity_facing:
     asl a
     pha
     lda obj_attr+2,x
@@ -3495,7 +3523,10 @@ sub_0DDD41:
     asl a
     pla
     ror a
-sub_0DDD4A:
+; A: an X velocity (bits 0-6 index data_0DDD8E, bit 7 negates it); Y: a Z
+; velocity and the values of enemy_var_1/2 (data_0DDDA4 / data_0DDDA6, 4 bytes
+; each)
+set_type_70_velocity:
     sty zp_10
     asl a
     and #$FE
@@ -3526,21 +3557,22 @@ loc_0DDD70:
     lda data_0DDDA6+1,y
     sta enemy_var_2,x
     rts
-; CDL: read by sub_0DDD4A
+; CDL: read by set_type_70_velocity
 data_0DDD8E:
     .byte $00,$00,$00,$FE,$00,$FE,$96,$FE,$00,$FF,$00,$01,$80,$FF,$00,$FC
     .byte $00,$FF,$80,$FC,$00,$FD
-; CDL: read by sub_0DDD4A
+; CDL: read by set_type_70_velocity
 data_0DDDA4:
     .byte $80,$03
-; CDL: read by sub_0DDD4A
+; CDL: read by set_type_70_velocity
 data_0DDDA6:
     .byte $30,$00,$00,$00,$40,$00,$00,$00,$50,$00,$80,$03,$40,$00,$00,$07
     .byte $40,$00,$00,$04,$40,$00,$40,$04,$3C,$00,$00,$02,$40,$00,$00,$04
     .byte $40,$00,$00,$06,$40,$00,$C0,$FE,$E0,$FF,$40,$01,$20,$00,$C0,$FE
     .byte $D0,$FF,$40,$01,$30,$00,$00,$FE,$40,$00,$80,$FC,$D0,$FF,$00,$00
     .byte $D0,$FF,$00,$06,$40,$00,$40,$02,$40,$00,$40,$03,$40,$00
-sub_0DDDF4:
+; the attack box A of the table at data_0DDE56 (3 bytes: box, X offset by the facing, Z offset); off screen none
+set_type_70_attack_box:
     sta zp_10
     asl a
     clc
@@ -3592,10 +3624,10 @@ loc_0DDE50:
     sta enemy_attack_box,x
 loc_0DDE55:
     rts
-; CDL: read by sub_0DDDF4
+; CDL: read by set_type_70_attack_box
 data_0DDE56:
     .byte $02,$00
-; CDL: read by sub_0DDDF4
+; CDL: read by set_type_70_attack_box
 data_0DDE58:
     .byte $00,$00,$F8,$08,$00,$FC,$FC,$00,$FC,$00,$03,$00,$10,$03,$00,$04
     .byte $03,$00,$00,$02,$F4,$08,$04,$03,$8A,$18,$69,$05,$85,$26,$60,$8D

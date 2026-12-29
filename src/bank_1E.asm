@@ -1116,7 +1116,7 @@ sub_1E85CB:
     jmp jump_through_zp08_y
 sub_1E85D5:
     jsr push_bank_pair_0C
-    jsr sub_0DC925
+    jsr set_x_vel_by_row
     jmp pop_bank_pair
 far_update_palette_fade:
     jsr push_bank_pair_0E
