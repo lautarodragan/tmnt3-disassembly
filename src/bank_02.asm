@@ -137,38 +137,38 @@ tbl_enemy_14_states:
     .addr gunner_partner_main
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_15_states:
-    .addr sub_02B3DD
-    .addr sub_02B42B
-    .addr sub_02B444
+    .addr water_jumper_start
+    .addr water_jumper_attack
+    .addr water_jumper_fall
 ; CDL: not read in the traces
 tbl_enemy_16_states:
-    .addr sub_02B6C5
-    .addr sub_02B6E1
+    .addr soldier_16_start
+    .addr soldier_16_main
     .addr brawler_attack
     .addr brawler_leap
-    .addr sub_02B755
-    .addr sub_02B781
+    .addr soldier_16_land
+    .addr soldier_16_slide
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_17_states:
-    .addr sub_02B7ED
+    .addr brawler_17_start
     .addr brawler_main
     .addr brawler_leap
     .addr brawler_attack
 ; CDL: not read in the traces
 tbl_enemy_1D_states:
-    .addr sub_02B7F1
+    .addr brawler_1D_start
 ; CDL: not read in the traces
 tbl_enemy_1E_states:
-    .addr sub_02B804
+    .addr boomerang_thrower_1E_start
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_1F_states:
-    .addr sub_02B811
-    .addr sub_02B838
+    .addr surf_soldier_start
+    .addr surf_soldier_main
     .addr brawler_attack
-    .addr sub_02B8B1
+    .addr surf_soldier_attack
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_18_states:
-    .addr sub_02AB4E
+    .addr burrower_18_start
     .addr burrower_main
     .addr burrower_throw
     .addr brawler_leap
@@ -1861,7 +1861,8 @@ loc_02AB3D:
     jsr resume_enemy
 @return:
     rts
-sub_02AB4E:
+; type $18 (area 0): the burrower machine (burrower_main ...) with palette $11, CHR $35
+burrower_18_start:
     inc enemy_state,x
     lda #$11
     jsr set_sprite_palette_3
@@ -2800,7 +2801,7 @@ sub_02B046:
     ldy #$08
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim_timed
-; state 2: walks; dodges a coming jump kick or leaps (state 4, animation $1D); by chance attacks; its attack box holds a player it hits (enemy_flags_3)
+; state 2: walks; against a coming jump kick, or by chance close up, the move of state 4 (animation $1D); by chance an attack; when its attack connects (bit 7 of enemy_flags_3), loc_02B0C6
 soldier_0E_main:
 ; (not executed in the CDL traces)
     lda #$00
@@ -3524,7 +3525,10 @@ gunner_partner_main:
     lda enemy_hit,x
     bne loc_02B3A9
     rts
-sub_02B3DD:
+; type $15 (the purple Foot soldier jumping out of the water, surfing stage),
+; state 1: facing by bit 0 of enemy_flags, animation $27, contact hit kind 6;
+; leaps out of the water by difficulty (shadow sprite $5E), sound $10; state 2
+water_jumper_start:
     inc enemy_state,x
     lda enemy_flags,x
     ror a
@@ -3559,10 +3563,11 @@ sub_02B3DD:
     jsr sub_1E9BE9
     lda #$10
     jmp play_sound
-; CDL: read by sub_02B3DD
+; CDL: read by water_jumper_start
 data_02B427:
     .byte $10,$10,$10,$10
-sub_02B42B:
+; state 2: attack box 8 until the animation ends; animation $28; state 3
+water_jumper_attack:
     lda #$08
     jsr set_enemy_attack_box
     jsr check_enemy_anim_ended
@@ -3573,7 +3578,8 @@ sub_02B42B:
     lda #$28
     ldy #$08
     jmp far_set_enemy_anim_timed
-sub_02B444:
+; state 3: attack box 9 until it lands back in the water: removed
+water_jumper_fall:
     lda #$09
     jsr set_enemy_attack_box
     jsr check_enemy_landed
@@ -4071,7 +4077,8 @@ sub_02B6B3:
     jsr set_enemy_chr
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B6C5:
+; type $16 (area 6, emulator census), state 1: palette 6, CHR $39
+soldier_16_start:
 ; (not executed in the CDL traces)
     lda #$06
 ; (not executed in the CDL traces)
@@ -4095,7 +4102,8 @@ sub_02B6CF:
     lda #$04
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02B6E1:
+; state 2: walks; dodges (state 3) a coming jump kick or by chance; attacks (state 4) or a sliding attack (state 6)
+soldier_16_main:
 ; (not executed in the CDL traces)
     lda #$00
 ; (not executed in the CDL traces)
@@ -4196,7 +4204,8 @@ sub_02B745:
 loc_02B754:
 ; (not executed in the CDL traces)
     rts
-sub_02B755:
+; state 5: until it lands or the animation ends; state 6
+soldier_16_land:
 ; (not executed in the CDL traces)
     jsr check_enemy_landed
 ; (not executed in the CDL traces)
@@ -4238,7 +4247,8 @@ loc_02B77C:
 loc_02B77E:
 ; (not executed in the CDL traces)
     jmp far_set_enemy_anim
-sub_02B781:
+; state 6: slides (its X velocity eased by the facing, data_02B7CD), sound $0E once, attack box $0D, until enemy_timer; then resume_enemy
+soldier_16_slide:
 ; (not executed in the CDL traces)
     lda enemy_x_vel_frac,x
 ; (not executed in the CDL traces)
@@ -4334,10 +4344,12 @@ sub_02B7DF:
 @return:
 ; (not executed in the CDL traces)
     rts
-sub_02B7ED:
+; type $17 (surfing stage): the brawler machine with CHR $29 (brawler_main ...)
+brawler_17_start:
     ldy #$29
     bne loc_02B7F3
-sub_02B7F1:
+; type $1D (surfing stage): CHR $48, then as brawler_17_start
+brawler_1D_start:
 ; (not executed in the CDL traces)
     ldy #$48
 loc_02B7F3:
@@ -4347,7 +4359,8 @@ loc_02B7F3:
     lda #$19
     jsr set_enemy_resume
     jmp resume_enemy
-sub_02B804:
+; type $1E: boomerang_thrower_start with CHR $3E in slot 3, then resume_enemy
+boomerang_thrower_1E_start:
 ; (not executed in the CDL traces)
     jsr boomerang_thrower_start
 ; (not executed in the CDL traces)
@@ -4358,7 +4371,8 @@ sub_02B804:
     jsr sub_1E9BD9
 ; (not executed in the CDL traces)
     jmp resume_enemy
-sub_02B811:
+; type $1F (the red Foot soldier on a surfboard), state 1: no body box, palette $E1, CHR $29, animation 4, resume entry $1A; state 2
+surf_soldier_start:
     inc enemy_state,x
     lda #$00
     sta enemy_body_box,x
@@ -4374,7 +4388,8 @@ sub_02B811:
     jsr sub_1E9BD9
     lda #$1A
     jmp set_enemy_resume
-sub_02B838:
+; state 2: rides (target distance 4); dodges a coming jump kick or by chance on the target's row at $10-$23 (state 3, sub_03CA54); attacks
+surf_soldier_main:
     lda #$04
     jsr set_enemy_target_distance
     lda #$00
@@ -4431,7 +4446,8 @@ loc_02B8A9:
     jmp far_set_enemy_anim_timed
 loc_02B8B0:
     rts
-sub_02B8B1:
+; state 4: attack box 1 from frame 2, turning to its velocity, for enemy_var_1 frames; then resume_enemy
+surf_soldier_attack:
     jsr sub_03D09A
     lda enemy_anim_frame,x
     cmp #$02
@@ -5112,7 +5128,7 @@ loc_02BC7A:
     rts
 sub_02BC7B:
 ; (not executed in the CDL traces)
-    jsr sub_02B6C5
+    jsr soldier_16_start
 ; (not executed in the CDL traces)
     lda #$20
 ; (not executed in the CDL traces)
@@ -5160,7 +5176,7 @@ sub_02BC9D:
     ror enemy_flags_4,x
 loc_02BCB6:
 ; (not executed in the CDL traces)
-    jmp sub_02B781
+    jmp soldier_16_slide
 sub_02BCB9:
 ; (not executed in the CDL traces)
     jsr brawler_start_1A
