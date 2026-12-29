@@ -128,15 +128,25 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `sound_channel_id` | `$010C` | sound id playing on each channel (0 idle; SQ1, SQ2, TRI, drums, effect square, effect noise): an effect takes a channel only if its id is not lower (sound_start). Tournament Fighters: sndChanId |
 | `sound_channel_bank` | `$0112` | bank of each channel's data, mapped at $C000 (R6) before the channel is updated (sound_frame): $1B for effects, $0F/$1A-$1D for songs by id range (sound_start); not in Tournament Fighters |
 | `sound_volume` | `$0118` | current volume (envelope step). Tournament Fighters: sndVolume (by the matched code) |
+| `sound_streams_left` | `$011A` |  |
 | `sound_channel` | `$011B` | channel being updated (sound_frame). Tournament Fighters: sndChannel |
+| `sound_duty` | `$011E` |  |
 | `sound_new_id` | `$0120` | id sound_start is starting. Tournament Fighters: sndNewId |
 | `sound_reg_offset` | `$0121` | APU register offset of the channel being updated (sound_channel_regs). Tournament Fighters: sndRegOffset |
+| `sound_period_hi_out` | `$0123` |  |
+| `sound_tri_note` | `$0126` |  |
+| `sound_period_lo_out` | `$0128` |  |
 | `fade_out_timer` | `$012B` | frames since the last fade step (update_fade_out). Tournament Fighters: fadeOutTimer |
+| `sound_detune` | `$012D` |  |
 | `fade_out_steps` | `$0130` | fade steps left (update_fade_out; 7 from fade_out_music). Tournament Fighters: fadeOutSteps |
 | `sound_vib_flags` | `$0132` | bit 7: vibrato on. Tournament Fighters: sndVibFlags (by the matched code) |
+| `sound_attenuation` | `$0137` |  |
 | `fade_out_volume` | `$0139` | volume taken off the music channels, +1 per fade step. Tournament Fighters: fadeOutVolume |
 | `fade_out_speed` | `$013A` | frames per fade step. Tournament Fighters: fadeOutSpeed |
+| `sound_sweep_reg` | `$013C` |  |
 | `sound_echo_index` | `$013E` | write index of the channel's echo ring. Tournament Fighters: sndEchoIdx (by the matched code) |
+| `sound_octave` | `$0141` |  |
+| `sound_transpose` | `$0144` |  |
 | `sound_note_period_lo` | `$0147` | period of the current note, before vibrato and detune. Tournament Fighters: sndNotePeriodLo (by the matched code) |
 | `sound_note_period_hi` | `$014A` | Tournament Fighters: sndNotePeriodHi (by the matched code) |
 | `sound_env_timer` | `$014D` | frames left of the envelope step. Tournament Fighters: sndEnvTimer (by the matched code) |
@@ -152,9 +162,23 @@ The table is written by `python3 tools/ram_map.py` from the comments of
 | `sound_vib_id` | `$0165` | envelope id of the vibrato's pitch steps. Tournament Fighters: sndVibId (by the matched code) |
 | `sound_vib_depth` | `$0168` | vibrato depth and delay. Tournament Fighters: sndVibDepth (by the matched code) |
 | `sound_vib_offset_lo` | `$016B` | pitch offset of the vibrato. Tournament Fighters: sndVibOffsetLo (by the matched code) |
+| `sound_slide_offset_lo` | `$016E` |  |
 | `sound_vib_offset_hi` | `$0171` | Tournament Fighters: sndVibOffsetHi (by the matched code) |
+| `sound_slide_offset_hi` | `$0174` |  |
+| `sound_slide_flags` | `$0177` |  |
+| `sound_slide_step` | `$017A` |  |
+| `sound_slide_speed` | `$017D` |  |
+| `sound_slide_timer` | `$0180` |  |
+| `sound_slide_length` | `$0183` |  |
+| `sound_slide_count` | `$0186` |  |
 | `sound_env_id` | `$0189` | envelope id. Tournament Fighters: sndEnvId (by the matched code) |
+| `sound_release` | `$018C` |  |
+| `sound_release_timer` | `$018F` |  |
+| `sound_decay_steps` | `$0192` |  |
+| `sound_fade_in` | `$0194` |  |
 | `sound_duty_flags` | `$0196` | Tournament Fighters: sndDutyFlags (by the matched code) |
+| `sound_base_volume` | `$0198` |  |
+| `sound_min_volume` | `$019A` |  |
 | `sound_echo_flags` | `$019C` | Tournament Fighters: sndEchoFlags (by the matched code) |
 | `sound_echo_lo` | `$019E` | recent note periods (8 bytes). Tournament Fighters: sndEchoLo (by the matched code) |
 | `sound_echo_hi` | `$01A6` | Tournament Fighters: sndEchoHi (by the matched code) |
