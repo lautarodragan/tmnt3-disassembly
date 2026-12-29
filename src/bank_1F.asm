@@ -3025,6 +3025,12 @@ loc_1FF914:
 ; 8 bits of each pad into zp_08,x (pad 1) and zp_09,x (pad 2); bits 0 and 1 of
 ; each read are ORed (Famicom expansion pads).
 read_joypad_bits:
+.ifdef SNES
+    jsl rt_read_pads            ; (the SNES build: the auto-read pads, snes/runtime/ppu.asm)
+    ldy #0
+    rts
+    .res 37 - (* - read_joypad_bits), $FF    ; (the NES size)
+.else
     ldy #$01
     joy_sty JOY1
     dey
@@ -3046,6 +3052,7 @@ loc_1FF92A:
     dey
     bne loc_1FF92A
     rts
+.endif
 ; the HUD is drawn in a row of the nametables that is off screen; when the
 ; camera's 32-pixel row (camera_y / 32, kept in zp_5A) enters another zone
 ; (hud_zone_by_row; zp_90 the current zone, $7F after load_area_map), take that
