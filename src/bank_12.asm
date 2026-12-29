@@ -3,7 +3,8 @@
 
 .segment "BANK_12"
 
-    .byte $32
+bank_number_12:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_12)
 ; metasprites of set 2 from id 1 (draw_metasprite reads ptrs_metasprites_2-2,x: there is no id 0)
 ptrs_metasprites_2:
     .addr metasprite_2_01, metasprite_2_02, metasprite_2_03, metasprite_2_04

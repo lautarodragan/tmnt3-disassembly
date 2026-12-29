@@ -3,7 +3,8 @@
 
 .segment "BANK_1C"
 
-    .byte $3C
+bank_number_1C:         ; $20 + the bank, as at $A000 of the even banks (nothing reads it at $C000)
+    .byte BANK_NUMBER(bank_number_1C)
 song_95_sq2:
     .byte $E8,$02,$E0,$02,$71,$01,$23,$E2,$37,$F3,$41,$51,$67,$E1,$06
     .byte $53,$62,$32,$52,$62,$82,$E2,$31,$E7,$50,$41,$A8,$F4,$18,$E7,$00

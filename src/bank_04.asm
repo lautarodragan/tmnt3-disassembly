@@ -3,7 +3,8 @@
 
 .segment "BANK_04"
 
-    .byte $24
+bank_number_04:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_04)
 ; an enemy with bit 5 of enemy_flags_3 (update_enemies, far_update_boss): the boss
 ; of boss_number
 update_boss:

@@ -3,7 +3,8 @@
 
 .segment "BANK_0C"
 
-    .byte $2C
+bank_number_0C:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_0C)
 ; game_mode 0: the licence screen (emulator: TEENAGE MUTANT NINJA TURTLES ...
 ; LICENSED BY NINTENDO, the first 260 frames after power-on); a button or
 ; the end of the mode timer goes on

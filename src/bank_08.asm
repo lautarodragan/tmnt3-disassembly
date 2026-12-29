@@ -3,7 +3,8 @@
 
 .segment "BANK_08"
 
-    .byte $28
+bank_number_08:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_08)
 ; play_state 3: the intro story (emulator: the turtles on a beach in Florida,
 ; April's report, Shredder takes Manhattan), steps of tbl_intro_story_steps by
 ; play_substate; Start skips it

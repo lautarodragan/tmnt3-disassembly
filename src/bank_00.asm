@@ -3,7 +3,8 @@
 
 .segment "BANK_00"
 
-    .byte $20
+bank_number_00:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_00)
 ; walk the area's spawn list (ptrs_spawn_lists by area) from spawn_index while
 ; its positions are reached by stage_pos_x (or stage_pos_y), spawning the
 ; objects of each entry.

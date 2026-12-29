@@ -3,7 +3,8 @@
 
 .segment "BANK_0A"
 
-    .byte $2A
+bank_number_0A:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_0A)
 ; the handler of an enemy slot with type $C0-$FF (update_enemies: stage
 ; objects such as the ship's cannons $C1): table by type & $3F
 ; (tbl_stage_object_types), handler enemy_state - 1

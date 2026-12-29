@@ -3,7 +3,8 @@
 
 .segment "BANK_0E"
 
-    .byte $2E
+bank_number_0E:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_0E)
 loc_0EA001:
     dec fade_timer
     jmp loc_0EA294

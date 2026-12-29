@@ -3,7 +3,8 @@
 
 .segment "BANK_1B"
 
-    .byte $3B
+bank_number_1B:         ; $20 + the bank, as at $A000 of the even banks (nothing reads it at $C000)
+    .byte BANK_NUMBER(bank_number_1B)
 sfx_01_noise:
     .byte $01,$62,$11,$FF
 sfx_02_noise:

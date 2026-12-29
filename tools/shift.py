@@ -326,9 +326,9 @@ def insertion_line(ed, b, merged):
     seg = next(i for i, l in enumerate(lines) if l.startswith(".segment"))
     if b in NUMBER_BYTE:
         for i in range(seg + 1, len(lines)):
-            if is_stmt(lines[i]) or LABEL_RE.match(lines[i]):
-                mm = re.match(r"^\s*\.byte\s+\$([0-9A-F]{2})\s*(;.*)?$", lines[i])
-                if not mm or int(mm.group(1), 16) != 0x20 + b:
+            if is_stmt(lines[i]):
+                mm = re.match(r"^\s*\.byte\s+(\$([0-9A-F]{2})|BANK_NUMBER\(\w+\))\s*(;.*)?$", lines[i])
+                if not mm or (mm.group(2) and int(mm.group(2), 16) != 0x20 + b):
                     raise SystemExit("bank $%02X: first statement is not its number byte" % b)
                 return i + 1, i
         raise SystemExit("bank $%02X: empty" % b)

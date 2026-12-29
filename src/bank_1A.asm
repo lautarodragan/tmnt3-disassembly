@@ -3,7 +3,8 @@
 
 .segment "BANK_1A"
 
-    .byte $3A
+bank_number_1A:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_1A)
 ; starts sound A (from play_sound): $01-$94 an effect (ptrs_sounds,
 ; ptrs_sounds_80 from $80), $95-$B2 a song (songs; start_song), $B3-$BB a DPCM
 ; sample (play_sample), $BC and up fades the music out (fade_out_music).
@@ -1461,7 +1462,13 @@ play_sample:
     apu_sta DMC_START
     lda dmc_samples+3,x
     apu_sta DMC_LEN
+.ifdef VERIFY
+    lda #$0F                        ; VERIFY builds: the sample never starts (its DMA reads
+                                    ; collide with read_joypads at cycles that depend on the
+                                    ; build, and a mismatch throws a frame's input away)
+.else
     lda #$1F
+.endif
     apu_sta SND_CHN
     rts
 ; $E0-$EF: tbl_sound_commands

@@ -3,7 +3,8 @@
 
 .segment "BANK_02"
 
-    .byte $22
+bank_number_02:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_02)
 ; CDL: read by jump_through_zp08_y
 tbl_enemy_01_02_states:
     .addr leaper_start

@@ -3,7 +3,8 @@
 
 .segment "BANK_06"
 
-    .byte $26
+bank_number_06:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_06)
 ; play_state 1: the SELECT YOUR TURTLE screen (emulator), steps by play_substate
 update_turtle_select:
     lda play_substate

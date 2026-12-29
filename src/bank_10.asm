@@ -3,7 +3,8 @@
 
 .segment "BANK_10"
 
-    .byte $30
+bank_number_10:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_10)
 metasprite_0_AE:
     .byte $01
     .byte $F8,$49,$01,$FC

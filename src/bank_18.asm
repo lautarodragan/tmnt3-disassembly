@@ -3,7 +3,8 @@
 
 .segment "BANK_18"
 
-    .byte $38
+bank_number_18:         ; $20 + the bank (BANK_NUMBER_A000: push_bank_pair)
+    .byte BANK_NUMBER(bank_number_18)
 ; areas 0 and 15: block grid of each screen: one pointer per screen (load_area_map, map_screens)
 map_screens_area0:
     .addr map_screens_area0+$A0, map_screens_area0+$E0, map_screens_area0+$120, map_screens_area0+$160, map_screens_area0+$1A0, map_screens_area0+$1E0, map_screens_area0+$220, map_screens_area0+$260, map_screens_area0+$2A0, map_screens_area0+$2E0, map_screens_area0+$320, map_screens_area0+$320
