@@ -215,11 +215,11 @@ hw_map_pair:
     php
     sei
     pha                         ; (A: R7, kept)
-    lda #$46                    ; the bank select left on R6
-    sta a:rt_bank_select
-    ; the runtime's R7 and R6, then the view, then R7 and R6 again: an NMI
-    ; anywhere in this (its push_bank_pair reads the bank mapped, from the
-    ; view; its own pairs compare with the view) puts back what it found
+    lda #$C6                    ; the bank select left on R6; bit 7 until the end: an
+    sta a:rt_bank_select        ; NMI meanwhile leaves the NES NMI handler for after
+                                ; (rt_prg and the view disagree in between, nmi.asm)
+    ; the runtime's R7 and R6, then the view (an NMI's own remaps wait:
+    ; they would compare with rt_prg while the view is still the old one)
     lda 1,s
     sta a:rt_prg+1
     inc a
@@ -239,14 +239,11 @@ hw_map_pair:
     pea @same - 1
     rtl
 @same:
-    lda 1,s
-    sta a:rt_prg+1
-    inc a
-    sta a:rt_prg
 @end:
     pla
-    plp
     ldy #$46
+    sty a:rt_bank_select
+    plp
     sty bank_select_copy
     clc                         ; (A = R7 + 1 with the flags of their ADC)
     adc #$01
