@@ -210,37 +210,49 @@ scroll_bands_batch:
 ; of their ADC) and returns to their caller. (Their first bank select, $47,
 ; is not kept anywhere: an IRQ handler that wrote bank_select_copy back in
 ; between would leave the select on R7 only until the second one.)
+;
+; No SEI and no hold on the NMI: the view (rt_view_bank) is written first,
+; in one store, and R7/R6 (rt_prg) after it. An interrupt returns into
+; rt_view_bank (VIEW_RETURN) with the data bank on it, and runs its handler
+; there: from the view's store on, the new view, before it the old one, and
+; this code is in bank 31, the same in every view. The NES NMI handler of a
+; lagging frame (the only one that comes inside the game's logic) reads
+; BANK_NUMBER_A000 of that view and maps that pair again at its end
+; (update_sound_lagged), which leaves rt_prg as the view says; the R7/R6
+; stores after it write the same values. (Before: rt_prg first, the view
+; after, under SEI, with bit 7 of rt_bank_select holding an NMI off: an NMI
+; in between restored the old pair's rt_prg under the new view.)
+; push_bank_pair's push, then hw_map_pair (the SNES build's push_bank_pair
+; jumps here): the bank mapped at $A000 on bank_stack, A = the pair
+hw_push_pair:
+    ldy bank_stack_depth
+    xba                         ; (the pair kept in B)
+    lda BANK_NUMBER_A000        ; the number of the bank mapped at $A000
+    sta a:bank_stack,y
+    iny
+    sty bank_stack_depth
+    xba
 hw_map_pair:
-    php
-    sei
-    ldy #$C6                    ; the bank select left on R6; bit 7 until the end: an
-    sty a:rt_bank_select        ; NMI meanwhile leaves the NES NMI handler for after
-                                ; (rt_prg and the view disagree in between, nmi.asm)
-    ; the runtime's R7 and R6, then the view (an NMI's own remaps wait:
-    ; they would compare with rt_prg while the view is still the old one)
-    sta a:rt_prg+1
-    inc a
-    sta a:rt_prg
-    and #$1F                    ; ((R7 & $1F) + 1: bank 31 is never at $A000; the
-                                ; runtime's views are on before the game starts)
-    tay
-    lda a:rt_pair_bank-1,y      ; (the view of the pair, as its bank)
+    tay                         ; (Y: R7)
+    lda a:rt_pair_bank,y        ; the view of the pair, as its bank
     cmp a:rt_view_bank
-    beq @end
+    beq @same
     sta a:rt_view_bank
     pha
     plb                         ; the data bank, then the code's bank: on in the view
     pha
-    pea @end - 1
+    pea @same - 1
     rtl
-@end:
+@same:
+    lda #$46                    ; the bank select left on R6 (bank_select_copy first:
+    sta bank_select_copy        ; an IRQ handler writes it back to the bank select)
+    sta a:rt_bank_select
+    sty a:rt_prg+1
+    tya
     ldy #$46
-    sty a:rt_bank_select
-    sty bank_select_copy        ; (before the IRQs are on again: an IRQ handler writes
-    plp                         ; bank_select_copy back to the bank select)
-    lda a:rt_prg+1
     clc                         ; (A = R7 + 1 with the flags of their ADC)
     adc #$01
+    sta a:rt_prg
     rts
 
 ; the sound driver's map of a channel's data bank at $C000 (R6; bank $1A's

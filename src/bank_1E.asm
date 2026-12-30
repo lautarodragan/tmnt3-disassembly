@@ -1337,12 +1337,17 @@ map_bank_pair_14:
     bne map_bank_pair
 ; push the bank mapped at $A000 on bank_stack, then map_bank_pair.
 push_bank_pair:
+.ifdef SNES
+    jmp hw_push_pair            ; (the SNES build: the push and the map in one, bank 31)
+    .res 9, $FF                 ; (the NES size)
+.else
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     ldy bank_stack_depth
     inc bank_stack_depth
     sta a:bank_stack,y
     pla
+.endif
 ; map bank A at $A000 (R7) and A + 1 at $C000 (R6).
 map_bank_pair:
 .ifdef SNES
