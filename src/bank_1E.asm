@@ -3426,7 +3426,11 @@ loc_1E92F8:
 draw_objects:
     lda zp_2B
     bne loc_1E92F8
+.ifdef SNES
+    jsr snes_draw_objects       ; (the SNES build: all of it but the end, native)
+.else
     jsr sort_draw_order
+.endif
     lda #$3F
     sta zp_0C
     lda #$00
@@ -4218,6 +4222,22 @@ spr_pair_flush:
     jmp map_bank_pair
 @none:
     rts
+; draw_objects' work from sort_draw_order to the linked slots, native
+; (snes/runtime/oam.asm, rt_draw_objects: the same RAM effects), then its end
+; here: in place of draw_objects' jsr sort_draw_order. With zp_5D set (set 0
+; at $A000 only, never during play) the NES code
+snes_draw_objects:
+    lda zp_5D
+    bne @nes
+    jsl rt_draw_objects         ; C: the 64 sprites used up (draw_metasprite's end)
+    pla                         ; (out of draw_objects)
+    pla
+    bcs @full
+    jmp loc_1E94A2
+@full:
+    jmp spr_pair_flush
+@nes:
+    jmp sort_draw_order
     .res 376 - (* - draw_metasprite), $FF    ; (the NES size: the data after stays where it is)
 .endif
 ; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
