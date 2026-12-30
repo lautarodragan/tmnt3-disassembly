@@ -205,13 +205,12 @@ scroll_bands_batch:
 ; map_bank_pair and pop_bank_pair's register writes, here: the runtime's
 ; R7, R6 and bank select set, one view switch (from the runtime's table,
 ; never through a pair the views lack; nothing for the pair mapped
-; already). Entered by JSR in place of their first write, with A the bank
-; for $A000 and Y $47 (bank_select_copy written); ends as they end
-; (bank_select_copy and Y $46, A + 1 with the flags of their ADC) and
-; returns to their caller.
+; already). Entered by JMP in place of their writes, with A the bank for
+; $A000; ends as they end (bank_select_copy and Y $46, A + 1 with the flags
+; of their ADC) and returns to their caller. (Their first bank select, $47,
+; is not kept anywhere: an IRQ handler that wrote bank_select_copy back in
+; between would leave the select on R7 only until the second one.)
 hw_map_pair:
-    ply                         ; (their caller's return is next; A kept)
-    ply
     php
     sei
     ldy #$C6                    ; the bank select left on R6; bit 7 until the end: an

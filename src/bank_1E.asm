@@ -1345,13 +1345,13 @@ push_bank_pair:
     pla
 ; map bank A at $A000 (R7) and A + 1 at $C000 (R6).
 map_bank_pair:
+.ifdef SNES
+    jmp hw_map_pair             ; (the SNES build: both registers in one jump, the rest too)
+    .res 23 - (* - map_bank_pair), $FF    ; (the NES size)
+.else
     ldy #$47
     sty bank_select_copy
-.ifdef SNES
-    jsr hw_map_pair             ; (the SNES build: both registers in one call, the rest too)
-.else
     mmc3_bank_sty MMC3_BANK_SELECT
-.endif
     mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
@@ -1360,18 +1360,20 @@ map_bank_pair:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     rts
+.endif
 ; pop bank_stack and map that bank at $A000 and the next at $C000.
 pop_bank_pair:
     dec bank_stack_depth
     ldy bank_stack_depth
     lda a:bank_stack,y
+.ifdef SNES
+@map:
+    jmp hw_map_pair             ; (the SNES build: both registers in one jump, the rest too)
+    .res 23 - (* - @map), $FF   ; (the NES size)
+.else
     ldy #$47
     sty bank_select_copy
-.ifdef SNES
-    jsr hw_map_pair             ; (the SNES build: both registers in one call, the rest too)
-.else
     mmc3_bank_sty MMC3_BANK_SELECT
-.endif
     mmc3_bank_sta MMC3_BANK_DATA
     dey
     clc
@@ -1380,6 +1382,7 @@ pop_bank_pair:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     rts
+.endif
 ; push the bank mapped at $A000 on bank_stack, then map_bank_a000.
 push_bank_a000:
     pha
