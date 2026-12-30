@@ -488,6 +488,128 @@ parallax_sites:
     .addr irq_parallax_bands + 424, irq_parallax_bands + 429    ; split 5, split 6: PPUADDR
     .addr irq_parallax_bands + 463, irq_parallax_bands + 468
     .addr irq_parallax_bands + 476, irq_parallax_bands + 479    ; @band_scroll: PPUSCROLL
+; update_enemies' loop over the slots 7-0 (the SNES build; bank 1 jumps here
+; after its first part): the NES maps banks 2/3 for every handler and
+; update_enemy_common (dispatch_enemy, far_update_enemy_common) and bank 1
+; again after each. Here banks 2/3 are pushed for the first such enemy and
+; stay mapped, with bank_stack and bank_stack_depth as the NES push leaves
+; them, until an enemy needs bank 1's code (a boss, types $C0 and up, the
+; NES dispatch: one slot of bank 1's loop, ending at its rts) or the loop
+; ends: then the NES pop. Bank 1's work around the handler is the
+; runtime's transcript (snes/runtime/enemy.asm). The same RAM in the end
+; (in between, banks 2/3 mapped where the NES has bank 1: a lagging frame's
+; NMI handler reads BANK_NUMBER_A000 of that view into zp_F0)
+snes_enemy_loop:
+    jsr far_animate_enemies
+    jsr scroll_enemies
+    ldx #$07
+    lda #$00
+    sta a:rt_en_mapped
+@loop:
+    jsl rt_enemy_pre
+    bne :+
+    jmp @next
+:   cmp #$04
+    beq @fast
+    pha
+    jsr @bank_1
+    pla
+    cmp #$02
+    bcc @boss
+    beq @c0
+    lda enemy_type,x            ; (bank 1's @handlers on)
+    jsr snes_enemy_handlers
+    jsr update_enemy_shadow
+    jsr loc_01DA4E
+    jmp @next
+@boss:                          ; (bank 1's boss part)
+    lda #$20                    ; (as the test leaves it)
+    jsr far_update_boss
+    jsr update_boss_flash
+    jsr update_enemy_shadow
+    jsr loc_01DA82
+    jmp @next
+@c0:
+    lda enemy_type,x
+    jsr loc_01DB7F
+    jmp @next
+@fast:                          ; (snes_enemy_handlers' fast part, dispatch_enemy's
+    lda a:rt_en_mapped          ; table and index: the table is bank 1's; with
+    bne @far_table              ; banks 2/3 mapped it is read in bank 1's view)
+    lda enemy_type,x
+    asl a
+    tay
+    lda tbl_enemy_types,y
+    sta zp_08
+    lda tbl_enemy_types+1,y
+    sta zp_09
+    jmp @index
+@far_table:
+    phb                         ; (bank 1's view mirrored in banks $00-$3F, as
+    ldy #PAIR_NUMBER(tbl_enemy_types)   ; snes_far_bg_collision reads the map's)
+    lda a:rt_pair_bank,y
+    and #$7F
+    pha
+    plb
+    lda enemy_type,x
+    asl a
+    tay
+    lda tbl_enemy_types,y
+    sta zp_08
+    lda tbl_enemy_types+1,y
+    sta zp_09
+    plb
+@index:
+    lda enemy_state,x
+    asl a
+    cpy #$09
+    bcc @low                    ; (C set: types 5 and up, state * 2 - 2)
+    sbc #$02
+@low:
+    tay
+    lda a:rt_en_mapped
+    bne @mapped
+    phy
+    jsr push_bank_pair_02
+    ply
+    inc a:rt_en_mapped
+@mapped:
+    tya                         ; (as loc_1E84CE leaves A)
+    jsr jump_through_zp08_y
+    lda enemy_type,x            ; (bank 1's test)
+    cmp #$80
+    bcs @common
+    cmp #$05
+    bcc @common
+    lda ram_076C
+    beq @post
+@common:
+    ldy #$46                    ; (as far_update_enemy_common's push leaves them)
+    lda #PAIR_NUMBER(bank_number_02)
+    clc
+    adc #$01
+    jsr update_enemy_common
+@post:
+    ldy #$46                    ; (as the pop leaves it)
+    jsl rt_enemy_post
+@next:
+    dex
+    bmi @bank_1
+    jmp @loop
+@bank_1:                        ; (bank 1 back, registers kept)
+    lda a:rt_en_mapped
+    beq @ret
+    php
+    pha
+    phy
+    jsr pop_bank_pair
+    lda #$00
+    sta a:rt_en_mapped
+    ply
+    pla
+    plp
+@ret:
+    rts
 .endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
