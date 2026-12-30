@@ -364,6 +364,118 @@ line_wave_batch:
     tay
     pla
     rti
+
+; irq_parallax_bands' seven splits (stage 3's sea) in one IRQ: entered by
+; JSR at its @split with irq_count 0 on the common path (ram_03A6 and
+; ram_078F 0), the runtime does splits 0-6 as the handler does them (their
+; RAM, their PPU, CHR and MMC3 IRQ writes, the records at their sites'
+; lines, the counter at the last split's line: rt_parallax), then the
+; handler's end here (@last to @exit, the same code). Anything else, or the
+; runtime declining: back to the handler with X = irq_count and the flags of
+; LDX.
+parallax_batch:
+    ldx irq_count
+    bne @nes
+    lda ram_03A6
+    ora ram_078F
+    bne @nes0
+    ldx #<parallax_sites
+    ldy #>parallax_sites
+    jsl rt_parallax             ; C set: declined (nothing done); else A = 0: the handler
+    bcs @nes0                   ; ends, 1: split 6 done, 2: and the status bar's IRQ
+    sta rt_px_then
+    pla                         ; (the handler ends here)
+    pla
+    lda rt_px_then
+    bne @last
+    jmp @exit
+@nes0:
+    ldx irq_count
+@nes:
+    rts
+@last:
+    lda ram_0393
+    beq @move_bottom
+    inc ram_0393
+    bne @hand_over
+@move_bottom:
+    lda game_paused
+    bne @hand_over
+    lda ram_0391
+    sec
+    sbc #$D0
+    sta ram_0391
+    lda ram_0392
+    sbc #$02
+    sta ram_0392
+    sta ram_0393
+    lda ram_0398
+    clc
+    adc ram_078C
+    sta ram_078B
+    sta ram_0398
+    beq @bottom_down
+    cmp #$09
+    bcs @bottom_up
+@hand_over:
+    lda ram_03A7
+    sta ram_03A6
+    lda sprite_wave_y
+    sta ram_0399
+    lda #$00
+    sta irq_count
+    lda #$0A
+    sta irq_handler_chain
+    ldy #$02
+    jsr install_irq_handler
+    lda rt_px_then
+    cmp #2
+    bne @exit
+    pla                         ; (the status bar's handler, as its IRQ enters it:
+    tax                         ; rt_parallax clocked the counter to its line)
+    pla
+    tay
+    pla
+    jmp irq_status_bar
+@exit:
+    lda bank_select_copy
+    mmc3_bank_sta MMC3_BANK_SELECT
+    pla
+    tax
+    pla
+    tay
+    pla
+    rti
+@bottom_down:
+    lda #$01
+    sta ram_078C
+    sta ram_078B
+    sta ram_0398
+    bne @reset_bottom
+@bottom_up:
+    lda #$FF
+    sta ram_078C
+    lda #$08
+    sta ram_078B
+    sta ram_0398
+@reset_bottom:
+    lda #$00
+    sta ram_0391
+    sta ram_0392
+    lda #$D0
+    sta ram_0393
+    bne @hand_over
+; rt_parallax's table: data_1FEE7F, then the sites of the handler's PPU and
+; CHR writes (their JSR returns: the site table's keys, snes/irq_sites.inc)
+parallax_sites:
+    .addr data_1FEE7F
+    .addr irq_parallax_bands + 311, irq_parallax_bands + 314    ; split 2: PPUADDR, PPUSCROLL
+    .addr irq_parallax_bands + 319, irq_parallax_bands + 322
+    .addr irq_parallax_bands + 368, irq_parallax_bands + 373    ; split 4: PPUADDR, CHR
+    .addr irq_parallax_bands + 389, irq_parallax_bands + 395
+    .addr irq_parallax_bands + 424, irq_parallax_bands + 429    ; split 5, split 6: PPUADDR
+    .addr irq_parallax_bands + 463, irq_parallax_bands + 468
+    .addr irq_parallax_bands + 476, irq_parallax_bands + 479    ; @band_scroll: PPUSCROLL
 .endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
@@ -955,7 +1067,9 @@ irq_parallax_bands:
     sta ram_03A7
     lda #$01
     sta ram_078E
-    lda #$01
+.ifndef SNES                    ; (the SNES build: A is 1 already; the room for the
+    lda #$01                    ; JSR at @split)
+.endif
     sta sprite_wave_y
     sta ram_0399
     lda #$80
@@ -966,7 +1080,12 @@ irq_parallax_bands:
     asl a
     sta ram_03A5
 @split:
+.ifdef SNES
+    jsr parallax_batch          ; (the SNES build: splits 0-6 in one call when it can;
+    nop                         ; else it returns X = irq_count, the flags as LDX sets them)
+.else
     ldx irq_count
+.endif
     bne @later_splits
     lda ram_03A6
     bne @chr_fe
