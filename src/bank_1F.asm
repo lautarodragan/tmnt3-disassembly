@@ -249,13 +249,13 @@ hw_map_pair:
     adc #$01
     rts
 
-; irq_status_bar's three splits (the HUD) in one IRQ: their writes through
-; the runtime's entry points, tagged with their NES lines (the deltas of
-; snes/irq_sites.inc), the IRQs between them left out (rt_irq_skip); the
-; third split goes on in the handler's own code (the HUD's row drawing, the
-; next handler). Entered by JSR in place of the handler's first IRQ write;
-; a later split (irq_count not 0: the IRQs were not left out) goes on as
-; the handler does.
+; irq_status_bar's three splits (the HUD) in one IRQ: the status bar is the
+; runtime's BG2 (snes/runtime/ppu.asm, rt_hud: a record per split at its
+; line; the splits' PPU and CHR writes are the runtime's), the IRQs between
+; them left out (rt_irq_skip); the third split goes on in the handler's own
+; code (the HUD's row drawing, the next handler). Entered by JSR in place of
+; the handler's first IRQ write; a later split (irq_count not 0: the IRQs
+; were not left out) goes on as the handler does.
 status_bar_batch:
     ldy irq_count
     beq :+
@@ -264,60 +264,15 @@ status_bar_batch:
     pla
     jsl rt_mmc3_irq_E000
     jsl rt_mmc3_irq_E001
-    lda #$05                    ; split 1: mirroring, R0/R1 blank, the HUD's
-    jsl rt_mmc3_irq_C000        ; address, R2-R5 blank, X scroll 0
+    lda #$05                    ; split 1: the status bar from here
+    jsl rt_mmc3_irq_C000
+    lda #2
+    jsl rt_irq_mark
     lda hud_vram_addr+1
     xba
     lda hud_vram_addr
-    jsl rt_np_hud               ; the known picture (snes/runtime/split.inc): the
-    bcc @records                ; splits' PPU writes are the runtime's
+    jsl rt_hud
     inc irq_count
-    jsl rt_irq_skip
-    bcs @np_end
-    lda #$1F
-    jsl rt_mmc3_irq_C000
-    inc irq_count
-    jsl rt_np_split2
-    jsl rt_irq_skip
-    bcs @np_end
-    jsl rt_mmc3_irq_E000
-    jmp @hud
-@np_end:
-    jmp loc_1FE866
-@records:
-    lda #2
-    jsl rt_irq_mark
-    lda #$01
-    jsl rt_mmc3_mirror
-    inc irq_count
-    jsl rt_ppu_read_2002
-    lda #$40
-    sta a:rt_bank_select
-    lda #$FE
-    jsl rt_mmc3_data
-    lda #$41
-    sta a:rt_bank_select
-    lda #$FE
-    jsl rt_mmc3_data
-    lda #2
-    jsl rt_irq_mark_late
-    lda hud_vram_addr+1
-    jsl rt_ppu_write_2006
-    lda hud_vram_addr
-    jsl rt_ppu_write_2006
-    lda #3
-    jsl rt_irq_mark
-    ldx #$42
-@chr:
-    stx a:rt_bank_select
-    lda #$FE
-    jsl rt_mmc3_data
-    inx
-    cpx #$46
-    bne @chr
-    jsl rt_ppu_read_2002
-    lda #$00
-    jsl rt_ppu_write_2005
     jsl rt_irq_skip
     bcs @end
     lda #$1F                    ; split 2: the HUD's letters (R0/R1)
@@ -325,27 +280,13 @@ status_bar_batch:
     inc irq_count
     lda #2
     jsl rt_irq_mark
-    lda #$40
-    sta a:rt_bank_select
-    lda #$F0
-    jsl rt_mmc3_data
-    lda #$41
-    sta a:rt_bank_select
-    lda #$F2
-    jsl rt_mmc3_data
+    jsl rt_hud2
     jsl rt_irq_skip
     bcs @end
     jsl rt_mmc3_irq_E000        ; split 3: R0/R1 blank, then the handler's own
     lda #2
     jsl rt_irq_mark
-    lda #$FE
-    ldx #$40
-    stx a:rt_bank_select
-    jsl rt_mmc3_data
-    inx
-    stx a:rt_bank_select
-    jsl rt_mmc3_data
-@hud:
+    jsl rt_hud3
     lda hud_draw_step
     bpl :+
     jmp loc_1FE8B2
