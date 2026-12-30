@@ -2872,6 +2872,34 @@ nmi_lagged:
     tax
     pla
     rti
+.ifdef SNES
+; the SNES build (update_sound, update_sound_lagged; bank 30 has no room):
+; sound_frame, its writes as one packet to the sound program
+; (snes/runtime/apu.asm), then again for each run owed by a vblank whose NMI
+; handler the runtime held up (rt_sound_take, snes/runtime/nmi.asm)
+sound_frames:
+    jsr sound_frame
+    jsl rt_apu_frame
+    jsl rt_sound_take
+    bcs sound_frames
+    rts
+.endif
+.ifdef SNES
+; update_sound_lagged's check: if the sound driver is busy (an NMI in
+; sound_frame or in play_sound), returns from update_sound_lagged. On the
+; SNES, where the NMI handler can start late in the frame, an NMI in
+; update_sound's sound_frame is common: that run is owed (rt_sound_take) and
+; done when the interrupted one ends
+sound_busy_check:
+    lda sound_call_busy
+    beq @free
+    jsl rt_sound_owe
+    pla                         ; (update_sound_lagged's return)
+    pla
+@free:
+    rts
+.endif
+
 ; PPUSCROLL from scroll_x/scroll_y, then PPUCTRL from ppu_ctrl_copy.
 set_scroll:
     ppu_lda PPUSTATUS

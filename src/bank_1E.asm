@@ -3120,15 +3120,23 @@ update_sound:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_stx MMC3_BANK_DATA
     inc sound_call_busy
+.ifdef SNES
+    jsr sound_frames
+.else
     jsr sound_frame
+.endif
     dec sound_call_busy
 loc_1E9168:
     rts
 ; the same from nmi_lagged, unless a play_sound call was interrupted (sound_call_busy);
 ; restores the banks at $A000/$C000.
 update_sound_lagged:
+.ifdef SNES
+    jsr sound_busy_check        ; (the SNES build: the skipped run is owed, bank_1F.asm)
+.else
     lda sound_call_busy
     bne loc_1E9168
+.endif
     lda bank_select_copy
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
@@ -3138,7 +3146,11 @@ update_sound_lagged:
     sty bank_select_copy
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_stx MMC3_BANK_DATA
+.ifdef SNES
+    jsr sound_frames
+.else
     jsr sound_frame
+.endif
     ldx zp_F0
     ldy #$47
     sty bank_select_copy
