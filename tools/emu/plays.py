@@ -80,6 +80,7 @@ class Play:
 PLAYS = {p.name: p for p in [
     Play("stage1", 1, 40000, 11, stop_at_stage=2, aim=True),
     Play("stage2", 2, 40000, 21, stop_at_stage=3),
+    Play("stage2_wave", 2, 40000, 24, stop_at_stage=3, aim=True),
     Play("stage3", 3, 40000, 31, stop_at_stage=4),
     Play("stage4", 4, 40000, 41, stop_at_stage=5, aim=True),
     Play("stage5", 5, 40000, 51, stop_at_stage=6, aim=True),
