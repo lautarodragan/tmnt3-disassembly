@@ -155,6 +155,18 @@ dpcm_sample_ba = $E300
     .assert * = $E000, error, "irq_sites.inc must be at $E000 (snes/runtime/irq.asm)"
 .include "irq_sites.inc"        ; (the IRQ handlers' write sites: snes/)
 .include "hw_stubs.inc"         ; (the calls of src/hw.inc into the runtime)
+; nmi_handler's first 8 bytes as the NES build encodes them: init_enemy_type
+; (bank 0) adds nmi_handler,x (x an enemy slot, 0-7) to random_hi, code read
+; as entropy; the SNES build's nmi_handler calls the runtime there instead
+; of reading PPUSTATUS, so it reads these
+nmi_handler_nes_bytes:
+    pha
+    txa
+    pha
+    tya
+    pha
+    .byte $AD                   ; lda PPUSTATUS
+    .word PPUSTATUS
 ; the version byte and "MSTR" (data_1FFFEF): $FFEE-$FFEF is the SNES's native
 ; IRQ vector, VIEWTAIL's (snes/boot.asm)
 data_1FFFEF:

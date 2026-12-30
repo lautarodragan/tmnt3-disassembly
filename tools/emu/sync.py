@@ -97,7 +97,13 @@ class Feeder:
     def _advance(self):
         now = self.c.peek(game.GAME_FRAME)
         if now != self.last:
+            jump = (now - self.last) & 0xFF > 4
             self.last = now
+            if jump and not self.started:
+                # (the game clearing the RAM at power-on: the SNES's starts
+                # at $55, the NES's at 0; record() counts from its first
+                # sample, after it)
+                return
             if self.on_start:
                 self.on_start(self.started)
             self.started += 1

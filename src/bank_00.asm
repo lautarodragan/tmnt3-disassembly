@@ -708,7 +708,11 @@ init_enemy_type:
 ; (not executed in the CDL traces)
     sta enemy_flags,x
 @stir_random:
+.ifdef SNES
+    lda nmi_handler_nes_bytes,x     ; (the NES's code bytes: bank_1F.asm)
+.else
     lda nmi_handler,x
+.endif
     adc random_hi
     sta random_hi
     and #$01
