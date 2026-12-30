@@ -3025,7 +3025,32 @@ loc_1FF914:
 ; 8 bits of each pad into zp_08,x (pad 1) and zp_09,x (pad 2); bits 0 and 1 of
 ; each read are ORed (Famicom expansion pads).
 read_joypad_bits:
+.ifdef VERIFY
+    ; VERIFY builds (docs/snes-port.md 5.2): the pads come from a mailbox the
+    ; harness writes per logic frame (VERIFY_PAD_MAILBOX: pad 1, pad 2, in
+    ; the bit order of the loop below), as the RNG does, so that machines
+    ; with different timing see the same buttons in the same logic frame.
+    ; zp_0C/zp_0D as the last serial reads leave them ($40 | Right).
 .ifdef SNES
+    jsl rt_read_pads_verify     ; (snes/runtime/ppu.asm)
+.else
+    lda #$80
+    mmc3_mirroring_sta MMC3_PRG_RAM_PROTECT
+    lda VERIFY_PAD_MAILBOX
+    sta zp_08,x
+    and #$01
+    ora #$40
+    sta zp_0C
+    lda VERIFY_PAD_MAILBOX+1
+    sta zp_09,x
+    and #$01
+    ora #$40
+    sta zp_0D
+.endif
+    ldy #0
+    rts
+    .res 37 - (* - read_joypad_bits), $FF    ; (the NES size)
+.elseif .defined(SNES)
     jsl rt_read_pads            ; (the SNES build: the auto-read pads, snes/runtime/ppu.asm)
     ldy #0
     rts

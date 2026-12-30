@@ -72,6 +72,11 @@ CORE_OPTIONS = {
 BUTTONS = {"b": 0, "y": 1, "select": 2, "start": 3, "up": 4, "down": 5,
            "left": 6, "right": 7, "a": 8, "x": 9, "l": 10, "r": 11}
 
+# the NES pad's buttons in the byte read_joypad_bits builds (8 serial reads,
+# the first ends in bit 7)
+NES_PAD_BITS = {"a": 0x80, "b": 0x40, "select": 0x20, "start": 0x10,
+                "up": 0x08, "down": 0x04, "left": 0x02, "right": 0x01}
+
 MEMORY_SAVE_RAM = 0
 MEMORY_SYSTEM_RAM = 2
 
@@ -153,6 +158,12 @@ class Console:
         self.frame = None
         self.frame_count = 0
         self.held = [set(), set()]
+        self.pad_names = [(), ()]
+        # VERIFY builds (tools/emu/sync.py): where read_joypad_bits takes the
+        # pads from (None: the real pads), and what to write there before
+        # each emulated frame (pad_source() -> 2 bytes; default pad_bytes())
+        self.pad_mailbox = None
+        self.pad_source = None
         self.audio = bytearray()
 
         L = self.lib
@@ -320,9 +331,17 @@ class Console:
     def hold(self, *names, port=0):
         """Buttons held from now on (replaces the previous set)."""
         self.held[port] = {BUTTONS[n] for n in names}
+        self.pad_names[port] = tuple(names)
+
+    def pad_bytes(self):
+        """The held buttons of both pads as the NES's serial read leaves them
+        (A in bit 7 ... Right in bit 0): what a VERIFY build's mailbox gets."""
+        return bytes(sum(NES_PAD_BITS.get(n, 0) for n in set(self.pad_names[p])) for p in (0, 1))
 
     def run(self, frames=1):
         for _ in range(frames):
+            if self.pad_mailbox is not None:
+                self.write_ram(self.pad_mailbox, self.pad_source() if self.pad_source else self.pad_bytes())
             self.lib.retro_run()
 
     def press(self, *names, frames=2, after=0, port=0):

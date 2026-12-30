@@ -81,6 +81,7 @@ class Pair:
         self.a = retro.Console(base, core=core, options=sync.LAG_FREE)
         self.b = retro.Console(shifted, core=core2, options=sync.LAG_FREE)
         for c in (self.a, self.b):
+            c.pad_mailbox = sync.NES_PAD_MAILBOX    # VERIFY builds: the held pads from here
             c.watch(0x4000, 0x14)      # the APU registers (not $4014 OAM DMA, $4016-7 pads)
             c.watch(0x4015)
         self.every = every

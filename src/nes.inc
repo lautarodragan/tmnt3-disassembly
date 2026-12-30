@@ -48,6 +48,7 @@ VERIFY_RNG_MAILBOX   = rt_verify_rng  ; (the SNES VERIFY build: the runtime's, s
 .else
 VERIFY_RNG_MAILBOX   = $6000  ; VERIFY builds: random_hi, random_lo from here (reset_handler)
 .endif
+VERIFY_PAD_MAILBOX   = $6002  ; VERIFY NES builds: pad 1, pad 2 from here (read_joypad_bits)
 MMC3_IRQ_LATCH       = $C000
 MMC3_IRQ_RELOAD      = $C001
 MMC3_IRQ_DISABLE     = $E000  ; also acknowledges a pending IRQ

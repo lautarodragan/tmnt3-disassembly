@@ -41,6 +41,7 @@ SNES_LAG_FREE = {"snes9x_overclock_cycles": "max"}
 # build: $6000-$6001 (the MMC3's PRG RAM, unused by the game); SNES build:
 # the runtime's rt_verify_rng (its address from build/tmnt3-snes.lbl).
 NES_RNG_MAILBOX = 0x6000
+NES_PAD_MAILBOX = 0x6002   # VERIFY_PAD_MAILBOX (src/nes.inc): pad 1, pad 2
 SNES_LABELS = os.path.join(retro.ROOT, "build", "tmnt3-snes.lbl")
 
 
@@ -51,15 +52,65 @@ def rng_value(i):
     return v ^ (v >> 7) or 1
 
 
+def _snes_label(name, labels):
+    for line in open(labels):
+        t = line.split()
+        if len(t) == 3 and t[2].lstrip(".") == name:
+            return int(t[1], 16) & 0x1FFFF
+    raise RuntimeError("no %s in %s (make snes)" % (name, labels))
+
+
 def mailbox_address(c, labels=SNES_LABELS):
     """Where `c`'s VERIFY build takes the RNG from: (address, is_snes)."""
     if isinstance(c, snes.Console):
-        for line in open(labels):
-            t = line.split()
-            if len(t) == 3 and t[2].lstrip(".") == "rt_verify_rng":
-                return int(t[1], 16) & 0x1FFFF, True
-        raise RuntimeError("no rt_verify_rng in %s (make snes)" % labels)
+        return _snes_label("rt_verify_rng", labels), True
     return NES_RNG_MAILBOX, False
+
+
+def pad_mailbox_address(c, labels=SNES_LABELS):
+    """Where `c`'s VERIFY build takes the pads from (read_joypad_bits)."""
+    if isinstance(c, snes.Console):
+        return _snes_label("rt_verify_pads", labels)
+    return NES_PAD_MAILBOX
+
+
+class Feeder:
+    """The VERIFY mailboxes of console c, by logic frame: call it after
+    every emulated frame. The RNG gets rng_value(i) for the next logic frame
+    i to start; the pads get, before each emulated frame (c.pad_source), the
+    buttons held when the harness first wrote them for logic frame i, kept
+    for that logic frame however many emulated frames it waits (a lagging
+    frame: the play may change its buttons meanwhile). on_start(i) is called
+    when logic frame i has started."""
+
+    def __init__(self, c, on_start=None):
+        self.c = c
+        self.rng_address, _ = mailbox_address(c)
+        self.started = 0
+        self.last = c.peek(game.GAME_FRAME)
+        self.pads = {}
+        self.on_start = on_start
+        c.pad_mailbox = pad_mailbox_address(c)
+        c.pad_source = self.pad_source
+        self()
+
+    def _advance(self):
+        now = self.c.peek(game.GAME_FRAME)
+        if now != self.last:
+            self.last = now
+            if self.on_start:
+                self.on_start(self.started)
+            self.started += 1
+
+    def pad_source(self):
+        self._advance()
+        if self.started not in self.pads:
+            self.pads[self.started] = self.c.pad_bytes()
+        return self.pads[self.started]
+
+    def __call__(self):
+        self._advance()
+        rng_mailbox(self.c, rng_value(self.started), self.rng_address)
 
 
 def rng_mailbox(c, value, address):
@@ -180,25 +231,14 @@ def record(c, play, frames=None, name="", verify=False):
     inputs, up to `frames` game frames of play (default the play's own),
     keeping the RAM after every logic frame. verify: the machine runs a
     VERIFY build; the RNG mailbox gets rng_value(i) before logic frame i
-    (written at every emulated frame: the value for the next one)."""
+    and the pad mailbox the buttons of logic frame i (Feeder)."""
     rec = Record(name)
     last = [None]
     feed = None
     if verify:
-        address, _ = mailbox_address(c)
-        started = [0, c.peek(game.GAME_FRAME)]
-
-        def feed():
-            # the value for the next logic frame to start (it copies the
-            # mailbox at its start): count the frames started so far
-            now = c.peek(game.GAME_FRAME)
-            if now != started[1]:
-                started[1] = now
-                started[0] += 1
-                rec.rng.append(rng_value(started[0] - 1))
-            rng_mailbox(c, rng_value(started[0]), address)
-
-        feed()
+        # the RNG and the pads for the next logic frame to start (it copies
+        # the mailboxes at its start)
+        feed = Feeder(c, on_start=lambda i: rec.rng.append(rng_value(i)))
 
     seen = [c.peek(game.GAME_FRAME), 0]     # the counter's last value, logic frames since
 

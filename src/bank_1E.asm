@@ -3212,6 +3212,7 @@ draw_vram_screen_0:
 ; n copies of b; $80-$BF: (n & $3F) bytes follow, copied; $C0-$FE b: (n & $3F)
 ; bytes b, b+1, b+2 ...; $7F: a new VRAM address follows; $FF: end. Callers:
 ; the licence screen (6, or $36 when data_1FFFEF is not 0), the title (4)
+VRAM_SCREEN_BODY = 125         ; (the bytes after push_bank_pair: the SNES build's are as many)
 draw_vram_screen:
     lda ptrs_vram_screens,x
     sta zp_08
@@ -3228,6 +3229,18 @@ draw_vram_screen:
     tay
     lda vram_screen_banks,y
     jsr push_bank_pair
+.ifdef SNES
+    ; (the SNES build: the screen decoded by the runtime straight into its
+    ; tilemap shadow, the same writes and RAM; snes/runtime/ppu.asm)
+@body:
+    jsl rt_vram_screen
+    ldx #$08
+    ldy #$00
+    jsr pop_bank_pair
+    jmp loc_1FF8A3
+    .res VRAM_SCREEN_BODY - (* - @body), $FF    ; (the NES size)
+.else
+@body:
 @address:
     ppu_lda PPUSTATUS
     ldy #$01
@@ -3299,6 +3312,8 @@ draw_vram_screen:
     dey
     bne @sequence_loop
     jmp @advance_2
+    .assert * - @body = VRAM_SCREEN_BODY, error, "draw_vram_screen: VRAM_SCREEN_BODY"
+.endif
 ; CDL: read by draw_vram_screen
 ; compressed screens (draw_vram_screen), indexed by 2 x screen; those in
 ; bank $0E are not labelled yet
