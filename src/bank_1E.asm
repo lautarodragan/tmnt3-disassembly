@@ -318,6 +318,18 @@ ppu_queue_increments:
 ; the same going down (+32). A type 0 ends the queue. The increment comes
 ; from ppu_queue_increments
 flush_ppu_queue:
+.ifdef SNES
+    php                         ; (the SNES build: the runtime writes the queue,
+    sei                         ; snes/runtime/ppu.asm; Y as the loop leaves it)
+    jsl rt_flush_queue
+    plp
+    ldx #$00
+    txa
+    sta ppu_queue
+    sta ppu_queue_end
+    rts
+    .res 113 - (* - flush_ppu_queue), $FF    ; (the NES size: the code after stays where it is)
+.else
     ldy #$00
 @entry:
     ldx ppu_queue,y
@@ -379,6 +391,7 @@ flush_ppu_queue:
     iny
     iny
     bne @counted
+.endif
 ; attract demo: the next demo's area and p1_turtle (from demo_number, which
 ; cycles through 8), 1 player, demo_active = 1.
 setup_demo:
