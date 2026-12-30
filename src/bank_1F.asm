@@ -221,9 +221,8 @@ hw_map_pair:
     sta a:rt_prg+1
     inc a
     sta a:rt_prg
-    ldy a:rt_views_on
-    beq @end                    ; (no views yet: the boot)
-    and #$1F                    ; ((R7 & $1F) + 1: bank 31 is never at $A000)
+    and #$1F                    ; ((R7 & $1F) + 1: bank 31 is never at $A000; the
+                                ; runtime's views are on before the game starts)
     tay
     lda a:rt_pair_bank-1,y      ; (the view of the pair, as its bank)
     cmp a:rt_view_bank
@@ -260,8 +259,6 @@ hw_sound_bank:
     ldy #$C6
     sty a:rt_bank_select
     sta a:rt_prg
-    ldy a:rt_views_on
-    beq @same
     pha
     phx
     rep #$30
