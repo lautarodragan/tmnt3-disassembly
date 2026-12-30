@@ -3147,6 +3147,12 @@ loc_01D9B9:
 @dispatch:
     sta ram_076C
     pla
+.ifdef SNES
+@handlers:                      ; (the SNES build: the handler and update_enemy_common
+    jsr snes_enemy_handlers     ; under one map of banks 2/3, bank_1E.asm)
+    jmp @shadow
+    .res 22 - (* - @handlers), $EA    ; (the NES size)
+.else
     jsr dispatch_enemy
     lda enemy_type,x
     cmp #$80
@@ -3157,6 +3163,7 @@ loc_01D9B9:
     beq @shadow
 @common:
     jsr far_update_enemy_common
+.endif
 @shadow:
     jsr update_enemy_shadow
 loc_01DA4E:

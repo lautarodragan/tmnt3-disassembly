@@ -1185,10 +1185,15 @@ far_load_area_map:
     jmp pop_bank_pair
 ; get_bg_collision with map_bank mapped
 far_get_bg_collision:
+.ifdef SNES
+    jmp snes_far_bg_collision   ; (the SNES build: no view switch, snes_draw_objects' area)
+    .res 11 - (* - far_get_bg_collision), $FF    ; (the NES size)
+.else
     lda map_bank
     jsr push_bank_pair
     jsr get_bg_collision
     jmp pop_bank_pair
+.endif
 ; get_bg_collision_code with map_bank mapped
 far_get_bg_collision_code:
 ; (not executed in the CDL traces)
@@ -4238,6 +4243,94 @@ snes_draw_objects:
     jmp spr_pair_flush
 @nes:
     jmp sort_draw_order
+; update_enemies' dispatch_enemy and far_update_enemy_common (the SNES
+; build), A = enemy_type,x (1-$BF), ram_076C = enemy_state,x or 0: for types
+; 1-$4F (but state 0 of types 5 and up: start_enemy_entrance, banks 0/1)
+; banks 2/3 are mapped once for the handler and update_enemy_common, where
+; the NES pops them after the handler and pushes them again with bank 1's
+; test in between (the same RAM in the end: the push writes bank_stack the
+; same byte). A, Y and the flags at every call and at the end as the NES
+; leaves them; the other types as before
+snes_enemy_handlers:
+    cmp #$50
+    bcs @nes
+    cmp #$05
+    bcc @fast
+    ldy enemy_state,x
+    beq @nes
+@fast:
+    asl a                       ; (dispatch_enemy's table and index)
+    tay
+    lda tbl_enemy_types,y
+    sta zp_08
+    lda tbl_enemy_types+1,y
+    sta zp_09
+    lda enemy_state,x
+    asl a
+    cpy #$09
+    bcc @low                    ; (C set: types 5 and up, state * 2 - 2)
+    sbc #$02
+@low:
+    pha
+    jsr push_bank_pair_02
+    pla
+    tay
+    jsr jump_through_zp08_y
+    lda enemy_type,x            ; (bank 1's test)
+    cmp #$80
+    bcs @common
+    cmp #$05
+    bcc @common
+    lda ram_076C
+    beq @skip
+@common:
+    ldy #$46                    ; (as far_update_enemy_common's push leaves them)
+    lda #PAIR_NUMBER(bank_number_02)
+    clc
+    adc #$01
+    jsr update_enemy_common
+    jmp pop_bank_pair
+@skip:
+    jsr pop_bank_pair
+    sec                         ; (as the test leaves them: A 0, C set)
+    lda #$00
+    rts
+@nes:
+    jsr dispatch_enemy
+    lda enemy_type,x
+    cmp #$80
+    bcs @nes_common
+    cmp #$05
+    bcc @nes_common
+    lda ram_076C
+    beq @nes_done
+@nes_common:
+    jmp far_update_enemy_common
+@nes_done:
+    rts
+; far_get_bg_collision (the SNES build): get_bg_collision (bank 30) reads the
+; map pair's data only, by (zp),Y: the data bank on that pair's view, its
+; mirror in banks $00-$3F (an interrupt's VIEW_RETURN leaves a data bank
+; there alone), and no view switch. bank_stack, bank_stack_depth and the
+; registers at the call and at the end as the NES push and pop leave them (a
+; lagging frame's NMI handler in between reads BANK_NUMBER_A000 of the
+; caller's pair, as in spr_pair_flush's case)
+snes_far_bg_collision:
+    ldy bank_stack_depth
+    lda BANK_NUMBER_A000
+    sta a:bank_stack,y
+    iny
+    sty bank_stack_depth
+    phb
+    ldy map_bank
+    lda a:rt_pair_bank,y
+    and #$7F
+    pha
+    plb
+    ldy #$46
+    jsr get_bg_collision
+    plb
+    jmp pop_bank_pair
     .res 376 - (* - draw_metasprite), $FF    ; (the NES size: the data after stays where it is)
 .endif
 ; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
