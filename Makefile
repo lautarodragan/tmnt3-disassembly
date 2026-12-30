@@ -207,13 +207,15 @@ build/snes/rt_symbols.inc: build/snes/runtime.bin
 	sed -n 's/^al \([0-9A-F]*\) \.\(rt_[A-Za-z0-9_]*\)$$/\2 = $$\1/p' build/tmnt3-snes.lbl > $@
 
 build/snes/program.o: $(src_files) $(asset_files) build/snes/rt_symbols.inc snes/irq_sites.inc | build/snes
-	$(CA65) $(CA65FLAGS) -D SNES -I build/snes -I snes -o $@ src/main.asm
+	$(CA65) $(CA65FLAGS) -g -D SNES -I build/snes -I snes -o $@ src/main.asm
 
 build/snes/program.nes: build/snes/program.o snes/program.cfg
-	$(LD65) -C snes/program.cfg -m build/snes/program.map -Ln build/snes/program.lbl -o $@ build/snes/program.o
+	$(LD65) -C snes/program.cfg -m build/snes/program.map -Ln build/snes/program.lbl \
+	    --dbgfile build/snes/program.dbg -o $@ build/snes/program.o
 
-$(snes_rom): build/snes/program.nes build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py
+$(snes_rom): build/snes/program.nes build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py tools/snes/sprites.py
 	$(PYTHON) -m tools.snes.mkrom --prg build/snes/program.nes --views snes/views.txt \
+	    --sprites build/snes/program.dbg \
 	    --runtime build/snes/runtime.bin --layout build/snes/layout.json \
 	    --out $@ --map build/tmnt3-snes.views
 
