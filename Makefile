@@ -187,7 +187,7 @@ build/snes/runtime.o: $(snes_src) | build/snes
 # The runtime (snes/runtime/*.asm, linked with the start-up stub) and its
 # data: the CHR images and the sound program, placed by tools/snes/layout.py
 # in the lower halves of banks $C1 and up (build/snes/layout.inc, .json).
-rt_modules := ppu oam vblank apu data verify init hwentry nmi irq
+rt_modules := ppu oam vblank apu data verify init hwentry nmi irq build_id
 rt_objs    := $(patsubst %,build/snes/rt_%.o,$(rt_modules))
 rt_src     := $(wildcard snes/runtime/*.asm snes/runtime/*.inc)
 
@@ -196,6 +196,16 @@ build/snes/layout.inc: $(rom) build/snes/apu.bin snes/runtime/nes_palette.txt to
 
 build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc build/snes/view_table.bin | build/snes
 	$(CA65) $(SNES_CA65FLAGS) $(RT_FLAGS) -I snes/runtime -I build/snes -o $@ $<
+
+# The build id (snes/runtime/build_id.asm, docs/snes-native.md): the git
+# commit, rewritten only when it changes ("unknown" without git).
+build/snes/build_id.inc: FORCE | build/snes
+	$(PYTHON) -m tools.snes.build_id --inc $@
+
+build/snes/rt_build_id.o: build/snes/build_id.inc
+
+.PHONY: FORCE
+FORCE:
 
 build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
 	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o $(rt_objs)
