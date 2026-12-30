@@ -284,11 +284,20 @@ sound_frame:
     sta sound_reg_offset
     lda sound_channel_id,x
     beq @next_channel
+.ifdef SNES
+@map:
+    lda sound_channel_bank,x    ; (the SNES build: the select and the data write in one
+    jsr hw_sound_bank           ; call, src/bank_1F.asm)
+    bra @mapped
+    .res 13 - (* - @map), $FF   ; (the NES size: the data after stays where it is)
+@mapped:
+.else
     lda #$46
     sta bank_select_copy
     mmc3_bank_sta MMC3_BANK_SELECT
     lda sound_channel_bank,x
     mmc3_bank_sta MMC3_BANK_DATA
+.endif
     jsr update_channel
 @next_channel:
     inx

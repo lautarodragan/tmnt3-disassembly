@@ -214,39 +214,96 @@ hw_map_pair:
     ply
     php
     sei
-    pha                         ; (A: R7, kept)
-    lda #$C6                    ; the bank select left on R6; bit 7 until the end: an
-    sta a:rt_bank_select        ; NMI meanwhile leaves the NES NMI handler for after
+    ldy #$C6                    ; the bank select left on R6; bit 7 until the end: an
+    sty a:rt_bank_select        ; NMI meanwhile leaves the NES NMI handler for after
                                 ; (rt_prg and the view disagree in between, nmi.asm)
     ; the runtime's R7 and R6, then the view (an NMI's own remaps wait:
     ; they would compare with rt_prg while the view is still the old one)
-    lda 1,s
     sta a:rt_prg+1
     inc a
     sta a:rt_prg
-    lda a:rt_views_on
+    ldy a:rt_views_on
     beq @end                    ; (no views yet: the boot)
-    lda 1,s
-    and #$1F
+    and #$1F                    ; ((R7 & $1F) + 1: bank 31 is never at $A000)
     tay
-    lda a:rt_pair_bank,y        ; (the view of the pair, as its bank)
+    lda a:rt_pair_bank-1,y      ; (the view of the pair, as its bank)
     cmp a:rt_view_bank
-    beq @same
+    beq @end
     sta a:rt_view_bank
     pha
     plb                         ; the data bank, then the code's bank: on in the view
     pha
-    pea @same - 1
+    pea @end - 1
     rtl
-@same:
 @end:
-    pla
     ldy #$46
     sty a:rt_bank_select
-    plp
-    sty bank_select_copy
+    sty bank_select_copy        ; (before the IRQs are on again: an IRQ handler writes
+    plp                         ; bank_select_copy back to the bank select)
+    lda a:rt_prg+1
     clc                         ; (A = R7 + 1 with the flags of their ADC)
     adc #$01
+    rts
+
+; the sound driver's map of a channel's data bank at $C000 (R6; bank $1A's
+; channel loop, the SNES build): its bank select and data writes in one
+; call, as rt_mmc3_data does them (the view of R7 and R6 from the runtime's
+; table, nothing for the bank mapped already), with hw_map_pair's guard
+; against an NMI in between. A = the bank; A, X, Y and the flags kept
+hw_sound_bank:
+    php
+    sei
+    phy
+    ldy #$46
+    sty bank_select_copy        ; (first, as the NES writes them: an IRQ handler
+    cmp a:rt_prg                ; writes it back to the bank select)
+    beq @same
+    ldy #$C6
+    sty a:rt_bank_select
+    sta a:rt_prg
+    ldy a:rt_views_on
+    beq @same
+    pha
+    phx
+    rep #$30
+    .a16
+    .i16
+    lda a:rt_prg                ; R7 * 32 + R6
+    and #$1F1F
+    tax
+    lsr
+    lsr
+    lsr
+    and #$03E0
+    pha
+    txa
+    and #$001F
+    ora 1,s
+    tax
+    pla
+    sep #$20
+    .a8
+    lda f:rt_view_table,x
+    and #$7F
+    ora #$80
+    sep #$10
+    .i8
+    plx
+    cmp a:rt_view_bank
+    beq @kept
+    sta a:rt_view_bank
+    pha
+    plb                         ; the data bank, then the code's bank: on in the view
+    pha
+    pea @kept - 1
+    rtl
+@kept:
+    pla
+@same:
+    ldy #$46
+    sty a:rt_bank_select
+    ply
+    plp
     rts
 
 ; irq_status_bar's three splits (the HUD) in one IRQ: the status bar is the

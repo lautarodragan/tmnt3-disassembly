@@ -3625,7 +3625,8 @@ draw_linked_slots_even:
     rts
 loc_1E94A2:
 .ifdef SNES
-    jsl rt_hide_rest            ; (the SNES build: snes/runtime/oam.asm)
+    jsr spr_pair_flush          ; (the SNES build: the last sprite pair mapped now)
+    jsl rt_hide_rest            ; (snes/runtime/oam.asm)
     rts
 .else
     ldx zp_1B
@@ -3643,6 +3644,21 @@ loc_1E94A2:
 .ifdef SNES
     .res 16 - (* - loc_1E94A2), $FF    ; (the NES size: the data after stays where it is)
 .endif
+.ifdef SNES
+; draw_metasprite's pointer tables from the pair's view, by long addressing
+; (the SNES build: the pair itself is mapped once, at draw_objects' end,
+; spr_pair_flush): the views of the pairs $10/$11 and $12/$13 as banks
+; (snes/views.txt; snes/runtime/oam.asm's SPR_VIEW_A and SPR_VIEW_B)
+SPR_BANK_A = $80 + 8
+SPR_BANK_B = $80 + 9
+.macro spr_lda addr, bank
+    lda f:bank * $10000 + .loword(addr),x
+.endmacro
+.else
+.macro spr_lda addr, bank
+    lda addr,x
+.endmacro
+.endif
 ; draw_metasprite for slot 1, player 2's turtle (draw_objects calls it when
 ; the slot is 1): always set 0 (ptrs_metasprites_0), and the attribute's
 ; palette bit 0 is set where bit 1 is clear, so the second turtle is drawn
@@ -3652,18 +3668,22 @@ draw_player2_metasprite:
     tax
     php
     lda #PAIR_NUMBER(bank_number_10)
+.ifdef SNES
+    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
+.else
     jsr map_bank_pair
+.endif
     plp
     bcs @high_ids
-    lda ptrs_metasprites_0,x
+    spr_lda ptrs_metasprites_0, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_0+1,x
+    spr_lda ptrs_metasprites_0+1, SPR_BANK_A
     sta zp_11
     jmp @draw
 @high_ids:
-    lda ptrs_metasprites_0_80,x
+    spr_lda ptrs_metasprites_0_80, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_0_80+1,x
+    spr_lda ptrs_metasprites_0_80+1, SPR_BANK_A
     sta zp_11
 @draw:
 .ifdef SNES
@@ -3672,6 +3692,7 @@ draw_player2_metasprite:
     bcs @oam_full_snes
     rts
 @oam_full_snes:
+    jsr spr_pair_flush          ; (out of draw_objects, maybe: its pair mapped)
     pla
     pla
     rts
@@ -3918,27 +3939,39 @@ draw_metasprite:
     cmp #$02
     beq @set_2
     cmp #$03
+.ifdef SNES
+    bne @set_0                  ; (the SNES build: the long loads make it farther)
+    jmp @set_3
+.else
     beq @set_3
+.endif
 @set_0:
     lda zp_5D
     bne @set_0_a000
     lda #PAIR_NUMBER(bank_number_10)
+.ifdef SNES
+    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
+.else
     jsr map_bank_pair
+.endif
 @set_0_tables:
     plp
     bcs @set_0_high
-    lda ptrs_metasprites_0,x
+    spr_lda ptrs_metasprites_0, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_0+1,x
+    spr_lda ptrs_metasprites_0+1, SPR_BANK_A
     sta zp_11
     jmp @draw
 @set_0_high:
-    lda ptrs_metasprites_0_80,x
+    spr_lda ptrs_metasprites_0_80, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_0_80+1,x
+    spr_lda ptrs_metasprites_0_80+1, SPR_BANK_A
     sta zp_11
     jmp @draw
 @set_0_a000:
+.ifdef SNES
+    jsr spr_pair_flush          ; (the SNES build: the pair left for the end, then
+.endif                          ; this map, as the NES does them)
 ; (not executed in the CDL traces)
     lda #BANK_NUMBER(bank_number_10)
 ; (not executed in the CDL traces)
@@ -3947,53 +3980,65 @@ draw_metasprite:
     bne @set_0_tables
 @set_1:
     lda #PAIR_NUMBER(bank_number_10)
+.ifdef SNES
+    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
+.else
     jsr map_bank_pair
+.endif
     plp
     bcs @set_1_high
-    lda ptrs_metasprites_1,x
+    spr_lda ptrs_metasprites_1, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_1+1,x
+    spr_lda ptrs_metasprites_1+1, SPR_BANK_A
     sta zp_11
     jmp @draw
 @set_1_high:
-    lda ptrs_metasprites_1_80,x
+    spr_lda ptrs_metasprites_1_80, SPR_BANK_A
     sta zp_10
-    lda ptrs_metasprites_1_80+1,x
+    spr_lda ptrs_metasprites_1_80+1, SPR_BANK_A
     sta zp_11
     jmp @draw
 @set_2:
     lda #PAIR_NUMBER(bank_number_12)
+.ifdef SNES
+    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
+.else
     jsr map_bank_pair
+.endif
     plp
     bcs @set_2_high
-    lda ptrs_metasprites_2-2,x
+    spr_lda ptrs_metasprites_2-2, SPR_BANK_B
     sta zp_10
-    lda ptrs_metasprites_2-1,x
+    spr_lda ptrs_metasprites_2-1, SPR_BANK_B
     sta zp_11
     jmp @draw
 @set_2_high:
-    lda ptrs_metasprites_2_80,x
+    spr_lda ptrs_metasprites_2_80, SPR_BANK_B
     sta zp_10
-    lda ptrs_metasprites_2_80+1,x
+    spr_lda ptrs_metasprites_2_80+1, SPR_BANK_B
     sta zp_11
     jmp @draw
 @set_3:
     lda #PAIR_NUMBER(bank_number_12)
+.ifdef SNES
+    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
+.else
     jsr map_bank_pair
+.endif
     plp
     bcs @set_3_high
-    lda ptrs_metasprites_3,x
+    spr_lda ptrs_metasprites_3, SPR_BANK_B
     sta zp_10
-    lda ptrs_metasprites_3+1,x
+    spr_lda ptrs_metasprites_3+1, SPR_BANK_B
     sta zp_11
     jmp @draw
 @set_3_high:
 ; (not executed in the CDL traces)
-    lda ptrs_metasprites_3_80,x
+    spr_lda ptrs_metasprites_3_80, SPR_BANK_B
 ; (not executed in the CDL traces)
     sta zp_10
 ; (not executed in the CDL traces)
-    lda ptrs_metasprites_3_80+1,x
+    spr_lda ptrs_metasprites_3_80+1, SPR_BANK_B
 ; (not executed in the CDL traces)
     sta zp_11
 ; (not executed in the CDL traces)
@@ -4080,6 +4125,7 @@ draw_metasprite:
     bcs @oam_full_snes
     rts
 @oam_full_snes:
+    jsr spr_pair_flush          ; (out of draw_objects, maybe: its pair mapped)
     pla
     pla
     rts
@@ -4150,6 +4196,20 @@ draw_metasprite:
     bne @next_sprite
 .endif
 .ifdef SNES
+; draw_metasprite's map of its pair, left for draw_objects' end (the SNES
+; build): the NES maps pair $10 or $12 for each object; the pieces and the
+; pointer tables are read from the pair's view meanwhile, and the bank
+; registers end as the NES leaves them (an NMI's push_bank_pair in between
+; reads BANK_NUMBER_A000 of the view mapped before, and its pop maps that
+; again: the same view in the end). A, Y as map_bank_pair leaves them
+spr_pair_flush:
+    lda a:rt_spr_pair
+    beq @none
+    ldy #0
+    sty a:rt_spr_pair
+    jmp map_bank_pair
+@none:
+    rts
     .res 376 - (* - draw_metasprite), $FF    ; (the NES size: the data after stays where it is)
 .endif
 ; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
