@@ -1922,6 +1922,43 @@ sub_1FF181:
 ; handler $0C (irq_split_mode $0C: the story scenes between the title and the
 ; demos; emulator): at the first split the picture's CHR banks (R0-R5 from
 ; ram_0388-ram_038D), at line $AB below them CHR $FE everywhere for the text
+.ifdef SNES
+; (the SNES build: each split's six CHR writes in one runtime call,
+; rt_story_chr, with the lines of their sites in snes/irq_sites.inc; the
+; same size, so nothing after it moves)
+irq_story_chr:
+    pha
+    tya
+    pha
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    mmc3_irq_sta MMC3_IRQ_ENABLE
+    lda irq_count
+    bne @text_split
+    lda #$AB    ; [num]
+    mmc3_irq_sta MMC3_IRQ_LATCH
+    ldy #$07
+    jsr delay_y
+    inc irq_count
+    lda #$00                    ; R0-R5 from ram_0388-ram_038D
+    beq @chr
+@text_split:
+    mmc3_irq_sta MMC3_IRQ_DISABLE
+    ldy #$09
+    jsr delay_y
+    lda #$01                    ; R0-R5 $FE
+@chr:
+    php
+    sei
+    jsl rt_story_chr
+    plp
+    lda bank_select_copy
+    mmc3_bank_sta MMC3_BANK_SELECT
+    pla
+    tay
+    pla
+    rti
+    .res irq_story_chr + $94 - *, $EA
+.else
 irq_story_chr:
     pha
     tya
@@ -1988,6 +2025,7 @@ irq_story_chr:
     mmc3_bank_sta MMC3_BANK_DATA
     iny
     bne @write_last
+.endif
 ; handler $0D (irq_split_mode $0D: area 5, the subway station, where the train
 ; runs along the top; emulator): from line $1F (irq_first_lines) the scroll is
 ; 0 and the nametable bit clear, so only the band above moves with scroll_x;
