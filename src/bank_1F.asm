@@ -371,9 +371,17 @@ line_wave_batch:
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
 delay_y:
+.ifdef SNES
+    ; (the SNES build: the handlers' writes carry their own lines, the
+    ; runtime's site table; the wait leaves Y = $FF, N set, Z clear)
+    ldy #$FF
+    rts
+    nop                         ; (the NES size)
+.else
     dey
     bpl delay_y
     rts
+.endif
 ; handler 1, the split of most stages (irq_split_mode 1 in areas 0, 3, 4, 5, 6,
 ; 7, 8; emulator): at the top of the HUD, CHR banks $FE and the VRAM address of
 ; the HUD (zp_92/zp_93) with scroll 0; a second split switches to banks
