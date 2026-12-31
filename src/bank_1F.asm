@@ -2892,6 +2892,11 @@ loc_1FF55D:
     ldy irq_split_on
     mmc3_irq_sta MMC3_IRQ_DISABLE, y
     beq @return
+.ifdef SNES
+    lda irq_first_line          ; (the SNES build: the writes below in one runtime
+    jsl rt_start_splits         ; call, when they would change only its state)
+    beq @snes
+.endif
     ppu_lda PPUSTATUS
     ldx #$00
     ppu_stx PPUSCROLL
@@ -2918,6 +2923,15 @@ loc_1FF55D:
     cli
 @return:
     rts
+.ifdef SNES
+@snes:
+    ldx #$00                    ; (the registers and flags as the writes leave them)
+    ldy #$10
+    lda irq_first_line
+    stx irq_count
+    cli
+    rts
+.endif
 ; write the CHR banks R0-R5 (chr_bank_0000, chr_bank_0800, chr_banks_1000) and
 ; latch R2-R5 into chr_banks_1000_lag.
 set_chr_banks:
@@ -3306,6 +3320,15 @@ blank_next_frames:
 ; PPUCTRL without the NMI bit, PPUADDR = 0, PPUMASK without background and
 ; sprites (start of nmi_handler).
 disable_nmi_and_rendering:
+.ifdef SNES
+    jsl rt_disable_nmi_rendering ; (the SNES build: the writes below in one runtime
+    bne @nes                    ; call, when they would change only its state)
+    ldy #$00
+    lda ppu_mask_copy
+    and #$E7
+    rts
+@nes:
+.endif
     lda ppu_ctrl_copy
     and #$7F
     ppu_sta PPUCTRL
