@@ -952,6 +952,13 @@ loc_1AA5BC:
 ; sound_timer = (low nibble of the stream byte, 0 = 16) x base length;
 ; sound_release_timer from sound_release (n/16 of the length)
 set_note_length:
+.ifdef SNES
+@snes:                          ; (the SNES build: by the multiplier, rt_note_length,
+    jsl rt_note_length          ; snes/runtime/apu.asm)
+    lda (sound_stream),y
+    rts
+    .res 45 - (* - @snes), $FF  ; (the NES size)
+.else
     lda (sound_stream),y
     and #$0F
     sta sound_temp
@@ -977,8 +984,15 @@ set_note_length:
 @done:
     lda (sound_stream),y
     rts
+.endif
 ; Tournament Fighters: ScaleByTimer (0.95)
 scale_by_timer:
+.ifdef SNES
+@snes:                          ; (the SNES build: rt_scale_by_timer, apu.asm)
+    jsl rt_scale_by_timer
+    rts
+    .res 31 - (* - @snes), $FF  ; (the NES size)
+.else
     sta sound_temp
     lda #$00
     sta sound_save_x
@@ -999,6 +1013,7 @@ scale_by_timer:
     lsr sound_save_x
     ror a
     rts
+.endif
 ; at a note: the volume from sound_base_volume, then the channel's envelope
 ; (sound_env_id), its fade-in (sound_fade_in) or its linear decay
 start_note_volume:
