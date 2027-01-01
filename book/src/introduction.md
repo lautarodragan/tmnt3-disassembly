@@ -23,5 +23,5 @@ data, or not at all yet is on the [Progress](progress.md) page.
 The ROM is not in the repository and never will be: the build doesn't need
 it. You need your own copy only to rerun the generator.
 
-The project follows the conventions of the Contra III (SNES) disassembly by
+The project follows the conventions of the Contra III: The Alien Wars disassembly by
 the same owner.

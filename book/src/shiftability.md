@@ -96,7 +96,8 @@ and 15 (nothing crosses: bank 15 starts with its DMC sample) and 26-31 are
 units of their own. A merged pair is only
 correct because the game never runs the code at the end of an even bank, or
 reads the data at the start of the odd one, with another bank mapped beside
-it (`snes/views.txt` lists the combinations the traces saw).
+it (the CDL's mapping contexts, `cdl/tmnt3.cdl.json`, list the combinations
+the traces saw).
 
 **Where the filler goes**, per bank (`--amounts`: `default`, `alt`, `max`,
 a number, or `0C=8,1F=4`; `--banks` limits it):
@@ -260,5 +261,3 @@ These are fixed on purpose, or by the hardware:
   read (double indirection, pointers copied through RAM).
 - **Unreached code** left as bytes (13 places marked `[unreached]`): its
   operands are numbers, harmless as long as nothing reaches it.
-- **The SNES build** (`make snes`) assembles the same source with `-D SNES`
-  in the NES layout; it does not use the shifted layout.

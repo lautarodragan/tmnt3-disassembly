@@ -318,18 +318,6 @@ ppu_queue_increments:
 ; the same going down (+32). A type 0 ends the queue. The increment comes
 ; from ppu_queue_increments
 flush_ppu_queue:
-.ifdef SNES
-    php                         ; (the SNES build: the runtime writes the queue,
-    sei                         ; snes/runtime/ppu.asm; Y as the loop leaves it)
-    jsl rt_flush_queue
-    plp
-    ldx #$00
-    txa
-    sta ppu_queue
-    sta ppu_queue_end
-    rts
-    .res 113 - (* - flush_ppu_queue), $FF    ; (the NES size: the code after stays where it is)
-.else
     ldy #$00
 @entry:
     ldx ppu_queue,y
@@ -391,7 +379,6 @@ flush_ppu_queue:
     iny
     iny
     bne @counted
-.endif
 ; attract demo: the next demo's area and p1_turtle (from demo_number, which
 ; cycles through 8), 1 player, demo_active = 1.
 setup_demo:
@@ -1185,15 +1172,10 @@ far_load_area_map:
     jmp pop_bank_pair
 ; get_bg_collision with map_bank mapped
 far_get_bg_collision:
-.ifdef SNES
-    jmp snes_far_bg_collision   ; (the SNES build: no view switch, snes_draw_objects' area)
-    .res 11 - (* - far_get_bg_collision), $FF    ; (the NES size)
-.else
     lda map_bank
     jsr push_bank_pair
     jsr get_bg_collision
     jmp pop_bank_pair
-.endif
 ; get_bg_collision_code with map_bank mapped
 far_get_bg_collision_code:
 ; (not executed in the CDL traces)
@@ -1342,23 +1324,14 @@ map_bank_pair_14:
     bne map_bank_pair
 ; push the bank mapped at $A000 on bank_stack, then map_bank_pair.
 push_bank_pair:
-.ifdef SNES
-    jmp hw_push_pair            ; (the SNES build: the push and the map in one, bank 31)
-    .res 9, $FF                 ; (the NES size)
-.else
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
     ldy bank_stack_depth
     inc bank_stack_depth
     sta a:bank_stack,y
     pla
-.endif
 ; map bank A at $A000 (R7) and A + 1 at $C000 (R6).
 map_bank_pair:
-.ifdef SNES
-    jmp hw_map_pair             ; (the SNES build: both registers in one jump, the rest too)
-    .res 23 - (* - map_bank_pair), $FF    ; (the NES size)
-.else
     ldy #$47
     sty bank_select_copy
     mmc3_bank_sty MMC3_BANK_SELECT
@@ -1370,17 +1343,11 @@ map_bank_pair:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     rts
-.endif
 ; pop bank_stack and map that bank at $A000 and the next at $C000.
 pop_bank_pair:
     dec bank_stack_depth
     ldy bank_stack_depth
     lda a:bank_stack,y
-.ifdef SNES
-@map:
-    jmp hw_map_pair             ; (the SNES build: both registers in one jump, the rest too)
-    .res 23 - (* - @map), $FF   ; (the NES size)
-.else
     ldy #$47
     sty bank_select_copy
     mmc3_bank_sty MMC3_BANK_SELECT
@@ -1392,7 +1359,6 @@ pop_bank_pair:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_sta MMC3_BANK_DATA
     rts
-.endif
 ; push the bank mapped at $A000 on bank_stack, then map_bank_a000.
 push_bank_a000:
     pha
@@ -3146,23 +3112,15 @@ update_sound:
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_stx MMC3_BANK_DATA
     inc sound_call_busy
-.ifdef SNES
-    jsr sound_frames
-.else
     jsr sound_frame
-.endif
     dec sound_call_busy
 loc_1E9168:
     rts
 ; the same from nmi_lagged, unless a play_sound call was interrupted (sound_call_busy);
 ; restores the banks at $A000/$C000.
 update_sound_lagged:
-.ifdef SNES
-    jsr sound_busy_check        ; (the SNES build: the skipped run is owed, bank_1F.asm)
-.else
     lda sound_call_busy
     bne loc_1E9168
-.endif
     lda bank_select_copy
     pha
     lda BANK_NUMBER_A000                 ; the number of the bank mapped at $A000
@@ -3172,11 +3130,7 @@ update_sound_lagged:
     sty bank_select_copy
     mmc3_bank_sty MMC3_BANK_SELECT
     mmc3_bank_stx MMC3_BANK_DATA
-.ifdef SNES
-    jsr sound_frames
-.else
     jsr sound_frame
-.endif
     ldx zp_F0
     ldy #$47
     sty bank_select_copy
@@ -3250,7 +3204,7 @@ draw_vram_screen_0:
 ; n copies of b; $80-$BF: (n & $3F) bytes follow, copied; $C0-$FE b: (n & $3F)
 ; bytes b, b+1, b+2 ...; $7F: a new VRAM address follows; $FF: end. Callers:
 ; the licence screen (6, or $36 when data_1FFFEF is not 0), the title (4)
-VRAM_SCREEN_BODY = 125         ; (the bytes after push_bank_pair: the SNES build's are as many)
+VRAM_SCREEN_BODY = 125         ; (the bytes after push_bank_pair)
 draw_vram_screen:
     lda ptrs_vram_screens,x
     sta zp_08
@@ -3267,17 +3221,6 @@ draw_vram_screen:
     tay
     lda vram_screen_banks,y
     jsr push_bank_pair
-.ifdef SNES
-    ; (the SNES build: the screen decoded by the runtime straight into its
-    ; tilemap shadow, the same writes and RAM; snes/runtime/ppu.asm)
-@body:
-    jsl rt_vram_screen
-    ldx #$08
-    ldy #$00
-    jsr pop_bank_pair
-    jmp loc_1FF8A3
-    .res VRAM_SCREEN_BODY - (* - @body), $FF    ; (the NES size)
-.else
 @body:
 @address:
     ppu_lda PPUSTATUS
@@ -3351,7 +3294,6 @@ draw_vram_screen:
     bne @sequence_loop
     jmp @advance_2
     .assert * - @body = VRAM_SCREEN_BODY, error, "draw_vram_screen: VRAM_SCREEN_BODY"
-.endif
 ; CDL: read by draw_vram_screen
 ; compressed screens (draw_vram_screen), indexed by 2 x screen; those in
 ; bank $0E are not labelled yet
@@ -3431,11 +3373,7 @@ loc_1E92F8:
 draw_objects:
     lda zp_2B
     bne loc_1E92F8
-.ifdef SNES
-    jsr snes_draw_objects       ; (the SNES build: all of it but the end, native)
-.else
     jsr sort_draw_order
-.endif
     lda #$3F
     sta zp_0C
     lda #$00
@@ -3641,11 +3579,6 @@ draw_linked_slots_even:
     bpl @loop
     rts
 loc_1E94A2:
-.ifdef SNES
-    jsr spr_pair_flush          ; (the SNES build: the last sprite pair mapped now)
-    jsl rt_hide_rest            ; (snes/runtime/oam.asm)
-    rts
-.else
     ldx zp_1B
     lda #$F4
 @loop:
@@ -3657,25 +3590,9 @@ loc_1E94A2:
     dec zp_0C
     bpl @loop
     rts
-.endif
-.ifdef SNES
-    .res 16 - (* - loc_1E94A2), $FF    ; (the NES size: the data after stays where it is)
-.endif
-.ifdef SNES
-; draw_metasprite's pointer tables from the pair's view, by long addressing
-; (the SNES build: the pair itself is mapped once, at draw_objects' end,
-; spr_pair_flush): the views of the pairs $10/$11 and $12/$13 as banks
-; (snes/views.txt; snes/runtime/oam.asm's SPR_VIEW_A and SPR_VIEW_B)
-SPR_BANK_A = $80 + 8
-SPR_BANK_B = $80 + 9
-.macro spr_lda addr, bank
-    lda f:bank * $10000 + .loword(addr),x
-.endmacro
-.else
 .macro spr_lda addr, bank
     lda addr,x
 .endmacro
-.endif
 ; draw_metasprite for slot 1, player 2's turtle (draw_objects calls it when
 ; the slot is 1): always set 0 (ptrs_metasprites_0), and the attribute's
 ; palette bit 0 is set where bit 1 is clear, so the second turtle is drawn
@@ -3685,11 +3602,7 @@ draw_player2_metasprite:
     tax
     php
     lda #PAIR_NUMBER(bank_number_10)
-.ifdef SNES
-    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
-.else
     jsr map_bank_pair
-.endif
     plp
     bcs @high_ids
     spr_lda ptrs_metasprites_0, SPR_BANK_A
@@ -3703,17 +3616,6 @@ draw_player2_metasprite:
     spr_lda ptrs_metasprites_0_80+1, SPR_BANK_A
     sta zp_11
 @draw:
-.ifdef SNES
-    lda #1                      ; (the SNES build: the pieces as SNES objects, snes/runtime/oam.asm)
-    jsl rt_draw_pieces
-    bcs @oam_full_snes
-    rts
-@oam_full_snes:
-    jsr spr_pair_flush          ; (out of draw_objects, maybe: its pair mapped)
-    pla
-    pla
-    rts
-.else
     bit zp_1F
     bmi @clipped
     lda zp_09
@@ -3936,10 +3838,6 @@ draw_player2_metasprite:
     iny
 ; (not executed in the CDL traces)
     bne @next_sprite2
-.endif
-.ifdef SNES
-    .res 263 - (* - draw_player2_metasprite), $FF    ; (the NES size: the data after stays where it is)
-.endif
 ; draw metasprite A for one slot (copied to zp_08-zp_1F by draw_objects):
 ; obj_sprite_set picks the pointer tables (banks $10-$12), entries are a count
 ; and 4 bytes per sprite (Y offset, tile, attributes, X offset), mirrored when
@@ -3956,21 +3854,12 @@ draw_metasprite:
     cmp #$02
     beq @set_2
     cmp #$03
-.ifdef SNES
-    bne @set_0                  ; (the SNES build: the long loads make it farther)
-    jmp @set_3
-.else
     beq @set_3
-.endif
 @set_0:
     lda zp_5D
     bne @set_0_a000
     lda #PAIR_NUMBER(bank_number_10)
-.ifdef SNES
-    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
-.else
     jsr map_bank_pair
-.endif
 @set_0_tables:
     plp
     bcs @set_0_high
@@ -3986,9 +3875,6 @@ draw_metasprite:
     sta zp_11
     jmp @draw
 @set_0_a000:
-.ifdef SNES
-    jsr spr_pair_flush          ; (the SNES build: the pair left for the end, then
-.endif                          ; this map, as the NES does them)
 ; (not executed in the CDL traces)
     lda #BANK_NUMBER(bank_number_10)
 ; (not executed in the CDL traces)
@@ -3997,11 +3883,7 @@ draw_metasprite:
     bne @set_0_tables
 @set_1:
     lda #PAIR_NUMBER(bank_number_10)
-.ifdef SNES
-    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
-.else
     jsr map_bank_pair
-.endif
     plp
     bcs @set_1_high
     spr_lda ptrs_metasprites_1, SPR_BANK_A
@@ -4017,11 +3899,7 @@ draw_metasprite:
     jmp @draw
 @set_2:
     lda #PAIR_NUMBER(bank_number_12)
-.ifdef SNES
-    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
-.else
     jsr map_bank_pair
-.endif
     plp
     bcs @set_2_high
     spr_lda ptrs_metasprites_2-2, SPR_BANK_B
@@ -4037,11 +3915,7 @@ draw_metasprite:
     jmp @draw
 @set_3:
     lda #PAIR_NUMBER(bank_number_12)
-.ifdef SNES
-    sta a:rt_spr_pair         ; (the SNES build: mapped at draw_objects' end)
-.else
     jsr map_bank_pair
-.endif
     plp
     bcs @set_3_high
     spr_lda ptrs_metasprites_3, SPR_BANK_B
@@ -4060,7 +3934,6 @@ draw_metasprite:
     sta zp_11
 ; (not executed in the CDL traces)
     jmp @draw
-.ifndef SNES
 @clipped:
     lda zp_09
     sec
@@ -4134,19 +4007,7 @@ draw_metasprite:
     iny
     iny
     bne @next_sprite2
-.endif
 @draw:
-.ifdef SNES
-    lda #0                      ; (the SNES build: the pieces as SNES objects, snes/runtime/oam.asm)
-    jsl rt_draw_pieces
-    bcs @oam_full_snes
-    rts
-@oam_full_snes:
-    jsr spr_pair_flush          ; (out of draw_objects, maybe: its pair mapped)
-    pla
-    pla
-    rts
-.else
     bit zp_1F
     bmi @clipped
     lda zp_09
@@ -4211,128 +4072,6 @@ draw_metasprite:
     iny
     iny
     bne @next_sprite
-.endif
-.ifdef SNES
-; draw_metasprite's map of its pair, left for draw_objects' end (the SNES
-; build): the NES maps pair $10 or $12 for each object; the pieces and the
-; pointer tables are read from the pair's view meanwhile, and the bank
-; registers end as the NES leaves them (an NMI's push_bank_pair in between
-; reads BANK_NUMBER_A000 of the view mapped before, and its pop maps that
-; again: the same view in the end). A, Y as map_bank_pair leaves them
-spr_pair_flush:
-    lda a:rt_spr_pair
-    beq @none
-    ldy #0
-    sty a:rt_spr_pair
-    jmp map_bank_pair
-@none:
-    rts
-; draw_objects' work from sort_draw_order to the linked slots, native
-; (snes/runtime/oam.asm, rt_draw_objects: the same RAM effects), then its end
-; here: in place of draw_objects' jsr sort_draw_order. With zp_5D set (set 0
-; at $A000 only, never during play) the NES code
-snes_draw_objects:
-    lda zp_5D
-    bne @nes
-    jsl rt_draw_objects         ; C: the 64 sprites used up (draw_metasprite's end)
-    pla                         ; (out of draw_objects)
-    pla
-    bcs @full
-    jmp loc_1E94A2
-@full:
-    jmp spr_pair_flush
-@nes:
-    jmp sort_draw_order
-; update_enemies' dispatch_enemy and far_update_enemy_common (the SNES
-; build), A = enemy_type,x (1-$BF), ram_076C = enemy_state,x or 0: for types
-; 1-$4F (but state 0 of types 5 and up: start_enemy_entrance, banks 0/1)
-; banks 2/3 are mapped once for the handler and update_enemy_common, where
-; the NES pops them after the handler and pushes them again with bank 1's
-; test in between (the same RAM in the end: the push writes bank_stack the
-; same byte). A, Y and the flags at every call and at the end as the NES
-; leaves them; the other types as before
-snes_enemy_handlers:
-    cmp #$50
-    bcs @nes
-    cmp #$05
-    bcc @fast
-    ldy enemy_state,x
-    beq @nes
-@fast:
-    asl a                       ; (dispatch_enemy's table and index)
-    tay
-    lda tbl_enemy_types,y
-    sta zp_08
-    lda tbl_enemy_types+1,y
-    sta zp_09
-    lda enemy_state,x
-    asl a
-    cpy #$09
-    bcc @low                    ; (C set: types 5 and up, state * 2 - 2)
-    sbc #$02
-@low:
-    pha
-    jsr push_bank_pair_02
-    pla
-    tay
-    jsr jump_through_zp08_y
-    lda enemy_type,x            ; (bank 1's test)
-    cmp #$80
-    bcs @common
-    cmp #$05
-    bcc @common
-    lda ram_076C
-    beq @skip
-@common:
-    ldy #$46                    ; (as far_update_enemy_common's push leaves them)
-    lda #PAIR_NUMBER(bank_number_02)
-    clc
-    adc #$01
-    jsr update_enemy_common
-    jmp pop_bank_pair
-@skip:
-    jsr pop_bank_pair
-    sec                         ; (as the test leaves them: A 0, C set)
-    lda #$00
-    rts
-@nes:
-    jsr dispatch_enemy
-    lda enemy_type,x
-    cmp #$80
-    bcs @nes_common
-    cmp #$05
-    bcc @nes_common
-    lda ram_076C
-    beq @nes_done
-@nes_common:
-    jmp far_update_enemy_common
-@nes_done:
-    rts
-; far_get_bg_collision (the SNES build): get_bg_collision (bank 30) reads the
-; map pair's data only, by (zp),Y: the data bank on that pair's view, its
-; mirror in banks $00-$3F (an interrupt's VIEW_RETURN leaves a data bank
-; there alone), and no view switch. bank_stack, bank_stack_depth and the
-; registers at the call and at the end as the NES push and pop leave them (a
-; lagging frame's NMI handler in between reads BANK_NUMBER_A000 of the
-; caller's pair, as in spr_pair_flush's case)
-snes_far_bg_collision:
-    ldy bank_stack_depth
-    lda BANK_NUMBER_A000
-    sta a:bank_stack,y
-    iny
-    sty bank_stack_depth
-    phb
-    ldy map_bank
-    lda a:rt_pair_bank,y
-    and #$7F
-    pha
-    plb
-    ldy #$46
-    jsr get_bg_collision
-    plb
-    jmp pop_bank_pair
-    .res 376 - (* - draw_metasprite), $FF    ; (the NES size: the data after stays where it is)
-.endif
 ; draw_order = the slots 0-15 with a sprite and not hidden, sorted by obj_y
 ; (bubble sort); count in zp_18.
 sort_draw_order:

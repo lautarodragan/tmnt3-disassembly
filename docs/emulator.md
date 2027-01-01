@@ -30,36 +30,18 @@ which keeps the patch small. The patch adds (`Core/NesCdl.*`,
   the CPU registers,
 * (`cores/patches/mesen-windows.patch`, applied last) per MMC3 mapping
   context, the CPU windows it executed, read, and fetched by DMC or OAM DMA
-  (the CDL's context fields; the SNES port's view set comes from them).
-
-## SNES cores (the SNES port)
-
-`make snes-cores` builds two libretro SNES cores for the SNES port
-(`docs/snes-port.md`): snes9x (`cores/build.sh snes9x`) with the contra3
-disassembly's CDL patch and this project's `cores/patches/snes9x-mem.patch`
-(VRAM, CGRAM, OAM, ROM and 65816 register reads), and bsnes
-(`cores/build.sh bsnes`, work RAM exposed) as a second opinion. Pinned
-commits and those two patches come from the contra3 disassembly.
-`tools/emu/snes.py` runs the SNES ROM behind the `retro.Console`
-interface: the NES RAM is at the same addresses, `hold` takes NES button
-names (mapped as the port maps them), so `game.py` and `plays.py` drive it
-unchanged; `vram()`, `cgram()`, `oam()`, `regs()` on snes9x.
+  (the CDL's context fields).
 
 `tools/emu/sync.py` advances machines by the game's frame counter
 (`run_logic`, `press_logic`, a `start_game` by logic frames, `record`: RAM
 after every logic frame of a play) and names the machines: `nes`,
 `nes-lagfree` (Mesen's `mesen_overclock` "Medium" with
 `mesen_overclock_type` "After NMI": 250 more scanlines of CPU time after
-each NMI; stage 2 in 2 players goes from 5% lagged frames to none),
-`snes`, `snes-bsnes`. `tools/compare.py` records a play on two of them and
-reports the first logic frame whose RAM differs:
-
-```
-python3 -m tools.compare stage2 --a nes --b nes-lagfree --frames 1500
-```
-
-(nes against nes-lagfree: identical for 1205 logic frames of stage 2, RNG
-left out, then the RNG's different stirring shows.)
+each NMI; stage 2 in 2 players goes from 5% lagged frames to none).
+Another machine behind the `retro.Console` interface works with it as
+well; a VERIFY build whose RNG and pad mailboxes are not the NES build's
+(`$6000`, `$6002`) names them on its console (`rng_mailbox`,
+`verify_pad_mailbox`).
 
 ## The ROM
 

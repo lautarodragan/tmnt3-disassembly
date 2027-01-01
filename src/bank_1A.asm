@@ -284,20 +284,11 @@ sound_frame:
     sta sound_reg_offset
     lda sound_channel_id,x
     beq @next_channel
-.ifdef SNES
-@map:
-    lda sound_channel_bank,x    ; (the SNES build: the select and the data write in one
-    jsr hw_sound_bank           ; call, src/bank_1F.asm)
-    bra @mapped
-    .res 13 - (* - @map), $FF   ; (the NES size: the data after stays where it is)
-@mapped:
-.else
     lda #$46
     sta bank_select_copy
     mmc3_bank_sta MMC3_BANK_SELECT
     lda sound_channel_bank,x
     mmc3_bank_sta MMC3_BANK_DATA
-.endif
     jsr update_channel
 @next_channel:
     inx
@@ -952,13 +943,6 @@ loc_1AA5BC:
 ; sound_timer = (low nibble of the stream byte, 0 = 16) x base length;
 ; sound_release_timer from sound_release (n/16 of the length)
 set_note_length:
-.ifdef SNES
-@snes:                          ; (the SNES build: by the multiplier, rt_note_length,
-    jsl rt_note_length          ; snes/runtime/apu.asm)
-    lda (sound_stream),y
-    rts
-    .res 45 - (* - @snes), $FF  ; (the NES size)
-.else
     lda (sound_stream),y
     and #$0F
     sta sound_temp
@@ -984,15 +968,8 @@ set_note_length:
 @done:
     lda (sound_stream),y
     rts
-.endif
 ; Tournament Fighters: ScaleByTimer (0.95)
 scale_by_timer:
-.ifdef SNES
-@snes:                          ; (the SNES build: rt_scale_by_timer, apu.asm)
-    jsl rt_scale_by_timer
-    rts
-    .res 31 - (* - @snes), $FF  ; (the NES size)
-.else
     sta sound_temp
     lda #$00
     sta sound_save_x
@@ -1013,7 +990,6 @@ scale_by_timer:
     lsr sound_save_x
     ror a
     rts
-.endif
 ; at a note: the volume from sound_base_volume, then the channel's envelope
 ; (sound_env_id), its fade-in (sound_fade_in) or its linear decay
 start_note_volume:

@@ -146,28 +146,6 @@ Verdict:
   registers other code expects), and the default build must stay
   byte-identical. The renderer loop is the first candidate.
 
-## What an SNES port would gain instead
-
-The 65816 runs this kind of 6502 code at about the same cycle counts, but
-with cycles of 6 master clocks (3.58 MHz: FastROM, I/O) or 8 (2.68 MHz:
-WRAM, SlowROM) against the NES's 1.79 MHz: about 1.4 times the NES's
-cycles per frame with SlowROM, about 1.7 times with FastROM (DRAM refresh
-taken off). The port would also lose work: the water's raster splits
-become HDMA (no IRQs: -2500 cycles a frame), the joypads are read by the
-hardware (-873). With 128 sprites and 32 per scanline (8 on the NES), the
-64-sprite limit and the sprite flicker go too; drawing more than 64
-sprites would cost about 106 cycles more per sprite, which the margin
-covers.
-
-| Scenario | 2P lag | 1P lag | demand p99, NES cycles |
-|---|---:|---:|---:|
-| CPU x1.4, no raster IRQs, no joypad loop | 3 frames (0.03%) | 1 frame | 24719 (2P) |
-| CPU x1.7, no raster IRQs, no joypad loop | 0 | 0 | 20357 (2P) |
-
-Even a SlowROM port with the NES code as it is would not lag on stage 2:
-the 99th percentile of the work drops to 83% of a frame in 2 players,
-68% with FastROM.
-
 ## Caveats
 
 * The plays are scripted (seeded random input, infinite health): they

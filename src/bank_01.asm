@@ -3084,15 +3084,9 @@ update_enemies:
     ldy #$01
     jsr sub_1E9796
 @animate:
-.ifdef SNES
-@loop_start:                    ; (the SNES build: the slots' loop from bank 31,
-    jmp snes_enemy_loop         ; bank_1F.asm; bank 1 runs one slot at a time)
-    .res 8 - (* - @loop_start), $EA    ; (the NES size)
-.else
     jsr far_animate_enemies
     jsr scroll_enemies
     ldx #$07
-.endif
 loc_01D9B9:
     lda enemy_invuln_timer,x
     beq @timers
@@ -3153,12 +3147,6 @@ loc_01D9B9:
 @dispatch:
     sta ram_076C
     pla
-.ifdef SNES
-@handlers:                      ; (the SNES build: the handler and update_enemy_common
-    jsr snes_enemy_handlers     ; under one map of banks 2/3, bank_1E.asm)
-    jmp @shadow
-    .res 22 - (* - @handlers), $EA    ; (the NES size)
-.else
     jsr dispatch_enemy
     lda enemy_type,x
     cmp #$80
@@ -3169,7 +3157,6 @@ loc_01D9B9:
     beq @shadow
 @common:
     jsr far_update_enemy_common
-.endif
 @shadow:
     jsr update_enemy_shadow
 loc_01DA4E:
@@ -3242,17 +3229,11 @@ loc_01DA82:
 ; (not executed in the CDL traces)
     sta enemy_flags,x
 @next_enemy:
-.ifdef SNES
-@slot_end:                      ; (the SNES build: the slot's end, back to
-    rts                         ; snes_enemy_loop)
-    .res 7 - (* - @slot_end), $EA    ; (the NES size)
-.else
     dex
     bmi @return
     jmp loc_01D9B9
 @return:
     rts
-.endif
 ; moves every active enemy against scroll_dx / scroll_dy (the camera moved), then hides or shows it by its high bytes
 scroll_enemies:
     ldx #$07

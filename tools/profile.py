@@ -49,8 +49,8 @@ DEFAULT_WHATIF = [
     "sprite builder -20%, joypads -190, game logic -5%:1E:9300=20%,1F:F8E8=190,1E:8000=5%",
     "sprite builder -35%, joypads -380, game logic -20%, sound -15%:"
     "1E:9300=35%,1F:F8E8=380,1E:8000=20%,1E:9155=15%",
-    # a CPU 1.4x / 1.7x as fast (SNES SlowROM / FastROM, roughly), raster
-    # splits by HDMA (no IRQ time) and the joypads read by the hardware
+    # a CPU 1.4x / 1.7x as fast, the raster splits done by hardware (no IRQ
+    # time) and the joypads read by the hardware
     "CPU x1.4, no raster IRQs, no joypad loop:speed=1.4,noirq,1F:F8E8=760",
     "CPU x1.7, no raster IRQs, no joypad loop:speed=1.7,noirq,1F:F8E8=760",
 ]

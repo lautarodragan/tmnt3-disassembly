@@ -3,9 +3,6 @@
 
 .segment "BANK_1F"
 
-.ifndef SNES
-; (the SNES build leaves the DMC samples out: its sound program plays BRR copies of
-; them, tools/snes/apu_build.py; dmc_samples keeps their addresses, below)
 ; CDL: DMC sample data
     .align 64                  ; DMC samples start on 64-byte boundaries ($4012)
 dpcm_sample_b3:
@@ -147,484 +144,12 @@ dpcm_sample_ba:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-.else
-dpcm_sample_b3 = $E000
-dpcm_sample_b7 = $E140
-dpcm_sample_b9 = $E2C0
-dpcm_sample_ba = $E300
-    .assert * = $E000, error, "irq_sites.inc must be at $E000 (snes/runtime/irq.asm)"
-.include "irq_sites.inc"        ; (the IRQ handlers' write sites: snes/)
-.include "hw_stubs.inc"         ; (the calls of src/hw.inc into the runtime)
-; nmi_handler's first 8 bytes as the NES build encodes them: init_enemy_type
-; (bank 0) adds nmi_handler,x (x an enemy slot, 0-7) to random_hi, code read
-; as entropy; the SNES build's nmi_handler calls the runtime there instead
-; of reading PPUSTATUS, so it reads these
-nmi_handler_nes_bytes:
-    pha
-    txa
-    pha
-    tya
-    pha
-    .byte $AD                   ; lda PPUSTATUS
-    .word PPUSTATUS
-; the version byte and "MSTR" (data_1FFFEF): $FFEE-$FFEF is the SNES's native
-; IRQ vector, VIEWTAIL's (snes/boot.asm)
-data_1FFFEF:
-    .byte $00,$4D,$53,$54,$52
-
-; irq_scroll_bands' bands (stage 2's water) in one IRQ: the runtime does the
-; bands' writes, their records at their NES lines, the IRQs between them
-; left out (rt_bands). Entered by JSR in place of the handler's
-; lda scroll_band_lines,y with Y = irq_count (1-13); ends the handler. The
-; runtime's entry points are called directly: the handler runs with the
-; SNES IRQ held off already.
-scroll_bands_batch:
-    pla                         ; (the handler ends here)
-    pla
-    lda #<scroll_band_lines
-    sta rt_band_lines
-    lda #>scroll_band_lines
-    sta rt_band_lines+1
-    jsl rt_bands                ; Y: the last band done, C: the next past the picture
-    iny
-    sty irq_count
-    bcs @out
-@last:
-    lda #$00
-    sta irq_count
-    lda #$06
-    sta irq_handler_chain
-    ldy #$02
-    jsr install_irq_handler
-@out:
-    pla
-    tay
-    pla
-    rti
-
-; map_bank_pair and pop_bank_pair's register writes, here: the runtime's
-; R7, R6 and bank select set, one view switch (from the runtime's table,
-; never through a pair the views lack; nothing for the pair mapped
-; already). Entered by JMP in place of their writes, with A the bank for
-; $A000; ends as they end (bank_select_copy and Y $46, A + 1 with the flags
-; of their ADC) and returns to their caller. (Their first bank select, $47,
-; is not kept anywhere: an IRQ handler that wrote bank_select_copy back in
-; between would leave the select on R7 only until the second one.)
-;
-; No SEI and no hold on the NMI: the view (rt_view_bank) is written first,
-; in one store, and R7/R6 (rt_prg) after it. An interrupt returns into
-; rt_view_bank (VIEW_RETURN) with the data bank on it, and runs its handler
-; there: from the view's store on, the new view, before it the old one, and
-; this code is in bank 31, the same in every view. The NES NMI handler of a
-; lagging frame (the only one that comes inside the game's logic) reads
-; BANK_NUMBER_A000 of that view and maps that pair again at its end
-; (update_sound_lagged), which leaves rt_prg as the view says; the R7/R6
-; stores after it write the same values. (Before: rt_prg first, the view
-; after, under SEI, with bit 7 of rt_bank_select holding an NMI off: an NMI
-; in between restored the old pair's rt_prg under the new view.)
-; push_bank_pair's push, then hw_map_pair (the SNES build's push_bank_pair
-; jumps here): the bank mapped at $A000 on bank_stack, A = the pair
-hw_push_pair:
-    ldy bank_stack_depth
-    xba                         ; (the pair kept in B)
-    lda BANK_NUMBER_A000        ; the number of the bank mapped at $A000
-    sta a:bank_stack,y
-    iny
-    sty bank_stack_depth
-    xba
-hw_map_pair:
-    tay                         ; (Y: R7)
-    lda a:rt_pair_bank,y        ; the view of the pair, as its bank
-    cmp a:rt_view_bank
-    beq @same
-    sta a:rt_view_bank
-    pha
-    plb                         ; the data bank, then the code's bank: on in the view
-    pha
-    pea @same - 1
-    rtl
-@same:
-    lda #$46                    ; the bank select left on R6 (bank_select_copy first:
-    sta bank_select_copy        ; an IRQ handler writes it back to the bank select)
-    sta a:rt_bank_select
-    sty a:rt_prg+1
-    tya
-    ldy #$46
-    clc                         ; (A = R7 + 1 with the flags of their ADC)
-    adc #$01
-    sta a:rt_prg
-    rts
-
-; the sound driver's map of a channel's data bank at $C000 (R6; bank $1A's
-; channel loop, the SNES build): its bank select and data writes in one
-; call, as rt_mmc3_data does them (the view of R7 and R6 from the runtime's
-; table, nothing for the bank mapped already), with hw_map_pair's guard
-; against an NMI in between. A = the bank; A, X, Y and the flags kept
-hw_sound_bank:
-    php
-    sei
-    phy
-    ldy #$46
-    sty bank_select_copy        ; (first, as the NES writes them: an IRQ handler
-    cmp a:rt_prg                ; writes it back to the bank select)
-    beq @same
-    ldy #$C6
-    sty a:rt_bank_select
-    sta a:rt_prg
-    pha
-    phx
-    rep #$30
-    .a16
-    .i16
-    lda a:rt_prg                ; R7 * 32 + R6
-    and #$1F1F
-    tax
-    lsr
-    lsr
-    lsr
-    and #$03E0
-    pha
-    txa
-    and #$001F
-    ora 1,s
-    tax
-    pla
-    sep #$20
-    .a8
-    lda f:rt_view_table,x
-    and #$7F
-    ora #$80
-    sep #$10
-    .i8
-    plx
-    cmp a:rt_view_bank
-    beq @kept
-    sta a:rt_view_bank
-    pha
-    plb                         ; the data bank, then the code's bank: on in the view
-    pha
-    pea @kept - 1
-    rtl
-@kept:
-    pla
-@same:
-    ldy #$46
-    sty a:rt_bank_select
-    ply
-    plp
-    rts
-
-; irq_status_bar's three splits (the HUD) in one IRQ: the status bar is the
-; runtime's BG2 (snes/runtime/ppu.asm, rt_hud: a record per split at its
-; line; the splits' PPU and CHR writes are the runtime's), the IRQs between
-; them left out (rt_irq_skip); the third split goes on in the handler's own
-; code (the HUD's row drawing, the next handler). Entered by JSR in place of
-; the handler's first IRQ write; a later split (irq_count not 0: the IRQs
-; were not left out) goes on as the handler does.
-status_bar_batch:
-    ldy irq_count
-    beq :+
-    jmp hw_mmc3_irq_E000
-:   pla                         ; (the handler goes on from its splits' ends)
-    pla
-    jsl rt_mmc3_irq_E000
-    jsl rt_mmc3_irq_E001
-    lda #$05                    ; split 1: the status bar from here
-    jsl rt_mmc3_irq_C000
-    lda #2
-    jsl rt_irq_mark
-    lda hud_vram_addr+1
-    xba
-    lda hud_vram_addr
-    jsl rt_hud
-    inc irq_count
-    jsl rt_irq_skip
-    bcs @end
-    lda #$1F                    ; split 2: the HUD's letters (R0/R1)
-    jsl rt_mmc3_irq_C000
-    inc irq_count
-    lda #2
-    jsl rt_irq_mark
-    jsl rt_hud2
-    jsl rt_irq_skip
-    bcs @end
-    jsl rt_mmc3_irq_E000        ; split 3: R0/R1 blank, then the handler's own
-    lda #2
-    jsl rt_irq_mark
-    jsl rt_hud3
-    lda hud_draw_step
-    bpl :+
-    jmp loc_1FE8B2
-:   jmp loc_1FE8BF
-@end:
-    jmp loc_1FE866
-
-; irq_line_wave's lines (the title logo's wave, one IRQ every 2 lines) in
-; one IRQ: the runtime does their PPUSCROLL writes, their records at their
-; NES lines (rt_wave); the next IRQ, the wave's end (irq_count $59), comes
-; as usual. Entered by JSR in place of the handler's jsr delay_y, with
-; irq_count already counting this line; ends the handler.
-line_wave_batch:
-    pla                         ; (the handler ends here)
-    pla
-    ldy irq_count
-    dey
-    jsl rt_wave                 ; Y: the last line done
-    iny
-    sty irq_count
-    pla
-    tay
-    pla
-    rti
-
-; irq_parallax_bands' seven splits (stage 3's sea) in one IRQ: entered by
-; JSR at its @split with irq_count 0 on the common path (ram_03A6 and
-; ram_078F 0), the runtime does splits 0-6 as the handler does them (their
-; RAM, their PPU, CHR and MMC3 IRQ writes, the records at their sites'
-; lines, the counter at the last split's line: rt_parallax), then the
-; handler's end here (@last to @exit, the same code). Anything else, or the
-; runtime declining: back to the handler with X = irq_count and the flags of
-; LDX.
-parallax_batch:
-    ldx irq_count
-    bne @nes
-    lda ram_03A6
-    ora ram_078F
-    bne @nes0
-    ldx #<parallax_sites
-    ldy #>parallax_sites
-    jsl rt_parallax             ; C set: declined (nothing done); else A = 0: the handler
-    bcs @nes0                   ; ends, 1: split 6 done, 2: and the status bar's IRQ
-    sta rt_px_then
-    pla                         ; (the handler ends here)
-    pla
-    lda rt_px_then
-    bne @last
-    jmp @exit
-@nes0:
-    ldx irq_count
-@nes:
-    rts
-@last:
-    lda ram_0393
-    beq @move_bottom
-    inc ram_0393
-    bne @hand_over
-@move_bottom:
-    lda game_paused
-    bne @hand_over
-    lda ram_0391
-    sec
-    sbc #$D0
-    sta ram_0391
-    lda ram_0392
-    sbc #$02
-    sta ram_0392
-    sta ram_0393
-    lda ram_0398
-    clc
-    adc ram_078C
-    sta ram_078B
-    sta ram_0398
-    beq @bottom_down
-    cmp #$09
-    bcs @bottom_up
-@hand_over:
-    lda ram_03A7
-    sta ram_03A6
-    lda sprite_wave_y
-    sta ram_0399
-    lda #$00
-    sta irq_count
-    lda #$0A
-    sta irq_handler_chain
-    ldy #$02
-    jsr install_irq_handler
-    lda rt_px_then
-    cmp #2
-    bne @exit
-    pla                         ; (the status bar's handler, as its IRQ enters it:
-    tax                         ; rt_parallax clocked the counter to its line)
-    pla
-    tay
-    pla
-    jmp irq_status_bar
-@exit:
-    lda bank_select_copy
-    mmc3_bank_sta MMC3_BANK_SELECT
-    pla
-    tax
-    pla
-    tay
-    pla
-    rti
-@bottom_down:
-    lda #$01
-    sta ram_078C
-    sta ram_078B
-    sta ram_0398
-    bne @reset_bottom
-@bottom_up:
-    lda #$FF
-    sta ram_078C
-    lda #$08
-    sta ram_078B
-    sta ram_0398
-@reset_bottom:
-    lda #$00
-    sta ram_0391
-    sta ram_0392
-    lda #$D0
-    sta ram_0393
-    bne @hand_over
-; rt_parallax's table: data_1FEE7F, then the sites of the handler's PPU and
-; CHR writes (their JSR returns: the site table's keys, snes/irq_sites.inc)
-parallax_sites:
-    .addr data_1FEE7F
-    .addr irq_parallax_bands + 311, irq_parallax_bands + 314    ; split 2: PPUADDR, PPUSCROLL
-    .addr irq_parallax_bands + 319, irq_parallax_bands + 322
-    .addr irq_parallax_bands + 368, irq_parallax_bands + 373    ; split 4: PPUADDR, CHR
-    .addr irq_parallax_bands + 389, irq_parallax_bands + 395
-    .addr irq_parallax_bands + 424, irq_parallax_bands + 429    ; split 5, split 6: PPUADDR
-    .addr irq_parallax_bands + 463, irq_parallax_bands + 468
-    .addr irq_parallax_bands + 476, irq_parallax_bands + 479    ; @band_scroll: PPUSCROLL
-; update_enemies' loop over the slots 7-0 (the SNES build; bank 1 jumps here
-; after its first part): the NES maps banks 2/3 for every handler and
-; update_enemy_common (dispatch_enemy, far_update_enemy_common) and bank 1
-; again after each. Here banks 2/3 are pushed for the first such enemy and
-; stay mapped, with bank_stack and bank_stack_depth as the NES push leaves
-; them, until an enemy needs bank 1's code (a boss, types $C0 and up, the
-; NES dispatch: one slot of bank 1's loop, ending at its rts) or the loop
-; ends: then the NES pop. Bank 1's work around the handler is the
-; runtime's transcript (snes/runtime/enemy.asm). The same RAM in the end
-; (in between, banks 2/3 mapped where the NES has bank 1: a lagging frame's
-; NMI handler reads BANK_NUMBER_A000 of that view into zp_F0)
-snes_enemy_loop:
-    jsr far_animate_enemies
-    jsr scroll_enemies
-    ldx #$07
-    lda #$00
-    sta a:rt_en_mapped
-@loop:
-    jsl rt_enemy_pre
-    bne :+
-    jmp @next
-:   cmp #$04
-    beq @fast
-    pha
-    jsr @bank_1
-    pla
-    cmp #$02
-    bcc @boss
-    beq @c0
-    lda enemy_type,x            ; (bank 1's @handlers on)
-    jsr snes_enemy_handlers
-    jsr update_enemy_shadow
-    jsr loc_01DA4E
-    jmp @next
-@boss:                          ; (bank 1's boss part)
-    lda #$20                    ; (as the test leaves it)
-    jsr far_update_boss
-    jsr update_boss_flash
-    jsr update_enemy_shadow
-    jsr loc_01DA82
-    jmp @next
-@c0:
-    lda enemy_type,x
-    jsr loc_01DB7F
-    jmp @next
-@fast:                          ; (snes_enemy_handlers' fast part, dispatch_enemy's
-    lda a:rt_en_mapped          ; table and index: the table is bank 1's; with
-    bne @far_table              ; banks 2/3 mapped it is read in bank 1's view)
-    lda enemy_type,x
-    asl a
-    tay
-    lda tbl_enemy_types,y
-    sta zp_08
-    lda tbl_enemy_types+1,y
-    sta zp_09
-    jmp @index
-@far_table:
-    phb                         ; (bank 1's view mirrored in banks $00-$3F, as
-    ldy #PAIR_NUMBER(tbl_enemy_types)   ; snes_far_bg_collision reads the map's)
-    lda a:rt_pair_bank,y
-    and #$7F
-    pha
-    plb
-    lda enemy_type,x
-    asl a
-    tay
-    lda tbl_enemy_types,y
-    sta zp_08
-    lda tbl_enemy_types+1,y
-    sta zp_09
-    plb
-@index:
-    lda enemy_state,x
-    asl a
-    cpy #$09
-    bcc @low                    ; (C set: types 5 and up, state * 2 - 2)
-    sbc #$02
-@low:
-    tay
-    lda a:rt_en_mapped
-    bne @mapped
-    phy
-    jsr push_bank_pair_02
-    ply
-    inc a:rt_en_mapped
-@mapped:
-    tya                         ; (as loc_1E84CE leaves A)
-    jsr jump_through_zp08_y
-    lda enemy_type,x            ; (bank 1's test)
-    cmp #$80
-    bcs @common
-    cmp #$05
-    bcc @common
-    lda ram_076C
-    beq @post
-@common:
-    ldy #$46                    ; (as far_update_enemy_common's push leaves them)
-    lda #PAIR_NUMBER(bank_number_02)
-    clc
-    adc #$01
-    jsr update_enemy_common
-@post:
-    ldy #$46                    ; (as the pop leaves it)
-    jsl rt_enemy_post
-@next:
-    dex
-    bmi @bank_1
-    jmp @loop
-@bank_1:                        ; (bank 1 back, registers kept)
-    lda a:rt_en_mapped
-    beq @ret
-    php
-    pha
-    phy
-    jsr pop_bank_pair
-    lda #$00
-    sta a:rt_en_mapped
-    ply
-    pla
-    plp
-@ret:
-    rts
-.endif
 ; busy-waits Y + 1 loops (dey/bpl): the IRQ handlers use it to reach the end of
 ; the scanline before writing the PPU
 delay_y:
-.ifdef SNES
-    ; (the SNES build: the handlers' writes carry their own lines, the
-    ; runtime's site table; the wait leaves Y = $FF, N set, Z clear)
-    ldy #$FF
-    rts
-    nop                         ; (the NES size)
-.else
     dey
     bpl delay_y
     rts
-.endif
 ; handler 1, the split of most stages (irq_split_mode 1 in areas 0, 3, 4, 5, 6,
 ; 7, 8; emulator): at the top of the HUD, CHR banks $FE and the VRAM address of
 ; the HUD (zp_92/zp_93) with scroll 0; a second split switches to banks
@@ -636,11 +161,7 @@ irq_status_bar:
     pha
     tya
     pha
-.ifdef SNES
-    jsr status_bar_batch        ; (the SNES build: the three splits in one IRQ)
-.else
     mmc3_irq_sta MMC3_IRQ_DISABLE
-.endif
     mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     bne loc_1FE871
@@ -1040,11 +561,7 @@ irq_scroll_bands:
     mmc3_irq_sta MMC3_IRQ_ENABLE
     ldy irq_count
     beq @first_split
-.ifdef SNES
-    jsr scroll_bands_batch      ; (the SNES build: all the bands left, then the end)
-.else
     lda scroll_band_lines,y
-.endif
     mmc3_irq_sta MMC3_IRQ_LATCH
     inc irq_count
     cpy #$0D
@@ -1138,11 +655,7 @@ irq_line_wave:
     and #$0F
     inc irq_count
     ldy #$05
-.ifdef SNES
-    jsr line_wave_batch         ; (the SNES build: all the lines left, then the end)
-.else
     jsr delay_y
-.endif
     tay
     lda ram_0390,y
     ppu_sta PPUSCROLL
@@ -1201,9 +714,7 @@ irq_parallax_bands:
     sta ram_03A7
     lda #$01
     sta ram_078E
-.ifndef SNES                    ; (the SNES build: A is 1 already; the room for the
     lda #$01                    ; JSR at @split)
-.endif
     sta sprite_wave_y
     sta ram_0399
     lda #$80
@@ -1214,12 +725,7 @@ irq_parallax_bands:
     asl a
     sta ram_03A5
 @split:
-.ifdef SNES
-    jsr parallax_batch          ; (the SNES build: splits 0-6 in one call when it can;
-    nop                         ; else it returns X = irq_count, the flags as LDX sets them)
-.else
     ldx irq_count
-.endif
     bne @later_splits
     lda ram_03A6
     bne @chr_fe
@@ -2236,43 +1742,6 @@ sub_1FF181:
 ; handler $0C (irq_split_mode $0C: the story scenes between the title and the
 ; demos; emulator): at the first split the picture's CHR banks (R0-R5 from
 ; ram_0388-ram_038D), at line $AB below them CHR $FE everywhere for the text
-.ifdef SNES
-; (the SNES build: each split's six CHR writes in one runtime call,
-; rt_story_chr, with the lines of their sites in snes/irq_sites.inc; the
-; same size, so nothing after it moves)
-irq_story_chr:
-    pha
-    tya
-    pha
-    mmc3_irq_sta MMC3_IRQ_DISABLE
-    mmc3_irq_sta MMC3_IRQ_ENABLE
-    lda irq_count
-    bne @text_split
-    lda #$AB    ; [num]
-    mmc3_irq_sta MMC3_IRQ_LATCH
-    ldy #$07
-    jsr delay_y
-    inc irq_count
-    lda #$00                    ; R0-R5 from ram_0388-ram_038D
-    beq @chr
-@text_split:
-    mmc3_irq_sta MMC3_IRQ_DISABLE
-    ldy #$09
-    jsr delay_y
-    lda #$01                    ; R0-R5 $FE
-@chr:
-    php
-    sei
-    jsl rt_story_chr
-    plp
-    lda bank_select_copy
-    mmc3_bank_sta MMC3_BANK_SELECT
-    pla
-    tay
-    pla
-    rti
-    .res irq_story_chr + $94 - *, $EA
-.else
 irq_story_chr:
     pha
     tya
@@ -2339,7 +1808,6 @@ irq_story_chr:
     mmc3_bank_sta MMC3_BANK_DATA
     iny
     bne @write_last
-.endif
 ; handler $0D (irq_split_mode $0D: area 5, the subway station, where the train
 ; runs along the top; emulator): from line $1F (irq_first_lines) the scroll is
 ; 0 and the nametable bit clear, so only the band above moves with scroll_x;
@@ -2892,11 +2360,6 @@ loc_1FF55D:
     ldy irq_split_on
     mmc3_irq_sta MMC3_IRQ_DISABLE, y
     beq @return
-.ifdef SNES
-    lda irq_first_line          ; (the SNES build: the writes below in one runtime
-    jsl rt_start_splits         ; call, when they would change only its state)
-    beq @snes
-.endif
     ppu_lda PPUSTATUS
     ldx #$00
     ppu_stx PPUSCROLL
@@ -2923,33 +2386,9 @@ loc_1FF55D:
     cli
 @return:
     rts
-.ifdef SNES
-@snes:
-    ldx #$00                    ; (the registers and flags as the writes leave them)
-    ldy #$10
-    lda irq_first_line
-    stx irq_count
-    cli
-    rts
-.endif
 ; write the CHR banks R0-R5 (chr_bank_0000, chr_bank_0800, chr_banks_1000) and
 ; latch R2-R5 into chr_banks_1000_lag.
 set_chr_banks:
-.ifdef SNES
-    lda chr_banks_1000          ; (the SNES build: the six writes in one runtime call)
-    sta chr_banks_1000_lag
-    lda chr_banks_1000+1
-    sta chr_banks_1000_lag+1
-    lda chr_banks_1000+2
-    sta chr_banks_1000_lag+2
-    lda #0
-    jsl rt_set_chr
-    ldy #$45
-    lda chr_banks_1000+3
-    sta chr_banks_1000_lag+3
-    rts
-    .res 66 - (* - set_chr_banks), $FF    ; (the NES size)
-.else
     lda #$40
     mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
@@ -2979,17 +2418,8 @@ set_chr_banks:
     sta chr_banks_1000_lag+3
     mmc3_bank_sta MMC3_BANK_DATA
     rts
-.endif
 ; the same with the latched chr_banks_1000_lag (lag frames).
 set_chr_banks_lag:
-.ifdef SNES
-    lda #1                      ; (the SNES build: the six writes in one runtime call)
-    jsl rt_set_chr
-    ldy #$45
-    lda chr_banks_1000_lag+3
-    rts
-    .res 58 - (* - set_chr_banks_lag), $FF    ; (the NES size)
-.else
     lda #$40
     mmc3_bank_sta MMC3_BANK_SELECT
     lda chr_bank_0000
@@ -3015,7 +2445,6 @@ set_chr_banks_lag:
     lda chr_banks_1000_lag+3
     mmc3_bank_sta MMC3_BANK_DATA
     rts
-.endif
 ; from reset_handler: select R0, disable the IRQ, then 16 PPUADDR writes that
 ; toggle A12 ($1010 / $0000) to clock the MMC3 scanline counter
 clock_mmc3_a12:
@@ -3094,17 +2523,8 @@ scroll_band_speed_lo:
 reset_handler:
     sei
     cld
-.ifdef SNES
-    rep #$10                    ; the SNES: native mode, the stack in page 1 as on the NES
-    .i16
-    ldx #$01FF
-    txs
-    sep #$10
-    .i8
-.else
     ldx #$FF
     txs
-.endif
     lda #$00
     ppu_sta PPUCTRL
     ppu_sta PPUMASK
@@ -3138,7 +2558,7 @@ reset_handler:
     cli
 @stir_random:
 .ifdef VERIFY
-    ; VERIFY builds (tools/shift.py, docs/snes-port.md 5.2): no stirring, whose
+    ; VERIFY builds (tools/shift.py, tools/shift_check.py): no stirring, whose
     ; count depends on how long the frame took; the random number is copied
     ; from a mailbox in PRG RAM ($6000-$6001, enabled here) that the harness
     ; writes every frame. Same size as the loop below: the layout is the
@@ -3238,33 +2658,6 @@ nmi_lagged:
     tax
     pla
     rti
-.ifdef SNES
-; the SNES build (update_sound, update_sound_lagged; bank 30 has no room):
-; sound_frame, its writes as one packet to the sound program
-; (snes/runtime/apu.asm), then again for each run owed by a vblank whose NMI
-; handler the runtime held up (rt_sound_take, snes/runtime/nmi.asm)
-sound_frames:
-    jsr sound_frame
-    jsl rt_apu_frame
-    jsl rt_sound_take
-    bcs sound_frames
-    rts
-.endif
-.ifdef SNES
-; update_sound_lagged's check: if the sound driver is busy (an NMI in
-; sound_frame or in play_sound), returns from update_sound_lagged. On the
-; SNES, where the NMI handler can start late in the frame, an NMI in
-; update_sound's sound_frame is common: that run is owed (rt_sound_take) and
-; done when the interrupted one ends
-sound_busy_check:
-    lda sound_call_busy
-    beq @free
-    jsl rt_sound_owe
-    pla                         ; (update_sound_lagged's return)
-    pla
-@free:
-    rts
-.endif
 
 ; PPUSCROLL from scroll_x/scroll_y, then PPUCTRL from ppu_ctrl_copy.
 set_scroll:
@@ -3320,15 +2713,6 @@ blank_next_frames:
 ; PPUCTRL without the NMI bit, PPUADDR = 0, PPUMASK without background and
 ; sprites (start of nmi_handler).
 disable_nmi_and_rendering:
-.ifdef SNES
-    jsl rt_disable_nmi_rendering ; (the SNES build: the writes below in one runtime
-    bne @nes                    ; call, when they would change only its state)
-    ldy #$00
-    lda ppu_mask_copy
-    and #$E7
-    rts
-@nes:
-.endif
     lda ppu_ctrl_copy
     and #$7F
     ppu_sta PPUCTRL
@@ -3379,14 +2763,11 @@ loc_1FF914:
 ; each read are ORed (Famicom expansion pads).
 read_joypad_bits:
 .ifdef VERIFY
-    ; VERIFY builds (docs/snes-port.md 5.2): the pads come from a mailbox the
+    ; VERIFY builds (tools/shift_check.py): the pads come from a mailbox the
     ; harness writes per logic frame (VERIFY_PAD_MAILBOX: pad 1, pad 2, in
     ; the bit order of the loop below), as the RNG does, so that machines
     ; with different timing see the same buttons in the same logic frame.
     ; zp_0C/zp_0D as the last serial reads leave them ($40 | Right).
-.ifdef SNES
-    jsl rt_read_pads_verify     ; (snes/runtime/ppu.asm)
-.else
     lda #$80
     mmc3_mirroring_sta MMC3_PRG_RAM_PROTECT
     lda VERIFY_PAD_MAILBOX
@@ -3399,12 +2780,6 @@ read_joypad_bits:
     and #$01
     ora #$40
     sta zp_0D
-.endif
-    ldy #0
-    rts
-    .res 37 - (* - read_joypad_bits), $FF    ; (the NES size)
-.elseif .defined(SNES)
-    jsl rt_read_pads            ; (the SNES build: the auto-read pads, snes/runtime/ppu.asm)
     ldy #0
     rts
     .res 37 - (* - read_joypad_bits), $FF    ; (the NES size)
@@ -4284,7 +3659,6 @@ update_stage_objects:
     jsr map_bank_pair
     jsr update_enemies
     jmp far_update_aux_objects
-.ifndef SNES                    ; (unused $FF bytes: the SNES build needs the room)
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
@@ -4292,7 +3666,6 @@ update_stage_objects:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF
-.endif
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
@@ -4309,23 +3682,12 @@ update_stage_objects:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 ; CDL: read by 0C:A02B
-.ifndef SNES
 data_1FFFEF:
     .byte $00,$4D,$53,$54,$52
-.else
-    .byte $FF,$4D,$53,$54,$52   ; (data_1FFFEF is in the space of the DMC samples)
-.endif
 ; CDL: read by debug_pause_menu
 data_1FFFF4:
     .byte $39,$31,$31,$30,$30,$38
 ; CPU vectors
-.ifdef SNES
-; the SNES build: in their own segment at $FFF8 (snes/program.cfg), with the reset
-; handler at $FFF8 too, where the runtime finds it ($FFFC is the SNES reset vector
-; there: snes/boot.asm)
-.segment "NES_VECTORS"
-    .addr reset_handler
-.endif
     .assert * = $FFFA, error, "the CPU vectors must end bank 31"
     .addr nmi_handler
     .addr reset_handler

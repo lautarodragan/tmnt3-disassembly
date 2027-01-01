@@ -6,7 +6,6 @@
 #                   rerun the generator into build/disasm/ (src/ untouched)
 #   make clean
 #   make book       the mdBook in book/ (needs mdbook), after book-check
-#   make snes       the SNES port, build/tmnt3-snes.sfc (docs/snes-port.md)
 #   make shift-test the emulator check of a shifted build (book: Shiftability)
 #
 # The build doesn't need the original ROM: everything is in src/ and assets/.
@@ -57,8 +56,7 @@ compare: $(rom)
 
 clean:
 	rm -f build/main.o $(rom) build/tmnt3.map build/tmnt3.lbl
-	rm -rf build/disasm build/snes build/shift build/dbg
-	rm -f $(snes_rom) build/tmnt3-snes.views build/tmnt3-snes.map build/tmnt3-snes.lbl
+	rm -rf build/disasm build/shift build/dbg
 
 # Rerun the generator (tools/disasm.py) into build/disasm/{src,assets} and
 # its report into build/disasm/disasm_report.md.  Compare with
@@ -154,103 +152,3 @@ shift-test: shift-build compare cores
 shift-scan:
 	$(PYTHON) tools/shift.py scan
 
-
-# --- SNES port (docs/snes-port.md; snes/, tools/snes/) ----------------------
-# build/tmnt3-snes.sfc: HiROM FastROM. The runtime (snes/*.asm, linked by
-# snes/snes.cfg) plus the views of snes/views.txt, laid out by
-# tools/snes/mkrom.py from the NES-shaped program. Milestone 0: the program
-# is the NES build itself and the runtime a start-up stub with a test
-# screen; nothing of src/ is assembled differently yet, `make` is unchanged.
-#   make snes        build it
-#   make snes-check  snes/views.txt up to date with cdl/tmnt3.cdl
-#   make snes-cores  the SNES libretro cores (snes9x with CDL and memory API, bsnes)
-snes_rom   := build/tmnt3-snes.sfc
-snes_src   := $(wildcard snes/*.asm snes/*.inc)
-SNES_CA65FLAGS := --cpu 65816 -I snes --bin-include-dir build/snes
-
-.PHONY: snes snes-check snes-cores snes-sound snes-sound-test snes-runtime-test
-
-snes: $(snes_rom)
-
-build/snes:
-	mkdir -p build/snes
-
-build/snes/chr_00.2bpp: assets/chr/chr_00.bin tools/snes/chr.py | build/snes
-	$(PYTHON) -m tools.snes.chr $< $@
-
-build/snes/view_table.bin: snes/views.txt tools/snes/views.py | build/snes
-	$(PYTHON) -m tools.snes.views --views snes/views.txt --table $@
-
-build/snes/runtime.o: $(snes_src) | build/snes
-	$(CA65) $(SNES_CA65FLAGS) -o $@ snes/boot.asm
-
-# The runtime (snes/runtime/*.asm, linked with the start-up stub) and its
-# data: the CHR images and the sound program, placed by tools/snes/layout.py
-# in the lower halves of banks $C1 and up (build/snes/layout.inc, .json).
-rt_modules := ppu oam vblank apu data verify init hwentry nmi irq build_id enemy
-rt_objs    := $(patsubst %,build/snes/rt_%.o,$(rt_modules))
-rt_src     := $(wildcard snes/runtime/*.asm snes/runtime/*.inc)
-
-build/snes/layout.inc: $(rom) build/snes/apu.bin snes/runtime/nes_palette.txt tools/snes/layout.py | build/snes
-	$(PYTHON) -m tools.snes.layout --nes $(rom) --apu build/snes/apu.bin
-
-build/snes/rt_%.o: snes/runtime/%.asm $(rt_src) snes/snes.inc build/snes/layout.inc build/snes/view_table.bin | build/snes
-	$(CA65) $(SNES_CA65FLAGS) $(RT_FLAGS) -I snes/runtime -I build/snes -o $@ $<
-
-# The build id (snes/runtime/build_id.asm, docs/snes-native.md): the git
-# commit, rewritten only when it changes ("unknown" without git).
-build/snes/build_id.inc: FORCE | build/snes
-	$(PYTHON) -m tools.snes.build_id --inc $@
-
-build/snes/rt_build_id.o: build/snes/build_id.inc
-
-.PHONY: FORCE
-FORCE:
-
-build/snes/runtime.bin: build/snes/runtime.o $(rt_objs) snes/snes.cfg
-	$(LD65) -C snes/snes.cfg -m build/tmnt3-snes.map -Ln build/tmnt3-snes.lbl -o $@ build/snes/runtime.o $(rt_objs)
-
-# The program: src/ assembled with -D SNES (src/hw.inc calls the runtime,
-# whose addresses build/snes/rt_symbols.inc gives), linked in the shape of
-# the cartridge by snes/program.cfg: the banks the views are made of.
-build/snes/rt_symbols.inc: build/snes/runtime.bin
-	sed -n 's/^al \([0-9A-F]*\) \.\(rt_[A-Za-z0-9_]*\)$$/\2 = $$\1/p' build/tmnt3-snes.lbl > $@
-
-build/snes/program.o: $(src_files) $(asset_files) build/snes/rt_symbols.inc snes/irq_sites.inc | build/snes
-	$(CA65) $(CA65FLAGS) -g -D SNES -I build/snes -I snes -o $@ src/main.asm
-
-build/snes/program.nes: build/snes/program.o snes/program.cfg
-	$(LD65) -C snes/program.cfg -m build/snes/program.map -Ln build/snes/program.lbl \
-	    --dbgfile build/snes/program.dbg -o $@ build/snes/program.o
-
-$(snes_rom): build/snes/program.nes build/snes/runtime.bin build/snes/layout.inc snes/views.txt tools/snes/mkrom.py tools/snes/views.py tools/snes/sprites.py
-	$(PYTHON) -m tools.snes.mkrom --prg build/snes/program.nes --views snes/views.txt \
-	    --sprites build/snes/program.dbg \
-	    --runtime build/snes/runtime.bin --layout build/snes/layout.json \
-	    --out $@ --map build/tmnt3-snes.views
-
-# The runtime against the NES (tools/snes/runtime_test.py): a trace of the
-# game's PPU, mapper and APU accesses played through it in snes9x, VRAM,
-# CGRAM, OAM and the sound packets compared after every frame.
-snes-runtime-test: $(rom) cores
-	$(PYTHON) -m tools.snes.runtime_test --play stage2 --frames 4000 --apu
-
-snes-check:
-	$(PYTHON) -m tools.snes.views --check
-
-snes-cores:
-	cores/build.sh snes9x
-	cores/build.sh bsnes
-
-# The sound program (snes/sound/, docs/snes-port.md 3.7): build/snes/apu.bin,
-# the SPC700 image the runtime will upload. snes-sound-test records stage 2's
-# APU writes from the NES (Mesen), plays them through the program in snes9x
-# and compares the audio (out/sound/stage2_{nes,snes}.wav, report on stdout).
-snes-sound: build/snes/apu.bin
-
-build/snes/apu.bin: $(rom) snes/sound/apu.s cdl/tmnt3.cdl tools/snes/apu_build.py tools/snes/brr.py tools/snes/spcasm.py | build/snes
-	$(PYTHON) -m tools.snes.apu_build --nes $(rom) --out $@
-
-snes-sound-test: $(rom) cores
-	$(PYTHON) -m tools.snes.apu_log stage2 --frames 6000
-	$(PYTHON) -m tools.snes.apu_test --solo

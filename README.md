@@ -23,6 +23,9 @@ each data block.
 in [`book/`](book/)) explains the project at length: building, the
 cartridge and its mapper, how the disassembler works, and progress.
 
+A SNES port built from this disassembly lives in its own repository:
+[lautarodragan/tmnt3-snes](https://github.com/lautarodragan/tmnt3-snes).
+
 ## Building
 
 Requirements:

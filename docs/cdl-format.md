@@ -160,9 +160,7 @@ the code used.
   CPU as data (vector fetches included), fetched by the DMC, read by OAM
   DMA (`cores/patches/mesen-windows.patch`, core API
   `retro_cdl_context_use`; `Cdl.context_use`, a mask with one nibble per
-  kind). Contexts traced before that patch have no such fields. This is
-  what the SNES port's view set is computed from (`tools/snes/views.py`,
-  `snes/views.txt`).
+  kind). Contexts traced before that patch have no such fields.
 * **stats**: instructions executed from PRG ROM, internal RAM, PRG RAM,
   elsewhere.
 * **scenarios**: name → emulated frames of every tracer scenario merged in.

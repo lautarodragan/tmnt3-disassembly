@@ -1,5 +1,6 @@
-"""Running two machines in step by the game's own frames (docs/snes-port.md,
-5.2): the NES build, the same NES build without lag, and the SNES port.
+"""Running two machines in step by the game's own frames: the NES build and
+the same NES build without lag (or any other machine behind the
+retro.Console interface).
 
 The game's logic runs once per NMI that is not lagged and counts those
 frames in game.GAME_FRAME (frame_counter). Everything here advances by that
@@ -19,30 +20,23 @@ Machines (`machine(name)`):
                   250 more scanlines of CPU time after each NMI, the picture
                   and the frame rate unchanged, so the frame's work never
                   overruns: the lag-free NES reference
-    snes          the SNES port (build/tmnt3-snes.sfc) in snes9x
-    snes-bsnes    the same in bsnes
-    snes-lagfree  the SNES build in snes9x with its CPU overclocked ("max"):
-                  no lagged frame where the NES lag-free machine has none
 """
-import os
-
-from . import game, plays, retro, snes
+from . import game, plays, retro
 from .rom import rom_path
 
 # Mesen's libretro options (Libretro/libretro_core_options.h): "Medium" is
 # 250 extra scanlines, "After NMI" puts them after the vblank NMI.
 LAG_FREE = {"mesen_overclock": "Medium", "mesen_overclock_type": "After NMI"}
 
-MACHINES = ("nes", "nes-lagfree", "snes", "snes-bsnes", "snes-lagfree")
-SNES_LAG_FREE = {"snes9x_overclock_cycles": "max"}
+MACHINES = ("nes", "nes-lagfree")
 
-# VERIFY builds (docs/snes-port.md 5.2, snes/runtime/verify.asm): the RNG
-# comes from a mailbox the harness writes before each logic frame. NES
-# build: $6000-$6001 (the MMC3's PRG RAM, unused by the game); SNES build:
-# the runtime's rt_verify_rng (its address from build/tmnt3-snes.lbl).
+# VERIFY builds (src/nes.inc, tools/shift_check.py): the RNG comes from a
+# mailbox the harness writes before each logic frame: $6000-$6001 (the
+# MMC3's PRG RAM, unused by the game). A console whose build keeps its
+# mailboxes elsewhere names them itself: attributes rng_mailbox and
+# verify_pad_mailbox.
 NES_RNG_MAILBOX = 0x6000
 NES_PAD_MAILBOX = 0x6002   # VERIFY_PAD_MAILBOX (src/nes.inc): pad 1, pad 2
-SNES_LABELS = os.path.join(retro.ROOT, "build", "tmnt3-snes.lbl")
 
 
 def rng_value(i):
@@ -52,26 +46,19 @@ def rng_value(i):
     return v ^ (v >> 7) or 1
 
 
-def _snes_label(name, labels):
-    for line in open(labels):
-        t = line.split()
-        if len(t) == 3 and t[2].lstrip(".") == name:
-            return int(t[1], 16) & 0x1FFFF
-    raise RuntimeError("no %s in %s (make snes)" % (name, labels))
-
-
-def mailbox_address(c, labels=SNES_LABELS):
-    """Where `c`'s VERIFY build takes the RNG from: (address, is_snes)."""
-    if isinstance(c, snes.Console):
-        return _snes_label("rt_verify_rng", labels), True
+def mailbox_address(c):
+    """Where `c`'s VERIFY build takes the RNG from: (address, is_its_own):
+    the console's rng_mailbox if it has one, else the NES build's."""
+    own = getattr(c, "rng_mailbox", None)
+    if own is not None:
+        return own, True
     return NES_RNG_MAILBOX, False
 
 
-def pad_mailbox_address(c, labels=SNES_LABELS):
+def pad_mailbox_address(c):
     """Where `c`'s VERIFY build takes the pads from (read_joypad_bits)."""
-    if isinstance(c, snes.Console):
-        return _snes_label("rt_verify_pads", labels)
-    return NES_PAD_MAILBOX
+    own = getattr(c, "verify_pad_mailbox", None)
+    return NES_PAD_MAILBOX if own is None else own
 
 
 class Feeder:
@@ -100,9 +87,9 @@ class Feeder:
             jump = (now - self.last) & 0xFF > 4
             self.last = now
             if jump and not self.started:
-                # (the game clearing the RAM at power-on: the SNES's starts
-                # at $55, the NES's at 0; record() counts from its first
-                # sample, after it)
+                # (the game clearing the RAM at power-on: a machine's may
+                # start at another value than the NES's 0; record() counts
+                # from its first sample, after it)
                 return
             if self.on_start:
                 self.on_start(self.started)
@@ -126,17 +113,11 @@ MAX_STALL = 600          # emulated frames without a logic frame before giving u
 
 
 def machine(name, rom=None):
-    """A fresh Console for one of MACHINES (rom: the NES or SNES ROM)."""
+    """A fresh Console for one of MACHINES (rom: default the ROM)."""
     if name == "nes":
         return retro.Console(rom or rom_path())
     if name == "nes-lagfree":
         return retro.Console(rom or rom_path(), options=LAG_FREE)
-    if name == "snes":
-        return snes.Console(rom)
-    if name == "snes-lagfree":
-        return snes.Console(rom, options=SNES_LAG_FREE)
-    if name == "snes-bsnes":
-        return snes.Console(rom, core=snes.BSNES)
     raise ValueError("unknown machine %s (%s)" % (name, ", ".join(MACHINES)))
 
 
